@@ -1075,7 +1075,7 @@ try {
     this.updateSession(t);
     this.persist();
     /* generative track not rendered yet: play it live through Web Audio at once, swap to the rendered file when it is ready */
-    if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.liveWindow && this.ensureGraph()) {
+    if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.liveWindow && /[?&#]live=1/.test(location.href) && this.ensureGraph()) {
       this.previewing = null; this.seekWait = null; this.loadedId = null; this.pendingSeek = 0;
       this.liveId = id; this.liveAt = Math.min(at || 0, Math.max(0, t.dur - 1));
       this.startSession(id);
@@ -1161,7 +1161,7 @@ try {
     this._liveRendering = token;
     NV.synth.get(t).then((r) => this.liveSwap(id, r, token), () => {});
   };
-  const liveMode = () => !!(NV.synth && NV.synth.liveWindow && P.graphOK) && !(NV.store.pref("crossfade") > 0);
+  const liveMode = () => /[?&#]live=1/.test(location.href) && !!(NV.synth && NV.synth.liveWindow && P.graphOK) && !(NV.store.pref("crossfade") > 0);
   P.liveStop = function () {
     const L = this.live; if (!L) return;
     this.live = null; clearInterval(L.timer);
