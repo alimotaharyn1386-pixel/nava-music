@@ -1,0 +1,5140 @@
+/* ---- js/data.js ---- */
+try {
+/* NAVA — catalog. Classic scripts share window.NV (the site is folded into one file on publish). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const WM = "https://upload.wikimedia.org/wikipedia/commons/";
+  const CM = "https://commons.wikimedia.org/wiki/File:";
+
+  const MOODS = ["Chill", "Focus", "Melancholy", "Energy", "Romance", "Night"];
+  const GENRES = [
+    { id: "classical", name: "Classical", hue: "#6f5a8a" },
+    { id: "ambient", name: "Ambient", hue: "#2f6f7a" },
+    { id: "dreampop", name: "Dream pop", hue: "#8a5a7a" },
+    { id: "indierock", name: "Indie rock", hue: "#7a3d2e" },
+    { id: "neosoul", name: "Neo-soul", hue: "#a06a1c" },
+    { id: "afrojazz", name: "Afro-jazz", hue: "#9a4a1a" },
+    { id: "folk", name: "Folk", hue: "#5a6a2e" },
+    { id: "techno", name: "Techno", hue: "#3a3f55" },
+    { id: "piano", name: "Modern classical", hue: "#4a4a4a" },
+  ];
+
+  /* ---------- Artists ---------- */
+  const artists = [
+    { id: "beethoven", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
+    { id: "debussy", name: "Claude Debussy", short: "Debussy", kind: "classic", genres: ["classical"], art: { k: "moon", t: "CD", c1: "#16283a", c2: "#cfe0ea" }, bio: "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.", related: ["satie", "chopin", "ines-morrow"] },
+    { id: "chopin", name: "Frédéric Chopin", short: "Chopin", kind: "classic", genres: ["classical"], art: { k: "staff", t: "FC", c1: "#3a1f2a", c2: "#e8c3a0" }, bio: "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.", related: ["debussy", "beethoven", "satie"] },
+    { id: "bach", name: "Johann Sebastian Bach", short: "Bach", kind: "classic", genres: ["classical"], art: { k: "rings", t: "JSB", c1: "#2b2418", c2: "#e2b45a" }, bio: "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.", related: ["vivaldi", "mozart"] },
+    { id: "mozart", name: "Wolfgang Amadeus Mozart", short: "Mozart", kind: "classic", genres: ["classical"], art: { k: "mono", t: "WAM", c1: "#1f2f2a", c2: "#d9c48a" }, bio: "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.", related: ["bach", "beethoven"] },
+    { id: "vivaldi", name: "Antonio Vivaldi", short: "Vivaldi", kind: "classic", genres: ["classical"], art: { k: "staff", t: "AV", c1: "#1d2c1c", c2: "#b9d98a" }, bio: "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.", related: ["bach", "mozart"] },
+    { id: "satie", name: "Erik Satie", short: "Satie", kind: "classic", genres: ["classical"], art: { k: "moon", t: "ES", c1: "#232327", c2: "#e9e4d8" }, bio: "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.", related: ["debussy", "ines-morrow", "lumen-atlas"] },
+    { id: "lumen-atlas", name: "Lumen Atlas", kind: "gen", genres: ["ambient"], img: "artist_lumen_atlas.webp", bio: "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.", related: ["ines-morrow", "sora-vale", "satie"] },
+    { id: "sora-vale", name: "Sora Vale", kind: "gen", genres: ["dreampop"], img: "artist_sora_vale.webp", bio: "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.", related: ["lumen-atlas", "kian-rahe", "night-cartographers"] },
+    { id: "night-cartographers", name: "The Night Cartographers", kind: "gen", genres: ["indierock"], bio: "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.", related: ["sora-vale", "hollow-orchard", "veld"] },
+    { id: "kian-rahe", name: "Kian Rahe", kind: "gen", genres: ["neosoul"], img: "artist_kian_rahe.webp", bio: "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.", related: ["marisol-okafor", "sora-vale", "lumen-atlas"] },
+    { id: "marisol-okafor", name: "Marisol Okafor", kind: "gen", genres: ["afrojazz"], img: "artist_marisol_okafor.webp", bio: "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.", related: ["kian-rahe", "veld"] },
+    { id: "hollow-orchard", name: "Hollow Orchard", kind: "gen", genres: ["folk"], bio: "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.", related: ["night-cartographers", "ines-morrow"] },
+    { id: "veld", name: "VELD", kind: "gen", genres: ["techno"], bio: "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.", related: ["marisol-okafor", "night-cartographers", "lumen-atlas"] },
+    { id: "ines-morrow", name: "Ines Morrow", kind: "gen", genres: ["piano"], bio: "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.", related: ["satie", "debussy", "lumen-atlas"] },
+  ];
+
+  /* ---------- Classics tracks ---------- */
+  const C = (id, title, artistId, albumId, performer, licence, srcPath, page, genre, moods, energy) => ({
+    id, title, artistId, albumId, performer, licence, kind: "classic", src: WM + srcPath, page: CM + page, genre: genre || "classical", moods, energy, year: null,
+  });
+  const PD = "Public domain";
+  const tracks = [
+    C("c01", "Moonlight Sonata: I. Adagio sostenuto", "beethoven", "moonlight", "Unknown performer (Wikimedia Commons)", PD, "transcoded/4/48/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg.mp3", "Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27,_op._27_no._2_-_i._adagio_sostenuto.ogg", 0, ["Melancholy", "Night", "Focus"], 0.15),
+    C("c02", "Moonlight Sonata: II. Allegretto", "beethoven", "moonlight", "Unknown performer (Wikimedia Commons)", PD, "transcoded/f/f5/Moonlight_Sonata_Allegretto.ogg/Moonlight_Sonata_Allegretto.ogg.mp3", "Moonlight_Sonata_Allegretto.ogg", 0, ["Romance", "Chill"], 0.4),
+    C("c03", "Moonlight Sonata: III. Presto agitato", "beethoven", "moonlight", "Unknown performer (Wikimedia Commons)", PD, "transcoded/1/1d/Moonlight_Sonata_Presto.ogg/Moonlight_Sonata_Presto.ogg.mp3", "Moonlight_Sonata_Presto.ogg", 0, ["Energy", "Night"], 0.9),
+    C("c04", "Clair de lune (Suite bergamasque)", "debussy", "nocturnes", "Unknown performer (Wikimedia Commons)", PD, "transcoded/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg.mp3", "Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg", 0, ["Night", "Romance", "Chill"], 0.2),
+    C("c05", "Nocturne in E-flat major, Op. 9 No. 2", "chopin", "nocturnes", "Unknown performer (Wikimedia Commons)", PD, "8/82/Nocturne_in_E_flat_major%2C_Op._9_no._2.mp3", "Nocturne_in_E_flat_major,_Op._9_no._2.mp3", 0, ["Romance", "Night", "Melancholy"], 0.25),
+    C("c06", "Air (Orchestral Suite No. 3, “Air on the G String”)", "bach", "baroque", "Unknown performer (Wikimedia Commons)", PD, "transcoded/1/1e/Air_%28Bach%29.ogg/Air_%28Bach%29.ogg.mp3", "Air_(Bach).ogg", 0, ["Focus", "Chill"], 0.2),
+    C("c07", "Air", "bach", "baroque", "Air Force Strings, United States Air Force Band", "Public domain (US Government work)", "e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3", "Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3", 0, ["Focus", "Romance"], 0.25),
+    C("c08", "Eine kleine Nachtmusik, K. 525: Romanze", "mozart", "serenades", "Unknown performer (Wikimedia Commons)", PD, "transcoded/4/40/Mozart_-_Serenade_No._13_for_strings_in_G_major%2C_K._525_-_Romanze.ogg/Mozart_-_Serenade_No._13_for_strings_in_G_major%2C_K._525_-_Romanze.ogg.mp3", "Mozart_-_Serenade_No._13_for_strings_in_G_major,_K._525_-_Romanze.ogg", 0, ["Romance", "Chill", "Night"], 0.3),
+    C("c09", "Eine kleine Nachtmusik: I. Allegro", "mozart", "serenades", "Unknown performer (Wikimedia Commons)", "CC BY-SA 2.0", "transcoded/2/24/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg.mp3", "Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg", 0, ["Energy", "Focus"], 0.7),
+    C("c10", "The Four Seasons, Spring: I. Allegro", "vivaldi", "baroque", "John Harrison (violin)", "CC BY-SA 4.0", "transcoded/f/ff/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga.mp3", "Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga", 0, ["Energy", "Focus"], 0.75),
+    C("c11", "The Four Seasons, Spring: II. Largo", "vivaldi", "baroque", "John Harrison (violin)", "CC BY-SA 4.0", "transcoded/9/9f/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga.mp3", "Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga", 0, ["Chill", "Melancholy"], 0.2),
+    C("c12", "Für Elise", "beethoven", "elise", "JMC Han", "CC BY-SA 4.0", "transcoded/1/15/For_Elise_%28F%C3%BCr_Elise%29_Beethoven_JMC_Han.ogg/For_Elise_%28F%C3%BCr_Elise%29_Beethoven_JMC_Han.ogg.mp3", "For_Elise_(F%C3%BCr_Elise)_Beethoven_JMC_Han.ogg", 0, ["Romance", "Melancholy"], 0.35),
+    C("c13", "Gymnopédie No. 2", "satie", "nocturnes", "Michael Laucke", PD, "transcoded/3/3d/Satie_Gymnopedie_No_2_performed_by_Michael_Laucke.flac/Satie_Gymnopedie_No_2_performed_by_Michael_Laucke.flac.mp3", "Satie_Gymnopedie_No_2_performed_by_Michael_Laucke.flac", 0, ["Chill", "Melancholy", "Focus"], 0.1),
+  ];
+
+  const albums = [
+    { id: "moonlight", title: "Moonlight Sonata", artistId: "beethoven", kind: "classic", type: "Collection", year: "Op. 27 No. 2 · 1801", art: { k: "moon", t: "Op. 27", c1: "#141a2c", c2: "#d8dcef" }, tracks: ["c01", "c02", "c03"] },
+    { id: "nocturnes", title: "Nocturnes & Moonlight", artistId: null, byline: "Debussy, Chopin, Satie, Beethoven", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "moon", t: "Nocturnes", c1: "#1c1430", c2: "#f2c98a" }, tracks: ["c04", "c05", "c13", "c01"] },
+    { id: "baroque", title: "Baroque Light", artistId: null, byline: "Bach, Vivaldi", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "rings", t: "Baroque", c1: "#2a2213", c2: "#f2c35a" }, tracks: ["c06", "c07", "c10", "c11"] },
+    { id: "serenades", title: "Night Serenades", artistId: "mozart", kind: "classic", type: "Collection", year: "K. 525 · 1787", art: { k: "staff", t: "K. 525", c1: "#18262a", c2: "#9fd6cf" }, tracks: ["c08", "c09"] },
+    { id: "elise", title: "Für Elise", artistId: "beethoven", kind: "classic", type: "Single", year: "WoO 59 · 1810", art: { k: "mono", t: "Elise", c1: "#2c1a22", c2: "#f0b7a4" }, tracks: ["c12"] },
+  ];
+
+  /* ---------- Generative catalog ---------- */
+  const GEN = [
+    { a: "lumen-atlas", id: "tidal-glass", title: "Tidal Glass", cover: "cover_tidal_glass.webp", genre: "ambient", date: "2025-11-14", label: "Basalt Tapes", moods: ["Chill", "Focus", "Night"], energy: 0.15,
+      t: ["Basalt Light", "Tidal Glass", "Hafgufa", "Slow Aurora", "Salt on the Lens", "Harbour at 4 A.M."] },
+    { a: "sora-vale", id: "paper-moons", title: "Paper Moons", cover: "cover_paper_moons.webp", genre: "dreampop", date: "2026-02-06", label: "Lantern Records", moods: ["Romance", "Melancholy", "Night"], energy: 0.45,
+      t: ["Paper Moons", "Fold Me Softly", "Neon Origami", "Static Valentine", "Lantern Weather"] },
+    { a: "night-cartographers", id: "northbound-static", title: "Northbound Static", cover: "cover_northbound_static.webp", genre: "indierock", date: "2025-09-19", label: "Mile Marker", moods: ["Energy", "Melancholy"], energy: 0.8,
+      t: ["Northbound Static", "Mile Marker Hymn", "Radio Ghosts", "Compass Rose", "Overpass Lights"] },
+    { a: "kian-rahe", id: "saffron-hours", title: "Saffron Hours", cover: "cover_saffron_hours.webp", genre: "neosoul", date: "2026-01-23", label: "Rosewater Sound", moods: ["Chill", "Romance", "Focus"], energy: 0.4,
+      t: ["Saffron Hours", "Tea at Dusk", "Shiraz Tape", "Rosewater Loop", "Golden Balcony"] },
+    { a: "marisol-okafor", id: "copper-rain", title: "Copper Rain", cover: "cover_copper_rain.webp", genre: "afrojazz", date: "2025-10-10", label: "Storm Hall", moods: ["Energy", "Romance"], energy: 0.7,
+      t: ["Copper Rain", "Lagos Drizzle", "Brass Umbrella", "Market Light", "Ochre"] },
+    { a: "hollow-orchard", id: "kindling", title: "Kindling", cover: "cover_kindling.webp", genre: "folk", date: "2025-12-05", label: "Barnlight", moods: ["Melancholy", "Chill"], energy: 0.3,
+      t: ["Kindling", "Orchard Gate", "Woodsmoke Letter", "Low Field Hymn"] },
+    { a: "veld", id: "concrete-bloom", title: "Concrete Bloom", cover: "cover_concrete_bloom.webp", genre: "techno", date: "2026-03-13", label: "Flyover", moods: ["Energy", "Night", "Focus"], energy: 0.9,
+      t: ["Concrete Bloom", "Rebar Garden", "Sodium", "Underpass 130", "Pollen Siren"] },
+    { a: "ines-morrow", id: "quiet-rooms", title: "Quiet Rooms", cover: "cover_quiet_rooms.webp", genre: "piano", date: "2026-04-03", label: "Felt & Wood", moods: ["Focus", "Melancholy", "Chill"], energy: 0.12,
+      t: ["Quiet Rooms", "The Second Window", "Felt Hammers", "Dust in Morning", "Hallway Light"] },
+  ];
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  NV.hash = hash;
+
+  const LRC = {
+    "paper-moons-1": `[00:04.00]Cut a moon from yesterday's paper
+[00:10.00]Pin it up where the ceiling cracks
+[00:16.00]You said light is a thing we borrow
+[00:22.00]I said I'd never give it back
+[00:28.00]Paper moons, paper moons
+[00:34.00]Fold the night in two
+[00:40.00]Every crease a little window
+[00:46.00]Every window, you
+[00:52.00]Paper moons, paper moons
+[00:58.00]Hold until it's through`,
+    "paper-moons-2": `[00:05.00]Fold me softly, corner to corner
+[00:11.00]Keep me flat inside your coat
+[00:17.00]Rain is writing on the platform
+[00:23.00]Words the trains will never quote
+[00:30.00]Oh, I could be a letter
+[00:36.00]Oh, I could be a boat
+[00:42.00]Fold me softly
+[00:48.00]Let me float
+[00:55.00]Let me float`,
+    "northbound-static-1": `[00:03.00]Northbound on the frozen interstate
+[00:08.50]Every station sounds like someone's late
+[00:14.00]Turn the dial till the dashboard glows
+[00:19.50]Where the signal goes, nobody knows
+[00:25.00]Static, static, carry me home
+[00:30.50]Sing through the snow on the radio
+[00:36.00]Static, static, I'm not alone
+[00:41.50]Somebody's out there, I know, I know
+[00:48.00]Northbound, northbound
+[00:54.00]Till the morning comes around`,
+    "saffron-hours-1": `[00:06.00]Saffron in the kettle, gold along the wall
+[00:13.00]Grandmother's cassette hums through the hall
+[00:20.00]Slow, slow, let the evening pour
+[00:27.00]Nothing to be early for
+[00:34.00]Saffron hours, stay a little more
+[00:41.00]Light on the carpet, light on the floor
+[00:48.00]Saffron hours
+[00:55.00]Stay a little more`,
+  };
+
+  const credMap = {
+    "lumen-atlas": ["Lumen Atlas — synthesisers, production", "Ásta Jónsdóttir — hydrophone recordings"],
+    "sora-vale": ["Sora Vale — vocals, synths, production", "Mika Haru — guitars"],
+    "night-cartographers": ["Jonah Brecker — vocals, guitar", "Ada Lune — bass", "Theo Marsh — drums", "Rin Calder — keys"],
+    "kian-rahe": ["Kian Rahe — keys, production", "Shirin Rahe — tar (samples)"],
+    "marisol-okafor": ["Marisol Okafor — tenor saxophone, composition", "Tunde Ade — percussion", "Eli Brandt — double bass"],
+    "hollow-orchard": ["Wren Hollis — vocals, guitar", "Abe Orchard — fiddle, harmonium"],
+    veld: ["VELD — modular, drum machines, production"],
+    "ines-morrow": ["Ines Morrow — piano, composition"],
+  };
+
+  GEN.forEach((g) => {
+    const ids = [];
+    g.t.forEach((title, i) => {
+      const id = `${g.id}-${i + 1}`;
+      const lrc = LRC[id] || null;
+      const dur = lrc ? 64 : 30 + (hash(id) % 46);
+      const r = hash(id + "m");
+      const moods = g.moods.filter((m, k) => k === 0 || (r >> k) & 1);
+      tracks.push({ id, title, artistId: g.a, albumId: g.id, kind: "gen", genre: g.genre, moods, energy: Math.max(0.05, Math.min(1, g.energy + ((r % 21) - 10) / 100)), dur, lrc, year: g.date.slice(0, 4), licence: "Original — NAVA generative sketch", performer: artists.find((a) => a.id === g.a).name });
+      ids.push(id);
+    });
+    albums.push({ id: g.id, title: g.title, artistId: g.a, kind: "gen", type: g.t.length < 5 ? "EP" : "Album", year: g.date, label: g.label, cover: g.cover, genre: g.genre, tracks: ids, credits: credMap[g.a] });
+  });
+
+  const playlists = [
+    { id: "after-midnight", title: "After Midnight", desc: "Low lights, long thoughts. Nocturnes old and new for the small hours.", art: { k: "moon", t: "AM", c1: "#0f1630", c2: "#9fb4ff" }, tracks: ["c04", "tidal-glass-6", "c05", "paper-moons-1", "concrete-bloom-3", "c13", "quiet-rooms-2", "saffron-hours-3", "c01"] },
+    { id: "deep-focus", title: "Deep Focus", desc: "Steady, wordless music that keeps the mind in one place.", art: { k: "rings", t: "Focus", c1: "#13241f", c2: "#7fc4c0" }, tracks: ["tidal-glass-1", "c06", "quiet-rooms-3", "concrete-bloom-2", "c11", "tidal-glass-4", "saffron-hours-4", "quiet-rooms-5", "c13"] },
+    { id: "golden-hour", title: "Golden Hour", desc: "Warm grooves for the last light of the day.", art: { k: "sun", t: "Gold", c1: "#3a1c0a", c2: "#f2a541" }, tracks: ["saffron-hours-1", "copper-rain-4", "kindling-2", "c08", "saffron-hours-5", "copper-rain-1", "paper-moons-5", "c07"] },
+    { id: "rainy-window", title: "Rainy Window", desc: "Streaked glass, a warm drink, and nowhere to be.", art: { k: "staff", t: "Rain", c1: "#1a232c", c2: "#b9c7d6" }, tracks: ["copper-rain-2", "quiet-rooms-1", "kindling-3", "c11", "paper-moons-2", "tidal-glass-5", "c12", "kindling-1"] },
+    { id: "old-masters", title: "Old Masters, New Night", desc: "Classics from Wikimedia Commons, threaded with NAVA's original sketches.", art: { k: "mono", t: "OM", c1: "#24161c", c2: "#e8c08a" }, tracks: ["c01", "quiet-rooms-4", "c06", "tidal-glass-2", "c10", "northbound-static-3", "c09", "c03"] },
+  ];
+
+  /* Images are declared statically in index.html (#assets) so they survive single-file publishing; read their resolved src here. */
+  const asset = (name) => { try { const el = document.querySelector(`img[data-asset="${name}"]`); return (el && el.getAttribute("src")) || name; } catch (e) { return name; } };
+  NV.asset = asset;
+  artists.forEach((a) => { if (a.img) a.img = asset(a.img); });
+  albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
+
+  const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
+  NV.data = {
+    MOODS, GENRES, artists, albums, tracks, playlists,
+    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
+    G: byId(GENRES),
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/data.js', e); }
+/* ---- js/store.js ---- */
+try {
+/* NAVA — event bus + persistence (IndexedDB with in-memory fallback). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+
+  /* ---------- event bus ---------- */
+  const handlers = {};
+  NV.bus = {
+    on(ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); return () => NV.bus.off(ev, fn); },
+    off(ev, fn) { handlers[ev] = (handlers[ev] || []).filter((f) => f !== fn); },
+    emit(ev, d) { (handlers[ev] || []).slice().forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); },
+  };
+
+  const DB_NAME = "nava";
+  const DB_VERSION = 1;
+  const STORES = ["tracksMeta", "blobs", "playlists", "likes", "follows", "savedAlbums", "history", "prefs", "queue", "renders"];
+  let db = null;
+  const mem = Object.fromEntries(STORES.map((s) => [s, new Map()]));
+
+  function openDB() {
+    return new Promise((res) => {
+      let req;
+      try {
+        if (!("indexedDB" in window) || !window.indexedDB) return res(null);
+        req = indexedDB.open(DB_NAME, DB_VERSION);
+      } catch (e) { return res(null); }
+      const t = setTimeout(() => res(null), 2500);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        STORES.forEach((s) => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); });
+      };
+      req.onsuccess = () => { clearTimeout(t); res(req.result); };
+      req.onerror = () => { clearTimeout(t); res(null); };
+      req.onblocked = () => { clearTimeout(t); res(null); };
+    });
+  }
+  function tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      try {
+        const t = db.transaction(store, mode);
+        const r = fn(t.objectStore(store));
+        t.oncomplete = () => res(r && r.result);
+        t.onerror = () => rej(t.error);
+        t.onabort = () => rej(t.error);
+      } catch (e) { rej(e); }
+    });
+  }
+  /* raw ops — never throw */
+  async function put(store, key, val) {
+    mem[store].set(key, val);
+    if (!db) return;
+    try { await tx(store, "readwrite", (s) => s.put(val, key)); } catch (e) { console.warn("idb put", store, e); }
+  }
+  async function del(store, key) {
+    mem[store].delete(key);
+    if (!db) return;
+    try { await tx(store, "readwrite", (s) => s.delete(key)); } catch (e) { console.warn("idb del", e); }
+  }
+  async function clear(store) {
+    mem[store].clear();
+    if (!db) return;
+    try { await tx(store, "readwrite", (s) => s.clear()); } catch (e) { console.warn("idb clear", e); }
+  }
+  async function get(store, key) {
+    if (mem[store].has(key)) return mem[store].get(key);
+    if (!db) return undefined;
+    try {
+      const v = await tx(store, "readonly", (s) => s.get(key));
+      if (v !== undefined && store !== "blobs" && store !== "renders") mem[store].set(key, v);
+      return v;
+    } catch (e) { return undefined; }
+  }
+  async function loadAll(store) {
+    if (!db) return;
+    try {
+      await new Promise((res, rej) => {
+        const t = db.transaction(store, "readonly");
+        const req = t.objectStore(store).openCursor();
+        req.onsuccess = () => { const c = req.result; if (c) { mem[store].set(c.key, c.value); c.continue(); } else res(); };
+        req.onerror = () => rej(req.error);
+      });
+    } catch (e) { console.warn("idb load", store, e); }
+  }
+
+  const DEFAULT_PREFS = {
+    theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
+    libView: "list", libFilter: "all", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
+  };
+
+  const store = {
+    persistent: false,
+    async init() {
+      db = await openDB();
+      this.persistent = !!db;
+      if (db) await Promise.all(["tracksMeta", "playlists", "likes", "follows", "savedAlbums", "history", "prefs", "queue"].map(loadAll));
+      return this.persistent;
+    },
+    _raw: { put, del, get, clear, mem },
+
+    /* prefs */
+    pref(k) { return mem.prefs.has(k) ? mem.prefs.get(k) : structuredCloneSafe(DEFAULT_PREFS[k]); },
+    setPref(k, v) { put("prefs", k, v); NV.bus.emit("pref", { k, v }); },
+    defaults: DEFAULT_PREFS,
+
+    /* sets: likes / follows / savedAlbums */
+    has(s, id) { return mem[s].has(id); },
+    toggle(s, id, force) {
+      const on = force === undefined ? !mem[s].has(id) : force;
+      if (on) put(s, id, { id, at: Date.now() }); else del(s, id);
+      NV.bus.emit("lib", { s, id, on });
+      return on;
+    },
+    list(s) { return [...mem[s].values()].sort((a, b) => b.at - a.at); },
+
+    /* playlists */
+    playlists() { return [...mem.playlists.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0)); },
+    playlist(id) { return mem.playlists.get(id); },
+    savePlaylist(p) { p.updated = Date.now(); put("playlists", p.id, JSON.parse(JSON.stringify(p))); NV.bus.emit("playlists", p.id); return p; },
+    deletePlaylist(id) { const p = mem.playlists.get(id); del("playlists", id); NV.bus.emit("playlists", id); return p; },
+
+    /* history */
+    history() { return [...mem.history.values()].sort((a, b) => b.at - a.at); },
+    addHistory(e) { const key = e.at + "-" + Math.random().toString(36).slice(2, 7); e.key = key; put("history", key, e); NV.bus.emit("history"); return e; },
+    async clearHistory() { await clear("history"); NV.bus.emit("history"); },
+    stats() {
+      const st = {};
+      for (const e of mem.history.values()) {
+        const s = (st[e.id] = st[e.id] || { plays: 0, done: 0, skips: 0, last: 0, secs: 0 });
+        s.plays++; s.secs += e.secs || 0;
+        if (e.done) s.done++;
+        if (e.skip) s.skips++;
+        s.last = Math.max(s.last, e.at);
+      }
+      return st;
+    },
+
+    /* imports */
+    imports() { return [...mem.tracksMeta.values()].sort((a, b) => b.added - a.added); },
+    importMeta(id) { return mem.tracksMeta.get(id); },
+    async putImport(meta, blob) { if (blob) await put("blobs", meta.id, blob); await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
+    async updateImport(meta) { await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
+    getBlob(id) { return get("blobs", id); },
+    async deleteImport(id) { await del("blobs", id); await del("tracksMeta", id); NV.bus.emit("imports"); },
+    async clearImports() { await clear("blobs"); await clear("tracksMeta"); NV.bus.emit("imports"); },
+
+    /* render cache */
+    getRender(id) { return get("renders", id); },
+    putRender(id, rec) { return put("renders", id, rec); },
+
+    /* queue */
+    queueState() { return mem.queue.get("state") || null; },
+    saveQueue: debounce((st) => put("queue", "state", st), 400),
+
+    /* backup */
+    exportJSON() {
+      const pick = (s) => [...mem[s].entries()];
+      return { app: "NAVA", version: 1, exported: new Date().toISOString(), prefs: pick("prefs"), likes: pick("likes"), follows: pick("follows"), savedAlbums: pick("savedAlbums"), playlists: pick("playlists"), history: pick("history") };
+    },
+    async importJSON(obj) {
+      if (!obj || obj.app !== "NAVA" || obj.version !== 1) throw new Error("Not a NAVA backup file (version 1).");
+      const okEntries = (a) => Array.isArray(a) && a.every((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === "string");
+      for (const k of ["prefs", "likes", "follows", "savedAlbums", "playlists", "history"]) if (obj[k] !== undefined && !okEntries(obj[k])) throw new Error(`Backup section “${k}” is malformed.`);
+      const T = NV.data.T;
+      for (const [, p] of obj.playlists || []) {
+        if (typeof p.title !== "string" || !Array.isArray(p.tracks)) throw new Error("A playlist in the backup is malformed.");
+        p.title = p.title.slice(0, 100); p.desc = String(p.desc || "").slice(0, 300);
+        p.tracks = p.tracks.filter((t) => typeof t === "string" && (T[t] || t.startsWith("imp-")));
+        if (p.cover && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(p.cover)) p.cover = null;
+      }
+      for (const k of ["prefs", "likes", "follows", "savedAlbums", "playlists", "history"]) {
+        if (!obj[k]) continue;
+        await clear(k);
+        for (const [key, v] of obj[k]) {
+          if (k === "prefs" && !(key in DEFAULT_PREFS)) continue;
+          await put(k, key, v);
+        }
+      }
+      NV.bus.emit("restored");
+    },
+    async resetTaste() { await clear("likes"); await clear("follows"); await clear("history"); NV.bus.emit("lib", {}); NV.bus.emit("history"); },
+    async estimate() {
+      try { if (navigator.storage && navigator.storage.estimate) return await navigator.storage.estimate(); } catch (e) {}
+      return null;
+    },
+    async persist() {
+      try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) {}
+      return false;
+    },
+  };
+
+  function structuredCloneSafe(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+  NV.debounce = debounce;
+  NV.store = store;
+})();
+
+} catch (e) { console.error('[NAVA] js/store.js', e); }
+/* ---- js/logo.js ---- */
+try {
+/* NAVA — brand: the single source of truth for the logo.
+   Mark: a rounded-square badge holding an "N" whose two rounded bars are joined by one sine-wave diagonal
+   ("Nava", نوا, is Persian for melody / voice). Wordmark: N·A·V·A drawn as strokes, each A's crossbar replaced
+   by a dot. The same path strings feed the inline SVG (NV.logo.svg / .word / .lockup), the canvas renderer
+   (NV.logo.draw / .drawWord, used by the Share card) and the PNG apple-touch-icon made at runtime.
+   Colours come from CSS custom properties (--logo-a, --logo-b, --logo-ink; see css/themes.css), so the mark follows
+   each section's accent and turns monochrome in Paper and high-contrast modes.
+   index.html carries static copies of this geometry for the favicon and the pre-JS splash (they must paint before JS);
+   keep them in sync with GEOM below. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- geometry (viewBox 0 0 48 48 for the mark, 0 0 66 20 for the wordmark) ---------- */
+  const GEOM = {
+    badge: { x: 1, y: 1, w: 46, h: 46, r: 14 },
+    // full size: bars 14..34, sine diagonal from the left bar's top to the right bar's foot
+    full: { sw: 4.4, left: "M14 34V14", wave: "M14 14C19.7 15 23 18.3 24 24C25 29.7 28.3 33 34 34", right: "M34 34V14" },
+    // small sizes (favicon, 16–24 px): heavier strokes, larger glyph, gentler wave so it stays crisp
+    small: { sw: 5.6, left: "M13 35V13", wave: "M13 13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35", right: "M35 35V13" },
+    word: {
+      w: 66, h: 20, sw: 2.6,
+      strokes: ["M2 18V2L12 18V2", "M17 18L23.5 2L30 18", "M34 2L40.5 18L47 2", "M51 18L57.5 2L64 18"],
+      dots: [[23.5, 13], [57.5, 13]], dotR: 1.75,
+    },
+  };
+  const AMBER = { a: "#f5a524", b: "#e2673c", ink: "#1b1006" };
+  let uid = 0;
+
+  function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  /* Static SVG markup string. colors: fixed colours (for data URIs, where CSS variables do not apply). */
+  function markup(size, opts = {}) {
+    const simple = opts.simple != null ? opts.simple : size <= 24;
+    const g = simple ? GEOM.small : GEOM.full, b = GEOM.badge, id = "nvlg" + ++uid;
+    const c = opts.colors;
+    const stopA = c ? `stop-color="${c.a}"` : `class="nv-la" stop-color="${AMBER.a}"`;
+    const stopB = c ? `stop-color="${c.b}"` : `class="nv-lb" stop-color="${AMBER.b}"`;
+    const ink = c ? `stroke="${c.ink}"` : `class="nv-lk" stroke="${AMBER.ink}"`;
+    const gloss = simple ? "" : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="url(#${id}h)"/><rect x="${b.x + 0.5}" y="${b.y + 0.5}" width="${b.w - 1}" height="${b.h - 1}" rx="${b.r - 0.5}" fill="none" stroke="#fff" stroke-opacity=".18"/>`;
+    const glossDef = simple ? "" : `<radialGradient id="${id}h" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+    return `<svg xmlns="${NS}" viewBox="0 0 48 48" width="${size}" height="${size}"${c ? "" : ` class="nv-logo${opts.cls ? " " + opts.cls : ""}" aria-hidden="true" focusable="false"`}>` +
+      `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" ${stopA}/><stop offset="1" ${stopB}/></linearGradient>${glossDef}</defs>` +
+      `<rect class="nv-lbadge" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="url(#${id})"/>${gloss}` +
+      `<g fill="none" ${ink} stroke-width="${g.sw}" stroke-linecap="round" stroke-linejoin="round">` +
+      `<path class="nv-bar nv-bar-l" d="${g.left}"/><path class="nv-wave" d="${g.wave}"/><path class="nv-bar nv-bar-r" d="${g.right}"/></g></svg>`;
+  }
+
+  /* The mark as a live, theme-following SVG element. */
+  function svg(size, opts) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = markup(size || 32, Object.assign({}, opts, { colors: null })); // static, trusted markup
+    return tpl.content.firstChild;
+  }
+
+  /* The wordmark as an SVG element; letters take currentColor, the A dots take the mark's accent. */
+  function word(height, opts = {}) {
+    const w = GEOM.word, hh = height || 18, s = el("svg", { viewBox: `0 0 ${w.w} ${w.h}`, width: String(Math.round((hh * w.w) / w.h)), height: String(hh), class: "nv-word" + (opts.cls ? " " + opts.cls : ""), "aria-hidden": "true", focusable: "false" });
+    const g = el("g", { fill: "none", stroke: "currentColor", "stroke-width": String(w.sw), "stroke-linecap": "round", "stroke-linejoin": "round" });
+    w.strokes.forEach((d) => g.appendChild(el("path", { d })));
+    s.appendChild(g);
+    w.dots.forEach(([cx, cy]) => s.appendChild(el("circle", { class: "nv-dot", cx: String(cx), cy: String(cy), r: String(w.dotR), fill: AMBER.a })));
+    return s;
+  }
+
+  /* Mark + wordmark, both decorative; the caller's link or region carries the name "NAVA". */
+  function lockup(size, opts = {}) {
+    const wrap = document.createElement("span");
+    wrap.className = "nv-lockup" + (opts.cls ? " " + opts.cls : "");
+    wrap.append(svg(size), word(Math.round(size * 0.5), { cls: opts.wordCls || "" }));
+    return wrap;
+  }
+
+  /* Favicon-style data URI with fixed colours. */
+  const dataURI = (size, colors) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup(size || 64, { colors: colors || AMBER, simple: (size || 64) <= 24 }));
+
+  /* ---------- canvas ---------- */
+  function p2d(d) { try { return new Path2D(d); } catch (e) { return null; } }
+  function rrect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  /* Draws the mark at (X, Y), size px square. colors: { a, b, ink } as CSS colour strings. */
+  function draw(x, X, Y, size, colors = AMBER) {
+    const g = size <= 24 ? GEOM.small : GEOM.full, b = GEOM.badge, k = size / 48;
+    x.save(); x.translate(X, Y); x.scale(k, k);
+    const grad = x.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+    grad.addColorStop(0, colors.a); grad.addColorStop(1, colors.b || colors.a);
+    rrect(x, b.x, b.y, b.w, b.h, b.r); x.fillStyle = grad; x.fill();
+    if (size > 24) {
+      const gl = x.createRadialGradient(b.x + b.w * 0.3, b.y + b.h * 0.18, 0, b.x + b.w * 0.3, b.y + b.h * 0.18, b.w * 0.75);
+      gl.addColorStop(0, "rgba(255,255,255,0.32)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = gl; x.fill();
+    }
+    x.strokeStyle = colors.ink; x.lineWidth = g.sw; x.lineCap = "round"; x.lineJoin = "round";
+    [g.left, g.wave, g.right].forEach((d) => { const p = p2d(d); if (p) x.stroke(p); });
+    x.restore();
+  }
+  /* Draws the wordmark with its top-left at (X, Y), height px tall. Returns the drawn width. */
+  function drawWord(x, X, Y, height, color, dotColor) {
+    const w = GEOM.word, k = height / w.h;
+    x.save(); x.translate(X, Y); x.scale(k, k);
+    x.strokeStyle = color; x.lineWidth = w.sw; x.lineCap = "round"; x.lineJoin = "round";
+    w.strokes.forEach((d) => { const p = p2d(d); if (p) x.stroke(p); });
+    x.fillStyle = dotColor || color;
+    w.dots.forEach(([cx, cy]) => { x.beginPath(); x.arc(cx, cy, w.dotR, 0, Math.PI * 2); x.fill(); });
+    x.restore();
+    return w.w * k;
+  }
+  /* Dark or light glyph ink for a badge colour given as "r, g, b" or "rgb(r,g,b)". */
+  function inkFor(rgb) {
+    const m = String(rgb).match(/\d+(\.\d+)?/g) || [245, 165, 36];
+    const [r, g, b] = m.slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.22 ? "#14100a" : "#f7f2ea";
+  }
+
+  NV.logo = { GEOM, AMBER, markup, svg, word, lockup, dataURI, draw, drawWord, inkFor };
+
+  /* ---------- mount: fill every [data-nv-logo] slot in the static shell ---------- */
+  function mount(root) {
+    (root || document).querySelectorAll("[data-nv-logo]").forEach((slot) => {
+      if (slot.firstChild) return;
+      const kind = slot.getAttribute("data-nv-logo"), size = +slot.getAttribute("data-size") || 28;
+      slot.appendChild(kind === "word" ? word(size) : svg(size));
+    });
+  }
+  NV.logo.mount = mount;
+  mount();
+
+  /* apple-touch-icon: iOS ignores SVG icons, so draw a 180 px PNG once (a data URI, no file). */
+  try {
+    const link = document.querySelector('link[rel="apple-touch-icon"]');
+    if (link) {
+      const c = document.createElement("canvas"); c.width = c.height = 180;
+      const x = c.getContext("2d");
+      // iOS rounds the corners itself, so the badge fills the tile edge to edge (badge spans 46/48 of the mark)
+      if (x) { x.fillStyle = AMBER.a; x.fillRect(0, 0, 180, 180); const s = (180 * 48) / 46; draw(x, -s / 48, -s / 48, s, AMBER); link.href = c.toDataURL("image/png"); }
+    }
+  } catch (e) { /* the SVG favicon still stands in */ }
+
+  /* "Breathing" bars: html.nv-playing while audio plays; the CSS animation is off under reduced motion. */
+  function onState() { const p = NV.player; document.documentElement.classList.toggle("nv-playing", !!(p && p.isPlaying && p.isPlaying())); }
+  if (NV.bus && NV.bus.on) NV.bus.on("state", onState);
+  else document.addEventListener("DOMContentLoaded", () => { if (NV.bus && NV.bus.on) NV.bus.on("state", onState); });
+})();
+
+} catch (e) { console.error('[NAVA] js/logo.js', e); }
+/* ---- js/synth.js ---- */
+try {
+/* NAVA — deterministic generative sketch renderer (OfflineAudioContext → WAV Blob). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const ENGINE = "v1";
+  let SR = 24000; /* full renders drop to 16 kHz on devices measured too slow to render ahead of playback */
+  let FULL_SR = 24000;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const SCALES = {
+    major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10],
+    lydian: [0, 2, 4, 6, 7, 9, 11], mixo: [0, 2, 4, 5, 7, 9, 10], hijaz: [0, 1, 4, 5, 7, 8, 10],
+  };
+  const PRESETS = {
+    ambient: { bpm: [56, 66], scales: ["lydian", "minor"], roots: [45, 47, 50], progs: [[0, 5, 3, 4], [0, 3, 5, 4], [0, 2, 5, 3]], pad: 1400, bells: 0.25, wet: 0.65, noise: 0.03 },
+    dreampop: { bpm: [84, 96], scales: ["major", "lydian"], roots: [48, 50, 52], progs: [[0, 5, 3, 4], [0, 4, 5, 3], [5, 3, 0, 4]], pad: 2200, arp: 1, lead: "sine", wet: 0.45,
+      drums: { k: "x.......x.x.....", s: "....x.......x...", h: "x.x.x.x.x.x.x.x." }, dv: 0.5 },
+    indierock: { bpm: [126, 140], scales: ["minor", "mixo"], roots: [40, 43, 45], progs: [[0, 5, 2, 6], [0, 3, 5, 4], [0, 6, 5, 3]], gtr: 1, bass: "8", wet: 0.2,
+      drums: { k: "x.....x.x.......", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", c: "x..............." }, dv: 0.85 },
+    neosoul: { bpm: [76, 86], scales: ["hijaz", "dorian"], roots: [45, 47, 50], progs: [[0, 3, 1, 4], [0, 5, 3, 1], [0, 1, 0, 6]], ep: 1, bass: "soul", tar: 1, swing: 0.18, crackle: 1, wet: 0.3,
+      drums: { k: "x.........x.....", s: "....x.......x...", h: "x.x.x.x.x.x.x.xx" }, dv: 0.6 },
+    afrojazz: { bpm: [106, 116], scales: ["dorian", "mixo"], roots: [43, 45, 46], progs: [[0, 3, 0, 4], [1, 4, 0, 0], [0, 6, 3, 4]], ep: 1, bass: "afro", horn: 1, wet: 0.28,
+      drums: { k: "x..x....x..x..x.", s: "......x.......x.", h: "xxxxxxxxxxxxxxxx", b: "x.x.x..x.x.x..x." }, dv: 0.7 },
+    folk: { bpm: [88, 100], scales: ["major", "mixo"], roots: [43, 45, 50], progs: [[0, 4, 5, 3], [0, 3, 0, 4], [5, 3, 0, 4]], ks: 1, drone: 1, fiddle: 1, wet: 0.35,
+      drums: { k: "x.......x.......", s: "................", h: "....x.......x..." }, dv: 0.35 },
+    techno: { bpm: [126, 132], scales: ["minor", "hijaz"], roots: [36, 38, 41], progs: [[0, 0, 5, 6], [0, 6, 5, 6], [0, 0, 0, 3]], acid: 1, stab: 1, wet: 0.25,
+      drums: { k: "x...x...x...x...", s: "....x.......x...", h: "..x...x...x...x.", r: "x.x.x.x.x.x.x.x." }, dv: 0.9 },
+    piano: { bpm: [60, 72], scales: ["minor", "major"], roots: [45, 48, 50], progs: [[0, 5, 3, 4], [0, 3, 4, 0], [5, 3, 0, 4]], piano: 1, wet: 0.5 },
+  };
+
+  function chord(scale, root, deg, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const d = deg + i * 2;
+      out.push(root + scale[d % 7] + 12 * Math.floor(d / 7));
+    }
+    return out;
+  }
+
+  async function renderTrack(track, opts = {}) {
+    const rnd = mulberry32(NV.hash(track.id + ENGINE));
+    const P = PRESETS[track.genre] || PRESETS.ambient;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const bpm = P.bpm[0] + Math.floor(rnd() * (P.bpm[1] - P.bpm[0] + 1));
+    const scale = SCALES[pick(P.scales)];
+    const root = pick(P.roots);
+    const prog = pick(P.progs);
+    const dur = track.dur;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) throw new Error("OfflineAudioContext is not available in this browser.");
+    /* render window: events starting in [from-1, to]; times offset by -O (O = from minus a pre-roll trimmed on encode) */
+    const from = Math.max(0, opts.from || 0), to = Math.min(dur, opts.to == null ? dur : opts.to);
+    const leadIn = Math.min(from, 1), O = from - leadIn, tail = opts.tail || 0;
+    const fadeOut = opts.fadeOut !== false && to >= dur;
+    const lo = from - 1 - O, hi = to - O;
+    const live = (t) => t >= lo && t <= hi;
+    const ctx = new OAC(2, Math.ceil(SR * (to - O + tail)), SR);
+    const beat = 60 / bpm, step = beat / 4, bar = beat * 4;
+
+    /* master + reverb */
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+    const master = ctx.createGain();
+    if (from <= 0) { master.gain.setValueAtTime(0, 0); master.gain.linearRampToValueAtTime(0.8, 1.2); }
+    else master.gain.setValueAtTime(0.8, 0);
+    if (fadeOut) {
+      master.gain.setValueAtTime(0.8, Math.max(1.3, dur - 4 - O));
+      master.gain.linearRampToValueAtTime(0, dur - 0.05 - O);
+    }
+    master.connect(comp); comp.connect(ctx.destination);
+    const verb = ctx.createConvolver();
+    const irLen = Math.floor(SR * (1.5 + P.wet * 3));
+    const ir = ctx.createBuffer(2, irLen, SR);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < irLen; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / irLen, 2.6); }
+    verb.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = P.wet * 0.9;
+    verb.connect(wet); wet.connect(master);
+    const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master); bus.connect(verb);
+    const dry = ctx.createGain(); dry.gain.value = 1; dry.connect(master); // drums mostly dry
+    const dsend = ctx.createGain(); dsend.gain.value = 0.15; dry.connect(dsend); dsend.connect(verb);
+
+    const noiseBuf = ctx.createBuffer(1, SR, SR);
+    { const d = noiseBuf.getChannelData(0); for (let i = 0; i < SR; i++) d[i] = rnd() * 2 - 1; }
+    const pan = (node, p) => { if (ctx.createStereoPanner) { const s = ctx.createStereoPanner(); s.pan.value = p; node.connect(s); return s; } return node; };
+
+    /* ---------- instruments ---------- */
+    function env(g, t, a, peak, d, sus, rel, end) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + a);
+      g.gain.setTargetAtTime(peak * sus, t + a, d);
+      g.gain.setTargetAtTime(0.0001, end, rel);
+    }
+    function osc(type, f, t, end, out, detune) {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; if (detune) o.detune.value = detune;
+      o.connect(out); o.start(t); o.stop(end); return o;
+    }
+    function pad(notes, t, len, cutoff, vol) {
+      if (!live(t)) { rnd(); return; }
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cutoff; f.Q.value = 0.7;
+      const g = ctx.createGain(); env(g, t, len * 0.35, vol, 1, 0.9, len * 0.2, t + len * 0.8);
+      f.connect(g); pan(g, (rnd() - 0.5) * 0.6).connect(bus);
+      notes.forEach((m) => { osc("sawtooth", mtof(m), t, t + len * 1.6, f, -7); osc("sawtooth", mtof(m), t, t + len * 1.6, f, 7); });
+    }
+    function bell(m, t, vol) {
+      if (!live(t)) { rnd(); return; }
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
+      pan(g, (rnd() - 0.5) * 1.2).connect(bus);
+      osc("sine", mtof(m), t, t + 3.6, g); const g2 = ctx.createGain(); g2.gain.value = 0.3; g2.connect(g); osc("sine", mtof(m) * 2.76, t, t + 1.5, g2);
+    }
+    function tone(type, m, t, len, vol, cutoff, p) {
+      if (!live(t)) return;
+      const g = ctx.createGain(); env(g, t, 0.01, vol, 0.15, 0.5, 0.08, t + len);
+      let out = g;
+      if (cutoff) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cutoff; f.connect(g); out = f; }
+      pan(g, p || 0).connect(bus);
+      osc(type, mtof(m), t, t + len + 0.6, out);
+    }
+    function epiano(m, t, len, vol) {
+      if (!live(t)) { rnd(); return; }
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(vol * 0.25, t + 1.2); g.gain.setTargetAtTime(0.0001, t + len, 0.15);
+      pan(g, (rnd() - 0.5) * 0.5).connect(bus);
+      const car = ctx.createOscillator(); car.frequency.value = mtof(m);
+      const mod = ctx.createOscillator(); mod.frequency.value = mtof(m) * 1; const mg = ctx.createGain();
+      mg.gain.setValueAtTime(mtof(m) * 1.2, t); mg.gain.exponentialRampToValueAtTime(mtof(m) * 0.05, t + 0.6);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(g);
+      car.start(t); mod.start(t); car.stop(t + len + 1); mod.stop(t + len + 1);
+    }
+    function piano(m, t, len, vol) {
+      if (!live(t)) return;
+      const decay = 1.2 + (90 - m) * 0.06;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay); pan(g, (m - 60) / 50).connect(bus);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(5000, t); lp.frequency.exponentialRampToValueAtTime(900, t + decay); lp.connect(g);
+      [[1, 1], [2, 0.45], [3, 0.2], [4, 0.1]].forEach(([h, a]) => { const pg = ctx.createGain(); pg.gain.value = a; pg.connect(lp); osc("sine", mtof(m) * h * (1 + h * 0.0004), t, t + decay + 0.1, pg); });
+    }
+    function ksPluck(m, t, vol, bright) {
+      const f = mtof(m), N = Math.max(2, Math.round(SR / f)), len = Math.floor(SR * 2.2);
+      if (!live(t)) { for (let i = 0; i <= N; i++) rnd(); return; }
+      const b = ctx.createBuffer(1, len, SR), d = b.getChannelData(0);
+      for (let i = 0; i < N; i++) d[i] = rnd() * 2 - 1;
+      const damp = bright || 0.996;
+      for (let i = N; i < len; i++) d[i] = damp * 0.5 * (d[i - N] + d[i - N + 1 < i ? i - N + 1 : i - N]);
+      const s = ctx.createBufferSource(); s.buffer = b; const g = ctx.createGain(); g.gain.value = vol;
+      s.connect(g); pan(g, (rnd() - 0.5) * 0.8).connect(bus); s.start(t);
+    }
+    function lead(type, m, t, len, vol, vib) {
+      if (!live(t)) return;
+      const g = ctx.createGain(); env(g, t, 0.05, vol, 0.3, 0.7, 0.12, t + len);
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(type === "sawtooth" ? 1400 : 4000, t); f.connect(g);
+      pan(g, 0.15).connect(bus);
+      const o = osc(type, mtof(m), t, t + len + 0.6, f);
+      if (vib) { const l = ctx.createOscillator(); l.frequency.value = 5.2; const lg = ctx.createGain(); lg.gain.value = vib; l.connect(lg); lg.connect(o.detune); l.start(t); l.stop(t + len + 0.6); }
+    }
+    function acid(m, t, len, vol, acc) {
+      if (!live(t)) return;
+      const g = ctx.createGain(); env(g, t, 0.003, vol, 0.08, 0.4, 0.03, t + len);
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 11;
+      f.frequency.setValueAtTime(acc ? 2600 : 1200, t); f.frequency.exponentialRampToValueAtTime(220, t + len + 0.05);
+      f.connect(g); g.connect(bus); osc("sawtooth", mtof(m), t, t + len + 0.2, f);
+    }
+    const shaper = ctx.createWaveShaper();
+    { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = (i / 512) - 1; c[i] = Math.tanh(x * 4); } shaper.curve = c; }
+    const gtrBus = ctx.createBiquadFilter(); gtrBus.type = "lowpass"; gtrBus.frequency.value = 2400; const gtrG = ctx.createGain(); gtrG.gain.value = 0.16;
+    shaper.connect(gtrBus); gtrBus.connect(gtrG); gtrG.connect(bus);
+    function guitar(notes, t, len) {
+      if (!live(t)) { notes.forEach(() => rnd()); return; }
+      const g = ctx.createGain(); env(g, t, 0.005, 0.5, 0.2, 0.7, 0.04, t + len); g.connect(shaper);
+      notes.forEach((m) => { osc("sawtooth", mtof(m), t, t + len + 0.3, g, (rnd() - 0.5) * 10); });
+    }
+    /* drums */
+    function noise(t, len, type, freq, q, vol, out) {
+      if (!live(t)) { rnd(); return; }
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      if (len > 0.45) s.loop = true;
+      s.connect(f); f.connect(g); g.connect(out || dry); s.start(t, rnd() * 0.5); s.stop(t + len + 0.02);
+    }
+    function kick(t, v) { if (!live(t)) return; const o = ctx.createOscillator(); const g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(dry); o.start(t); o.stop(t + 0.5); }
+    function snare(t, v) { noise(t, 0.18, "bandpass", 1800, 0.8, v * 0.7); if (!live(t)) return; const o = ctx.createOscillator(); o.frequency.value = 190; const g = ctx.createGain();
+      g.gain.setValueAtTime(v * 0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(g); g.connect(dry); o.start(t); o.stop(t + 0.12); }
+    const hat = (t, v, open) => noise(t, open ? 0.2 : 0.045, "highpass", 7500, 0.7, v * 0.35);
+    const ride = (t, v) => noise(t, 0.35, "bandpass", 9000, 2, v * 0.12);
+    function bellPerc(t, v) { if (!live(t)) return; const g = ctx.createGain(); g.gain.setValueAtTime(v * 0.18, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); g.connect(dry); osc("square", 1320, t, t + 0.13, g); }
+
+    /* ---------- arrangement ---------- */
+    const bars = Math.ceil(dur / bar);
+    const motif = Array.from({ length: 8 }, () => (rnd() < 0.72 ? Math.floor(rnd() * 7) : null));
+    const motif2 = motif.map((d) => (d === null ? (rnd() < 0.3 ? Math.floor(rnd() * 7) : null) : (d + (rnd() < 0.4 ? 1 : 0)) % 7));
+    const D = P.drums;
+    const dv = P.dv || 0.6;
+    for (let b = 0; b < bars; b++) {
+      const tb = b * bar; if (tb > dur - 1 || tb > to) break;
+      const t0 = tb - O;
+      const deg = prog[b % prog.length];
+      const ch = chord(scale, root + 12, deg, 4);
+      const intro = b < 2, outro = tb > dur - bar * 1.5;
+      if (P.pad || P.drone) pad(P.drone ? [root - 12 + scale[deg % 7], root + scale[deg % 7] + 7] : ch.slice(0, 3), t0, bar, P.pad || 900, P.drone ? 0.05 : 0.06);
+      if (P.noise) noise(t0, bar * 1.2, "lowpass", 600, 0.5, P.noise, bus);
+      if (P.bells) for (let s = 0; s < 8; s++) if (rnd() < P.bells) bell(ch[Math.floor(rnd() * 4)] + 12, t0 + s * beat / 2, 0.06);
+      if (P.ep) { [0, 2.5].forEach((bt, i) => { if (i === 0 || rnd() < 0.6) ch.forEach((m) => epiano(m, t0 + bt * beat, beat * 1.4, 0.06)); }); }
+      if (P.piano) {
+        ch.slice(0, 3).forEach((m, i) => piano(m - 12, t0 + i * 0.03, bar, 0.12));
+        piano(root - 12 + scale[deg % 7], t0, bar, 0.14);
+      }
+      if (P.gtr && !intro) for (let s = 0; s < 8; s++) guitar([ch[0] - 12, ch[0] - 5], t0 + s * beat / 2, beat / 2 * 0.9);
+      if (P.stab && b % 2 === 1) ch.slice(0, 3).forEach((m) => tone("sawtooth", m, t0 + beat * 1.5, beat * 0.3, 0.05, 1800));
+      if (P.ks) for (let s = 0; s < 8; s++) ksPluck(ch[[0, 2, 1, 3, 2, 1, 0, 2][s]] - (s % 4 === 0 ? 12 : 0), t0 + s * beat / 2 + rnd() * 0.01, 0.35);
+      if (P.arp && !intro) for (let s = 0; s < 8; s++) tone("triangle", ch[s % 4] + 12, t0 + s * beat / 2, beat / 2 * 0.8, 0.05, 3000, s % 2 ? 0.4 : -0.4);
+      /* bass */
+      const bassM = root - 12 + scale[deg % 7];
+      if (P.bass === "8") for (let s = 0; s < 8; s++) tone("sawtooth", bassM, t0 + s * beat / 2, beat / 2 * 0.85, 0.12, 600);
+      if (P.bass === "soul") [0, 1.5, 2.5, 3.25].forEach((bt, i) => tone("sine", bassM + (i === 2 ? 7 : 0), t0 + bt * beat, beat * 0.7, 0.28));
+      if (P.bass === "afro") [0, 0.75, 1.5, 2, 3, 3.5].forEach((bt, i) => tone("triangle", bassM + [0, 0, 7, 10, 12, 7][i], t0 + bt * beat, beat * 0.4, 0.22, 900));
+      if (P.acid && !intro) for (let s = 0; s < 16; s++) if (rnd() < 0.7) acid(bassM + [0, 0, 12, 0, 7, 0, 10, 12][s % 8] - (s % 3 ? 0 : 12) + 12, t0 + s * step, step * 0.9, 0.08, s % 4 === 2);
+      /* melody */
+      const mel = b % 4 >= 2 ? motif2 : motif;
+      if (!intro && !outro && (P.lead || P.horn || P.fiddle || P.tar || P.piano)) {
+        mel.forEach((d, i) => {
+          if (d === null) return;
+          const m = root + 24 + scale[d] + (P.piano ? 0 : 0);
+          const t = t0 + i * beat / 2;
+          if (P.piano) { if (b % 2 === 0) piano(m, t, beat, 0.09); }
+          else if (P.tar) { if (b % 2 === 1) ksPluck(m, t, 0.28, 0.993); }
+          else if (P.horn) { if (b % 4 >= 2) lead("sawtooth", m - 12, t, beat / 2 * 0.9, 0.07, 6); }
+          else if (P.fiddle) { if (b % 4 >= 2) lead("triangle", m, t, beat / 2, 0.06, 14); }
+          else lead(P.lead, m, t, beat / 2 * 0.95, 0.06, 4);
+        });
+      }
+      if (P.crackle) for (let i = 0; i < 18; i++) noise(t0 + rnd() * bar, 0.004, "highpass", 3000, 0.5, 0.05 + rnd() * 0.08, master);
+      /* drums */
+      if (D && !intro && !outro) {
+        for (let s = 0; s < 16; s++) {
+          const sw = P.swing && s % 2 === 1 ? step * P.swing : 0;
+          const t = t0 + s * step + sw;
+          if (D.k && D.k[s] === "x") kick(t, 0.9 * dv);
+          if (D.s && D.s[s] === "x") snare(t, 0.55 * dv);
+          if (D.h && D.h[s] === "x") hat(t, (s % 4 === 0 ? 0.7 : 0.45) * dv, false);
+          if (D.r && D.r[s] === "x" && b % 8 >= 4) ride(t, dv);
+          if (D.b && D.b[s] === "x") bellPerc(t, dv);
+          if (D.c && D.c[s] === "x" && b % 4 === 0) noise(t, 1.2, "highpass", 5000, 0.5, 0.18 * dv);
+        }
+      }
+    }
+    const buf = await ctx.startRendering();
+    const sr0 = buf.sampleRate;
+    if (opts.preview) return { blob: encodeWav(buf, Math.round(leadIn * sr0)), peaks: null, bpm };
+    return { blob: encodeWav(buf, Math.round(leadIn * sr0)), peaks: peaksOf(buf, 240), bpm };
+  }
+
+  function peaksOf(buf, n) {
+    const a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a;
+    const size = Math.floor(a.length / n), out = new Array(n);
+    let max = 0;
+    for (let i = 0; i < n; i++) {
+      let m = 0; const s = i * size;
+      for (let j = 0; j < size; j += 8) { const v = Math.abs(a[s + j]) + Math.abs(b[s + j]); if (v > m) m = v; }
+      out[i] = m; if (m > max) max = m;
+    }
+    return out.map((v) => +(v / (max || 1)).toFixed(3));
+  }
+  NV.peaksOf = peaksOf;
+
+  function encodeWav(buf, start) {
+    start = Math.max(0, Math.min(start || 0, buf.length));
+    const ch = buf.numberOfChannels, len = buf.length - start, sr = buf.sampleRate;
+    const data = new DataView(new ArrayBuffer(44 + len * ch * 2));
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) data.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); data.setUint32(4, 36 + len * ch * 2, true); w(8, "WAVE"); w(12, "fmt ");
+    data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, ch, true); data.setUint32(24, sr, true);
+    data.setUint32(28, sr * ch * 2, true); data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true); w(36, "data"); data.setUint32(40, len * ch * 2, true);
+    const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+    let o = 44;
+    for (let i = 0; i < len; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, chans[c][i + start])); data.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
+    return new Blob([data], { type: "audio/wav" });
+  }
+
+  /* render queue: one OfflineAudioContext at a time, so the track you are hearing never competes for CPU.
+     prio 0 = preview / early segment of the current track, 1 = full render the player needs, 2 = prefetch.
+     Jobs for tracks that are no longer current (or next) are dropped when their turn comes. */
+  const queue = []; let busy = false, seqN = 0;
+  function wanted(id, nextOk) {
+    const P = NV.player; if (!P) return true;
+    if (P.cur === id) return true;
+    if (!nextOk) return false;
+    const n = P.upNext[0] || P.order[P.idx + 1] || (P.repeat === "all" ? P.order[0] : null) || P.autoList[0];
+    return n === id;
+  }
+  function pump() {
+    if (busy) return;
+    queue.sort((a, b) => a.prio - b.prio || a.seq - b.seq);
+    const j = queue.shift(); if (!j) return;
+    if (j.stale && j.stale()) { const e = new Error("Render skipped (track changed)."); e.stale = true; j.reject(e); return pump(); }
+    busy = true;
+    Promise.resolve().then(j.run).then(j.resolve, j.reject).finally(() => { busy = false; pump(); });
+  }
+  function schedule(run, prio, stale) {
+    let job; const p = new Promise((resolve, reject) => { job = { run, prio, stale, resolve, reject, seq: seqN++ }; });
+    /* the start of the track you just pressed never waits behind a long render already in progress */
+    if (prio === 0) { Promise.resolve().then(run).then(job.resolve, job.reject); p.job = job; return p; }
+    queue.push(job); setTimeout(pump, 0); p.job = job; return p;
+  }
+  async function renderAt(track, opts, sr) { const keep = SR; SR = sr; try { return await renderTrack(track, opts); } finally { SR = keep; } }
+
+  const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
+  NV.synth = {
+    ENGINE,
+    speed: null, /* seconds of render per second of audio, measured on the first preview */
+    get slow() { return FULL_SR < 24000; },
+    cached(id) { return memo.get(id) || null; },
+    stageFor(id) { return stages.get(id) || null; },
+    /* first 8 s (fade-in kept, no fade-out), memory cache only. On a slow device it also queues
+       a longer 0–24 s segment so playback never runs dry while the full render finishes. */
+    preview(track) {
+      if (!previews.has(track.id)) {
+        const p = schedule(async () => {
+          const t0 = performance.now();
+          const r = await renderAt(track, { from: 0, to: Math.min(8, track.dur), fadeOut: false, preview: true }, 24000);
+          const ratio = (performance.now() - t0) / 1000 / Math.min(8, track.dur);
+          NV.synth.speed = NV.synth.speed == null ? ratio : Math.min(NV.synth.speed * 0.5 + ratio * 0.5, ratio * 2);
+          if (NV.synth.speed > 0.07) FULL_SR = 16000;
+          const estFull = NV.synth.speed * (FULL_SR / 24000) * track.dur * 2;
+          const key = track.id + "@" + ENGINE + (FULL_SR === 24000 ? "" : "@" + FULL_SR);
+          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.getRender(key).catch(() => null))) {
+            const L = Math.min(track.dur - 2, 26);
+            const sp = schedule(() => renderAt(track, { from: 0, to: L, fadeOut: false, preview: true }, FULL_SR).then((x) => ({ url: URL.createObjectURL(x.blob), to: L, partial: true })), 0, () => !wanted(track.id, false));
+            sp.catch(() => stages.delete(track.id));
+            stages.set(track.id, sp);
+          }
+          return { blob: r.blob, peaks: null, url: URL.createObjectURL(r.blob), to: Math.min(8, track.dur) };
+        }, 0, () => !wanted(track.id, false));
+        p.catch(() => previews.delete(track.id));
+        previews.set(track.id, p);
+      }
+      return previews.get(track.id);
+    },
+    get(track, opts = {}) {
+      if (memo.has(track.id)) return Promise.resolve(memo.get(track.id));
+      if (pending.has(track.id)) { const pp = pending.get(track.id); if (!opts.prefetch && pp.job && pp.job.prio > 1) { pp.job.prio = 1; pp.job.stale = null; } return pp; }
+      const run = async () => {
+        let rec = null;
+        for (const sr of [FULL_SR, 24000]) {
+          try { rec = await NV.store.getRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr)); } catch (e) {}
+          if (rec && rec.blob instanceof Blob) break; rec = null;
+        }
+        if (!rec) {
+          NV.bus.emit("rendering", { id: track.id, on: true });
+          const sr = FULL_SR;
+          rec = await renderAt(track, {}, sr);
+          NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
+        }
+        const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
+        memo.set(track.id, out); stages.delete(track.id);
+        NV.bus.emit("rendering", { id: track.id, on: false });
+        return out;
+      };
+      const p = schedule(run, opts.prefetch ? 2 : 1, opts.prefetch ? () => !wanted(track.id, true) : () => !wanted(track.id, true));
+      const job = p.job;
+      const wrapped = p.catch((e) => { NV.bus.emit("rendering", { id: track.id, on: false }); throw e; }).finally(() => pending.delete(track.id));
+      wrapped.job = job;
+      pending.set(track.id, wrapped);
+      return wrapped;
+    },
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/synth.js', e); }
+/* ---- js/player.js ---- */
+try {
+/* NAVA — AudioController: queue, shuffle/repeat, Web Audio graph (EQ, analyser), crossfade, speed, sleep timer, Media Session. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const bus = () => NV.bus;
+  NV.track = (id) => (id && (NV.data.T[id] || NV.store.importMeta(id))) || null;
+
+  const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const EQ_PRESETS = {
+    Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    Warm: [3, 2.5, 2, 1, 0, -0.5, -1, -1.5, -2, -2.5],
+    Bass: [7, 6, 4.5, 2, 0, 0, 0, 0, 0, 0],
+    Vocal: [-2, -2, -1, 1, 3, 4, 3.5, 1.5, 0, -1],
+    Night: [2, 1.5, 1, 0, -0.5, -1, -2, -3, -4.5, -6],
+    Classical: [3, 2, 1, 0, -1, -1, 0, 1.5, 2.5, 3],
+  };
+
+  function fisherYates(a, rnd = Math.random) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function mkEl() {
+    const el = new Audio();
+    el.preload = "auto";
+    el.crossOrigin = "anonymous";
+    return el;
+  }
+
+  const P = {
+    EQ_FREQS, EQ_PRESETS, fisherYates,
+    els: [mkEl(), mkEl()], plain: null, el: null, spare: null,
+    ac: null, graphOK: null, graphNote: "", eq: [], master: null, sleepGain: null, analyser: null, elGains: new Map(),
+    cur: null, ctx: { label: "", href: "" }, ctxIds: [], order: [], idx: -1, upNext: [], autoList: [],
+    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, loadedId: null, pendingSeek: 0,
+    session: null, xfading: false, sleep: null, preparing: null, objUrl: null, rendering: false,
+  };
+  P.el = P.els[0]; P.spare = P.els[1];
+
+  /* ---------- mobile unlock: inside the first tap, start the audio engine and prime both players,
+     so later play() calls (after a render finishes) are allowed on iOS / Android ---------- */
+  const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+  const isPrime = (el) => el.getAttribute("src") === SILENT || (el._priming && !el.getAttribute("src"));
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  P.unlock = function () {
+    this.ensureGraph();
+    if (this.ac && this.ac.state !== "running") this.ac.resume().catch(() => {});
+    if (this._unlocked) return;
+    this._unlocked = true;
+    this.els.forEach((el) => {
+      if (el.getAttribute("src")) return;
+      el._priming = true; el.src = SILENT;
+      const done = () => { if (el.src === SILENT || el.getAttribute("src") === SILENT) { try { el.pause(); } catch (e) {} el.removeAttribute("src"); try { el.load(); } catch (e) {} } setTimeout(() => (el._priming = false), 600); };
+      try { const p = el.play(); p && p.then ? p.then(done, done) : done(); } catch (e) { done(); }
+    });
+  };
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, () => P.unlock(), { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && P.ac && P.ac.state !== "running" && P.isPlaying()) P.ac.resume().catch(() => {}); });
+
+  /* ---------- Web Audio graph ---------- */
+  P.ensureGraph = function () {
+    if (this.graphOK !== null) { if (this.ac && this.ac.state !== "running" && this.ac.state !== "closed") this.ac.resume().catch(() => {}); return this.graphOK; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("Web Audio is not supported here.");
+      const ac = (this.ac = new AC());
+      this.eq = EQ_FREQS.map((f, i) => {
+        const b = ac.createBiquadFilter();
+        b.type = i === 0 ? "lowshelf" : i === EQ_FREQS.length - 1 ? "highshelf" : "peaking";
+        b.frequency.value = f; b.Q.value = 1.1; b.gain.value = 0; return b;
+      });
+      for (let i = 0; i < this.eq.length - 1; i++) this.eq[i].connect(this.eq[i + 1]);
+      this.master = ac.createGain(); this.sleepGain = ac.createGain();
+      this.analyser = ac.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.8;
+      this.eq[this.eq.length - 1].connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(this.analyser); this.analyser.connect(ac.destination);
+      this.els.forEach((el) => {
+        const src = ac.createMediaElementSource(el); const g = ac.createGain(); g.gain.value = el === this.el ? 1 : 0;
+        src.connect(g); g.connect(this.eq[0]); this.elGains.set(el, g); el.volume = 1;
+      });
+      this.graphOK = true;
+      this.applyEQ(NV.store.pref("eqGains"));
+      this.applyVolume();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+    } catch (e) {
+      console.warn("Web Audio unavailable, plain playback", e);
+      this.graphOK = false; this.graphNote = "Web Audio graph unavailable (" + (e.message || e) + "). Plain playback: EQ, visualiser and crossfade are off.";
+      this.applyVolume();
+    }
+    return this.graphOK;
+  };
+  P.applyEQ = function (gains) {
+    if (!this.eq.length) return;
+    gains.forEach((g, i) => { try { this.eq[i].gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { this.eq[i].gain.value = g; } });
+  };
+  P.setEQ = function (gains, name) { NV.store.setPref("eqGains", gains); NV.store.setPref("eq", name || "Custom"); this.applyEQ(gains); };
+  P.applyVolume = function () {
+    const v = NV.store.pref("muted") ? 0 : NV.store.pref("volume");
+    if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); }
+    else { this.els.forEach((el) => (el.volume = v * v)); }
+    if (this.plain) this.plain.volume = v * v;
+    bus().emit("volume", { v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
+  };
+  P.setVolume = function (v) { v = Math.max(0, Math.min(1, v)); NV.store.setPref("volume", v); if (v > 0) NV.store.setPref("muted", false); this.applyVolume(); };
+  P.toggleMute = function () { NV.store.setPref("muted", !NV.store.pref("muted")); this.applyVolume(); };
+
+  /* ---------- sources ---------- */
+  P.sourceFor = async function (t) {
+    if (t.kind === "classic") return { url: t.src };
+    if (t.kind === "gen") { const r = await NV.synth.get(t); return { url: r.url, peaks: r.peaks }; }
+    if (t.kind === "import") {
+      const blob = await NV.store.getBlob(t.id);
+      if (!blob) throw new Error("The imported file is missing from this device.");
+      return { url: URL.createObjectURL(blob), obj: true, peaks: t.peaks };
+    }
+    throw new Error("Unknown track");
+  };
+  P.peaks = function (id) {
+    const t = NV.track(id); if (!t) return null;
+    if (t.kind === "gen") { const c = NV.synth.cached(id); return c && c.peaks; }
+    return t.peaks || null;
+  };
+
+  /* ---------- session logging ---------- */
+  P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
+  P.endSession = function (reason) {
+    const s = this.session; this.session = null;
+    if (!s || s.secs < 1.5) return;
+    const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
+    const done = reason === "ended" || (dur && s.secs >= dur * 0.9);
+    NV.store.addHistory({ id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur), done: !!done, skip: !done && reason === "skip" && s.secs < 30 });
+  };
+  P.durationOf = function (id) {
+    const t = NV.track(id); if (!t) return 0;
+    if (t.dur) return t.dur;
+    const d = NV.store.pref("durs"); return d[id] || 0;
+  };
+
+  /* ---------- loading ---------- */
+  P.load = async function (id, { play = true, at = 0, el } = {}) {
+    const t = NV.track(id);
+    if (!t) return;
+    const token = ++this.token;
+    let target = el || this.el;
+    if (!el) { this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
+    delete this.errors[id];
+    this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
+    bus().emit("track", id);
+    this.updateSession(t);
+    this.persist();
+    let src, fullP = null;
+    if (!el) { this.previewing = null; this.previewEnded = false; this.seekWait = null; this.previewTo = 0; }
+    if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.preview && (at || 0) < 7) {
+      /* preview + full in parallel; play the preview first, swap to the full render when ready */
+      fullP = NV.synth.get(t); fullP.catch(() => {});
+      let pv = null;
+      try { pv = await Promise.race([NV.synth.preview(t), fullP.then(() => null)]); } catch (e) { pv = null; }
+      if (token !== this.token) return;
+      if (pv && !NV.synth.cached(id)) src = { url: pv.url, preview: true, to: pv.to || 8 };
+    }
+    if (!src) {
+      try { src = await this.sourceFor(t); }
+      catch (e) { if (token === this.token) this.fail(id, e.message || "Could not prepare audio."); return; }
+    }
+    if (token !== this.token && !el) { if (src.obj) URL.revokeObjectURL(src.url); return; }
+    if (this.usingPlain && !el) { try { this.plain.pause(); } catch (e) {} this.el = this.els[0]; this.spare = this.els[1]; this.usingPlain = false;
+      if (this.graphOK) { this.elGains.get(this.el).gain.value = 1; this.elGains.get(this.spare).gain.value = 0; } }
+    if (!el && this.objUrl) { URL.revokeObjectURL(this.objUrl); this.objUrl = null; }
+    if (src.obj && !el) this.objUrl = src.url;
+    if (!el) target = this.el;
+    target.crossOrigin = "anonymous";
+    target.src = src.url;
+    target.playbackRate = NV.store.pref("speed"); setPitch(target);
+    this.loadedId = id;
+    this.pendingSeek = at || 0;
+    if (src.peaks) bus().emit("peaks", id);
+    if (!el) this.startSession(id);
+    if (src.preview) {
+      this.previewing = id; this.previewTo = src.to;
+      const stage = NV.synth.stageFor && NV.synth.stageFor(id);
+      if (stage) stage.then((r) => this.swapFull(id, r, token), () => {});
+      fullP.then((r) => this.swapFull(id, r, token), (e) => { if (token === this.token) { this.previewing = null; this.fail(id, e.message || "Could not prepare audio."); } });
+    }
+    if (play) this.playEl(target);
+    else this.setState("paused");
+  };
+  /* full render arrived while the 8 s preview plays: swap in place, keep position */
+  P.swapFull = function (id, r, token) {
+    if (token !== this.token || this.previewing !== id || this.cur !== id) return;
+    if (r.partial && r.to <= (this.previewTo || 0)) return;
+    const el = this.el;
+    const sw = this.seekWait;
+    const wasPlaying = sw ? sw.play : (!el.paused && !el.ended) || this.previewEnded;
+    const at = sw ? sw.s : el.currentTime || 0;
+    if (r.partial && at > r.to - 0.4) return; /* still beyond this segment: keep waiting for the next one */
+    this.seekWait = null;
+    if (r.partial) this.previewTo = r.to; else { this.previewing = null; this.previewTo = 0; }
+    this.previewEnded = false;
+    el.src = r.url;
+    el.playbackRate = NV.store.pref("speed"); setPitch(el);
+    this.loadedId = id;
+    this.pendingSeek = at;
+    if (this.session) this.session.last = at;
+    if (r.peaks) bus().emit("peaks", id);
+    if (wasPlaying) this.playEl(el);
+    else this.setState("paused");
+  };
+  /* when a gen track starts playing, pre-render the next gen track after 3 s */
+  P.prerenderNext = function () {
+    const cur = NV.track(this.cur), key = this.token + ":" + this.cur;
+    if (!cur || cur.kind !== "gen" || this._preKey === key) return;
+    this._preKey = key;
+    const token = this.token, curId = this.cur;
+    setTimeout(() => {
+      const run = () => {
+        if (token !== this.token || curId !== this.cur) return;
+        const n = NV.track(this.nextId(true));
+        if (!n || n.kind !== "gen" || n.id === this.cur || NV.synth.cached(n.id)) return;
+        NV.synth.get(cur).catch(() => {}).then(() => { if (token === this.token && !NV.synth.cached(n.id)) NV.synth.get(n, { prefetch: true }).catch(() => {}); });
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 }); else run();
+    }, 3000);
+  };
+  function setPitch(el) { el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; }
+
+  P.playEl = function (el) {
+    this.ensureGraph();
+    const p = el.play();
+    if (p && p.catch) p.catch((e) => {
+      if (e && e.name === "AbortError") return;
+      if (e && e.name === "NotAllowedError") { this.setState("paused"); if (!this._naToast && NV.toast) { this._naToast = 1; NV.toast("Tap play to start the sound"); } return; }
+      this.fail(this.cur, "Playback failed: " + (e.message || e.name));
+    });
+  };
+
+  P.fail = function (id, msg) {
+    const t = NV.track(id);
+    // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
+    if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+      this._plainTried = id;
+      if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
+      const at = this.el.currentTime || 0;
+      try { this.el.pause(); } catch (e) {}
+      this.el = this.plain; this.usingPlain = true; this.loadedId = id;
+      this.plain.src = t.src; this.plain.playbackRate = NV.store.pref("speed"); setPitch(this.plain); this.applyVolume();
+      this.pendingSeek = at;
+      this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
+      bus().emit("plain", id);
+      this.plain.play().catch(() => this.setState("paused"));
+      return;
+    }
+    this.errors[id] = msg;
+    this.setState("error");
+    bus().emit("trackerror", { id, msg });
+    const token = this.token;
+    if (this.nextId(true)) setTimeout(() => { if (token === this.token && this.state === "error") this.next(false); }, 1500);
+  };
+
+  /* element events (both elements) */
+  function bindEl(el) {
+    el.addEventListener("loadedmetadata", () => {
+      if (el !== P.el) return;
+      const id = P.loadedId, t = NV.track(id);
+      if (t && !t.dur && isFinite(el.duration)) { const d = NV.store.pref("durs"); if (!d[id]) { d[id] = Math.round(el.duration); NV.store.setPref("durs", d); bus().emit("dur", id); } }
+      if (P.pendingSeek) { try { el.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
+    });
+    el.addEventListener("playing", () => { if (isPrime(el)) return; if (el === P.el) { P._switching = false; P.setState("playing"); P.prerenderNext(); } });
+    el.addEventListener("waiting", () => { if (isPrime(el)) return; if (el === P.el && !el.paused) P.setState("buffering"); });
+    el.addEventListener("pause", () => { if (isPrime(el)) return; if (el === P.el && P.state !== "error" && !P.xfading && !P.seekWait && !(P._switching && (P.state === "loading" || P.state === "rendering"))) P.setState("paused"); });
+    el.addEventListener("timeupdate", () => { if (el === P.el) P.tick(); });
+    el.addEventListener("ended", () => { if (isPrime(el)) return;
+      if (el === P.el && P.previewing && P.previewing === P.cur) { P.previewEnded = true; P.setState("buffering"); return; }
+      if (el === P.el && !P.xfading) { P.endSession("ended"); P.onEnded(); } });
+    el.addEventListener("error", () => {
+      if (isPrime(el)) return;
+      if (el !== P.el || !el.getAttribute("src") && !el.src) return;
+      const code = el.error ? el.error.code : 0;
+      const msg = { 1: "Playback aborted.", 2: "Network error — check your connection (Wikimedia may also be rate-limiting).", 3: "The audio could not be decoded.", 4: "This source is unavailable or blocked." }[code] || "Audio error.";
+      P.fail(P.cur, msg);
+    });
+  }
+  P.els.forEach(bindEl);
+
+  P.setState = function (s) { if (this.state === s) return; this.state = s; bus().emit("state", s); this.updatePosState(); };
+  P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
+  P.time = function () { return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
+  P.duration = function () { if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
+
+  let lastPersist = 0;
+  P.tick = function () {
+    const now = this.el.currentTime;
+    if (this.session && this.isPlaying()) {
+      if (this.session.last != null) { const d = now - this.session.last; if (d > 0 && d < 2) this.session.secs += d / (this.el.playbackRate || 1); }
+      this.session.last = now;
+    }
+    bus().emit("time", now);
+    const dur = this.duration(), rem = dur - now;
+    if (dur && rem < 20 && !this.preparing) this.prepareNext();
+    const cf = NV.store.pref("crossfade");
+    if (cf > 0 && this.graphOK && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
+    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); }
+  };
+
+  P.prepareNext = function () {
+    const id = this.nextId(true); this.preparing = id || "none";
+    const t = NV.track(id);
+    if (t && t.kind === "gen") NV.synth.get(t, { prefetch: true }).catch(() => {});
+  };
+
+  P.crossfade = async function (cf) {
+    const id = this.nextId(true); const t = NV.track(id);
+    if (this.usingPlain || !t || (t.kind === "gen" && !NV.synth.cached(id)) || t.kind === "import") return;
+    this.xfading = true;
+    const old = this.el, nu = this.spare;
+    const src = t.kind === "classic" ? t.src : NV.synth.cached(id).url;
+    nu.src = src; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
+    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
+    g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
+    g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
+    try { await nu.play(); } catch (e) { this.xfading = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    this.endSession("ended");
+    this.advance(true, true);
+    this.el = nu; this.spare = old; this.loadedId = this.cur;
+    this.startSession(this.cur);
+    this.setState("playing");
+    setTimeout(() => { old.pause(); this.xfading = false; this.preparing = null; }, cf * 1000 + 100);
+  };
+
+  /* ---------- queue logic ---------- */
+  P.nextId = function (auto) {
+    if (auto && this.repeat === "one") return this.cur;
+    if (this.upNext.length) return this.upNext[0];
+    if (this.idx + 1 < this.order.length) return this.order[this.idx + 1];
+    if (this.repeat === "all" && this.order.length) return this.order[0];
+    if (NV.store.pref("autoplay")) { this.fillAuto(); return this.autoList[0] || null; }
+    return null;
+  };
+  P.fillAuto = function () {
+    if (this.autoList.length || !NV.recommend) return;
+    try { this.autoList = NV.recommend.autoplay(this.cur, [...this.order, ...this.upNext], 10); } catch (e) { this.autoList = []; }
+    bus().emit("queue");
+  };
+  /* move pointer to next track; returns id or null. noLoad: used by crossfade */
+  P.advance = function (auto, noLoad) {
+    this.preparing = null;
+    let id = null;
+    if (this.upNext.length) { id = this.upNext.shift(); this.fromQ = true; }
+    else if (this.idx + 1 < this.order.length) { this.idx++; id = this.order[this.idx]; this.fromQ = false; }
+    else if (this.repeat === "all" && this.order.length) {
+      if (this.shuffle) this.order = fisherYates(this.order.slice());
+      this.idx = 0; id = this.order[0]; this.fromQ = false;
+    } else if (NV.store.pref("autoplay")) {
+      this.fillAuto();
+      id = this.autoList.shift() || null;
+      if (id) { this.order.push(id); this.idx = this.order.length - 1; this.fromQ = false; if (this.ctx.label.indexOf("Autoplay") < 0 && !/^Drift/.test(this.ctx.label)) this.ctx = { label: "Autoplay · " + (this.ctx.label || "NAVA"), href: this.ctx.href }; }
+    }
+    if (!id) return null;
+    this.cur = id; bus().emit("queue");
+    if (!noLoad) this.load(id, { play: true });
+    else { bus().emit("track", id); this.updateSession(NV.track(id)); this.persist(); }
+    return id;
+  };
+  P.onEnded = function () {
+    if (this.sleep && this.sleep.end) { this.cancelSleep(); this.setState("paused"); NV.toast && NV.toast("Sleep timer: stopped at end of track"); return; }
+    if (this.repeat === "one") { this.el.currentTime = 0; this.startSession(this.cur); this.playEl(this.el); return; }
+    if (!this.advance(true)) { this.setState("paused"); this.el.currentTime = 0; bus().emit("time", 0); }
+  };
+
+  /* ---------- public controls ---------- */
+  P.playList = function (ids, start = 0, ctx = {}, opts = {}) {
+    ids = ids.filter((id) => NV.track(id));
+    if (!ids.length) return;
+    this.ctx = { label: ctx.label || "", href: ctx.href || "" };
+    if (!/^Drift/.test(this.ctx.label)) this.drift = null;
+    this.ctxIds = ids.slice();
+    this.autoList = [];
+    const shuffle = opts.shuffle !== undefined ? opts.shuffle : this.shuffle;
+    if (opts.shuffle !== undefined) { this.shuffle = opts.shuffle; NV.store.setPref("shuffle", this.shuffle); bus().emit("modes"); }
+    if (shuffle) {
+      const first = opts.shuffle && opts.random ? ids[Math.floor(Math.random() * ids.length)] : ids[start];
+      this.order = [first, ...fisherYates(ids.filter((x, i) => x !== first || ids.indexOf(x) !== i))];
+      this.idx = 0;
+    } else { this.order = ids.slice(); this.idx = Math.max(0, Math.min(start, ids.length - 1)); }
+    bus().emit("queue");
+    this.load(this.order[this.idx], { play: true });
+  };
+  P.play = function () {
+    if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
+    this.ensureGraph();
+    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); this.restoreAt = 0; return; }
+    if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
+    this.playEl(this.el);
+  };
+  P.pause = function () { this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
+  P.next = function (user = true) {
+    if (this.xfading) return;
+    if (user) this.endSession("skip");
+    const id = this.advance(false);
+    if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
+  };
+  P.prev = function () {
+    if (this.time() > 3 || (this.idx <= 0 && !this.fromQ)) { this.seek(0); return; }
+    this.endSession("skip");
+    if (!this.fromQ) this.idx--;
+    this.fromQ = false;
+    this.cur = this.order[this.idx]; bus().emit("queue");
+    this.load(this.cur, { play: true });
+  };
+  P.seek = function (s) {
+    const d = this.duration();
+    s = Math.max(0, d ? Math.min(s, d - 0.25) : s);
+    if (this.loadedId !== this.cur) { this.restoreAt = s; bus().emit("time", s); return; }
+    /* seeking past the part of a generative track rendered so far: hold there, resume at the exact spot when it is ready */
+    if (this.previewing && this.previewing === this.cur && s > (this.previewTo || 8) - 0.4) {
+      const play = this.seekWait ? this.seekWait.play : this.isPlaying() || this.previewEnded;
+      this.seekWait = { s, play };
+      try { this.el.pause(); } catch (e) {}
+      this.setState(play ? "buffering" : "paused");
+      bus().emit("time", s); return;
+    }
+    if (this.seekWait) { const play = this.seekWait.play; this.seekWait = null; if (play && this.el.paused) this.playEl(this.el); }
+    try { this.el.currentTime = s; } catch (e) {}
+    if (this.session) this.session.last = s;
+    bus().emit("time", s); this.updatePosState();
+  };
+  P.seekBy = function (d) { this.seek(this.time() + d); };
+  P.setShuffle = function (on) {
+    this.shuffle = on; NV.store.setPref("shuffle", on);
+    if (this.order.length) {
+      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [this.cur, ...fisherYates(rest)]; this.idx = 0; }
+      else { const base = this.ctxIds.length ? this.ctxIds : this.order; this.order = base.slice(); this.idx = Math.max(0, this.order.indexOf(this.cur)); }
+    }
+    bus().emit("modes"); bus().emit("queue"); this.persist();
+  };
+  P.cycleRepeat = function () { const m = { off: "all", all: "one", one: "off" }; this.repeat = m[this.repeat]; NV.store.setPref("repeat", this.repeat); bus().emit("modes"); this.preparing = null; };
+  P.setSpeed = function (r) { r = Math.max(0.5, Math.min(2, r)); NV.store.setPref("speed", r); this.els.forEach((el) => { el.playbackRate = r; setPitch(el); }); bus().emit("speed", r); this.updatePosState(); };
+
+  P.playNext = function (ids) { this.upNext.unshift(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
+  P.addToQueue = function (ids) { this.upNext.push(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
+  P.removeUpNext = function (i) { const r = this.upNext.splice(i, 1); bus().emit("queue"); this.persist(); return r[0]; };
+  P.moveUpNext = function (from, to) { if (to < 0 || to >= this.upNext.length) return; const [x] = this.upNext.splice(from, 1); this.upNext.splice(to, 0, x); bus().emit("queue"); this.persist(); };
+  P.removeCtx = function (i) { const j = this.idx + 1 + i; if (j < this.order.length) this.order.splice(j, 1); bus().emit("queue"); this.persist(); };
+  P.moveCtx = function (from, to) { const a = this.idx + 1 + from, b = this.idx + 1 + to; if (b <= this.idx || b >= this.order.length) return; const [x] = this.order.splice(a, 1); this.order.splice(b, 0, x); bus().emit("queue"); this.persist(); };
+  P.clearQueue = function () { this.upNext = []; this.order = this.order.slice(0, this.idx + 1); this.autoList = []; bus().emit("queue"); this.persist(); };
+  P.upcoming = function () { return this.order.slice(this.idx + 1); };
+  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.upNext.splice(0, 0); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
+  P.jumpCtx = function (i) { this.endSession("skip"); this.idx = this.idx + 1 + i; this.cur = this.order[this.idx]; this.fromQ = false; bus().emit("queue"); this.load(this.cur); };
+  P.jumpAuto = function (i) { this.endSession("skip"); const [id] = this.autoList.splice(i, 1); this.order.push(id); this.idx = this.order.length - 1; this.cur = id; bus().emit("queue"); this.load(id); };
+
+  /* ---------- sleep timer ---------- */
+  P.setSleep = function (mins) {
+    this.cancelSleep(true);
+    if (mins === "end") { this.sleep = { end: true }; bus().emit("sleep", this.sleep); return; }
+    if (!mins) { bus().emit("sleep", null); return; }
+    const at = Date.now() + mins * 60000;
+    this.sleep = { at, t: setTimeout(() => this.sleepFade(), Math.max(0, mins * 60000 - 10000)) };
+    bus().emit("sleep", this.sleep);
+  };
+  P.sleepFade = function () {
+    const fade = 10;
+    if (this.graphOK && this.sleepGain) {
+      const now = this.ac.currentTime; this.sleepGain.gain.cancelScheduledValues(now); this.sleepGain.gain.setValueAtTime(1, now); this.sleepGain.gain.linearRampToValueAtTime(0.0001, now + fade);
+    } else { const v0 = this.el.volume; let k = 0; const iv = setInterval(() => { k++; this.el.volume = v0 * Math.max(0, 1 - k / 20); if (k >= 20) clearInterval(iv); }, fade * 50); }
+    setTimeout(() => { this.pause(); this.cancelSleep(); NV.toast && NV.toast("Sleep timer: paused. Sleep well."); }, fade * 1000);
+  };
+  P.cancelSleep = function (silent) {
+    if (this.sleep && this.sleep.t) clearTimeout(this.sleep.t);
+    this.sleep = null;
+    if (this.sleepGain) { this.sleepGain.gain.cancelScheduledValues(this.ac.currentTime); this.sleepGain.gain.setValueAtTime(1, this.ac.currentTime); }
+    this.applyVolume();
+    if (!silent) bus().emit("sleep", null);
+  };
+
+  /* ---------- persistence ---------- */
+  P.persist = function () {
+    NV.store.saveQueue({ ctx: this.ctx, ctxIds: this.ctxIds, order: this.order, idx: this.idx, upNext: this.upNext, cur: this.cur, t: Math.floor(this.time()), shuffle: this.shuffle });
+  };
+  P.restore = function () {
+    this.shuffle = !!NV.store.pref("shuffle"); this.repeat = NV.store.pref("repeat") || "off";
+    const q = NV.store.queueState();
+    if (q && q.cur && NV.track(q.cur)) {
+      const ok = (a) => (Array.isArray(a) ? a.filter((id) => NV.track(id)) : []);
+      this.ctx = q.ctx || { label: "", href: "" }; this.ctxIds = ok(q.ctxIds); this.order = ok(q.order);
+      this.idx = Math.max(0, this.order.indexOf(q.cur)); if (this.order[this.idx] !== q.cur) { this.order.unshift(q.cur); this.idx = 0; }
+      this.upNext = ok(q.upNext); this.cur = q.cur; this.restoreAt = q.t || 0; this.state = "paused";
+      bus().emit("track", this.cur); bus().emit("queue"); bus().emit("time", this.restoreAt);
+      this.updateSession(NV.track(this.cur));
+    }
+  };
+
+  /* ---------- Media Session ---------- */
+  P.updateSession = function (t) {
+    if (!("mediaSession" in navigator) || !t) return;
+    try {
+      const a = NV.data.A[t.artistId];
+      const art = NV.artFor ? NV.artFor(t) : "";
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: a ? a.name : t.artist || "Unknown artist", album: (NV.data.AL[t.albumId] || {}).title || t.album || "", artwork: art ? [{ src: art, sizes: "512x512" }] : [] });
+    } catch (e) {}
+  };
+  P.updatePosState = function () {
+    try {
+      if (!("mediaSession" in navigator)) return;
+      navigator.mediaSession.playbackState = this.isPlaying() ? "playing" : "paused";
+      const d = this.duration();
+      if (d && navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState({ duration: d, position: Math.min(d, this.time()), playbackRate: this.el.playbackRate || 1 });
+    } catch (e) {}
+  };
+  if ("mediaSession" in navigator) {
+    const h = {
+      play: () => P.play(), pause: () => P.pause(), previoustrack: () => P.prev(), nexttrack: () => P.next(),
+      seekbackward: (d) => P.seekBy(-(d.seekOffset || 10)), seekforward: (d) => P.seekBy(d.seekOffset || 10), seekto: (d) => P.seek(d.seekTime),
+    };
+    for (const k in h) { try { navigator.mediaSession.setActionHandler(k, h[k]); } catch (e) {} }
+  }
+
+  NV.player = P;
+})();
+
+} catch (e) { console.error('[NAVA] js/player.js', e); }
+/* ---- js/recommend.js ---- */
+try {
+/* NAVA — Drift: a transparent local recommender. Every score is the sum of named signals, so "Why this?" shows real reasons. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const DAY = 86400000;
+
+  function profile() {
+    const st = NV.store.stats();
+    const likes = new Set(NV.store.list("likes").map((x) => x.id));
+    const follows = new Set(NV.store.list("follows").map((x) => x.id));
+    const saved = new Set(NV.store.list("savedAlbums").map((x) => x.id));
+    const genre = {}, mood = {}, artist = {};
+    const bump = (t, w) => {
+      if (!t) return;
+      genre[t.genre] = (genre[t.genre] || 0) + w;
+      (t.moods || []).forEach((m) => (mood[m] = (mood[m] || 0) + w * 0.6));
+      if (t.artistId) artist[t.artistId] = (artist[t.artistId] || 0) + w;
+    };
+    for (const id in st) { const s = st[id], t = NV.track(id); bump(t, s.plays * 0.5 + s.done * 0.8 - s.skips * 0.9); }
+    likes.forEach((id) => bump(NV.track(id), 2));
+    follows.forEach((a) => (artist[a] = (artist[a] || 0) + 2.5));
+    saved.forEach((al) => { const A = NV.data.AL[al]; if (A) A.tracks.forEach((id) => bump(NV.track(id), 0.4)); });
+    const normalize = (o) => { const mx = Math.max(0.001, ...Object.values(o).map(Math.abs)); for (const k in o) o[k] /= mx; return o; };
+    const signals = Object.keys(st).length + likes.size + follows.size + saved.size;
+    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), signals };
+  }
+
+  function score(t, P, o = {}) {
+    const r = [];
+    const add = (w, label) => { if (Math.abs(w) > 0.05) r.push({ w, label }); };
+    const s = P.st[t.id];
+    const d = o.discover == null ? 0.5 : o.discover;
+    const an = NV.artistName(t), gn = (NV.data.G[t.genre] || {}).name || t.genre;
+    if (P.likes.has(t.id)) add(3 * (1 - d * 0.5), "You liked this track");
+    if (s) {
+      const comp = s.plays ? s.done / s.plays : 0;
+      add(Math.log2(1 + s.plays) * 1.1 * (0.4 + comp) * (1 - d * 0.6), `Played ${s.plays}× · finished ${Math.round(comp * 100)}%`);
+      if (s.skips) add(-1.6 * s.skips, `Skipped in under 30s ${s.skips}×`);
+      const age = (Date.now() - s.last) / DAY;
+      if (age < 1) add(-1.2 * (0.5 + d), "Played in the last day — giving it a rest");
+      else add(0.4 * Math.exp(-age / 14) * (1 - d), "Played recently");
+      add((1 - d) * 1.6, "Familiar: you've played it before");
+    } else add(d * 3, "New to you");
+    if (t.artistId && P.follows.has(t.artistId)) add(2, `You follow ${an}`);
+    if (t.artistId && P.artist[t.artistId] > 0.05) add(P.artist[t.artistId] * 1.8, `You often play ${an}`);
+    if (P.genre[t.genre]) add(P.genre[t.genre] * 2, `Matches your taste for ${gn}`);
+    const mAff = (t.moods || []).reduce((a, m) => a + (P.mood[m] || 0), 0);
+    if (mAff) add(mAff * 0.8, "Fits moods you play");
+    if (o.mood) { if ((t.moods || []).includes(o.mood)) add(2.6, `Fits the mood: ${o.mood}`); else add(-3, `Off-mood for ${o.mood}`); }
+    if (o.like) {
+      const ref = NV.track(o.like);
+      if (ref) {
+        if (ref.artistId && ref.artistId === t.artistId) add(1.6, `Same artist as “${ref.title}”`);
+        else { const A = NV.data.A[ref.artistId]; if (A && A.related && A.related.includes(t.artistId)) add(1.4, `${an} is related to ${NV.artistName(ref)}`); }
+        if (ref.genre === t.genre) add(1.2, `Same genre as “${ref.title}”`);
+        const shared = (t.moods || []).filter((m) => (ref.moods || []).includes(m));
+        if (shared.length) add(0.6 * shared.length, `Shares the ${shared.join(" & ")} mood`);
+        add(-Math.abs((t.energy || 0.5) - (ref.energy || 0.5)) * 1.5, "Energy difference");
+      }
+    }
+    if (t.year && +t.year >= 2026) add(0.4, "New release");
+    const jitter = (NV.hash((o.seed || "") + t.id) % 1000) / 1000 * (o.jitter == null ? 0.9 : o.jitter);
+    const total = r.reduce((a, x) => a + x.w, 0) + jitter;
+    return { id: t.id, score: total, reasons: r.sort((a, b) => Math.abs(b.w) - Math.abs(a.w)) };
+  }
+
+  function pool(opts = {}) {
+    const ex = new Set(opts.exclude || []);
+    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id));
+    return opts.kind ? list.filter((t) => t.kind === opts.kind) : list;
+  }
+  function rank(opts = {}) {
+    const P = opts.P || profile();
+    return pool(opts).map((t) => score(t, P, opts)).sort((a, b) => b.score - a.score);
+  }
+  /* spread artists so one doesn't dominate */
+  function diversify(ranked, n, perArtist = 2) {
+    const out = [], cnt = {};
+    for (const r of ranked) { const a = NV.track(r.id).artistId || r.id; if ((cnt[a] = (cnt[a] || 0) + 1) > perArtist) continue; out.push(r); if (out.length >= n) break; }
+    return out;
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  NV.recommend = {
+    profile, score, rank,
+    mix(opts = {}) { return diversify(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
+    autoplay(curId, exclude, n) {
+      const pl = NV.player;
+      if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
+        // infinite Drift: keep the session's mood & balance, avoid repeats from this session
+        let ex = [curId, ...(exclude || [])];
+        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId), seed: "drift" + Date.now() }), n, 2);
+        return out.map((r) => r.id);
+      }
+      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
+      return res.map((r) => r.id);
+    },
+    why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
+    dailyMix() { return this.mix({ discover: 0.45, seed: "daily" + today(), n: 18 }); },
+    recentFavs() {
+      const P = profile();
+      const ids = Object.keys(P.st).filter((id) => NV.track(id)).sort((a, b) => P.st[b].done + (P.likes.has(b) ? 3 : 0) - (P.st[a].done + (P.likes.has(a) ? 3 : 0)) || P.st[b].last - P.st[a].last);
+      const liked = [...P.likes].filter((id) => !ids.includes(id) && NV.track(id));
+      return ids.concat(liked).slice(0, 16);
+    },
+    discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
+    newForYou() { return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); return t.year && +t.year >= 2025 && t.kind === "gen"; }), 12, 2); },
+    similarArtists() {
+      const P = profile();
+      const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
+      const sc = {};
+      seedA.forEach((a) => (NV.data.A[a].related || []).forEach((r) => { if (!P.follows.has(r) && !seedA.includes(r)) sc[r] = (sc[r] || 0) + 1 + (P.genre[NV.data.A[r].genres[0]] || 0); }));
+      const out = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, because: seedA.find((a) => NV.data.A[a].related.includes(id)) }));
+      if (!out.length) return NV.data.artists.filter((a) => a.kind === "gen").slice(0, 6).map((a) => ({ id: a.id, because: null }));
+      return out.slice(0, 8);
+    },
+    madeForYou() {
+      const P = profile();
+      const mixes = [];
+      mixes.push({ id: "daily", title: "Daily Drift", sub: "A fresh blend for " + new Date().toLocaleDateString(undefined, { weekday: "long" }), ids: this.dailyMix().map((r) => r.id), why: P.signals ? "Built from your likes, plays and skips, re-seeded every day." : "You have no listening history yet, so this mixes NAVA's catalogue evenly. It adapts as you play, like and skip." });
+      const topG = Object.entries(P.genre).sort((a, b) => b[1] - a[1])[0];
+      if (topG && topG[1] > 0) { const g = NV.data.G[topG[0]]; mixes.push({ id: "g-" + topG[0], title: (g ? g.name : topG[0]) + " Mix", sub: "Your most-played genre", ids: rank({ P, seed: "g" + today() }).filter((r) => NV.track(r.id).genre === topG[0]).slice(0, 15).map((r) => r.id), why: `${g ? g.name : topG[0]} is your strongest genre signal (${Math.round(topG[1] * 100)}% of your top genre weight).` }); }
+      const disc = this.discoverMore();
+      mixes.push({ id: "discover", title: "Discover More", sub: "Tracks you haven't played yet", ids: disc.map((r) => r.id), why: "Only tracks with no plays or likes from you, ranked by how well they fit your genres and moods." });
+      const night = this.mix({ mood: "Night", discover: 0.5, seed: "night" + today(), n: 15 });
+      mixes.push({ id: "night", title: "Night Drift", sub: "Moody, late, unhurried", ids: night.map((r) => r.id), why: "Tracks tagged Night, ranked with your taste signals." });
+      return mixes.filter((m) => m.ids.length);
+    },
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/recommend.js', e); }
+/* ---- js/search.js ---- */
+try {
+/* NAVA — diacritic-insensitive fuzzy search over tracks, artists, albums, playlists and imports. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, cur[j]); }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function subseq(q, s) {
+    let i = 0, gaps = 0, last = -1;
+    for (let j = 0; j < s.length && i < q.length; j++) if (s[j] === q[i]) { if (last >= 0) gaps += j - last - 1; last = j; i++; }
+    return i === q.length ? gaps : -1;
+  }
+  function matchScore(q, s) {
+    if (!s) return 0;
+    if (s === q) return 100;
+    if (s.startsWith(q)) return 85;
+    const words = s.split(" ");
+    if (words.some((w) => w.startsWith(q))) return 70;
+    if (s.includes(q)) return 55;
+    const qw = q.split(" ").filter(Boolean);
+    if (qw.length > 1 && qw.every((w) => words.some((x) => x.startsWith(w)))) return 60;
+    if (q.length >= 4) {
+      // token-level edit distance (whole word and word prefixes); the first word of the field counts extra
+      let tot = 0, firstHit = false, ok = true;
+      for (let qi = 0; qi < qw.length && ok; qi++) {
+        const w = qw[qi], lim = w.length < 3 ? 0 : w.length <= 4 ? 1 : w.length <= 7 ? 2 : 3;
+        let best = lim + 1, bestK = -1;
+        words.forEach((x, k) => {
+          const d = Math.min(lev(w, x, lim), lev(w, x.slice(0, w.length), lim), lev(w, x.slice(0, w.length + 1), lim));
+          if (d < best) { best = d; bestK = k; }
+        });
+        if (best > lim) ok = false; else { tot += best; if (qi === 0 && bestK === 0) firstHit = true; }
+      }
+      if (ok) return 46 - 3 * tot + (firstHit ? 4 : 0);
+    }
+    if (q.length >= 3) { const g = subseq(q.replace(/ /g, ""), s.replace(/ /g, "")); if (g >= 0 && g <= q.length * 2) return 18 - Math.min(12, g); }
+    return 0;
+  }
+
+  function index() {
+    const D = NV.data, out = [];
+    D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "")), pop: 0 }));
+    NV.store.imports().forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: t.artist || "Imported", n: norm(t.title), n2: norm((t.artist || "") + " " + (t.album || "")), imp: 1 }));
+    D.artists.forEach((a) => out.push({ type: "artist", id: a.id, title: a.name, sub: "Artist", n: norm(a.name), n2: norm((a.short || "") + " " + a.genres.map((g) => D.G[g].name).join(" ")) }));
+    D.albums.forEach((a) => out.push({ type: "album", id: a.id, title: a.title, sub: (a.artistId ? D.A[a.artistId].name : a.byline) + " · " + a.type, n: norm(a.title), n2: norm(a.artistId ? D.A[a.artistId].name : a.byline) }));
+    D.playlists.concat(NV.store.playlists()).forEach((p) => out.push({ type: "playlist", id: p.id, title: p.title, sub: p.user ? "Your playlist" : "Playlist · NAVA", n: norm(p.title), n2: norm(p.desc || "") }));
+    return out;
+  }
+
+  NV.search = {
+    norm, lev, score: matchScore,
+    query(q, opts = {}) {
+      const nq = norm(q);
+      const res = { all: [], track: [], artist: [], album: [], playlist: [] };
+      if (!nq) return res;
+      const st = NV.store.stats();
+      index().forEach((e) => {
+        let s = Math.max(matchScore(nq, e.n), matchScore(nq, e.n2) * 0.7);
+        if (!s) return;
+        if (e.type === "artist") s += 6;
+        if (e.type === "track" && st[e.id]) s += Math.min(6, st[e.id].plays);
+        res.all.push({ ...e, s });
+      });
+      res.all.sort((a, b) => b.s - a.s || a.title.localeCompare(b.title));
+      res.all.forEach((e) => res[e.type].push(e));
+      res.top = res.all[0] || null;
+      return res;
+    },
+    suggest(q) { return this.query(q).all.slice(0, 7); },
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/search.js', e); }
+/* ---- js/import.js ---- */
+try {
+/* NAVA — local file import: magic-byte validation, ID3v2 / FLAC metadata, SHA-256 dedupe, decode check, IndexedDB storage. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const MAX = 200 * 1024 * 1024;
+
+  function sniff(b) {
+    const s = (o, n) => String.fromCharCode(...b.slice(o, o + n));
+    if (s(0, 3) === "ID3") return { fmt: "MP3", mime: "audio/mpeg" };
+    if (b[0] === 0xff && (b[1] & 0xf6) === 0xf0) return { fmt: "AAC (ADTS)", mime: "audio/aac" };
+    if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return { fmt: "MP3", mime: "audio/mpeg" };
+    if (s(0, 4) === "fLaC") return { fmt: "FLAC", mime: "audio/flac" };
+    if (s(0, 4) === "OggS") { const head = s(0, Math.min(b.length, 128)); return head.includes("OpusHead") ? { fmt: "Opus", mime: 'audio/ogg; codecs="opus"' } : { fmt: "Ogg Vorbis", mime: "audio/ogg" }; }
+    if (s(0, 4) === "RIFF" && s(8, 4) === "WAVE") return { fmt: "WAV", mime: "audio/wav" };
+    if (s(4, 4) === "ftyp") return { fmt: "M4A / AAC", mime: "audio/mp4" };
+    if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { fmt: "WebM", mime: "audio/webm" };
+    return null;
+  }
+
+  /* ---------- ID3v2 ---------- */
+  function decodeText(bytes, enc) {
+    try {
+      if (enc === 0) return new TextDecoder("latin1").decode(bytes).replace(/\0+$/, "");
+      if (enc === 1) { const le = bytes[0] === 0xff && bytes[1] === 0xfe; const be = bytes[0] === 0xfe && bytes[1] === 0xff; return new TextDecoder(be ? "utf-16be" : "utf-16le").decode(le || be ? bytes.slice(2) : bytes).replace(/\0+$/, ""); }
+      if (enc === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\0+$/, "");
+      return new TextDecoder("utf-8").decode(bytes).replace(/\0+$/, "");
+    } catch (e) { return ""; }
+  }
+  function findNull(b, from, enc) {
+    if (enc === 1 || enc === 2) { for (let i = from; i + 1 < b.length; i += 2) if (b[i] === 0 && b[i + 1] === 0) return i; return b.length; }
+    for (let i = from; i < b.length; i++) if (b[i] === 0) return i; return b.length;
+  }
+  function parseID3(b) {
+    const out = {};
+    if (String.fromCharCode(b[0], b[1], b[2]) !== "ID3") return out;
+    const ver = b[3], flags = b[5];
+    const size = ((b[6] & 0x7f) << 21) | ((b[7] & 0x7f) << 14) | ((b[8] & 0x7f) << 7) | (b[9] & 0x7f);
+    let p = 10;
+    const end = Math.min(b.length, 10 + size);
+    if (flags & 0x40) { const ext = ver === 4 ? ((b[10] & 0x7f) << 21) | ((b[11] & 0x7f) << 14) | ((b[12] & 0x7f) << 7) | (b[13] & 0x7f) : ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) + 4; p += ext; }
+    const idLen = ver === 2 ? 3 : 4, hdr = ver === 2 ? 6 : 10;
+    const MAP = { TIT2: "title", TT2: "title", TPE1: "artist", TP1: "artist", TALB: "album", TAL: "album", TYER: "year", TYE: "year", TDRC: "year" };
+    while (p + hdr <= end) {
+      const id = String.fromCharCode(...b.slice(p, p + idLen));
+      if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
+      let fsz;
+      if (ver === 2) fsz = (b[p + 3] << 16) | (b[p + 4] << 8) | b[p + 5];
+      else if (ver === 4) fsz = ((b[p + 4] & 0x7f) << 21) | ((b[p + 5] & 0x7f) << 14) | ((b[p + 6] & 0x7f) << 7) | (b[p + 7] & 0x7f);
+      else fsz = ((b[p + 4] << 24) | (b[p + 5] << 16) | (b[p + 6] << 8) | b[p + 7]) >>> 0;
+      const ds = p + hdr, de = Math.min(end, ds + fsz);
+      if (fsz <= 0 || de > b.length) break;
+      const data = b.subarray(ds, de);
+      if (MAP[id] && !out[MAP[id]]) out[MAP[id]] = decodeText(data.subarray(1), data[0]).trim().slice(0, 200);
+      if ((id === "APIC" || id === "PIC") && !out.picture) {
+        const enc = data[0]; let q = 1, mime;
+        if (id === "PIC") { const f = String.fromCharCode(data[1], data[2], data[3]).toUpperCase(); mime = f === "PNG" ? "image/png" : "image/jpeg"; q = 4; }
+        else { const z = findNull(data, 1, 0); mime = new TextDecoder("latin1").decode(data.subarray(1, z)) || "image/jpeg"; q = z + 1; }
+        q += 1; // picture type
+        const dz = findNull(data, q, enc); q = dz + (enc === 1 || enc === 2 ? 2 : 1);
+        out.picture = { mime: /png/i.test(mime) ? "image/png" : "image/jpeg", data: data.slice(q) };
+      }
+      p = de;
+    }
+    if (out.year) out.year = (out.year.match(/\d{4}/) || [""])[0];
+    return out;
+  }
+
+  /* ---------- FLAC ---------- */
+  function parseFLAC(b) {
+    const out = {};
+    if (String.fromCharCode(b[0], b[1], b[2], b[3]) !== "fLaC") return out;
+    let p = 4, last = false;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    while (!last && p + 4 <= b.length) {
+      const hd = b[p]; last = !!(hd & 0x80); const type = hd & 0x7f;
+      const len = (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+      const s = p + 4; if (s + len > b.length) break;
+      if (type === 0 && len >= 18) {
+        const sr = (b[s + 10] << 12) | (b[s + 11] << 4) | (b[s + 12] >> 4);
+        const total = (b[s + 13] & 0x0f) * 2 ** 32 + dv.getUint32(s + 14);
+        if (sr) out.dur = total / sr;
+      } else if (type === 4) {
+        let q = s; const vl = dv.getUint32(q, true); q += 4 + vl; const n = dv.getUint32(q, true); q += 4;
+        for (let i = 0; i < n && q + 4 <= s + len; i++) {
+          const l = dv.getUint32(q, true); q += 4;
+          const str = new TextDecoder("utf-8").decode(b.subarray(q, q + l)); q += l;
+          const eq = str.indexOf("="); if (eq < 0) continue;
+          const k = str.slice(0, eq).toUpperCase(), v = str.slice(eq + 1).trim().slice(0, 200);
+          if (k === "TITLE" && !out.title) out.title = v; if (k === "ARTIST" && !out.artist) out.artist = v; if (k === "ALBUM" && !out.album) out.album = v;
+          if (k === "DATE" && !out.year) out.year = (v.match(/\d{4}/) || [""])[0];
+        }
+      } else if (type === 6 && !out.picture) {
+        let q = s + 4; const ml = dv.getUint32(q); q += 4; const mime = new TextDecoder("latin1").decode(b.subarray(q, q + ml)); q += ml;
+        const dl = dv.getUint32(q); q += 4 + dl + 16; const pl = dv.getUint32(q); q += 4;
+        out.picture = { mime: /png/i.test(mime) ? "image/png" : "image/jpeg", data: b.slice(q, q + pl) };
+      }
+      p = s + len;
+    }
+    return out;
+  }
+
+  async function sha256(buf) {
+    try {
+      if (crypto && crypto.subtle) { const d = await crypto.subtle.digest("SHA-256", buf); return { hex: [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join(""), algo: "SHA-256" }; }
+    } catch (e) {}
+    // Fallback (non-secure context): 2×FNV-1a over sampled bytes — still dedupes identical files.
+    const b = new Uint8Array(buf); let h1 = 2166136261, h2 = 0x9747b28c;
+    for (let i = 0; i < b.length; i++) { h1 ^= b[i]; h1 = Math.imul(h1, 16777619); h2 ^= b[b.length - 1 - i]; h2 = Math.imul(h2, 16777619); }
+    return { hex: (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16) + b.length.toString(16), algo: "FNV-1a (SHA-256 unavailable)" };
+  }
+  function toDataURL(blob) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(null); r.readAsDataURL(blob); }); }
+  function readAll(file, onp) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onprogress = (e) => e.lengthComputable && onp(e.loaded / e.total);
+      r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error("Could not read file"));
+      r.readAsArrayBuffer(file);
+    });
+  }
+  function probe(blob, mime) {
+    return new Promise((res, rej) => {
+      const a = new Audio();
+      const base = mime.split(";")[0];
+      const can = a.canPlayType(mime) || a.canPlayType(base) || (base === "audio/wav" && a.canPlayType("audio/wave"));
+      if (!can) return rej(new Error(`This browser can't play ${base} files.`));
+      const url = URL.createObjectURL(blob);
+      const done = (fn, v) => { clearTimeout(t); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(url); fn(v); };
+      const t = setTimeout(() => done(rej, new Error("Timed out while checking the audio.")), 10000);
+      a.preload = "metadata";
+      a.onloadedmetadata = () => done(res, isFinite(a.duration) ? a.duration : 0);
+      a.onerror = () => done(rej, new Error("The file looks like audio but couldn't be decoded."));
+      a.src = url;
+    });
+  }
+  async function peaksFrom(buf) {
+    try {
+      if (buf.byteLength > 60 * 1024 * 1024) return null;
+      const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!AC) return null;
+      const ctx = new AC(1, 1, 44100);
+      const ab = await ctx.decodeAudioData(buf.slice(0));
+      return NV.peaksOf(ab, 240);
+    } catch (e) { return null; }
+  }
+
+  const imp = {
+    MAX, sniff, parseID3, parseFLAC, sha256,
+    jobs: [],
+    accept: ".mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm,audio/*",
+    async importFiles(files) {
+      for (const f of files) {
+        const job = { id: Math.random().toString(36).slice(2), name: f.name, size: f.size, p: 0, status: "Queued", state: "run" };
+        this.jobs.unshift(job); NV.bus.emit("importjob");
+        await this.importOne(f, job).catch((e) => { job.state = "bad"; job.status = e.message || String(e); });
+        NV.bus.emit("importjob");
+      }
+      const ok = this.jobs.filter((j) => j.state === "ok").length;
+      if (ok) NV.toast(`Imported ${ok} file${ok > 1 ? "s" : ""}`, { action: { label: "View", fn: () => NV.go("#/library/imports") } });
+    },
+    async importOne(f, job) {
+      const set = (p, s) => { job.p = p; job.status = s; NV.bus.emit("importjob"); };
+      if (f.size > MAX) throw new Error("Larger than 200 MB.");
+      if (f.size < 64) throw new Error("File is too small to be audio.");
+      const head = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+      const kind = sniff(head);
+      if (!kind) throw new Error("Not a supported audio file (unrecognised file signature).");
+      set(0.05, "Reading " + kind.fmt + "…");
+      const buf = await readAll(f, (x) => set(0.05 + x * 0.45, "Reading " + kind.fmt + "… " + Math.round(x * 100) + "%"));
+      set(0.55, "Hashing…");
+      const hash = await sha256(buf);
+      const dup = NV.store.imports().find((t) => t.hash === hash.hex);
+      if (dup) throw new Error(`Already imported as “${dup.title}”.`);
+      set(0.65, "Reading tags…");
+      const bytes = new Uint8Array(buf);
+      const tags = kind.fmt === "FLAC" ? parseFLAC(bytes) : head[0] === 0x49 ? parseID3(bytes.subarray(0, Math.min(bytes.length, 12 * 1024 * 1024))) : {};
+      set(0.75, "Checking playback…");
+      const blob = new Blob([buf], { type: kind.mime.split(";")[0] });
+      const dur = await probe(blob, kind.mime);
+      set(0.85, "Drawing waveform…");
+      const peaks = await peaksFrom(buf);
+      let cover = null;
+      if (tags.picture && tags.picture.data.length < 1.5 * 1024 * 1024) cover = await toDataURL(new Blob([tags.picture.data], { type: tags.picture.mime }));
+      const base = f.name.replace(/\.[^.]+$/, "");
+      const meta = {
+        id: "imp-" + hash.hex.slice(0, 16), kind: "import", title: (tags.title || base).slice(0, 200), artist: tags.artist || "Unknown artist", album: tags.album || "", year: tags.year || "",
+        cover, dur: Math.round(dur || tags.dur || 0), peaks, genre: "imported", moods: [], added: Date.now(), size: f.size, format: kind.fmt, mime: kind.mime, hash: hash.hex, hashAlgo: hash.algo, fileName: f.name.slice(0, 200), licence: "Your file — stays on this device",
+      };
+      set(0.95, "Saving to this device…");
+      await NV.store.putImport(meta, blob);
+      job.state = "ok"; set(1, `Imported · ${kind.fmt} · ${NV.fmt(meta.dur)}${tags.title ? " · tags read" : ""}`);
+    },
+  };
+  NV.importer = imp;
+})();
+
+} catch (e) { console.error('[NAVA] js/import.js', e); }
+/* ---- js/ui/core.js ---- */
+try {
+/* NAVA — UI core: DOM builder, icons, artwork, Atmosphere palette, toasts, dialogs, context menu, track lists. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const D = () => NV.data;
+
+  /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else if (k === "dataset") Object.assign(el.dataset, v);
+      else if (v === true) el.setAttribute(k, "");
+      else el.setAttribute(k, v);
+    }
+    add(el, kids);
+    return el;
+  }
+  function add(el, kids) {
+    for (const c of kids) {
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) add(el, c);
+      else el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+  }
+  NV.h = h;
+
+  /* Cover skeleton: every .art box shimmers (CSS) until its <img> loads or fails, then gets .x-loaded.
+     load/error don't bubble, so one capturing listener covers every cover rendered from now on. */
+  const coverDone = (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("art")) t.parentNode.classList.add("x-loaded"); };
+  document.addEventListener("load", coverDone, true);
+  document.addEventListener("error", coverDone, true);
+
+  /* ---------- icons (static markup only) ---------- */
+  const IC = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    drift: '<path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-2"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0" opacity=".55"/><path d="M2 7c2.5-3 5-3 7.5 0s5 3 7.5 0" opacity=".55"/>',
+    library: '<path d="M4 4v16M9 4v16"/><path d="m14 4.5 5.5 15"/>',
+    play: '<path d="M7 4.5v15a.8.8 0 0 0 1.2.7l12.2-7.5a.8.8 0 0 0 0-1.4L8.2 3.8A.8.8 0 0 0 7 4.5z"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    next: '<path d="M5 5.5v13a.7.7 0 0 0 1.1.6l9.7-6.5a.7.7 0 0 0 0-1.2L6.1 4.9A.7.7 0 0 0 5 5.5z"/><rect x="17" y="4.5" width="2.2" height="15" rx="1"/>',
+    prev: '<path d="M19 5.5v13a.7.7 0 0 1-1.1.6l-9.7-6.5a.7.7 0 0 1 0-1.2l9.7-6.5a.7.7 0 0 1 1.1.6z"/><rect x="4.8" y="4.5" width="2.2" height="15" rx="1"/>',
+    shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>',
+    repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    heart: '<path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
+    queue: '<path d="M3 6h13M3 12h13M3 18h8"/><path d="M17 15v6l5-3z"/>',
+    vol: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+    more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    left: '<path d="m15 6-6 6 6 6"/>',
+    right: '<path d="m9 6 6 6-6 6"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+    check: '<path d="m5 12 5 5L20 7"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+    room: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+    note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    speed: '<path d="M12 13l4-4"/><path d="M3.5 17a9 9 0 1 1 17 0"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+    stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
+    sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  };
+  const FILLED = { play: 1, pause: 1, next: 1, prev: 1 };
+  function icon(name, cls) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+    s.setAttribute("class", "i" + (FILLED[name] ? " fill" : "") + (cls ? " " + cls : ""));
+    s.innerHTML = IC[name] || IC.note; // static, trusted markup
+    return s;
+  }
+  NV.icon = icon;
+  NV.iconBtn = (name, label, onclick, extra = {}) => h("button", Object.assign({ class: "icon-btn" + (extra.cls ? " " + extra.cls : ""), type: "button", "aria-label": label, title: label, onclick }, extra.attrs || {}), icon(name));
+
+  /* ---------- formatting ---------- */
+  NV.fmt = (s) => { if (!isFinite(s) || s < 0) return "–:––"; s = Math.floor(s); const m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
+  NV.fmtLong = (s) => { s = Math.round(s); const hh = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return hh ? `${hh} hr ${m} min` : `${m} min ${s % 60} sec`; };
+  NV.norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  /* ---------- artwork ---------- */
+  const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+  const svgCache = new Map();
+  function svgArt(s, seedStr) {
+    const key = JSON.stringify(s) + (seedStr || "");
+    if (svgCache.has(key)) return svgCache.get(key);
+    const c1 = s.c1, c2 = s.c2, t = escX(s.t || "");
+    const r = NV.hash(key);
+    let body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b0a0e"/></linearGradient><radialGradient id="h" cx=".7" cy=".25" r=".6"><stop offset="0" stop-color="${c2}" stop-opacity=".35"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/>`;
+    for (let i = 0; i < 26; i++) { const x = (r * (i + 3) * 7919) % 400, y = (r * (i + 11) * 104729) % 260; body += `<circle cx="${x}" cy="${y}" r="${(i % 3) * 0.6 + 0.6}" fill="${c2}" opacity="${0.25 + (i % 4) * 0.1}"/>`; }
+    if (s.k === "moon") { const ph = 30 + (r % 70); body += `<circle cx="250" cy="150" r="92" fill="${c2}"/><circle cx="${250 - ph}" cy="${140 - (r % 20)}" r="92" fill="${c1}"/><circle cx="250" cy="150" r="130" fill="none" stroke="${c2}" stroke-opacity=".2"/>`; }
+    if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="Georgia,serif" font-size="${t.length > 3 ? 72 : 120}" font-style="italic" fill="${c2}">${t}</text>`;
+    if (s.k === "staff") { for (let i = 0; i < 5; i++) body += `<line x1="30" x2="370" y1="${150 + i * 18}" y2="${150 + i * 18}" stroke="${c2}" stroke-opacity=".55" stroke-width="1.5"/>`; for (let i = 0; i < 7; i++) body += `<ellipse cx="${70 + i * 45}" cy="${150 + ((r >> i) % 9) * 9}" rx="10" ry="7" fill="${c2}" transform="rotate(-20 ${70 + i * 45} ${150 + ((r >> i) % 9) * 9})"/>`; }
+    if (s.k === "rings") for (let i = 0; i < 9; i++) body += `<circle cx="200" cy="190" r="${20 + i * 18}" fill="none" stroke="${c2}" stroke-opacity="${0.9 - i * 0.09}" stroke-width="${i % 3 ? 1 : 2.5}"/>`;
+    if (s.k === "sun") { body += `<circle cx="200" cy="260" r="120" fill="${c2}"/>`; for (let i = 0; i < 6; i++) body += `<rect x="0" y="${270 + i * 16}" width="400" height="${4 + i}" fill="${c1}"/>`; }
+    if (s.k === "grad") body += `<circle cx="${100 + (r % 200)}" cy="${120 + (r % 120)}" r="160" fill="${c2}" opacity=".55"/><text x="32" y="360" font-family="Georgia,serif" font-size="140" fill="#fff" opacity=".9">${t}</text>`;
+    if (s.k !== "mono" && s.k !== "grad" && t) body += `<text x="28" y="372" font-family="Georgia,serif" font-size="30" font-style="italic" fill="${c2}" opacity=".95">${t}</text>`;
+    const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
+    svgCache.set(key, url);
+    return url;
+  }
+  NV.svgArt = svgArt;
+  const PALETTES = [["#3a1c0a", "#f2a541"], ["#13241f", "#7fc4c0"], ["#24161c", "#e8a0b0"], ["#1a1f3a", "#9fb4ff"], ["#2a2a1a", "#d9d27a"], ["#2c1a2e", "#c49af2"], ["#1d2a24", "#8fd19e"], ["#30201a", "#ef7a6a"]];
+  NV.PALETTES = PALETTES;
+
+  function artUrl(x, type) {
+    if (!x) return "";
+    if (type === "artist") return x.img || svgArt(x.art || { k: "mono", t: initials(x.name), c1: "#2d2932", c2: "#f2a541" });
+    if (type === "playlist") {
+      if (x.cover) return x.cover;
+      if (x.art) return svgArt(x.art);
+      const p = PALETTES[(x.palette != null ? x.palette : NV.hash(x.id)) % PALETTES.length];
+      return svgArt({ k: "grad", t: (x.title || "?").trim().charAt(0).toUpperCase(), c1: p[0], c2: p[1] });
+    }
+    if (type === "album") return x.cover || svgArt(x.art);
+    // track
+    if (x.kind === "import") return x.cover || svgArt({ k: "rings", t: "", c1: PALETTES[NV.hash(x.id) % 8][0], c2: PALETTES[NV.hash(x.id) % 8][1] });
+    const al = D().AL[x.albumId];
+    return al ? artUrl(al, "album") : "";
+  }
+  function initials(n) { return String(n || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 3); }
+  NV.artUrl = artUrl;
+  NV.artFor = (t) => artUrl(t, "track");
+  NV.artEl = function (x, type, opts = {}) {
+    const url = artUrl(x, type);
+    const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
+    img.addEventListener("error", () => { const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
+    return h("div", { class: "art" + (opts.round ? " round" : "") + (opts.cls ? " " + opts.cls : "") }, img);
+  };
+
+  /* ---------- Atmosphere: palette from artwork ---------- */
+  const palCache = new Map();
+  NV.palette = function (url, spec) {
+    if (spec && spec.c1) return Promise.resolve([hexRgb(spec.c2), hexRgb(spec.c1)]);
+    if (!url) return Promise.resolve(null);
+    if (palCache.has(url)) return palCache.get(url);
+    const p = new Promise((res) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas"); c.width = c.height = 32;
+          const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 32, 32);
+          const d = x.getImageData(0, 0, 32, 32).data;
+          let best = null, bestS = -1, avg = [0, 0, 0], n = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            avg[0] += r; avg[1] += g; avg[2] += b; n++;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255) || 1);
+            const score = s * (1 - Math.abs(l - 140) / 140);
+            if (score > bestS) { bestS = score; best = [r, g, b]; }
+          }
+          avg = avg.map((v) => Math.round(v / n));
+          res([best.join(", "), avg.join(", ")]);
+        } catch (e) { res(null); }
+      };
+      img.onerror = () => res(null);
+      img.src = url;
+    });
+    palCache.set(url, p);
+    return p;
+  };
+  function hexRgb(hx) { const n = parseInt(hx.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", "); }
+  NV.tint = function (el, url, spec) {
+    NV.palette(url, spec).then((p) => { if (p && el) { el.style.setProperty("--tint", p[0]); el.style.setProperty("--tint-2", p[1]); } });
+  };
+
+  /* ---------- toasts ---------- */
+  NV.toast = function (msg, opts = {}) {
+    const host = document.getElementById("toasts");
+    if (!host) return;
+    const t = h("div", { class: "toast" + (opts.err ? " err" : ""), role: "status" }, h("span", { text: msg }));
+    if (opts.undo) t.appendChild(h("button", { type: "button", text: "Undo", onclick: () => { opts.undo(); t.remove(); } }));
+    if (opts.action) t.appendChild(h("button", { type: "button", text: opts.action.label, onclick: () => { opts.action.fn(); t.remove(); } }));
+    host.appendChild(t);
+    while (host.children.length > 3) host.firstChild.remove();
+    setTimeout(() => t.remove(), opts.ms || (opts.undo ? 6000 : 3800));
+  };
+
+  /* ---------- dialogs (focus-trapped) ---------- */
+  NV.dialog = function ({ title, body, actions = [], onClose, label }) {
+    const prev = document.activeElement;
+    const box = h("div", { class: "dialog", role: "dialog", "aria-modal": "true", "aria-label": label || title });
+    const scrim = h("div", { class: "scrim" }, box);
+    if (title) box.appendChild(h("h2", { text: title }));
+    if (body) box.appendChild(body);
+    const close = (val) => { scrim.remove(); document.removeEventListener("keydown", key, true); if (prev && prev.focus) prev.focus(); onClose && onClose(val); };
+    if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: () => { if (a.onClick && a.onClick() === false) return; close(a.value); } }))));
+    function key(e) {
+      if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); }
+      if (e.key === "Tab") {
+        const f = [...box.querySelectorAll("button,a[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter((x) => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return;
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    }
+    document.addEventListener("keydown", key, true);
+    scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) close(); });
+    document.body.appendChild(scrim);
+    const first = box.querySelector("input,textarea,select") || box.querySelector(".btn-primary") || box.querySelector("button");
+    if (first) setTimeout(() => first.focus(), 20);
+    return close;
+  };
+  NV.confirm = (title, text, ok = "Confirm", danger = true) => new Promise((res) => {
+    NV.dialog({ title, body: h("p", { class: "muted", text }), actions: [{ label: "Cancel", value: false }, { label: ok, primary: !danger, danger, value: true }], onClose: (v) => res(!!v) });
+  });
+
+  /* ---------- context menu ---------- */
+  let menuEl = null, menuPrev = null;
+  NV.closeMenu = function () { if (menuEl) { menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus(); } };
+  function menuKey(e) {
+    if (!menuEl) return;
+    const items = [...menuEl.querySelectorAll("button")];
+    const i = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); NV.closeMenu(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "Tab") { NV.closeMenu(); }
+  }
+  NV.menu = function (items, x, y) {
+    const keepPrev = menuEl ? menuPrev : document.activeElement;
+    NV.closeMenu(); menuPrev = keepPrev;
+    menuEl = h("div", { class: "menu", role: "menu" });
+    items.forEach((it) => {
+      if (it === "-") return menuEl.appendChild(h("hr"));
+      menuEl.appendChild(h("button", { type: "button", role: "menuitem", disabled: it.disabled, title: it.title, onclick: (e) => { e.stopPropagation(); if (it.sub) { NV.menu(it.sub(), x, y); return; } NV.closeMenu(); it.fn && it.fn(); } },
+        it.icon ? icon(it.icon) : null, h("span", { text: it.label }), it.sub ? h("span", { class: "sub-ind", "aria-hidden": "true" }, icon("right")) : null));
+    });
+    document.body.appendChild(menuEl);
+    const r = menuEl.getBoundingClientRect();
+    menuEl.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px";
+    menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+    document.addEventListener("keydown", menuKey, true);
+    const f = menuEl.querySelector("button:not([disabled])"); if (f) f.focus();
+  };
+  document.addEventListener("mousedown", (e) => { if (menuEl && !menuEl.contains(e.target)) NV.closeMenu(); });
+  window.addEventListener("resize", () => NV.closeMenu());
+  NV.menuAt = (btn, items) => { const r = btn.getBoundingClientRect(); NV.menu(items, r.left, r.bottom + 4); };
+
+  /* playlist picker submenu */
+  NV.addToPlaylistItems = function (ids) {
+    const pls = NV.store.playlists();
+    return [
+      { label: "New playlist…", icon: "plus", fn: () => NV.ui.newPlaylist(ids) },
+      pls.length ? "-" : null,
+      ...pls.map((p) => ({ label: p.title, icon: "list", fn: () => NV.ui.addToPlaylist(p.id, ids) })),
+    ].filter(Boolean);
+  };
+  NV.trackMenu = function (id, ctx = {}) {
+    const t = NV.track(id); if (!t) return [];
+    const liked = NV.store.has("likes", id);
+    const items = [
+      { label: "Play next", icon: "next", fn: () => { NV.player.playNext([id]); NV.toast("Playing next: " + t.title); } },
+      { label: "Add to queue", icon: "queue", fn: () => { NV.player.addToQueue([id]); NV.toast("Added to queue"); } },
+      { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems([id]) },
+      { label: liked ? "Remove from Liked Songs" : "Save to Liked Songs", icon: "heart", fn: () => NV.ui.like(id) },
+      "-",
+    ];
+    if (t.artistId) items.push({ label: "Go to artist", icon: "user", fn: () => NV.go("#/artist/" + t.artistId) });
+    if (t.albumId) items.push({ label: "Go to album", icon: "disc", fn: () => NV.go("#/album/" + t.albumId) });
+    (NV.trackMenuExtras || []).forEach((f) => { const x = f(id); if (x) items.push(x); });
+    items.push({ label: "Credits & licence", icon: "info", fn: () => NV.ui.credits(id) });
+    if (t.kind === "classic") items.push({ label: "Open on Wikimedia Commons", icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
+    if (t.kind === "import") items.push({ label: "Edit details…", icon: "edit", fn: () => NV.ui.editImport && NV.ui.editImport(id) });
+    if (ctx.remove) items.push("-", { label: ctx.removeLabel || "Remove from this playlist", icon: "trash", fn: ctx.remove });
+    return items;
+  };
+
+  /* ---------- track names ---------- */
+  NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
+  NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
+  NV.licenceBadge = function (t) {
+    if (!NV.store.pref("licenceBadges")) return null;
+    if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
+    if (t.kind === "gen") return h("span", { class: "badge gen", title: "NAVA generative sketch — original audio rendered on your device", text: "Sketch" });
+    if (t.kind === "import") return h("span", { class: "badge", title: "Imported file — stays on this device", text: "Local" });
+    return null;
+  };
+
+  /* ---------- track list ---------- */
+  NV.trackList = function (ids, opts = {}) {
+    const showAlb = opts.album !== false;
+    const wrap = h("div", { class: "tracks", role: "list", "aria-label": opts.label || "Tracks" });
+    if (opts.header !== false && !opts.handles) wrap.appendChild(h("div", { class: "thead" + (showAlb ? "" : " noalb"), "aria-hidden": "true" }, opts.handles ? h("span") : null, h("span", { text: "#", style: { textAlign: "center" } }), h("span", { text: "Title" }), showAlb ? h("span", { class: "alb", text: "Album" }) : null, h("span", { style: { textAlign: "right" } }, icon("clock")), h("span")));
+    const play = (i) => { const t = NV.track(ids[i]); if (NV.player.errors[ids[i]]) delete NV.player.errors[ids[i]]; opts.onPlay ? opts.onPlay(i) : NV.player.playList(ids, i, opts.ctx || {}); };
+    const rows = ids.map((id, i) => {
+      const t = NV.track(id); if (!t) return null;
+      const likeBtn = NV.iconBtn("heart", "Like " + t.title, (e) => { e.stopPropagation(); NV.ui.like(id); }, { cls: "sm like" + (NV.store.has("likes", id) ? " liked" : ""), attrs: { "aria-pressed": String(NV.store.has("likes", id)), "data-like": id } });
+      const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
+      const by = h("span", { class: "s" }, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
+      const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
+        ondblclick: () => play(i),
+        onkeydown: (e) => {
+          if (e.target !== row) return;
+          if (e.key === "Enter") { e.preventDefault(); play(i); }
+          if (e.key === "ArrowDown") { e.preventDefault(); const n = row.nextElementSibling; n && n.focus(); }
+          if (e.key === "ArrowUp") { e.preventDefault(); const p = row.previousElementSibling; p && p.classList.contains("trow") && p.focus(); }
+          if (opts.onMove && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); opts.onMove(i, e.key === "ArrowUp" ? i - 1 : i + 1, true); }
+        },
+        oncontextmenu: (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {}), e.clientX, e.clientY); },
+        onclick: (e) => { if (matchMedia("(max-width: 699px)").matches && !e.target.closest("button,a")) play(i); },
+      },
+        opts.handles ? h("span", { class: "handle", title: "Drag to reorder (or Alt+↑/↓)", "aria-hidden": "true" }, icon("drag")) : null,
+        h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
+        h("div", { class: "main-c" }, opts.art === false ? null : NV.artEl(t, "track", { size: 40 }), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
+        showAlb ? h("div", { class: "alb" }, t.albumId ? h("a", { href: "#/album/" + t.albumId, text: NV.albumTitle(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: t.album || "Imported" })) : null,
+        h("div", { class: "d", "data-dur": id, text: NV.fmt(NV.player.durationOf(id) || NaN) }),
+        h("div", { class: "acts" }, opts.handles ? [NV.iconBtn("up", "Move up", (e) => { e.stopPropagation(); opts.onMove(i, i - 1, true); }, { cls: "sm" })] : null, likeBtn, moreBtn));
+      if (opts.handles) {
+        row.draggable = true;
+        row.addEventListener("dragstart", (e) => { row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); });
+        row.addEventListener("dragend", () => row.classList.remove("dragging"));
+        row.addEventListener("dragover", (e) => { e.preventDefault(); const r = row.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2; row.classList.toggle("drop-after", after); row.classList.toggle("drop-before", !after); });
+        row.addEventListener("dragleave", () => row.classList.remove("drop-after", "drop-before"));
+        row.addEventListener("drop", (e) => { e.preventDefault(); const from = +e.dataTransfer.getData("text/plain"); const after = row.classList.contains("drop-after"); row.classList.remove("drop-after", "drop-before"); let to = i + (after ? 1 : 0); if (from < to) to--; if (from !== to) opts.onMove(from, to); });
+      }
+      return row;
+    }).filter(Boolean);
+    // chunked rendering for long lists
+    const first = rows.slice(0, 80); first.forEach((r) => wrap.appendChild(r));
+    let k = 80; const more = () => { if (k >= rows.length) return; rows.slice(k, k + 80).forEach((r) => wrap.appendChild(r)); k += 80; setTimeout(more, 16); };
+    if (rows.length > 80) setTimeout(more, 16);
+    setTimeout(() => NV.ui && NV.ui.markPlaying && NV.ui.markPlaying(), 0);
+    return wrap;
+  };
+
+  /* card */
+  NV.card = function ({ href, title, sub, art, round, onPlay, why }) {
+    return h("div", { class: "card" },
+      h("div", { class: "art-wrap" }, h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })),
+        onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
+      h("a", { class: "t cover-link", href, text: title }),
+      sub ? h("p", { class: "s", text: sub }) : null,
+      why ? h("button", { class: "why-btn", type: "button", text: "Why this?", onclick: why }) : null);
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/core.js', e); }
+/* ---- js/ui/chrome.js ---- */
+try {
+/* NAVA — persistent chrome: player bar, mini player, seek bar, sidebar library, queue panel, shared actions & dialogs. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n) => NV.icon(n);
+  const P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* ---------- shared actions ---------- */
+  ui.like = function (id) {
+    const t = NV.track(id); if (!t) return;
+    const on = NV.store.toggle("likes", id);
+    NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
+  };
+  ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
+  ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Your Library" : "Removed from Your Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
+  ui.newPlaylist = function (ids = []) {
+    const input = h("input", { class: "input", id: "np-name", maxlength: 100, value: "My playlist #" + (NV.store.playlists().length + 1) });
+    const create = () => {
+      const title = input.value.trim(); if (!title) { input.focus(); return false; }
+      const p = NV.store.savePlaylist({ id: "pl-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), user: true, title, desc: "", tracks: ids.slice(), palette: Math.floor(Math.random() * NV.PALETTES.length), cover: null, visibility: "private", created: Date.now() });
+      NV.toast(ids.length ? `Added to ${title}` : `Created ${title}`);
+      if (!ids.length) NV.go("#/playlist/" + p.id);
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = input.closest(".dialog").querySelector(".btn-primary"); b && b.click(); } });
+    NV.dialog({ title: "New playlist", body: h("label", { class: "f", for: "np-name" }, "Name", input), actions: [{ label: "Cancel" }, { label: "Create", primary: true, onClick: create }] });
+  };
+  ui.addToPlaylist = function (pid, ids) {
+    const p = NV.store.playlist(pid); if (!p) return;
+    const fresh = ids.filter((id) => !p.tracks.includes(id));
+    if (!fresh.length) { NV.toast("Already in " + p.title); return; }
+    const before = p.tracks.slice();
+    p.tracks.push(...fresh); NV.store.savePlaylist(p);
+    NV.toast(`Added ${fresh.length > 1 ? fresh.length + " tracks" : "to"} ${p.title}`, { undo: () => { p.tracks = before; NV.store.savePlaylist(p); } });
+  };
+  ui.credits = function (id) {
+    const t = NV.track(id); if (!t) return;
+    const al = NV.data.AL[t.albumId];
+    const rows = [["Title", t.title], ["Artist", NV.artistName(t)], ["Album", NV.albumTitle(t) || "—"]];
+    if (t.performer) rows.push(["Performer", t.performer]);
+    rows.push(["Licence", t.licence || (t.kind === "import" ? "Your file — stays on this device, not synced" : "—")]);
+    if (t.kind === "gen") rows.push(["Audio", "NAVA generative sketch — original audio rendered on your device"]);
+    if (al && al.credits) rows.push(["Credits", al.credits.join("; ")]);
+    if (al && al.label) rows.push(["Label", al.label + " (fictional)"]);
+    rows.push(["Genre", (NV.data.G[t.genre] || {}).name || t.genre || "—"], ["Moods", (t.moods || []).join(", ") || "—"]);
+    const body = h("div", { class: "credits" }, rows.map(([k, v]) => h("p", null, h("strong", { text: k + ": " }), v)),
+      t.page ? h("p", null, h("strong", { text: "Source: " }), h("a", { class: "link", href: t.page, target: "_blank", rel: "noopener", text: "Wikimedia Commons file page", style: { textDecoration: "underline" } })) : null);
+    NV.dialog({ title: "Credits", body, actions: [{ label: "Close", primary: true }] });
+  };
+  ui.why = function (id, opts = {}, title) {
+    const reasons = NV.recommend.why(id, opts);
+    const max = Math.max(0.1, ...reasons.map((r) => Math.abs(r.w)));
+    const body = h("div", { class: "why" },
+      h("p", { class: "muted", text: `Drift scored “${NV.track(id).title}” from these signals on this device:` }),
+      h("ul", { style: { listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "10px" } }, reasons.map((r) => h("li", { style: { display: "grid", gap: "4px" } },
+        h("span", { style: { display: "flex", justifyContent: "space-between", gap: "12px" } }, h("span", { text: r.label }), h("span", { class: "mono faint", text: (r.w > 0 ? "+" : "") + r.w.toFixed(2) })),
+        h("span", { class: "w", style: { width: Math.round((Math.abs(r.w) / max) * 100) + "%", background: r.w < 0 ? "var(--danger)" : "var(--accent)" } })))),
+      h("p", { class: "note", text: "Signals: likes, plays & completion, early skips, follows, genre and mood affinity, recency and your Familiar↔Discover setting. Nothing leaves your device." }));
+    NV.dialog({ title: title || "Why this?", body, actions: [{ label: "Got it", primary: true }] });
+  };
+  ui.whyText = function (title, text) { NV.dialog({ title: "Why “" + title + "”?", body: h("p", { class: "muted", text }), actions: [{ label: "Got it", primary: true }] }); };
+  ui.shortcuts = function () {
+    const K = [["Space", "Play / pause"], ["← / →", "Seek 5 seconds"], ["Shift + ← / →", "Previous / next track"], ["↑ / ↓", "Volume"], ["M", "Mute"], ["L", "Like current track"], ["S", "Shuffle"], ["R", "Repeat mode"], ["Q", "Queue panel"], ["[ / ]", "Set loop A / B"], ["\\", "Clear A–B loop"], ["/", "Search"], ["?", "This dialog"], ["Alt + ↑ / ↓", "Move a track in your playlist"]];
+    NV.dialog({ title: "Keyboard shortcuts", body: h("div", { class: "kbd" }, K.map(([k, v]) => [h("span", null, h("kbd", { text: k })), h("span", { text: v })])), actions: [{ label: "Close", primary: true }] });
+  };
+
+  /* ---------- playing state on rows ---------- */
+  ui.markPlaying = function () {
+    const cur = P().cur, playing = P().isPlaying();
+    document.querySelectorAll(".trow.playing,.qrow.cur").forEach((r) => { if (r.dataset.id !== cur) { r.classList.remove("playing", "cur"); const n = r.querySelector(".num"); if (n) n.textContent = String(+r.dataset.i + 1); } });
+    if (!cur) return;
+    document.querySelectorAll(`.trow[data-id="${CSS.escape(cur)}"]`).forEach((r) => {
+      r.classList.add("playing");
+      const n = r.querySelector(".num");
+      if (n) { n.textContent = ""; n.appendChild(h("span", { class: "eqg" + (playing ? "" : " paused"), "aria-label": playing ? "Now playing" : "Paused" }, h("i"), h("i"), h("i"))); }
+    });
+    document.querySelectorAll(".trow.err").forEach((r) => r.classList.remove("err"));
+    Object.keys(P().errors).forEach((id) => document.querySelectorAll(`.trow[data-id="${CSS.escape(id)}"]`).forEach((r) => r.classList.add("err")));
+  };
+
+  /* ---------- seek bar (bar + room) ---------- */
+  ui.seekbar = function () {
+    const fill = h("div", { class: "fill" }), rail = h("div", { class: "rail" }, fill), knob = h("div", { class: "knob" }), tip = h("div", { class: "tip", "aria-hidden": "true" });
+    const cv = h("canvas", { "aria-hidden": "true" });
+    const el = h("div", { class: "seek", role: "slider", tabindex: "0", "aria-label": "Seek", "aria-valuemin": "0", "aria-valuemax": "0", "aria-valuenow": "0", "aria-valuetext": "0:00" }, cv, rail, knob, tip);
+    let drag = false, frac = 0, peaks = null;
+    const dur = () => P().duration() || 0;
+    const fracAt = (x) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)); };
+    function paint(f) {
+      fill.style.width = f * 100 + "%"; knob.style.left = f * 100 + "%";
+      if (peaks) drawWave(f);
+    }
+    function drawWave(f) {
+      const r = el.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (!r.width) return;
+      cv.width = r.width * dpr; cv.height = r.height * dpr;
+      const x = cv.getContext("2d"); if (!x) return; x.scale(dpr, dpr);
+      const n = Math.max(20, Math.floor(r.width / 3)), bw = r.width / n;
+      const room = el.closest(".room");
+      const on = room ? "#f3eee6" : css("--text"), off = room ? "rgba(255,255,255,.22)" : css("--surface-3");
+      for (let i = 0; i < n; i++) {
+        const v = peaks[Math.floor((i / n) * peaks.length)] || 0, hh = Math.max(2, v * (r.height - 4));
+        x.fillStyle = i / n <= f ? on : off;
+        x.fillRect(i * bw, (r.height - hh) / 2, Math.max(1, bw - 1), hh);
+      }
+    }
+    el.update = (t) => {
+      const d = dur(); if (drag) return;
+      frac = d ? Math.min(1, t / d) : 0; paint(frac);
+      el.setAttribute("aria-valuemax", String(Math.round(d))); el.setAttribute("aria-valuenow", String(Math.round(t)));
+      el.setAttribute("aria-valuetext", `${NV.fmt(t)} of ${NV.fmt(d)}`);
+    };
+    el.setPeaks = (p) => { peaks = p && p.length ? p : null; el.classList.toggle("wave", !!peaks); if (!peaks) { const c = cv.getContext("2d"); if (c) c.clearRect(0, 0, cv.width, cv.height); } paint(frac); };
+    el.addEventListener("pointerdown", (e) => { if (!dur()) return; drag = true; el.classList.add("drag"); el.setPointerCapture(e.pointerId); frac = fracAt(e.clientX); paint(frac); el.dispatchEvent(new CustomEvent("scrub", { detail: frac * dur() })); });
+    el.addEventListener("pointermove", (e) => {
+      const f = fracAt(e.clientX); tip.style.left = f * 100 + "%"; tip.textContent = NV.fmt(f * dur());
+      if (drag) { frac = f; paint(f); el.dispatchEvent(new CustomEvent("scrub", { detail: f * dur() })); }
+    });
+    const end = () => { if (!drag) return; drag = false; el.classList.remove("drag"); P().seek(frac * dur()); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("keydown", (e) => {
+      const m = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5, PageDown: -30, PageUp: 30 };
+      if (e.key in m && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); P().seekBy(m[e.key]); }
+      if (e.key === "Home") { e.preventDefault(); P().seek(0); }
+      if (e.key === "End") { e.preventDefault(); P().seek(dur() - 1); }
+    });
+    new ResizeObserver(() => paint(frac)).observe(el);
+    (NV.seekExtras || []).forEach((f) => f(el));
+    return el;
+  };
+
+  function rangeSlider(label, min, max, step, val, onInput, fmt) {
+    const r = h("input", { type: "range", min, max, step, value: val, "aria-label": label });
+    const sync = () => { const p = ((r.value - min) / (max - min)) * 100; r.style.setProperty("--p", p + "%"); r.setAttribute("aria-valuetext", fmt ? fmt(+r.value) : r.value); };
+    r.addEventListener("input", () => { sync(); onInput(+r.value); }); sync();
+    r.set = (v) => { r.value = v; sync(); };
+    return r;
+  }
+  ui.rangeSlider = rangeSlider;
+
+  /* ---------- player bar ---------- */
+  function buildBar() {
+    const bar = $("bar");
+    const art = h("button", { class: "art", type: "button", "aria-label": "Open Listening Room", style: { width: "56px", height: "56px" }, onclick: () => ui.openRoom() });
+    const title = h("a", { class: "t", href: "#/home", text: "Nothing playing" });
+    const sub = h("div", { class: "s" });
+    const like = NV.iconBtn("heart", "Like", () => P().cur && ui.like(P().cur), { cls: "sm", attrs: { "aria-pressed": "false" } });
+    const shuffle = NV.iconBtn("shuffle", "Shuffle", () => P().setShuffle(!P().shuffle), { attrs: { "aria-pressed": "false" } });
+    const prev = NV.iconBtn("prev", "Previous", () => P().prev());
+    const pp = h("button", { class: "pp", type: "button", "aria-label": "Play", onclick: () => P().toggle() }, icon("play"));
+    const next = NV.iconBtn("next", "Next", () => P().next());
+    const repeat = NV.iconBtn("repeat", "Repeat: off", () => P().cycleRepeat(), { attrs: { "aria-pressed": "false" } });
+    const seek = ui.seekbar();
+    const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: "0:00" });
+    seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
+    const sleepInd = h("span", { class: "sleep-ind" });
+    const room = NV.iconBtn("mic", "Listening Room (lyrics & visualiser)", () => ui.openRoom(), { cls: "hide-t" });
+    const queue = NV.iconBtn("queue", "Queue", () => ui.togglePanel("queue"), { attrs: { "aria-pressed": "false" } });
+    const ambB = NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { cls: "hide-t", attrs: { "aria-pressed": "false" } });
+    NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));
+    const moreB = NV.iconBtn("sliders", "Sound: speed, sleep timer, EQ", (e) => NV.menuAt(e.currentTarget, soundMenu()), { cls: "hide-t" });
+    const muteB = NV.iconBtn("vol", "Mute", () => P().toggleMute());
+    const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
+    NV.clear(bar);
+    bar.append(
+      h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub), like),
+      h("div", { class: "center" }, h("div", { class: "ctrls" }, shuffle, prev, pp, next, repeat), h("div", { class: "progress" }, tCur, seek, tDur)),
+      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
+
+    /* mini player (mobile) */
+    const mini = $("mini");
+    const mArt = h("div", { class: "art" }), mT = h("span", { class: "t" }), mS = h("span", { class: "s" });
+    const mPP = NV.iconBtn("play", "Play", (e) => { e.stopPropagation(); P().toggle(); });
+    const mLike = NV.iconBtn("heart", "Like", (e) => { e.stopPropagation(); P().cur && ui.like(P().cur); });
+    const mNext = NV.iconBtn("next", "Next", (e) => { e.stopPropagation(); P().next(); }, { cls: "x-mnext" });
+    const mProg = h("i");
+    NV.clear(mini);
+    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
+    mini.setAttribute("role", "button"); mini.tabIndex = 0;
+    mini.addEventListener("click", () => { if (mini._swiped && Date.now() - mini._swiped < 500) return; ui.openRoom(); });
+    mini.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === mini) ui.openRoom(); });
+    let sx = null;
+    mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
+    mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
+
+    const setPP = (btn, playing, busy) => { NV.clear(btn); btn.appendChild(icon(playing ? "pause" : "play")); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); };
+    function onTrack() {
+      const t = NV.track(P().cur);
+      if (!t) return;
+      NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
+      title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
+      NV.clear(sub); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
+      NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
+      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty");
+      tDur.textContent = NV.fmt(P().duration());
+      seek.setPeaks(P().peaks(t.id));
+      onLike(); onState(); ui.markPlaying();
+      NV.tint(mini, NV.artFor(t), (NV.data.AL[t.albumId] || {}).art);
+      document.title = `${t.title} · ${NV.artistName(t)} — NAVA`;
+    }
+    function onState() {
+      const s = P().state, playing = P().isPlaying(), busy = s === "loading" || s === "rendering" || s === "buffering";
+      setPP(pp, playing || busy, busy); setPP(mPP, playing || busy, busy);
+      const msg = { rendering: "Rendering sketch on your device…", loading: "Loading…", buffering: "Buffering…", error: "Unavailable — " + (P().errors[P().cur] || "") }[s];
+      sub.title = msg || "";
+      if (msg) { let st = sub.querySelector(".state"); if (!st) { st = h("span", { class: "state" }); sub.prepend(st); } st.textContent = msg + " "; }
+      else { const st = sub.querySelector(".state"); if (st) st.remove(); }
+      ui.markPlaying();
+    }
+    function onLike() { const on = !!P().cur && NV.store.has("likes", P().cur); [like, mLike].forEach((b) => { b.classList.toggle("liked", on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Remove from Liked Songs" : "Save to Liked Songs"); NV.clear(b); b.appendChild(NV.icon("heart", on ? "fill" : "")); }); }
+    function onModes() {
+      shuffle.setAttribute("aria-pressed", String(P().shuffle)); shuffle.setAttribute("aria-label", P().shuffle ? "Shuffle on" : "Shuffle off");
+      const r = P().repeat; repeat.setAttribute("aria-pressed", String(r !== "off")); repeat.setAttribute("aria-label", "Repeat: " + r); repeat.title = "Repeat: " + r;
+      NV.clear(repeat); repeat.appendChild(icon("repeat")); if (r === "one") repeat.appendChild(h("span", { text: "1", style: { position: "absolute", fontSize: "9px", fontWeight: 800, top: "9px", right: "8px" } }));
+    }
+    function onVol({ v, muted }) { vol.set(muted ? 0 : v); NV.clear(muteB); muteB.appendChild(icon(muted || v === 0 ? "mute" : "vol")); muteB.setAttribute("aria-label", muted ? "Unmute" : "Mute"); }
+    NV.bus.on("track", onTrack); NV.bus.on("state", onState); NV.bus.on("modes", onModes); NV.bus.on("volume", onVol);
+    NV.bus.on("lib", onLike);
+    NV.bus.on("peaks", (id) => { if (id === P().cur) seek.setPeaks(P().peaks(id)); });
+    NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
+    NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; });
+    NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
+    NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
+    NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
+    NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
+    onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
+    if (P().cur) onTrack();
+  }
+  ui.buildBar = buildBar;
+
+  function soundMenu() {
+    const sp = NV.store.pref("speed");
+    return [
+      { label: `Speed: ${sp}×`, icon: "speed", sub: () => [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => ({ label: (r === sp ? "✓ " : "") + r + "×", fn: () => { P().setSpeed(r); NV.toast("Speed " + r + "×"); } })) },
+      { label: P().sleep ? "Sleep timer: on" : "Sleep timer", icon: "moon", sub: () => [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Turn off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })) },
+      { label: "Equaliser: " + NV.store.pref("eq"), icon: "sliders", sub: () => Object.keys(P().EQ_PRESETS).map((n) => ({ label: (n === NV.store.pref("eq") ? "✓ " : "") + n, fn: () => { P().setEQ(P().EQ_PRESETS[n], n); NV.toast("EQ: " + n + (P().graphOK === false ? " (inactive: Web Audio unavailable)" : "")); } })).concat(["-", { label: "Custom EQ & crossfade…", fn: () => NV.go("#/settings") }]) },
+      ...(NV.barMenuExtras || []).flatMap((f) => f() || []),
+      "-",
+      { label: "Listening Room", icon: "room", fn: () => ui.openRoom() },
+      { label: "Keyboard shortcuts", icon: "info", fn: () => ui.shortcuts() },
+    ];
+  }
+
+  /* ---------- sidebar library ---------- */
+  const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
+  ui.libItems = function (filter, q) {
+    const items = [];
+    const likes = NV.store.list("likes").length;
+    if (filter === "all" || filter === "playlists") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "grad", t: "♥", c1: "#3a1c0a", c2: "#f2a541" }), at: Infinity });
+    if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
+    if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
+    if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
+    if ((filter === "all" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    const nq = NV.norm(q);
+    return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
+  };
+  function buildSide() {
+    const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
+    let filter = NV.store.pref("libFilter") || "all";
+    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k && k !== "all" ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
+    function render() {
+      NV.clear(list);
+      const grid = NV.store.pref("libView") === "grid";
+      list.classList.toggle("grid", grid);
+      NV.clear(viewB); viewB.appendChild(icon(grid ? "list" : "grid")); viewB.setAttribute("aria-label", grid ? "Switch to list view" : "Switch to grid view");
+      const items = ui.libItems(filter, q.value);
+      if (!items.length) list.appendChild(h("p", { class: "note", style: { padding: "12px 8px" }, text: q.value ? "Nothing in your library matches." : "Save albums, follow artists and create playlists — they'll live here." }));
+      items.forEach((i) => list.appendChild(h("a", { class: "lib-item", href: i.href, title: i.title, "aria-current": location.hash === i.href ? "page" : null },
+        h("div", { class: "art" + (i.round ? " round" : "") }, h("img", { src: i.art, alt: "", width: 44, height: 44, loading: "lazy" })),
+        h("div", { class: "meta", style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub })))));
+    }
+    q.addEventListener("input", NV.debounce(render, 150));
+    viewB.addEventListener("click", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); render(); });
+    $("lib-new").addEventListener("click", () => ui.newPlaylist());
+    $("side-toggle").addEventListener("click", () => {
+      if (matchMedia("(min-width: 1100px)").matches) { NV.go("#/library"); return; }
+      const open = $("app").classList.toggle("side-open"); $("side-toggle").setAttribute("aria-label", open ? "Collapse library" : "Expand library");
+    });
+    $("side").addEventListener("click", (e) => { if (e.target.closest("a") && $("app").classList.contains("side-open")) $("app").classList.remove("side-open"); });
+    ["lib", "playlists", "imports", "restored", "route"].forEach((ev) => NV.bus.on(ev, render));
+    render();
+  }
+  ui.buildSide = buildSide;
+  NV.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/chrome.js', e); }
+/* ---- js/ui/room.js ---- */
+try {
+/* NAVA — Queue / Now Playing panel, Listening Room (visualiser + synced lyrics). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+  const $ = (id) => document.getElementById(id);
+  const reduced = () => NV.store.pref("reducedMotion") === "reduce" || (NV.store.pref("reducedMotion") === "system" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  ui.reduced = reduced;
+
+  /* ---------- queue rows ---------- */
+  function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop } = {}) {
+    const t = NV.track(id); if (!t) return null;
+    const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
+      NV.artEl(t, "track", { size: 40 }),
+      h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
+        h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+      h("div", { class: "ops" }, ops));
+    row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
+    if (draggable) {
+      row.draggable = true;
+      row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); row.style.opacity = 0.4; });
+      row.addEventListener("dragend", () => (row.style.opacity = ""));
+      row.addEventListener("dragover", (e) => { e.preventDefault(); row.style.boxShadow = "inset 0 2px 0 var(--accent)"; });
+      row.addEventListener("dragleave", () => (row.style.boxShadow = ""));
+      row.addEventListener("drop", (e) => { e.preventDefault(); row.style.boxShadow = ""; onDrop(+e.dataTransfer.getData("text/plain"), i); });
+    }
+    return row;
+  }
+  const opB = (n, label, fn) => NV.iconBtn(n, label, (e) => { e.stopPropagation(); fn(); }, { cls: "sm" });
+
+  function queueView(limit = 60, dark) {
+    const p = P(), frag = h("div", { role: "list", "aria-label": "Queue" });
+    if (!p.cur) { frag.appendChild(h("div", { class: "empty" }, h("p", { text: "Your queue is empty." }), h("p", { class: "note", text: "Play something, or use “Add to queue” from any track's ⋯ menu." }))); return frag; }
+    frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Now playing" })));
+    frag.appendChild(qrow(p.cur, { cur: true, onPlay: () => p.toggle() }));
+    if (p.upNext.length) {
+      frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next in queue" }), h("button", { class: "btn btn-sm", type: "button", text: "Clear", onclick: () => { const old = p.upNext.slice(); p.upNext = []; NV.bus.emit("queue"); p.persist(); NV.toast("Queue cleared", { undo: () => { p.upNext = old; NV.bus.emit("queue"); } }); } })));
+      p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i),
+        ops: [opB("up", "Move up", () => p.moveUpNext(i, i - 1)), opB("down", "Move down", () => p.moveUpNext(i, i + 1)), opB("close", "Remove from queue", () => p.removeUpNext(i))] })));
+    }
+    const up = p.upcoming();
+    if (up.length) {
+      frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next from: " + (p.ctx.label || "your selection") }), p.ctx.href ? h("a", { class: "btn btn-sm", href: p.ctx.href, text: "Open" }) : null));
+      up.slice(0, limit).forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveCtx(a, b), onPlay: () => p.jumpCtx(i),
+        ops: [opB("up", "Move up", () => p.moveCtx(i, i - 1)), opB("down", "Move down", () => p.moveCtx(i, i + 1)), opB("close", "Remove", () => p.removeCtx(i))] })));
+      if (up.length > limit) frag.appendChild(h("p", { class: "note", text: `+ ${up.length - limit} more` }));
+    }
+    const auto = NV.store.pref("autoplay");
+    const sw = h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(auto), "aria-label": "Autoplay recommendations", onclick: () => { NV.store.setPref("autoplay", !auto); p.autoList = []; NV.bus.emit("queue"); } });
+    frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Autoplay" }), sw));
+    if (auto) {
+      if (!p.autoList.length && up.length < 3 && p.repeat === "off") p.fillAuto();
+      if (p.autoList.length && (up.length < 3 || p.repeat !== "off")) p.autoList.slice(0, 8).forEach((id, i) => frag.appendChild(qrow(id, { onPlay: () => p.jumpAuto(i), ops: [opB("info", "Why this?", () => ui.why(id, { like: p.cur }))] })));
+      else frag.appendChild(h("p", { class: "note", text: up.length >= 3 ? "When your queue ends, Drift keeps playing similar tracks." : "Recommendations appear as the queue ends." }));
+    } else frag.appendChild(h("p", { class: "note", text: "Off — playback stops when the queue ends." }));
+    if (up.length || p.upNext.length) frag.appendChild(h("div", { style: { marginTop: "16px" } }, h("button", { class: "btn btn-sm", type: "button", text: "Clear queue", onclick: () => { p.clearQueue(); NV.toast("Cleared upcoming tracks"); } })));
+    return frag;
+  }
+  ui.queueView = queueView;
+
+  function nowView() {
+    const t = NV.track(P().cur);
+    if (!t) return h("div", { class: "empty" }, h("p", { text: "Nothing playing yet." }));
+    const a = NV.data.A[t.artistId];
+    return h("div", { class: "np-card" },
+      NV.artEl(t, "track", { size: 300, alt: NV.albumTitle(t) + " artwork" }),
+      h("div", null, h("h3", { class: "serif", style: { fontSize: "22px" }, text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
+      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
+      a ? h("div", { class: "box", style: { background: "var(--surface-2)", display: "grid", gap: "8px" } },
+        h("p", { class: "eyebrow", text: "About the artist" }), h("p", { class: "note", text: a.bio }),
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Artist page" }),
+          h("button", { class: "btn btn-sm", type: "button", "aria-pressed": String(NV.store.has("follows", a.id)), text: NV.store.has("follows", a.id) ? "Following" : "Follow", onclick: () => ui.follow(a.id) }))) : null,
+      h("button", { class: "btn btn-sm", type: "button", text: "Credits & licence", onclick: () => ui.credits(t.id) }),
+      t.page ? h("a", { class: "btn btn-sm", href: t.page, target: "_blank", rel: "noopener", text: "Source on Wikimedia Commons" }) : null);
+  }
+
+  /* ---------- side panel ---------- */
+  let panelTab = "queue";
+  function renderPanel() {
+    const panel = $("panel"); if (!$("app").classList.contains("panel-open")) return;
+    NV.clear(panel);
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Panel view" }, [["queue", "Queue"], ["now", "Now playing"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(panelTab === k), text: l, onclick: () => { panelTab = k; renderPanel(); } })));
+    panel.append(h("div", { class: "panel-head" }, seg, NV.iconBtn("close", "Close panel", () => ui.togglePanel())), h("div", { class: "panel-body" }, panelTab === "queue" ? queueView() : nowView()));
+  }
+  ui.togglePanel = function (tab) {
+    const app = $("app");
+    const open = tab && (!app.classList.contains("panel-open") || panelTab !== tab) ? true : !app.classList.contains("panel-open") && !!tab;
+    if (tab) panelTab = tab;
+    app.classList.toggle("panel-open", open);
+    NV.store.setPref("panel", open);
+    NV.bus.emit("panel", open);
+    renderPanel();
+    if (open) { const f = $("panel").querySelector("button"); f && f.focus(); }
+  };
+  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => { renderPanel(); if (roomOpen) renderRoomTab(); }));
+
+  /* ---------- Listening Room ---------- */
+  let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {};
+  ui.openRoom = function () {
+    if (!P().cur) { NV.toast("Play something first"); return; }
+    const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
+    buildRoom(); room.classList.add("open");
+    els.close.focus(); loop();
+    history.pushState({ room: 1 }, "", location.hash);
+  };
+  ui.closeRoom = function (fromPop) {
+    if (!roomOpen) return;
+    roomOpen = false; $("room").classList.remove("open"); cancelAnimationFrame(raf);
+    if (prevFocus && prevFocus.focus) prevFocus.focus();
+    if (!fromPop && history.state && history.state.room) history.back();
+  };
+  window.addEventListener("popstate", () => { if (roomOpen) ui.closeRoom(true); });
+
+  function buildRoom() {
+    const room = $("room"); NV.clear(room);
+    const t = NV.track(P().cur); if (!t) return;
+    const artUrl = NV.artFor(t);
+    const amb = h("div", { class: "amb", style: { backgroundImage: `url("${artUrl}")` } });
+    els.close = NV.iconBtn("down", "Close Listening Room", () => ui.closeRoom());
+    const cv = h("canvas", { "aria-hidden": "true" });
+    const art = h("div", { class: "art" + (reduced() ? " square" : "") }, h("img", { src: artUrl, alt: (NV.albumTitle(t) || t.title) + " artwork", width: 400, height: 400 }));
+    const seek = ui.seekbar(); els.seek = seek;
+    const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: NV.fmt(P().duration()) });
+    els.tCur = tCur; els.tDur = tDur;
+    seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
+    seek.setPeaks(P().peaks(t.id));
+    const pp = h("button", { class: "pp", type: "button", "aria-label": P().isPlaying() ? "Pause" : "Play", onclick: () => P().toggle() }, icon(P().isPlaying() ? "pause" : "play"));
+    els.pp = pp;
+    const liked = NV.store.has("likes", t.id);
+    const al = NV.data.AL[t.albumId];
+    const prov = h("p", { class: "prov" }, NV.licenceBadge(t) || null,
+      t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons" })] : null,
+      t.kind === "gen" ? h("span", { text: "NAVA generative sketch — original audio rendered on your device" }) : null,
+      t.kind === "import" ? h("span", { text: "Imported file · stays on this device" }) : null);
+    const left = h("div", { class: "room-left" },
+      h("div", { class: "stage" }, cv, art),
+      h("div", { class: "meta" },
+        h("h1", { text: t.title }),
+        h("p", { class: "by" }, t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
+        prov,
+        h("div", { class: "progress" }, tCur, seek, tDur),
+        h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
+          NV.iconBtn("shuffle", P().shuffle ? "Shuffle on" : "Shuffle off", () => { P().setShuffle(!P().shuffle); buildRoom(); }, { attrs: { "aria-pressed": String(P().shuffle) } }),
+          NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next()),
+          NV.iconBtn("repeat", "Repeat: " + P().repeat, () => { P().cycleRepeat(); buildRoom(); }, { attrs: { "aria-pressed": String(P().repeat !== "off") } })),
+        h("div", { class: "ctrls", style: { justifyContent: "center" } },
+          h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => { ui.like(t.id); buildRoom(); } }, icon("heart", liked ? "fill" : "")),
+          NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
+          NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
+          NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
+          NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
+        (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
+    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", "Lyrics"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": String(roomTab === k), "aria-pressed": String(roomTab === k), text: l, onclick: () => { roomTab = k; buildRoom(); } })));
+    els.tab = h("div", { class: "room-tab", role: "tabpanel" });
+    const right = h("div", { class: "room-right" }, tabs, els.tab);
+    room.append(amb, h("div", { class: "room-in" },
+      h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
+      left, right));
+    els.cv = cv; els.stage = cv.parentNode;
+    NV.tint(room, artUrl, (al || {}).art);
+    renderRoomTab();
+    seek.update(P().time());
+    // swipe down to close (mobile)
+    let sy = null;
+    room.querySelector(".room-top").addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
+    els.stage.addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
+    room.addEventListener("touchend", (e) => { if (sy != null && e.changedTouches[0].clientY - sy > 110) ui.closeRoom(); sy = null; });
+  }
+
+  function parseLRC(txt) {
+    const out = [];
+    String(txt || "").split(/\r?\n/).forEach((line) => {
+      const tags = [...line.matchAll(/\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g)];
+      const text = line.replace(/\[[^\]]*\]/g, "").trim();
+      tags.forEach((m) => out.push({ t: +m[1] * 60 + parseFloat(m[2]), text }));
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+  ui.parseLRC = parseLRC;
+  function lyricsFor(t) { const user = NV.store.pref("lyrics")[t.id]; return user || t.lrc || null; }
+
+  function renderRoomTab() {
+    if (!roomOpen || !els.tab) return;
+    const t = NV.track(P().cur); if (!t) return;
+    const box = NV.clear(els.tab);
+    els.lines = null;
+    if (roomTab === "lyrics") {
+      const raw = lyricsFor(t);
+      if (raw) {
+        const lrc = parseLRC(raw);
+        if (lrc.length) {
+          els.lines = lrc;
+          box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", onclick: () => P().seek(l.t) }))));
+        } else box.appendChild(h("div", { class: "lyrics plain" }, raw.split(/\n/).map((l) => h("p", { text: l || " " }))));
+        if (NV.store.pref("lyrics")[t.id]) box.appendChild(h("button", { class: "btn btn-sm", type: "button", text: "Remove my lyrics", onclick: () => { const L = NV.store.pref("lyrics"); delete L[t.id]; NV.store.setPref("lyrics", L); renderRoomTab(); } }));
+      } else {
+        const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
+        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
+          h("p", { class: "serif", style: { fontSize: "24px" }, text: "No lyrics for this track." }),
+          h("p", { class: "note", text: t.kind === "classic" ? "It's an instrumental recording." : "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
+          ta,
+          h("div", null, h("button", { class: "btn", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
+      }
+    } else if (roomTab === "artist") {
+      const a = NV.data.A[t.artistId];
+      if (!a) box.appendChild(h("p", { class: "note", text: "Imported track — no artist profile." }));
+      else box.append(h("div", { style: { display: "grid", gap: "14px" } },
+        a.img ? h("img", { src: a.img, alt: a.name, width: 600, height: 400, style: { borderRadius: "12px", width: "100%", maxHeight: "260px", objectFit: "cover" } }) : null,
+        h("h2", { class: "serif", style: { fontSize: "28px" }, text: a.name }), h("p", { class: "note", text: a.bio }),
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Go to artist", onclick: () => ui.closeRoom(true) }),
+          h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
+    } else if (roomTab === "next") {
+      box.append(queueView(12, true));
+      const more = NV.recommend.autoplay(t.id, [t.id], 6);
+      box.append(h("div", { class: "qsec" }, h("h3", { text: "More like this" })), h("div", { role: "list" }, more.map((id) => qrow(id, { onPlay: () => P().playNext([id]) || P().next(), ops: [opB("plus", "Add to queue", () => { P().addToQueue([id]); NV.toast("Added to queue"); }), opB("info", "Why this?", () => ui.why(id, { like: t.id }))] }))));
+    } else {
+      const al = NV.data.AL[t.albumId];
+      box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
+        h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
+        t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
+        h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
+        al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,
+        t.kind === "gen" ? h("p", { text: "Audio: original sketch rendered deterministically in your browser by NAVA's synth engine." }) : null,
+        t.page ? h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Source file on Wikimedia Commons", style: { textDecoration: "underline" } })) : null));
+    }
+  }
+
+  /* visualiser + lyric sync loop */
+  let lastActive = -1, freq = null;
+  function loop() {
+    cancelAnimationFrame(raf);
+    const tick = () => {
+      if (!roomOpen) return;
+      if (!document.hidden) { draw(); syncLyrics(); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  function syncLyrics() {
+    if (!els.lines) return;
+    const t = P().time(); let a = -1;
+    for (let i = 0; i < els.lines.length; i++) if (els.lines[i].t <= t + 0.15) a = i; else break;
+    if (a === lastActive && els.tab.querySelector("p.on")) return;
+    lastActive = a;
+    els.tab.querySelectorAll(".lyrics p").forEach((p, i) => { p.classList.toggle("on", i === a); p.classList.toggle("past", i < a); });
+    const on = els.tab.querySelector(".lyrics p.on");
+    if (on) els.tab.scrollTo({ top: on.offsetTop - els.tab.clientHeight / 2 + on.clientHeight / 2, behavior: reduced() ? "auto" : "smooth" });
+  }
+  let lastDraw = 0;
+  function draw() {
+    const cv = els.cv; if (!cv) return;
+    const now = performance.now();
+    const rm = reduced();
+    if (rm && now - lastDraw < 500) return; // calm, low-rate fallback
+    lastDraw = now;
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
+    const x = cv.getContext("2d"); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, r.width, r.height);
+    const an = P().analyser, live = an && P().graphOK && !P().usingPlain && P().isPlaying();
+    const N = 96;
+    if (an) { if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(freq); }
+    const tint = getComputedStyle($("room")).getPropertyValue("--tint").trim() || "242, 165, 65";
+    const cx = r.width / 2, cy = r.height / 2, R = r.width * (rm ? 0.4 : 0.37);
+    let energy = 0;
+    for (let i = 0; i < N; i++) {
+      const bin = Math.floor(Math.pow(i / N, 1.7) * (freq ? freq.length * 0.7 : 1));
+      const v = live && freq ? freq[bin] / 255 : 0.04;
+      energy += v;
+      const ang = (i / N) * Math.PI * 2 - Math.PI / 2;
+      const len = rm ? 4 + v * 10 : 3 + v * r.width * 0.11;
+      x.strokeStyle = `rgba(${tint}, ${0.35 + v * 0.65})`; x.lineWidth = Math.max(2, (Math.PI * 2 * R) / N - 2); x.lineCap = "round";
+      x.beginPath(); x.moveTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); x.lineTo(cx + Math.cos(ang) * (R + len), cy + Math.sin(ang) * (R + len)); x.stroke();
+    }
+    if (!rm) {
+      const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
+      // bars along the bottom
+      const bars = 48, bw = r.width / bars;
+      for (let i = 0; i < bars; i++) { const bin = Math.floor(Math.pow(i / bars, 1.6) * (freq ? freq.length * 0.6 : 1)); const v = live && freq ? freq[bin] / 255 : 0; const hh = v * r.height * 0.12; x.fillStyle = `rgba(255,255,255,${0.12 + v * 0.3})`; x.fillRect(i * bw + 1, r.height - hh, bw - 2, hh); }
+    }
+  }
+
+  NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
+  NV.bus.on("state", () => { if (roomOpen && els.pp) { NV.clear(els.pp); els.pp.appendChild(icon(P().isPlaying() ? "pause" : "play")); els.pp.setAttribute("aria-label", P().isPlaying() ? "Pause" : "Play"); } });
+  NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
+  NV.bus.on("peaks", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(P().peaks(id)); });
+  document.addEventListener("keydown", (e) => {
+    if (!roomOpen) return;
+    if (e.key === "Escape" && !document.querySelector(".scrim,.menu")) { e.preventDefault(); ui.closeRoom(); }
+    if (e.key === "Tab" && !document.querySelector(".scrim,.menu")) {
+      const f = [...$("room").querySelectorAll("button,a[href],textarea,[tabindex='0']")].filter((n) => n.offsetParent !== null);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/room.js', e); }
+/* ---- js/ui/views.js ---- */
+try {
+/* NAVA — views: Home, Album, Artist, Playlist, Liked Songs. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const D = () => NV.data, P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+  const V = (NV.views = NV.views || {});
+
+  /* ---------- shared view chrome ---------- */
+  ui.view = function (title, opts = {}) {
+    const ttl = h("span", { class: "ttl", text: title });
+    const bar = h("div", { class: "topbar" },
+      NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
+      NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      opts.tools || null,
+      NV.iconBtn("command", "Command palette (Ctrl+K)", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn" }),
+      h("a", { class: "icon-btn only-m", href: "#/settings", "aria-label": "Settings" }, icon("gear")));
+    const v = h("div", { class: "view" }, bar);
+    v.topbar = bar;
+    if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
+    return v;
+  };
+  ui.shelf = (title, items, opts = {}) => items.length ? h("section", { class: "sec", "aria-label": title },
+    h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null), opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null),
+    h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items)) : document.createDocumentFragment();
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
+  const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
+  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
+  ui.albumCard = albumCard; ui.plCard = plCard; ui.artistCard = artistCard; ui.trackCard = trackCard;
+  function artistTracks(aid) { return D().tracks.filter((t) => t.artistId === aid).map((t) => t.id); }
+  function playArtist(aid, shuffle) { const a = D().A[aid]; P().playList(artistTracks(aid), 0, { label: a.name, href: "#/artist/" + aid }, shuffle ? { shuffle: true, random: true } : {}); }
+  ui.playArtist = playArtist;
+  function totalDur(ids) { let s = 0, unknown = 0; ids.forEach((id) => { const d = P().durationOf(id); if (d) s += d; else unknown++; }); return unknown === ids.length ? "" : (unknown ? "about " : "") + NV.fmtLong(s).replace(/ \d+ sec$/, "") + (unknown ? "+" : ""); }
+  ui.totalDur = totalDur;
+  const playFab = (label, fn) => h("button", { class: "play-fab", type: "button", "aria-label": label, onclick: fn }, icon("play"));
+  const shuffleBtn = (fn) => NV.iconBtn("shuffle", "Shuffle play", fn);
+
+  /* ---------- HOME ---------- */
+  V.home = function () {
+    const hr = new Date().getHours();
+    const greet = hr < 5 ? "Still up?" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : hr < 22 ? "Good evening" : "Good night";
+    const albums = D().albums.filter((a) => a.kind === "gen");
+    const day = Math.floor(Date.now() / 86400000);
+    const feat = albums[day % albums.length];
+    const fa = D().A[feat.artistId];
+    const v = ui.view("Home", { art: feat.cover });
+    v.append(h("header", { class: "greet" },
+      h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
+      h("h1", { class: "display", text: greet })));
+
+    // continue listening
+    const hist = NV.store.history(); const seen = new Set(), recent = [];
+    for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
+    if (recent.length) {
+      v.append(h("section", { class: "sec", "aria-label": "Continue listening", style: { marginTop: "4px" } },
+        h("div", { class: "continue" }, recent.slice(0, 6).map((e, i) => { const t = NV.track(e.id); const pct = e.dur ? Math.min(100, (e.secs / e.dur) * 100) : 0;
+          return h("div", { class: "cont" }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
+            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }) }, icon("play")),
+            pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); }))));
+    } else {
+      v.append(h("section", { class: "sec", style: { marginTop: "4px" }, "aria-label": "Start here" }, h("div", { class: "continue" }, D().playlists.slice(0, 4).map((p) =>
+        h("a", { class: "cont", href: "#/playlist/" + p.id }, NV.artEl(p, "playlist", { size: 64 }), h("span", { class: "t", text: p.title }), h("span", { class: "icon-btn sm", "aria-hidden": "true" }, icon("right")))))));
+    }
+
+    // editorial hero
+    v.append(h("section", { class: "sec hero", "aria-label": "Featured release" },
+      h("div", null, h("p", { class: "eyebrow", text: "Featured · " + feat.type + " · " + new Date(feat.year).getFullYear() }),
+        h("h2", { class: "display", style: { marginTop: "10px" }, text: feat.title }),
+        h("p", { class: "lede" }, h("a", { href: "#/artist/" + fa.id, style: { color: "var(--text)", fontWeight: 600 }, text: fa.name }), " — " + fa.bio.split(". ").slice(0, 2).join(". ").replace(/\.*$/, ".")),
+        h("div", { class: "actions" }, playFab("Play " + feat.title, () => P().playList(feat.tracks, 0, { label: feat.title, href: "#/album/" + feat.id })),
+          h("a", { class: "btn", href: "#/album/" + feat.id, text: "Open album" }), h("span", { class: "badge gen", text: "Generative sketch" }))),
+      h("div", { class: "art" }, h("img", { src: feat.cover, alt: feat.title + " cover", width: 340, height: 340 }))));
+    const heroEl = v.lastChild; NV.tint(heroEl, feat.cover);
+
+    // moods
+    v.append(h("section", { class: "sec", "aria-label": "Moods" }, h("div", { class: "sec-head" }, h("h2", { text: "Set the mood" })),
+      h("div", { class: "moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m })))));
+
+    // made for you
+    const mixes = NV.recommend.madeForYou();
+    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.svgArt({ k: m.id === "night" ? "moon" : m.id === "discover" ? "staff" : "rings", t: m.title.split(" ")[0], c1: ["#3a1c0a", "#13241f", "#24161c", "#0f1630"][NV.hash(m.id) % 4], c2: ["#f2a541", "#7fc4c0", "#e8a0b0", "#9fb4ff"][NV.hash(m.id) % 4] }),
+      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: "Drift mixes built on this device from your listening" }));
+
+    if (recent.length > 2) v.append(ui.shelf("Recently played", recent.map((e, i) => trackCard(NV.track(e.id), recent.map((x) => x.id), i)), { more: "#/history" }));
+    v.append(ui.shelf("New releases", albums.slice().sort((a, b) => b.year.localeCompare(a.year)).map(albumCard)));
+
+    // popular + recommended artists (split)
+    const st = NV.store.stats();
+    const pop = Object.keys(st).filter((id) => NV.track(id) && st[id].plays).sort((a, b) => st[b].plays - st[a].plays || st[b].done - st[a].done).slice(0, 5);
+    const honest = pop.length >= 3;
+    const popIds = honest ? pop : ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
+    const sim = NV.recommend.similarArtists().slice(0, 4);
+    v.append(h("div", { class: "sec split" },
+      h("section", { "aria-label": "Popular" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: honest ? "Popular on this device" : "Editor's picks" }),
+        h("p", { class: "sec-sub", text: honest ? "Ranked by your local play counts" : "No play counts yet on this device — these are NAVA's picks" }))),
+        NV.trackList(popIds, { header: false, album: false, ctx: { label: honest ? "Popular on this device" : "Editor's picks" } })),
+      h("section", { "aria-label": "Recommended artists" }, h("div", { class: "sec-head" }, h("h2", { text: "Artists for you" })),
+        h("div", { class: "cardgrid", style: { gridTemplateColumns: "repeat(2, minmax(0,1fr))" } }, sim.map((s) => artistCard(D().A[s.id], s.because ? "Because you play " + D().A[s.because].name : "Artist"))))));
+
+    v.append(ui.shelf("Editorial playlists", D().playlists.map(plCard)));
+    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic").map(albumCard), { sub: "Real public-domain & Creative Commons recordings from Wikimedia Commons" }));
+    v.append(h("section", { class: "sec", "aria-label": "Genres" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse by genre" })),
+      h("div", { class: "tiles" }, D().GENRES.map((g) => h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name })))));
+    return v;
+  };
+
+  /* ---------- ALBUM ---------- */
+  V.album = function ([id]) {
+    const a = D().AL[id];
+    if (!a) return V.notfound();
+    const art = NV.artUrl(a, "album");
+    const v = ui.view(a.title, { art: a.cover, spec: a.art });
+    const artist = a.artistId && D().A[a.artistId];
+    const saved = NV.store.has("savedAlbums", a.id);
+    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
+    v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: a.type + (a.kind === "classic" ? " · NAVA Classics" : "") }), h("h1", { class: "display", text: a.title }),
+        h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
+          h("span", { text: "· " + (a.kind === "gen" ? new Date(a.year).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : a.year) }),
+          h("span", { text: `· ${a.tracks.length} track${a.tracks.length > 1 ? "s" : ""}` }), h("span", { "data-total": "1", text: totalDur(a.tracks) ? "· " + totalDur(a.tracks) : "" })))));
+    v.append(h("div", { class: "actions-row" }, playFab("Play " + a.title, () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: false })),
+      shuffleBtn(() => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: true, random: true })), saveB,
+      NV.iconBtn("more", "More options", (e) => NV.menuAt(e.currentTarget, [{ label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(a.tracks); NV.toast("Added " + a.tracks.length + " tracks to queue"); } }, { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems(a.tracks) }]))));
+    v.append(NV.trackList(a.tracks, { album: false, art: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
+    const cred = h("section", { class: "sec", "aria-label": "Credits" }, h("div", { class: "sec-head" }, h("h2", { text: "Credits & provenance" })));
+    if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
+      h("p", { class: "footnote", text: "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit." }));
+    else cred.append(h("div", { class: "credits" }, (a.credits || []).map((c) => h("p", { text: c })), h("p", null, h("strong", { text: "Label: " }), (a.label || "—") + " (fictional)"),
+      h("p", null, h("strong", { text: "Audio: " }), "NAVA generative sketch — original audio rendered on your device. Artwork supplied."), h("p", { text: "© " + String(a.year).slice(0, 4) + " " + (artist ? artist.name : "") + ". Artist and label are fictional." })));
+    v.append(cred);
+    if (artist) { const more = D().albums.filter((x) => x.id !== a.id && (x.artistId === artist.id || x.tracks.some((t) => NV.track(t).artistId === artist.id))); if (more.length) v.append(ui.shelf("More by " + artist.name, more.map(albumCard))); }
+    if (a.kind === "gen") v.append(ui.shelf("You might also like", D().albums.filter((x) => x.kind === "gen" && x.id !== a.id && (D().A[a.artistId].related || []).includes(x.artistId)).map(albumCard)));
+    return v;
+  };
+
+  /* ---------- ARTIST ---------- */
+  V.artist = function ([id]) {
+    const a = D().A[id];
+    if (!a) return V.notfound();
+    const albums = D().albums.filter((x) => x.artistId === id || x.tracks.some((t) => NV.track(t).artistId === id));
+    const heroImg = a.img || (albums[0] && albums[0].cover) || NV.artUrl(a, "artist");
+    const v = ui.view(a.name, { art: heroImg, spec: a.img ? null : (albums[0] && !albums[0].cover ? albums[0].art : null) || (a.art && !albums[0].cover ? a.art : null) });
+    const st = NV.store.stats();
+    const ids = artistTracks(id);
+    const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
+    v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
+      h("div", null, h("p", { class: "eyebrow", text: a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
+        h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
+        h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
+    const fol = NV.store.has("follows", id);
+    v.append(h("div", { class: "actions-row" }, playFab("Play " + a.name, () => playArtist(id)), shuffleBtn(() => playArtist(id, true)),
+      h("button", { class: "btn", type: "button", "aria-pressed": String(fol), text: fol ? "Following" : "Follow", onclick: () => { ui.follow(id); NV.rerender(); } })));
+    const popular = ids.slice().sort((x, y) => ((st[y] && st[y].plays) || 0) - ((st[x] && st[x].plays) || 0)).slice(0, 5);
+    const anyPlays = popular.some((t) => st[t]);
+    v.append(h("section", { class: "sec", "aria-label": "Popular" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Popular" }), h("p", { class: "sec-sub", text: anyPlays ? "By plays on this device" : "No local plays yet — shown in catalogue order" }))),
+      NV.trackList(popular, { header: false, album: true, showArtist: false, ctx: { label: a.name, href: "#/artist/" + id } })));
+    v.append(ui.shelf("Discography", albums.map(albumCard)));
+    const thisIs = { id: "this-" + id, title: "This is " + (a.short || a.name), desc: "The essential " + (a.short || a.name) + ", in one place.", tracks: ids, art: { k: "mono", t: (a.short || a.name).slice(0, 10), c1: (a.art && a.art.c1) || "#2a1d10", c2: (a.art && a.art.c2) || "#f2a541" } };
+    v.append(h("section", { class: "sec split", "aria-label": "About" },
+      h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
+        h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
+      h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
+        NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.svgArt(thisIs.art), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
+    v.append(ui.shelf("Fans also like", (a.related || []).map((r) => D().A[r]).filter(Boolean).map((r) => artistCard(r))));
+    return v;
+  };
+
+  /* ---------- PLAYLIST ---------- */
+  V.liked = function () {
+    const ids = NV.store.list("likes").map((x) => x.id).filter((id) => NV.track(id));
+    const v = ui.view("Liked Songs", { spec: { c1: "#3a1c0a", c2: "#f2a541" } });
+    v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: NV.svgArt({ k: "grad", t: "♥", c1: "#3a1c0a", c2: "#f2a541" }), alt: "", width: 232, height: 232 })),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: `${ids.length} song${ids.length === 1 ? "" : "s"}${ids.length ? " · " + totalDur(ids) : ""}` }))));
+    if (!ids.length) { v.append(h("div", { class: "empty" }, icon("heart"), h("h2", { text: "Songs you like will appear here" }), h("p", { text: "Save songs by tapping the heart, or press L while something plays." }), h("a", { class: "btn btn-primary", href: "#/search", text: "Find songs" }))); return v; }
+    v.append(h("div", { class: "actions-row" }, playFab("Play Liked Songs", () => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: false })), shuffleBtn(() => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: true, random: true }))));
+    v.append(NV.trackList(ids, { ctx: { label: "Liked Songs", href: "#/liked" }, menuCtx: (i) => ({ remove: () => ui.like(ids[i]), removeLabel: "Remove from Liked Songs" }) }));
+    return v;
+  };
+
+  V.playlist = function ([id]) {
+    const user = NV.store.playlist(id), p = user || D().P[id];
+    if (!p) return V.notfound();
+    const v = ui.view(p.title, { art: p.cover || null, spec: p.art || (!p.cover ? { c1: NV.PALETTES[(p.palette || 0) % 8][0], c2: NV.PALETTES[(p.palette || 0) % 8][1] } : null) });
+    const ids = p.tracks.filter((t) => NV.track(t));
+    const ctx = { label: p.title, href: "#/playlist/" + id };
+    const artBox = h("div", { class: "art" }, h("img", { src: NV.artUrl(p, "playlist"), alt: p.title + " cover", width: 232, height: 232 }));
+    if (user) { artBox.setAttribute("role", "button"); artBox.tabIndex = 0; artBox.title = "Edit details & cover"; artBox.style.cursor = "pointer"; artBox.addEventListener("click", () => ui.editPlaylist(id)); artBox.addEventListener("keydown", (e) => e.key === "Enter" && ui.editPlaylist(id)); }
+    v.append(h("header", { class: "phead" }, artBox, h("div", { class: "meta" },
+      h("p", { class: "eyebrow", text: user ? `${p.visibility === "public" ? "Public" : "Private"} playlist · local only` : "Editorial playlist · NAVA" }),
+      h("h1", { class: "display", text: p.title }), p.desc ? h("p", { class: "desc", text: p.desc }) : null,
+      h("p", { class: "byline", text: `${user ? "You" : "NAVA Editors"} · ${ids.length} track${ids.length === 1 ? "" : "s"}${ids.length && totalDur(ids) ? " · " + totalDur(ids) : ""}` }))));
+    const menu = user ? [
+      { label: "Edit details", icon: "edit", fn: () => ui.editPlaylist(id) },
+      { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
+      { label: "Duplicate", icon: "plus", fn: () => ui.duplicatePlaylist(p) },
+      "-", { label: "Delete playlist", icon: "trash", fn: () => ui.deletePlaylist(id) }] : [
+      { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
+      { label: "Save a copy to Your Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
+    v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false })) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
+      user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
+      NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
+    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "Let's find something for your playlist" }), h("p", { text: "Search below, or use “Add to playlist” in any track's ⋯ menu." })));
+    else if (user) {
+      const move = (from, to, kb) => { if (to < 0 || to >= p.tracks.length) return; const [x] = p.tracks.splice(from, 1); p.tracks.splice(to, 0, x); NV.store.savePlaylist(p); NV.rerender(); if (kb) setTimeout(() => { const r = document.querySelector(`.trow[data-i="${to}"]`); r && r.focus(); }, 30); };
+      v.append(h("p", { class: "note", style: { marginBottom: "8px" }, text: "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder." }));
+      v.append(NV.trackList(ids, { handles: true, onMove: move, ctx, menuCtx: (i) => ({ remove: () => { const before = p.tracks.slice(); p.tracks.splice(p.tracks.indexOf(ids[i]), 1); NV.store.savePlaylist(p); NV.rerender(); NV.toast("Removed from " + p.title, { undo: () => { p.tracks = before; NV.store.savePlaylist(p); NV.rerender(); } }); } }) }));
+    } else v.append(NV.trackList(ids, { ctx }));
+    if (user) v.append(addSongs(p));
+    return v;
+  };
+  function addSongs(p) {
+    const q = h("input", { class: "input", type: "search", id: "pl-add-q", placeholder: "Search for songs to add", "aria-label": "Search songs to add", autocomplete: "off" });
+    const out = h("div", { role: "list" });
+    const run = () => {
+      NV.clear(out);
+      const ids = q.value.trim() ? NV.search.query(q.value).track.map((r) => r.id) : NV.recommend.autoplay(p.tracks[p.tracks.length - 1] || "c04", p.tracks, 6);
+      out.append(h("p", { class: "note", style: { margin: "6px 0" }, text: q.value.trim() ? (ids.length ? "" : "No songs match.") : "Recommended for this playlist" }));
+      ids.slice(0, 10).forEach((id) => { const t = NV.track(id); out.append(h("div", { class: "qrow", role: "listitem" }, NV.artEl(t, "track", { size: 40 }), h("div", { style: { minWidth: 0 } }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+        h("button", { class: "btn btn-sm", type: "button", text: p.tracks.includes(id) ? "Added" : "Add", disabled: p.tracks.includes(id), onclick: () => { ui.addToPlaylist(p.id, [id]); NV.rerender(); } }))); });
+    };
+    q.addEventListener("input", NV.debounce(run, 200));
+    run();
+    return h("section", { class: "sec", "aria-label": "Add songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Add songs" })), h("div", { style: { maxWidth: "520px" } }, q), out);
+  }
+  ui.duplicatePlaylist = function (p) {
+    const c = NV.store.savePlaylist({ id: "pl-" + Date.now().toString(36), user: true, title: p.title + (p.user ? " (copy)" : ""), desc: p.desc || "", tracks: p.tracks.slice(), palette: p.palette != null ? p.palette : NV.hash(p.id) % 8, cover: p.cover || null, visibility: "private", created: Date.now() });
+    NV.toast("Saved “" + c.title + "”", { action: { label: "Open", fn: () => NV.go("#/playlist/" + c.id) } });
+  };
+  ui.deletePlaylist = async function (id) {
+    const p = NV.store.playlist(id);
+    if (!(await NV.confirm("Delete playlist?", `“${p.title}” will be removed from this device.`, "Delete"))) return;
+    NV.store.deletePlaylist(id); NV.go("#/library");
+    NV.toast("Deleted " + p.title, { undo: () => NV.store.savePlaylist(p) });
+  };
+  ui.editPlaylist = function (id) {
+    const p = NV.store.playlist(id); if (!p) return;
+    let cover = p.cover, palette = p.palette || 0;
+    const name = h("input", { class: "input", id: "ep-name", maxlength: 100, value: p.title });
+    const desc = h("textarea", { class: "textarea", id: "ep-desc", maxlength: 300 }); desc.value = p.desc || "";
+    const prev = h("img", { src: NV.artUrl(p, "playlist"), alt: "Cover preview", width: 96, height: 96, style: { width: "96px", height: "96px", borderRadius: "8px", objectFit: "cover" } });
+    const refresh = () => (prev.src = NV.artUrl({ ...p, title: name.value || p.title, cover, palette }, "playlist"));
+    const pal = h("div", { class: "palette", role: "group", "aria-label": "Cover colour" }, NV.PALETTES.map((c, i) => h("button", { type: "button", "aria-label": "Colour " + (i + 1), "aria-pressed": String(!cover && palette === i), style: { background: `linear-gradient(135deg, ${c[0]}, ${c[1]})` }, onclick: (e) => { cover = null; palette = i; pal.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); refresh(); } })));
+    const err = h("p", { class: "note", role: "alert", style: { color: "var(--danger)" } });
+    const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", id: "ep-file", class: "sr" });
+    file.addEventListener("change", async () => {
+      err.textContent = ""; const f = file.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { err.textContent = "Image is larger than 2 MB."; return; }
+      const b = new Uint8Array(await f.slice(0, 12).arrayBuffer());
+      const kind = b[0] === 0x89 && b[1] === 0x50 ? "png" : b[0] === 0xff && b[1] === 0xd8 ? "jpeg" : b[0] === 0x47 && b[1] === 0x49 ? "gif" : b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 ? "webp" : null;
+      if (!kind) { err.textContent = "That file isn't a PNG, JPEG, WebP or GIF image."; return; }
+      const r = new FileReader(); r.onload = () => { cover = String(r.result).replace(/^data:[^;]*;/, `data:image/${kind};`); refresh(); }; r.readAsDataURL(f);
+    });
+    name.addEventListener("input", refresh);
+    const body = h("div", { style: { display: "grid", gap: "14px" } },
+      h("div", { style: { display: "flex", gap: "14px", alignItems: "center" } }, prev, h("div", { style: { display: "grid", gap: "8px" } }, pal,
+        h("div", { style: { display: "flex", gap: "8px" } }, h("label", { class: "btn btn-sm", for: "ep-file", tabindex: "0", onkeydown: (e) => e.key === "Enter" && file.click(), text: "Upload image" }), file,
+          h("button", { class: "btn btn-sm", type: "button", text: "Remove image", onclick: () => { cover = null; refresh(); } })))),
+      err, h("label", { class: "f", for: "ep-name" }, "Name", name), h("label", { class: "f", for: "ep-desc" }, "Description", desc),
+      h("p", { class: "note", text: "Images up to 2 MB. Everything stays on this device." }));
+    NV.dialog({ title: "Edit details", body, actions: [{ label: "Cancel" }, { label: "Save", primary: true, onClick: () => { if (!name.value.trim()) { name.focus(); return false; } p.title = name.value.trim(); p.desc = desc.value.trim(); p.cover = cover; p.palette = palette; NV.store.savePlaylist(p); NV.rerender(); NV.toast("Playlist updated"); } }] });
+  };
+
+  V.notfound = function () {
+    const v = ui.view("Not found");
+    v.append(h("div", { class: "empty" }, h("h1", { class: "title", text: "Nothing here" }), h("p", { text: "This page doesn't exist — or it lived on another device." }), h("a", { class: "btn btn-primary", href: "#/home", text: "Go home" })));
+    return v;
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/views.js', e); }
+/* ---- js/ui/views2.js ---- */
+try {
+/* NAVA — views: Search, Library, Drift, History. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const D = () => NV.data, P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+  const V = (NV.views = NV.views || {});
+
+  /* ---------- SEARCH ---------- */
+  function addRecent(q) {
+    q = q.trim(); if (!q) return;
+    const r = NV.store.pref("recentSearches").filter((x) => NV.norm(x) !== NV.norm(q));
+    r.unshift(q.slice(0, 80)); NV.store.setPref("recentSearches", r.slice(0, 10));
+  }
+  V.search = function (params, query) {
+    const genre = query.get("genre");
+    if (genre && D().G[genre]) return genreView(genre);
+    const v = NV.ui.view("Search");
+    const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
+    const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
+    const results = h("div", { "aria-live": "polite" });
+    let filter = "all", active = -1, items = [];
+    v.append(h("h1", { class: "title", style: { margin: "4px 0 12px" }, text: "Search" }), h("div", { class: "sbox", style: { margin: "4px 0 8px" } }, icon("search"), input, sugg), results);
+    function hideSugg() { sugg.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; input.removeAttribute("aria-activedescendant"); }
+    function openItem(e) {
+      addRecent(input.value); hideSugg();
+      if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Search" }); if (t.albumId) NV.go("#/album/" + t.albumId); }
+      else NV.go(`#/${e.type}/${e.id}`);
+    }
+    function showSugg() {
+      NV.clear(sugg); items = input.value.trim() ? NV.search.suggest(input.value) : [];
+      if (!items.length || document.activeElement !== input) return hideSugg();
+      items.forEach((e, i) => sugg.appendChild(h("li", { role: "option", id: "sg-" + i, "aria-selected": String(i === active), onmousedown: (ev) => { ev.preventDefault(); openItem(e); } },
+        icon({ track: "note", artist: "user", album: "disc", playlist: "list" }[e.type]), h("span", { style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, h("b", { text: e.title }), h("span", { class: "faint", text: " · " + (e.type === "track" ? e.sub : e.type) })))));
+      sugg.hidden = false; input.setAttribute("aria-expanded", "true");
+    }
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (sugg.hidden) showSugg(); if (!items.length) return;
+        e.preventDefault(); active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        [...sugg.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === active))); input.setAttribute("aria-activedescendant", "sg-" + active);
+      } else if (e.key === "Enter") { e.preventDefault(); if (active >= 0 && items[active]) openItem(items[active]); else { addRecent(input.value); hideSugg(); run(); } }
+      else if (e.key === "Escape") { if (!sugg.hidden) { e.stopPropagation(); hideSugg(); } else if (input.value) { input.value = ""; run(); } }
+    });
+    input.addEventListener("blur", () => setTimeout(hideSugg, 120));
+    const run = () => {
+      history.replaceState(history.state, "", "#/search" + (input.value.trim() ? "?q=" + encodeURIComponent(input.value.trim()) : ""));
+      NV.clear(results); const q = input.value.trim();
+      if (!q) return results.append(browse());
+      const r = NV.search.query(q);
+      const chips = h("div", { class: "moods s-chips", role: "group", "aria-label": "Filter results" }, [["all", "All"], ["track", "Songs"], ["artist", "Artists"], ["album", "Albums"], ["playlist", "Playlists"]].map(([k, l]) =>
+        h("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), text: l + (k !== "all" ? ` (${r[k].length})` : ""), onclick: () => { filter = k; run(); } })));
+      results.append(chips);
+      if (!r.all.length) { results.append(h("div", { class: "empty" }, h("h2", null, "No results for “", q, "”"), h("p", { text: "Check the spelling, try fewer words, or browse a genre below." })), browse(true)); return; }
+      const click = () => addRecent(q);
+      if (filter === "all") {
+        const top = r.top;
+        const topEl = h("a", { class: "top-result", href: top.type === "track" ? "#/album/" + (NV.track(top.id).albumId || "") : `#/${top.type}/${top.id}`, onclick: click },
+          h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
+          h("button", { class: "play-fab", type: "button", "aria-label": "Play " + top.title, onclick: (e) => { e.preventDefault(); click(); playEntity(top); } }, icon("play")));
+        results.append(h("div", { class: "split" }, h("section", { "aria-label": "Top result" }, h("div", { class: "sec-head" }, h("h2", { text: "Top result" })), topEl),
+          r.track.length ? h("section", { "aria-label": "Songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(r.track.slice(0, 4).map((x) => x.id), { header: false, album: false, ctx: { label: "Search: " + q } })) : h("div")));
+        results.append(NV.ui.shelf("Artists", r.artist.map((e) => NV.ui.artistCard(D().A[e.id]))) || "", NV.ui.shelf("Albums", r.album.map((e) => NV.ui.albumCard(D().AL[e.id]))) || "", NV.ui.shelf("Playlists", r.playlist.map((e) => NV.ui.plCard(NV.store.playlist(e.id) || D().P[e.id]))) || "");
+      } else if (filter === "track") results.append(NV.trackList(r.track.map((x) => x.id), { ctx: { label: "Search: " + q } }));
+      else {
+        const make = { artist: (e) => NV.ui.artistCard(D().A[e.id]), album: (e) => NV.ui.albumCard(D().AL[e.id]), playlist: (e) => NV.ui.plCard(NV.store.playlist(e.id) || D().P[e.id]) }[filter];
+        results.append(r[filter].length ? h("div", { class: "cardgrid" }, r[filter].map(make)) : h("p", { class: "note", text: "No " + filter + "s match." }));
+      }
+    };
+    // Suggestions open only on ArrowUp/Down while focused; rendering results closes them so they never cover the results.
+    const deb = NV.debounce(() => { hideSugg(); run(); }, 180);
+    input.addEventListener("input", () => { active = -1; hideSugg(); deb(); });
+    const onScroll = () => { if (!sugg.hidden) hideSugg(); };
+    const sc = document.getElementById("scroller");
+    if (sc) sc.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    run();
+    setTimeout(() => { if (NV.route().name === "search" && !matchMedia("(max-width: 699px)").matches) input.focus(); }, 30);
+    return v;
+
+    function browse(compact) {
+      const wrap = h("div");
+      if (!compact) {
+        const rec = NV.store.pref("recentSearches");
+        if (rec.length) wrap.append(h("section", { class: "sec", "aria-label": "Recent searches", style: { marginTop: "16px" } }, h("div", { class: "sec-head" }, h("h2", { text: "Recent searches" }), h("button", { class: "lnk", type: "button", text: "Clear all", onclick: () => { NV.store.setPref("recentSearches", []); run(); } })),
+          h("div", { class: "recent" }, rec.map((q) => h("span", { class: "chip" }, h("button", { type: "button", text: q, onclick: () => { input.value = q; run(); } }), h("button", { class: "icon-btn sm", type: "button", "aria-label": "Remove " + q, onclick: () => { NV.store.setPref("recentSearches", NV.store.pref("recentSearches").filter((x) => x !== q)); run(); } }, icon("close")))))));
+        const week = Date.now() - 7 * 86400000, cnt = {};
+        NV.store.history().forEach((e) => { if (e.at > week && NV.track(e.id)) cnt[e.id] = (cnt[e.id] || 0) + 1; });
+        const trend = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5);
+        if (trend.length) wrap.append(h("section", { class: "sec", "aria-label": "Trending on this device" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Trending on this device" }), h("p", { class: "sec-sub", text: "Your most-played tracks this week" }))), NV.trackList(trend, { header: false, ctx: { label: "Trending on this device" } })));
+      }
+      wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
+        h("div", { class: "tiles" }, D().GENRES.map((g) => h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name })), D().MOODS.map((m) => h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m })))));
+      return wrap;
+    }
+  };
+  function artFor(e) { return e.type === "track" ? NV.artFor(NV.track(e.id)) : e.type === "artist" ? NV.artUrl(D().A[e.id], "artist") : e.type === "album" ? NV.artUrl(D().AL[e.id], "album") : NV.artUrl(NV.store.playlist(e.id) || D().P[e.id], "playlist"); }
+  function playEntity(e) {
+    if (e.type === "track") P().playList([e.id], 0, { label: "Search" });
+    else if (e.type === "artist") NV.ui.playArtist(e.id);
+    else if (e.type === "album") { const a = D().AL[e.id]; P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }); }
+    else { const p = NV.store.playlist(e.id) || D().P[e.id]; P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }); }
+  }
+  function genreView(gid) {
+    const g = D().G[gid];
+    const v = NV.ui.view(g.name, { spec: { c1: g.hue, c2: g.hue } });
+    const ids = D().tracks.filter((t) => t.genre === gid).map((t) => t.id);
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Genre" }), h("h1", { class: "display", text: g.name })));
+    v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, onclick: () => P().playList(ids, 0, { label: g.name, href: "#/search?genre=" + gid }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
+    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic")).map(NV.ui.albumCard)) || "");
+    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href: "#/search?genre=" + gid } })));
+    return v;
+  }
+
+  /* ---------- LIBRARY ---------- */
+  V.library = function (params) {
+    if (params[0] === "imports") return importsView();
+    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), "Smart playlist"), h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.ui.newPlaylist() }, icon("plus"), "New playlist")] });
+    let filter = "all", sort = "recent", q = "";
+    const out = h("div");
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Filter" });
+    const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
+    const sel = h("select", { class: "select", "aria-label": "Sort", style: { width: "auto", minHeight: "40px" } }, [["recent", "Recently added"], ["alpha", "Alphabetical"], ["kind", "Type"]].map(([k, l]) => h("option", { value: k, text: l })));
+    const search = h("input", { class: "input", type: "search", placeholder: "Search in Your Library", "aria-label": "Search in Your Library", style: { maxWidth: "260px", minHeight: "40px" } });
+    const viewB = NV.iconBtn("grid", "Toggle grid / list", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); draw(); });
+    v.append(h("h1", { class: "title", style: { margin: "8px 0 16px" }, text: "Your Library" }), h("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center", marginBottom: "18px" } }, seg, search, sel, viewB), out);
+    FILTERS.forEach(([k, l]) => seg.appendChild(h("button", { type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = k; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === k))); draw(); } })));
+    sel.addEventListener("change", () => { sort = sel.value; draw(); });
+    search.addEventListener("input", NV.debounce(() => { q = search.value; draw(); }, 150));
+    function draw() {
+      NV.clear(out);
+      let items = NV.ui.libItems(filter, q);
+      if (sort === "alpha") items.sort((a, b) => a.title.localeCompare(b.title));
+      if (sort === "kind") items.sort((a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title));
+      if (!items.length) { out.append(h("div", { class: "empty" }, icon("library"), h("h2", { text: q ? "No matches" : "Nothing here yet" }), h("p", { text: q ? "Try another search." : "Like songs, save albums, follow artists, create playlists or import your own files." }), h("div", { class: "links", style: { display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/search", text: "Browse" }), h("a", { class: "btn", href: "#/import", text: "Import music" })))); return; }
+      const grid = NV.store.pref("libView") === "grid";
+      if (grid) out.append(h("div", { class: "cardgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round }))));
+      else out.append(h("div", { style: { display: "grid", gap: "2px", maxWidth: "860px" } }, items.map((i) => h("a", { class: "lib-item", href: i.href }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub }))))));
+      const recent = NV.store.history().slice(0, 30); const seen = new Set(); const rids = recent.map((e) => e.id).filter((id) => !seen.has(id) && seen.add(id) && NV.track(id)).slice(0, 8);
+      if (filter === "all" && rids.length) out.append(NV.ui.shelf("Recently played", rids.map((id, i) => NV.ui.trackCard(NV.track(id), rids, i)), { more: "#/history" }));
+    }
+    draw();
+    return v;
+  };
+  function importsView() {
+    const v = NV.ui.view("Imported music");
+    const ids = NV.store.imports().map((t) => t.id);
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Stays on this device · not synced" }), h("h1", { class: "display", text: "Imported music" })),
+      h("div", { class: "actions-row" }, ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play imported music", onclick: () => P().playList(ids, 0, { label: "Imported music", href: "#/library/imports" }) }, icon("play")) : null, h("a", { class: "btn", href: "#/import" }, icon("upload"), "Import files")));
+    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "No imported files" }), h("p", { text: "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device." })));
+    else v.append(NV.trackList(ids, { ctx: { label: "Imported music", href: "#/library/imports" }, menuCtx: (i) => ({ remove: async () => { if (await NV.confirm("Delete import?", "The file will be removed from this device.", "Delete")) { await NV.store.deleteImport(ids[i]); NV.rerender(); NV.toast("Import deleted"); } }, removeLabel: "Delete from this device" }) }));
+    return v;
+  }
+
+  /* ---------- DRIFT ---------- */
+  V.drift = function (params, query) {
+    let mood = query.get("mood"); if (mood && !D().MOODS.includes(mood)) mood = null;
+    const mixId = query.get("mix");
+    const v = NV.ui.view("Drift", { spec: { c1: "#0f1630", c2: "#f2a541" } });
+    const prof = NV.recommend.profile();
+    v.append(h("header", { class: "hero", style: { marginTop: "4px" } },
+      h("div", null, h("p", { class: "eyebrow", text: "Your endless mix" }), h("h1", { class: "display", style: { marginTop: "8px" }, text: mood ? "Drift · " + mood : "Drift" }),
+        h("p", { class: "lede", text: prof.signals ? `Learning from ${prof.signals} signals on this device — likes, plays, completions, early skips and follows.` : "Drift learns from what you like, finish and skip — on this device only. Start anywhere; it adapts as you listen." })),
+      h("div", { style: { justifySelf: "center" } }, h("div", { class: "orb", "aria-hidden": "true" }))));
+    const disc = NV.store.pref("discover");
+    const out = h("div");
+    const slider = NV.ui.rangeSlider("Familiar to Discover", 0, 1, 0.05, disc, NV.debounce((x) => { NV.store.setPref("discover", x); drawList(); }, 200), (x) => x < 0.34 ? "Mostly familiar" : x > 0.66 ? "Mostly discovery" : "Balanced");
+    v.append(h("section", { class: "sec drift-ctl", "aria-label": "Drift controls" },
+      h("div", { class: "moods", role: "group", "aria-label": "Mood" }, h("button", { class: "chip", type: "button", "aria-pressed": String(!mood), text: "Any mood", onclick: () => NV.go("#/drift") }), D().MOODS.map((m) => h("button", { class: "chip", type: "button", "aria-pressed": String(mood === m), text: m, onclick: () => NV.go("#/drift?mood=" + m) }))),
+      h("div", { class: "slider-row" }, h("span", { text: "Familiar" }), slider, h("span", { text: "Discover" })),
+      h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" } },
+        h("button", { class: "btn btn-primary", type: "button", onclick: start }, icon("play"), "Start Drift"),
+        h("span", { class: "note", text: "Plays endlessly: when the queue runs low, Drift adds more with the same settings." }))));
+    function start() {
+      const ids = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
+      P().drift = { mood, discover: NV.store.pref("discover") };
+      if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
+      P().playList(ids, 0, { label: "Drift" + (mood ? " · " + mood : ""), href: "#/drift" + (mood ? "?mood=" + mood : "") }, { shuffle: false });
+    }
+    function drawList() {
+      NV.clear(out);
+      let list, title = "Up next in your Drift", sub = "Each pick shows its strongest real signal — tap “Why?” for the full breakdown.";
+      const mixes = mixId ? NV.recommend.madeForYou() : [];
+      const m = mixes.find((x) => x.id === mixId);
+      if (m) { list = m.ids.map((id) => ({ id })); title = m.title; sub = m.why; }
+      else list = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 12 });
+      out.append(h("section", { class: "sec", "aria-label": title }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), h("p", { class: "sec-sub", text: sub })),
+        m ? h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Play mix", onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }) : null),
+        h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
+          const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
+          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
+            h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
+              h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) + (top ? " · " + top.label : "") })),
+            h("div", { style: { display: "flex" } }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
+        }))));
+    }
+    drawList();
+    v.append(out);
+    const daily = NV.recommend.dailyMix().map((r) => r.id);
+    v.append(h("section", { class: "sec split", "aria-label": "Daily Mix" },
+      h("div", { class: "hero", style: { gridTemplateColumns: "1fr" } }, h("p", { class: "eyebrow", text: "Daily Mix · " + new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) }), h("h2", { class: "serif", style: { fontSize: "32px" }, text: "Today's blend" }),
+        h("p", { class: "note", text: `${daily.length} tracks, re-seeded each day from the date and your taste.` }),
+        h("div", { class: "actions" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play Daily Mix", onclick: () => P().playList(daily, 0, { label: "Daily Mix", href: "#/drift" }) }, icon("play")))),
+      h("div", { class: "box", style: { display: "grid", gap: "10px", padding: "20px" } }, h("h3", { text: "Your taste, as Drift sees it" }), tasteBars(prof),
+        h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
+    const favs = NV.recommend.recentFavs();
+    v.append(NV.ui.shelf("Recent favourites", favs.map((id, i) => NV.ui.trackCard(NV.track(id), favs, i, "Recent favourites"))) || "");
+    const dm = NV.recommend.discoverMore().map((r) => r.id);
+    v.append(NV.ui.shelf("Discover more", dm.map((id, i) => NV.ui.trackCard(NV.track(id), dm, i, "Discover more")), { sub: "Nothing here has been played or liked by you yet" }) || "");
+    v.append(NV.ui.shelf("Similar artists", NV.recommend.similarArtists().map((s) => NV.ui.artistCard(D().A[s.id], s.because ? "Related to " + D().A[s.because].name : "Artist"))) || "");
+    const nf = NV.recommend.newForYou().map((r) => r.id);
+    v.append(NV.ui.shelf("New for you", nf.map((id, i) => NV.ui.trackCard(NV.track(id), nf, i, "New for you"))) || "");
+    return v;
+  };
+  function tasteBars(prof) {
+    const g = Object.entries(prof.genre).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!g.length) return h("p", { class: "note", text: "No taste signals yet. Play, like or skip a few tracks and this fills in." });
+    return h("ul", { class: "why", style: { listStyle: "none", padding: 0, margin: 0 } }, g.map(([k, w]) => h("li", { style: { display: "grid", gap: "4px" } }, h("span", { text: (D().G[k] || { name: k }).name }), h("span", { class: "w", style: { width: Math.round(w * 100) + "%" } }))));
+  }
+
+  /* ---------- HISTORY ---------- */
+  V.history = function () {
+    const v = NV.ui.view("History");
+    const all = NV.store.history().filter((e) => NV.track(e.id));
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "On this device" }), h("h1", { class: "display", text: "History" })));
+    if (!all.length) { v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: "No plays yet" }), h("p", { text: "Everything you listen to will appear here, grouped by day." }))); return v; }
+    v.append(h("div", { class: "actions-row" }, h("span", { class: "note", text: `${all.length} plays` }), h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear history", onclick: async () => { if (await NV.confirm("Clear listening history?", "This also resets Drift's play-count signals.", "Clear")) { await NV.store.clearHistory(); NV.rerender(); NV.toast("History cleared"); } } })));
+    const groups = new Map();
+    const dayKey = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    const today = dayKey(Date.now());
+    all.slice(0, 500).forEach((e) => { const k = dayKey(e.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+    groups.forEach((list, k) => {
+      const label = k === today ? "Today" : k === today - 86400000 ? "Yesterday" : new Date(k).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      const ids = list.map((e) => e.id);
+      v.append(h("section", { class: "sec", "aria-label": label }, h("div", { class: "sec-head" }, h("h2", { text: label })),
+        h("div", { role: "list", style: { display: "grid", gap: "2px", maxWidth: "860px" } }, list.map((e, i) => { const t = NV.track(e.id);
+          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.artEl(t, "track", { size: 40 }),
+            h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+            h("span", { class: "tag", text: e.done ? "Finished" : e.skip ? "Skipped · " + NV.fmt(e.secs) : "Listened " + NV.fmt(e.secs) })); }))));
+    });
+    return v;
+  };
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/views2.js', e); }
+/* ---- js/ui/settings.js ---- */
+try {
+/* NAVA — views: Import, Settings, About (with live self-test). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const D = () => NV.data, P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+  const V = (NV.views = NV.views || {});
+  const mb = (n) => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB";
+
+  /* ---------- IMPORT ---------- */
+  V.import = function () {
+    const v = ui.view("Import");
+    const input = h("input", { type: "file", id: "imp-file", class: "sr", multiple: true, accept: NV.importer.accept });
+    input.addEventListener("change", () => { const f = [...input.files]; input.value = ""; if (f.length) NV.importer.importFiles(f); });
+    const jobs = h("div", { class: "imp-list", "aria-live": "polite" });
+    const est = h("p", { class: "note" });
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Your files" }), h("h1", { class: "display", text: "Import music" })),
+      h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif", style: { fontSize: "22px" }, text: "Drop audio files anywhere, or choose them" }),
+        h("label", { class: "btn btn-primary", for: "imp-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.click()), text: "Choose files" }), input,
+        h("p", { class: "note", text: "MP3, M4A/AAC, OGG/Opus, WAV, FLAC, WebM · up to 200 MB each. Files are checked by their signature bytes, de-duplicated by SHA-256 and tags (ID3v2, FLAC Vorbis comments, cover art) are read on your device." }),
+        h("p", { class: "note", style: { fontWeight: 600, color: "var(--text)" }, text: "Imports stay on this device — they're never uploaded or synced." })),
+      h("section", { class: "sec", "aria-label": "Progress" }, h("div", { class: "sec-head" }, h("h2", { text: "Progress" }), h("a", { class: "lnk", href: "#/library/imports", text: "Imported music" })), jobs),
+      h("section", { class: "sec", "aria-label": "Storage" }, h("div", { class: "sec-head" }, h("h2", { text: "Storage" })), est,
+        h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); } })));
+    const draw = () => {
+      NV.clear(jobs);
+      if (!NV.importer.jobs.length) jobs.append(h("p", { class: "note", text: "No imports this session." }));
+      NV.importer.jobs.slice(0, 50).forEach((j) => jobs.append(h("div", { class: "imp-row" + (j.state === "bad" ? " bad" : "") }, h("b", { text: j.name, style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }), h("span", { text: mb(j.size) }), h("span", { style: { gridColumn: "1 / -1" }, text: (j.state === "bad" ? "✕ " : j.state === "ok" ? "✓ " : "") + j.status }), h("div", { class: "bar2" }, h("i", { style: { width: Math.round(j.p * 100) + "%" } })))));
+    };
+    draw();
+    const off = NV.bus.on("importjob", () => { if (!document.body.contains(jobs)) return off(); draw(); });
+    NV.store.estimate().then((e) => { est.textContent = (NV.store.persistent ? "Saved in IndexedDB. " : "Preview mode: imports last until reload. ") + (e ? `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} available to this site.` : "Storage estimate unavailable."); });
+    return v;
+  };
+  ui.editImport = function (id) {
+    const t = NV.store.importMeta(id); if (!t) return;
+    const f = (k, l, max) => { const i = h("input", { class: "input", id: "ei-" + k, maxlength: max || 200, value: t[k] || "" }); return [i, h("label", { class: "f", for: "ei-" + k }, l, i)]; };
+    const [ti, tl] = f("title", "Title"), [ar, al] = f("artist", "Artist"), [ab, abl] = f("album", "Album"), [yr, yl] = f("year", "Year", 4);
+    let cover = t.cover;
+    const prev = h("img", { src: NV.artFor(t), alt: "Cover preview", width: 80, height: 80, style: { width: "80px", height: "80px", borderRadius: "8px", objectFit: "cover" } });
+    const err = h("p", { class: "note", role: "alert", style: { color: "var(--danger)" } });
+    const file = h("input", { type: "file", id: "ei-file", class: "sr", accept: "image/png,image/jpeg,image/webp" });
+    file.addEventListener("change", async () => {
+      err.textContent = ""; const fl = file.files[0]; if (!fl) return;
+      if (fl.size > 2 * 1024 * 1024) { err.textContent = "Image is larger than 2 MB."; return; }
+      const b = new Uint8Array(await fl.slice(0, 12).arrayBuffer());
+      const kind = b[0] === 0x89 && b[1] === 0x50 ? "png" : b[0] === 0xff && b[1] === 0xd8 ? "jpeg" : b[8] === 0x57 && b[9] === 0x45 ? "webp" : null;
+      if (!kind) { err.textContent = "Not a PNG, JPEG or WebP image."; return; }
+      const r = new FileReader(); r.onload = () => { cover = String(r.result).replace(/^data:[^;]*;/, `data:image/${kind};`); prev.src = cover; }; r.readAsDataURL(fl);
+    });
+    NV.dialog({ title: "Edit details", body: h("div", { style: { display: "grid", gap: "12px" } },
+      h("div", { style: { display: "flex", gap: "12px", alignItems: "center" } }, prev, h("label", { class: "btn btn-sm", for: "ei-file", tabindex: "0", text: "Change cover" }), file), err, tl, al, abl, yl,
+      h("p", { class: "note", text: `${t.format} · ${mb(t.size)} · ${t.hashAlgo}: ${t.hash.slice(0, 16)}…` })),
+      actions: [{ label: "Delete file", danger: true, onClick: () => { NV.confirm("Delete import?", "Removes the file from this device.", "Delete").then(async (ok) => { if (ok) { await NV.store.deleteImport(id); NV.rerender(); NV.toast("Deleted"); } }); } }, { label: "Cancel" },
+        { label: "Save", primary: true, onClick: () => { t.title = ti.value.trim() || t.title; t.artist = ar.value.trim() || "Unknown artist"; t.album = ab.value.trim(); t.year = yr.value.replace(/\D/g, "").slice(0, 4); t.cover = cover; NV.store.updateImport(t); NV.rerender(); NV.toast("Details saved"); } }] });
+  };
+
+  /* ---------- SETTINGS ---------- */
+  const sw = (on, label, fn) => h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(!!on), "aria-label": label, onclick: (e) => { const v = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(v)); fn(v); } });
+  const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
+  const row = (title, desc, ctl) => h("div", { class: "set" }, h("div", { class: "lbl" }, h("b", { text: title }), desc ? h("span", { text: desc }) : null), ctl);
+  V.settings = function () {
+    const S = NV.store, pr = (k) => S.pref(k);
+    const v = ui.view("Settings");
+    v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
+      h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
+        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "info", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+    const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
+    // EQ
+    const eqBox = h("div", { class: "eqbox", role: "group", "aria-label": "10-band equaliser" });
+    const bands = P().EQ_FREQS.map((f, i) => { const r = ui.rangeSlider(`${f < 1000 ? f + " Hz" : f / 1000 + " kHz"} gain`, -12, 12, 0.5, pr("eqGains")[i], (x) => { const g = pr("eqGains").slice(); g[i] = x; P().setEQ(g, "Custom"); eqSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); }, (x) => (x > 0 ? "+" : "") + x + " dB"); eqBox.appendChild(h("label", null, r, h("span", { text: f < 1000 ? f : f / 1000 + "k" }))); return r; });
+    const eqSeg = seg("EQ preset", Object.keys(P().EQ_PRESETS).map((k) => [k, k]), pr("eq"), (k) => { P().setEQ(P().EQ_PRESETS[k], k); bands.forEach((b, i) => b.set(P().EQ_PRESETS[k][i])); });
+    const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
+    const cfL = h("span", { class: "mono", style: { width: "40px" }, text: pr("crossfade") ? pr("crossfade") + " s" : "Off" });
+    const sleepCur = P().sleep ? (P().sleep.end ? "end" : "on") : 0;
+    const dataEst = h("span", { text: "…" });
+    S.estimate().then((e) => (dataEst.textContent = (S.persistent ? "IndexedDB · " : "Preview mode (memory only) · ") + (e ? `${mb(e.usage || 0)} used` : "estimate unavailable")));
+    const bk = h("input", { type: "file", id: "bk-file", class: "sr", accept: "application/json,.json" });
+    bk.addEventListener("change", async () => {
+      const f = bk.files[0]; bk.value = ""; if (!f) return;
+      try { if (f.size > 20 * 1024 * 1024) throw new Error("Backup is larger than 20 MB."); const obj = JSON.parse(await f.text()); await S.importJSON(obj); P().restore(); NV.toast("Backup restored"); NV.rerender(); }
+      catch (e) { NV.toast("Couldn't restore: " + e.message, { err: true }); }
+    });
+    v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
+      row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
+      row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
+      row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
+      row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
+      h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),
+        graphNote ? h("p", { class: "note", text: graphNote }) : null,
+        row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
+        row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
+        row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
+        row("Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
+        row("Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
+      h("section", { class: "sec set-list", "aria-label": "Data" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Your data" }),
+        row("Storage", null, dataEst),
+        row("Export backup", "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)", h("button", { class: "btn btn-sm", type: "button", onclick: () => { const blob = new Blob([JSON.stringify(S.exportJSON(), null, 1)], { type: "application/json" }); const a = h("a", { href: URL.createObjectURL(blob), download: "nava-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); NV.toast("Backup downloaded"); } }, icon("download"), "Export")),
+        row("Restore backup", "Validated before anything is replaced", h("span", null, h("label", { class: "btn btn-sm", for: "bk-file", tabindex: "0", onkeydown: (e) => e.key === "Enter" && bk.click(), text: "Choose backup…" }), bk)),
+        row("Reset taste data", "Clears likes, follows and history used by Drift", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Reset", onclick: async () => { if (await NV.confirm("Reset taste data?", "Likes, follows and listening history will be cleared.", "Reset")) { await S.resetTaste(); NV.toast("Taste data reset"); } } })),
+        row("Clear history", null, h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { if (await NV.confirm("Clear history?", "All listening history on this device will be removed.", "Clear")) { await S.clearHistory(); NV.toast("History cleared"); } } })),
+        row("Clear imports", NV.store.imports().length + " imported files", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Delete all", onclick: async () => { if (await NV.confirm("Delete all imports?", "Every imported file will be removed from this device.", "Delete all")) { await S.clearImports(); NV.rerender(); NV.toast("Imports cleared"); } } })),
+        row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))));
+    return v;
+  };
+
+  /* ---------- ABOUT ---------- */
+  const A = (href, text) => h("a", { href, target: "_blank", rel: "noopener", text });
+  V.about = function () {
+    const v = ui.view("About");
+    const tests = h("ul", { class: "tests", "aria-live": "polite" });
+    const runB = h("button", { class: "btn btn-primary", type: "button", text: "Run self-test", onclick: () => selfTest(tests, runB) });
+    v.append(h("div", { class: "prose", style: { paddingTop: "8px" } },
+      NV.logo ? h("div", { class: "nv-about-brand" },
+        h("div", { class: "nv-about-lockup", role: "img", "aria-label": "NAVA" }, NV.logo.svg(96), NV.logo.word(36)),
+        h("p", { class: "nv-about-meaning" }, "Nava (", h("span", { lang: "fa", dir: "rtl", text: "نوا" }), ") is Persian for melody, or voice. The mark is an N drawn as a sound wave.")) : null,
+      h("p", { class: "eyebrow", text: "About NAVA" }), h("h1", { class: "display", text: "Music for the late hours." }),
+      h("p", { class: "serif", style: { fontSize: "20px", color: "var(--text-2)" }, text: "NAVA is a static, serverless music app: real public-domain recordings, original sketches rendered on your device, your own files, and a recommender that explains itself." }),
+      h("h2", { text: "Research brief" }),
+      h("h3", { text: "Verified from public articles" }),
+      h("ul", null,
+        h("li", null, A("https://newsroom.spotify.com/2023-06-20/spotify-desktop-experience-redesign-your-library-now-playing-views-customize/", "Spotify, 2023 desktop redesign"), ": persistent Your Library sidebar with filters, search and list/grid; a right-hand Now Playing view."),
+        h("li", null, A("https://newsroom.spotify.com/2025-05-07/experience-a-new-dimension-of-music-discovery-with-more-controls-and-enhanced-tools", "Spotify, May 2025"), ": more queue and discovery controls, including sleep timer, autoplay and smarter shuffle."),
+        h("li", null, A("https://9to5mac.com/2026/06/19/apple-music-in-ios-27-introduces-new-design-changes-in-two-key-areas/", "9to5Mac on Apple Music, iOS 27"), ": artwork-led colour and design changes in key areas, building on time-synced lyrics."),
+        h("li", null, A("https://support.deezer.com/hc/en-gb/articles/115004367189", "Deezer Flow"), ": an endless personal mix that learns from listening, with moods."),
+        h("li", null, A("https://support.google.com/youtubemusic/answer/17090260", "YouTube Music help"), ": mood and genre chips to steer what you hear.")),
+      h("h3", { text: "NAVA interpretation" }),
+      h("ul", null, h("li", { text: "Atmosphere: every page is tinted by colours sampled from its artwork on a canvas." }), h("li", { text: "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals." }),
+        h("li", { text: "Listening Room: immersive now-playing with a real FFT visualiser and blurred, synced lyrics." }), h("li", { text: "Honest provenance: licence, performer and source link on every real recording; generative audio labelled as such." })),
+      h("h2", { text: "Design" }),
+      h("p", { text: "“Nocturne Editorial”: deep warm ink, ivory text and one saffron accent, with a cool mist teal used sparingly. Serif display type for titles, system sans for controls, tabular numerals for time. A 4 px spacing grid, three radii, restrained motion that switches off with reduced-motion, and a faint grain so surfaces feel printed rather than flat." }),
+      h("h2", { text: "Architecture" }),
+      h("ul", null, h("li", { text: "One page, hash router (#/home, #/album/:id …). Back and forward work; the player persists across views." }),
+        h("li", { text: "Single AudioController: two media elements (for crossfade) → MediaElementSource → 10-band EQ → gain → analyser → output. Falls back to plain playback if Web Audio or CORS fails." }),
+        h("li", { text: "Generative sketches are rendered with OfflineAudioContext (oscillators, filtered noise, Karplus–Strong plucks, drums, chord progressions), seeded by track id, encoded to WAV and cached in IndexedDB." }),
+        h("li", { text: "IndexedDB stores: tracksMeta, blobs, playlists, likes, follows, savedAlbums, history, prefs, queue, renders — with an in-memory fallback when storage is blocked." }),
+        h("li", { text: "No innerHTML with user text; files validated by magic bytes; backups validated before restore; a Content-Security-Policy limits media to this site, blobs and upload.wikimedia.org." })),
+      h("h2", { text: "How Drift recommends" }),
+      h("p", { text: "Each track's score is a sum of named signals: likes; plays weighted by completion; early skips (under 30 s) as negatives; follows; artist, genre and mood affinity learned from your history; a recency rest for tracks played in the last day; and a novelty term set by the Familiar↔Discover slider. A small date-seeded jitter keeps mixes fresh, and results are spread so one artist can't dominate. “Why this?” shows the top terms with their weights. All of it runs locally." }),
+      h("h2", { text: "Keyboard shortcuts" }),
+      h("p", null, h("button", { class: "btn btn-sm", type: "button", text: "Show shortcuts (?)", onclick: () => ui.shortcuts() })),
+      h("h2", { text: "Licences & attribution" }),
+      h("ul", null, D().tracks.filter((t) => t.kind === "classic").map((t) => h("li", null, h("b", { text: t.title }), ` — ${NV.artistName(t)}; ${t.performer}. ${t.licence}. `, A(t.page, "Wikimedia Commons")))),
+      h("p", { class: "note", text: "Catalogue B artists, labels and bios are fictional; their audio is original and generated in your browser. Artwork for them is supplied with the app. Creative Commons recordings are used under their stated licences (attribution and share-alike apply to the recordings, not to NAVA's code)." }),
+      h("h2", { text: "Limitations" }),
+      h("ul", null, h("li", { text: "No server and no accounts: you're a local guest, and everything lives in this browser." }), h("li", { text: "Imports don't sync between devices; clearing site data removes them." }),
+        h("li", { text: "NAVA Classics stream from Wikimedia Commons: they need internet and Wikimedia may rate-limit (NAVA shows an error, skips, and lets you retry)." }),
+        h("li", { text: "MP3 transcodes are used so Safari can play every Classic." }), h("li", { text: "Some browsers block storage in embedded previews; NAVA then runs in memory and says so." })),
+      h("h2", { text: "Self-test" }),
+      h("p", { text: "Runs real checks against this browser and this build — store CRUD, playlist operations, shuffle and repeat logic, search, the recommender, file signatures, IndexedDB and audio availability, and a CORS fetch of one Classic." }),
+      h("div", null, runB), tests));
+    return v;
+  };
+
+  async function selfTest(list, btn) {
+    btn.disabled = true; NV.clear(list);
+    const add = (name) => { const r = h("span", { class: "r run", text: "…" }), d = h("span", { class: "faint" }); list.appendChild(h("li", null, r, h("span", null, h("b", { text: name }), " ", d))); return (ok, det) => { r.textContent = ok ? "PASS" : "FAIL"; r.className = "r " + (ok ? "ok" : "bad"); d.textContent = det || ""; }; };
+    const T = async (name, fn) => { const done = add(name); try { const det = await fn(); done(true, det); } catch (e) { done(false, e.message || String(e)); } };
+    const assert = (c, m) => { if (!c) throw new Error(m); };
+    const S = NV.store, R = S._raw;
+    await T("Store CRUD", async () => {
+      await R.put("queue", "selftest", { v: 42 }); R.mem.queue.delete("selftest");
+      const g = await R.get("queue", "selftest"); if (S.persistent) assert(g && g.v === 42, "IndexedDB round-trip failed"); else R.mem.queue.set("selftest", { v: 42 });
+      await R.del("queue", "selftest"); R.mem.queue.delete("selftest"); assert((await R.get("queue", "selftest")) === undefined, "delete failed");
+      return S.persistent ? "write → read from IndexedDB → delete" : "memory store (IndexedDB unavailable)";
+    });
+    await T("Playlist operations", async () => {
+      const id = "pl-selftest"; const p = S.savePlaylist({ id, user: true, title: "Self-test", desc: "", tracks: ["c01", "c02", "c03"], palette: 0, visibility: "private" });
+      p.tracks.push("c04"); const [x] = p.tracks.splice(0, 1); p.tracks.splice(2, 0, x); S.savePlaylist(p);
+      assert(S.playlist(id).tracks.join() === "c02,c03,c01,c04", "reorder mismatch"); p.tracks.splice(1, 1); S.savePlaylist(p);
+      assert(S.playlist(id).tracks.length === 3, "remove failed"); S.deletePlaylist(id); assert(!S.playlist(id), "delete failed");
+      return "create, add, reorder, remove, delete";
+    });
+    await T("Shuffle & repeat logic", async () => {
+      const arr = Array.from({ length: 50 }, (_, i) => i), sh = P().fisherYates(arr.slice());
+      assert(sh.slice().sort((a, b) => a - b).join() === arr.join(), "Fisher–Yates lost items"); assert(sh.join() !== arr.join(), "not shuffled");
+      const savedPref = S.pref("shuffle");
+      const fake = { order: ["a", "b", "c", "d", "e"], ctxIds: ["a", "b", "c", "d", "e"], idx: 2, cur: "c", persist() {} };
+      P().setShuffle.call(fake, true); S.setPref("shuffle", savedPref); NV.bus.emit("modes");
+      assert(fake.order[0] === "c" && fake.idx === 0 && fake.order.length === 5, "current track not kept first");
+      const n = (o) => P().nextId.call(Object.assign({ upNext: [], autoList: [], fillAuto() {} }, o), true);
+      assert(n({ repeat: "one", cur: "b", order: ["a", "b"], idx: 1 }) === "b", "repeat one");
+      assert(n({ repeat: "all", cur: "b", order: ["a", "b"], idx: 1 }) === "a", "repeat all wrap");
+      assert(n({ repeat: "off", cur: "a", order: ["a", "b"], idx: 0, upNext: ["z"] }) === "z", "queue priority");
+      return "Fisher–Yates keeps current; repeat one/all; queue first";
+    });
+    await T("Search", async () => {
+      assert(NV.search.query("clair de lune").top.id === "c04", "exact title");
+      assert(NV.search.query("fur elise").track.some((r) => r.id === "c12"), "diacritic-insensitive");
+      assert(NV.search.query("beethovn").artist.some((r) => r.id === "beethoven"), "typo tolerance");
+      return "exact, diacritics, typo";
+    });
+    await T("Recommender", async () => {
+      const m = NV.recommend.mix({ mood: "Night", n: 8 });
+      assert(m.length === 8, "mix size"); assert(m.every((r) => isFinite(r.score) && r.reasons.length), "scores/reasons");
+      assert(m.slice(0, 5).every((r) => NV.track(r.id).moods.includes("Night")), "mood filter");
+      return "8 picks, all Night, each with reasons";
+    });
+    await T("File signatures", async () => {
+      const sig = (a) => NV.importer.sniff(new Uint8Array(a.concat(Array(12).fill(0))));
+      const s = (x) => [...x].map((c) => c.charCodeAt(0));
+      assert(sig(s("ID3")).fmt === "MP3" && sig([0xff, 0xfb]).fmt === "MP3" && sig(s("fLaC")).fmt === "FLAC" && sig(s("OggS")).fmt.startsWith("Ogg"), "mp3/flac/ogg");
+      assert(sig(s("RIFF\0\0\0\0WAVE")).fmt === "WAV" && sig(s("\0\0\0\x20ftypM4A ")).fmt.startsWith("M4A") && sig([0x1a, 0x45, 0xdf, 0xa3]).fmt === "WebM", "wav/m4a/webm");
+      assert(sig(s("%PDF-1.7")) === null, "rejects non-audio");
+      const h2 = await NV.importer.sha256(new TextEncoder().encode("abc").buffer);
+      assert(h2.algo !== "SHA-256" || h2.hex.startsWith("ba7816bf"), "SHA-256 vector");
+      return "ID3, FFFB, fLaC, OggS, RIFF/WAVE, ftyp, EBML; " + h2.algo;
+    });
+    await T("IndexedDB", async () => { assert("indexedDB" in window, "not present"); return S.persistent ? "available and open" : "present but blocked here (preview mode)"; });
+    await T("Web Audio", async () => {
+      const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      assert(AC && OAC, "AudioContext missing");
+      const o = new OAC(1, 3200, 32000); const osc = o.createOscillator(); osc.connect(o.destination); osc.start(); const b = await o.startRendering();
+      assert(b.getChannelData(0).some((x) => Math.abs(x) > 0.1), "offline render silent");
+      return "AudioContext + offline render OK" + (P().graphOK === false ? " (live graph fell back: " + P().graphNote + ")" : "");
+    });
+    await T("CORS fetch (Wikimedia)", async () => {
+      const url = D().T.c05.src; const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 12000);
+      const res = await fetch(url, { mode: "cors", signal: ac.signal });
+      assert(res.ok, "HTTP " + res.status);
+      const rd = res.body && res.body.getReader(); let got = 0;
+      if (rd) { const c = await rd.read(); got = c.value ? c.value.length : 0; rd.cancel().catch(() => {}); }
+      clearTimeout(to);
+      return `HTTP ${res.status}, ${res.headers.get("content-type") || "?"}, first ${got} bytes readable`;
+    });
+    for (const x of NV.extraTests || []) await T(x.name, x.fn);
+    btn.disabled = false;
+  }
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/settings.js', e); }
+/* ---- js/smart.js ---- */
+try {
+/* NAVA — Smart playlists: rule engine (any/all), create/edit dialog with live preview, auto-updating view, Library integration. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const P = () => NV.player, D = () => NV.data;
+  const ui = (NV.ui = NV.ui || {});
+  const V = (NV.views = NV.views || {});
+  const DAY = 86400000;
+
+  const SOURCES = [["classic", "NAVA Classics"], ["gen", "NAVA Sketch"], ["import", "Imported"]];
+  const SORTS = [["plays", "Most played"], ["recent", "Recently played"], ["title", "Title"], ["random", "Random"]];
+  const FIELDS = [
+    ["genre", "Genre"], ["mood", "Mood"], ["artist", "Artist"], ["source", "Source"], ["liked", "Liked"],
+    ["plays", "Play count ≥"], ["never", "Never played"], ["added", "Added in last"],
+  ];
+  const HAS_OP = { genre: 1, mood: 1, artist: 1, source: 1 };
+
+  function universe() { return D().tracks.concat(NV.store.imports()); }
+  function genreOpts() { const o = D().GENRES.map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
+  function artistOpts() { const s = new Set(); universe().forEach((t) => s.add(NV.artistName(t))); return [...s].sort((a, b) => a.localeCompare(b)).map((n) => [n, n]); }
+  function valueOpts(f) {
+    if (f === "genre") return genreOpts();
+    if (f === "mood") return D().MOODS.map((m) => [m, m]);
+    if (f === "artist") return artistOpts();
+    if (f === "source") return SOURCES;
+    if (f === "liked") return [["yes", "is liked"], ["no", "is not liked"]];
+    return null;
+  }
+  function defaultRule(f) {
+    const o = valueOpts(f);
+    if (f === "plays") return { f, v: 2 };
+    if (f === "added") return { f, v: 30 };
+    if (f === "never") return { f };
+    return { f, op: "is", v: o && o[0] ? o[0][0] : "" };
+  }
+
+  /* ---------- engine ---------- */
+  function liveCtx() {
+    const likes = new Map(NV.store.list("likes").map((x) => [x.id, x.at]));
+    return { stats: NV.store.stats(), likes, now: Date.now() };
+  }
+  function addedAt(t, c) { return t.kind === "import" ? t.added || null : c.likes.get(t.id) || null; }
+  function test(r, t, c) {
+    const st = c.stats[t.id];
+    let ok;
+    switch (r.f) {
+      case "genre": ok = t.genre === r.v; break;
+      case "mood": ok = (t.moods || []).includes(r.v); break;
+      case "artist": ok = NV.artistName(t) === r.v; break;
+      case "source": ok = t.kind === r.v; break;
+      case "liked": return c.likes.has(t.id) === (r.v !== "no");
+      case "plays": return ((st && st.plays) || 0) >= Math.max(0, +r.v || 0);
+      case "never": return !st || !st.plays;
+      case "added": { const a = addedAt(t, c); return !!a && c.now - a <= Math.max(0, +r.v || 0) * DAY; }
+      default: return false;
+    }
+    return r.op === "not" ? !ok : ok;
+  }
+  function evaluate(def, c) {
+    c = c || liveCtx();
+    const rules = (def.rules || []).filter((r) => r && r.f);
+    const pool = c.tracks || universe();
+    const any = def.match === "any";
+    let out = pool.filter((t) => !rules.length || (any ? rules.some((r) => test(r, t, c)) : rules.every((r) => test(r, t, c))));
+    const st = (id) => c.stats[id] || {};
+    const seed = (def.seed || "") + new Date(c.now).toDateString();
+    const sorters = {
+      plays: (a, b) => (st(b.id).plays || 0) - (st(a.id).plays || 0) || (st(b.id).last || 0) - (st(a.id).last || 0) || a.title.localeCompare(b.title),
+      recent: (a, b) => (st(b.id).last || 0) - (st(a.id).last || 0) || a.title.localeCompare(b.title),
+      title: (a, b) => a.title.localeCompare(b.title),
+      random: (a, b) => NV.hash(seed + a.id) - NV.hash(seed + b.id),
+    };
+    out.sort(sorters[def.sort] || sorters.plays);
+    const lim = Math.max(0, Math.floor(+def.limit || 0));
+    if (lim) out = out.slice(0, lim);
+    return out.map((t) => t.id);
+  }
+  function labelOf(list, k) { const x = (list || []).find((o) => o[0] === k); return x ? x[1] : k; }
+  function describe(def) {
+    const parts = (def.rules || []).map((r) => {
+      if (r.f === "plays") return `played ${r.v}+ times`;
+      if (r.f === "never") return "never played";
+      if (r.f === "added") return `added in the last ${r.v} days`;
+      if (r.f === "liked") return r.v === "no" ? "not liked" : "liked";
+      return `${labelOf(FIELDS, r.f).toLowerCase()} ${r.op === "not" ? "is not" : "is"} ${labelOf(valueOpts(r.f), r.v)}`;
+    });
+    const head = parts.length ? (def.match === "any" ? "Any of: " : "All of: ") + parts.join(" · ") : "Every track";
+    return `${head}. Sorted by ${labelOf(SORTS, def.sort).toLowerCase()}${+def.limit ? `, limit ${def.limit}` : ""}.`;
+  }
+  const isSmart = (p) => !!(p && p.smart);
+  const smartLists = () => NV.store.playlists().filter(isSmart);
+
+  /* ---------- dialog ---------- */
+  function dialog(existing) {
+    const def = existing ? JSON.parse(JSON.stringify(existing.smart)) : { match: "all", rules: [defaultRule("genre")], sort: "plays", limit: 25 };
+    const name = h("input", { class: "input", id: "sp-name", maxlength: 100, value: existing ? existing.title : "Smart playlist #" + (smartLists().length + 1) });
+    const match = h("select", { class: "select", id: "sp-match", "aria-label": "Match" }, [["all", "all rules"], ["any", "any rule"]].map(([k, l]) => h("option", { value: k, text: l, selected: def.match === k })));
+    const rulesBox = h("div", { class: "x-rules", role: "list", "aria-label": "Rules" });
+    const sort = h("select", { class: "select", id: "sp-sort" }, SORTS.map(([k, l]) => h("option", { value: k, text: l, selected: def.sort === k })));
+    const limit = h("input", { class: "input", id: "sp-limit", type: "number", min: 0, max: 500, step: 1, value: def.limit || 0, inputmode: "numeric" });
+    const preview = h("p", { class: "x-preview", role: "status", "aria-live": "polite" });
+    const err = h("p", { class: "note", role: "alert", style: { color: "var(--danger)" } });
+
+    function sel(label, opts, val, on) {
+      const s = h("select", { class: "select", "aria-label": label }, opts.map(([k, l]) => h("option", { value: k, text: l, selected: String(val) === String(k) })));
+      s.addEventListener("change", () => on(s.value));
+      return s;
+    }
+    function drawRules() {
+      NV.clear(rulesBox);
+      def.rules.forEach((r, i) => {
+        const n = i + 1;
+        const cells = [sel("Rule " + n + " field", FIELDS, r.f, (f) => { def.rules[i] = defaultRule(f); drawRules(); update(); })];
+        if (HAS_OP[r.f]) cells.push(sel("Rule " + n + " condition", [["is", "is"], ["not", "is not"]], r.op || "is", (v) => { r.op = v; update(); }));
+        const vo = valueOpts(r.f);
+        if (vo) cells.push(sel("Rule " + n + " value", vo, r.v, (v) => { r.v = v; update(); }));
+        else if (r.f === "plays" || r.f === "added") {
+          const inp = h("input", { class: "input", type: "number", min: r.f === "added" ? 1 : 0, max: 9999, step: 1, value: r.v, "aria-label": "Rule " + n + (r.f === "added" ? " days" : " minimum plays"), inputmode: "numeric" });
+          inp.addEventListener("input", () => { r.v = Math.max(0, Math.floor(+inp.value || 0)); update(); });
+          cells.push(h("span", { class: "x-num" }, inp, h("span", { class: "note", text: r.f === "added" ? "days" : "plays" })));
+        } else cells.push(h("span", { class: "note", text: "no play in history" }));
+        cells.push(NV.iconBtn("close", "Remove rule " + n, () => { def.rules.splice(i, 1); drawRules(); update(); }, { cls: "sm" }));
+        rulesBox.appendChild(h("div", { class: "x-rule", role: "listitem" }, cells));
+      });
+    }
+    function update() {
+      def.match = match.value; def.sort = sort.value; def.limit = Math.max(0, Math.floor(+limit.value || 0));
+      const ids = evaluate(Object.assign({ seed: existing ? existing.id : "new" }, def));
+      NV.clear(preview);
+      preview.append(h("b", { text: `${ids.length} track${ids.length === 1 ? "" : "s"} match` }),
+        ids.length ? " — " + ids.slice(0, 3).map((id) => NV.track(id).title).join(", ") + (ids.length > 3 ? "…" : "") : " — try loosening a rule.");
+    }
+    match.addEventListener("change", update); sort.addEventListener("change", update); limit.addEventListener("input", update);
+    const addB = h("button", { class: "btn btn-sm", type: "button", onclick: () => { def.rules.push(defaultRule("mood")); drawRules(); update(); const s = rulesBox.querySelectorAll(".x-rule select"); s.length && s[s.length - 1].focus(); } }, icon("plus"), "Add rule");
+    const body = h("div", { class: "x-smart" },
+      h("label", { class: "f", for: "sp-name" }, "Name", name),
+      h("div", { class: "x-line" }, h("label", { for: "sp-match", text: "Include tracks that match" }), match),
+      rulesBox, h("div", null, addB),
+      h("div", { class: "x-line" }, h("label", { class: "f", for: "sp-sort" }, "Sort by", sort), h("label", { class: "f", for: "sp-limit" }, "Limit (0 = none)", limit)),
+      preview, err,
+      h("p", { class: "note", text: "“Added” means imported, or liked, on this device. Smart playlists update by themselves as you listen." }));
+    drawRules(); update();
+    const save = () => {
+      const title = name.value.trim();
+      if (!title) { err.textContent = "Give it a name."; name.focus(); return false; }
+      if (!def.rules.length) { err.textContent = "Add at least one rule."; return false; }
+      update();
+      const clean = { match: def.match, rules: def.rules.map((r) => ({ ...r })), sort: def.sort, limit: def.limit };
+      const p = existing || { id: "sp-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), user: true, desc: "", cover: null, visibility: "private", palette: Math.floor(Math.random() * NV.PALETTES.length), created: Date.now() };
+      p.title = title; p.smart = clean; p.tracks = evaluate(Object.assign({ seed: p.id }, clean));
+      NV.store.savePlaylist(p);
+      NV.toast(existing ? "Rules updated" : "Created smart playlist " + title);
+      if (!existing) NV.go("#/playlist/" + p.id); else NV.rerender();
+    };
+    name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = name.closest(".dialog").querySelector(".btn-primary"); b && b.click(); } });
+    NV.dialog({ title: existing ? "Edit smart playlist" : "New smart playlist", body, actions: [{ label: "Cancel" }, { label: existing ? "Save rules" : "Create", primary: true, onClick: save }] });
+  }
+
+  async function remove(id) {
+    const p = NV.store.playlist(id); if (!p) return;
+    if (!(await NV.confirm("Delete smart playlist?", `“${p.title}” and its rules will be removed. Your tracks stay where they are.`, "Delete"))) return;
+    NV.store.deletePlaylist(id); NV.go("#/library");
+    NV.toast("Deleted " + p.title, { undo: () => NV.store.savePlaylist(p) });
+  }
+
+  /* ---------- view (takes over #/playlist/:id for smart playlists) ---------- */
+  let shownId = null;
+  function smartView(p) {
+    shownId = p.id;
+    const ids = evaluate(Object.assign({ seed: p.id }, p.smart));
+    const v = ui.view(p.title, { spec: { c1: NV.PALETTES[(p.palette || 0) % 8][0], c2: NV.PALETTES[(p.palette || 0) % 8][1] } });
+    const ctx = { label: p.title, href: "#/playlist/" + p.id };
+    v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: NV.artUrl(p, "playlist"), alt: "", width: 232, height: 232 })),
+      h("div", { class: "meta" },
+        h("p", { class: "eyebrow" }, h("span", { class: "badge x-smart-badge", text: "Smart" }), " Auto-updating · local only"),
+        h("h1", { class: "display", text: p.title }),
+        h("p", { class: "desc", text: describe(p.smart) }),
+        h("p", { class: "byline", text: `${ids.length} track${ids.length === 1 ? "" : "s"}${ids.length && ui.totalDur(ids) ? " · " + ui.totalDur(ids) : ""}` }))));
+    const menu = [
+      { label: "Edit rules", icon: "edit", fn: () => dialog(p) },
+      { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
+      { label: "Save a snapshot as a playlist", icon: "plus", fn: () => ui.duplicatePlaylist({ ...p, smart: undefined, tracks: ids, user: false }) },
+      "-", { label: "Delete smart playlist", icon: "trash", fn: () => remove(p.id) }];
+    v.append(h("div", { class: "actions-row" },
+      ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play " + p.title, onclick: () => P().playList(ids, 0, ctx, { shuffle: false }) }, icon("play")) : null,
+      ids.length ? NV.iconBtn("shuffle", "Shuffle play", () => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
+      h("button", { class: "btn", type: "button", onclick: () => dialog(p) }, icon("edit"), "Edit rules"),
+      NV.iconBtn("more", "Smart playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
+    if (!ids.length) v.append(h("div", { class: "empty" }, icon("sparkle"), h("h2", { text: "Nothing matches these rules yet" }), h("p", { text: "Listen, like or import more — or loosen a rule." }), h("button", { class: "btn btn-primary", type: "button", text: "Edit rules", onclick: () => dialog(p) })));
+    else v.append(NV.trackList(ids, { ctx }));
+    return v;
+  }
+  const origPlaylist = V.playlist;
+  V.playlist = function (params, query) {
+    const p = NV.store.playlist(params[0]);
+    if (isSmart(p)) return smartView(p);
+    shownId = null;
+    return origPlaylist(params, query);
+  };
+  const refresh = NV.debounce(() => { const r = NV.route(); if (shownId && r.name === "playlist" && r.params[0] === shownId) NV.rerender(); }, 300);
+  ["history", "lib", "imports"].forEach((ev) => NV.bus.on(ev, refresh));
+
+  /* ---------- library integration ---------- */
+  const origLib = ui.libItems;
+  ui.libItems = function (filter, q) {
+    const items = filter === "smart" ? [] : origLib(filter, q);
+    if (filter === "smart") smartLists().forEach((p) => items.push({ kind: "smart", href: "#/playlist/" + p.id, title: p.title, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
+    const c = liveCtx();
+    items.forEach((i) => {
+      const m = /^#\/playlist\/(.+)$/.exec(i.href); const p = m && NV.store.playlist(m[1]);
+      if (isSmart(p)) { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; i.kind = "smart"; i.sub = `Smart · ${n} track${n === 1 ? "" : "s"} · auto-updating`; }
+    });
+    const nq = NV.norm(q);
+    return filter === "smart" ? items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at) : items;
+  };
+  /* "Add to playlist" never offers smart playlists (their tracks come from rules) */
+  NV.addToPlaylistItems = function (ids) {
+    const pls = NV.store.playlists().filter((p) => !isSmart(p));
+    return [{ label: "New playlist…", icon: "plus", fn: () => ui.newPlaylist(ids) }, pls.length ? "-" : null,
+      ...pls.map((p) => ({ label: p.title, icon: "list", fn: () => ui.addToPlaylist(p.id, ids) }))].filter(Boolean);
+  };
+
+  NV.smart = { FIELDS, SORTS, SOURCES, evaluate, describe, test, create: () => dialog(null), edit: (id) => { const p = NV.store.playlist(id); if (isSmart(p)) dialog(p); }, remove, isSmart };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Smart playlist rules", fn: async () => {
+    const now = Date.now(), tracks = D().tracks;
+    const c = { tracks, now, stats: { c01: { plays: 3, last: now - 1000 }, c04: { plays: 1, last: now } }, likes: new Map([["c05", now - 2 * DAY], ["c12", now - 40 * DAY]]) };
+    const eq = (a, b, m) => { if (a.slice().sort().join() !== b.slice().sort().join()) throw new Error(m + ": got " + a.join(",")); };
+    eq(evaluate({ match: "all", rules: [{ f: "genre", op: "is", v: "classical" }, { f: "mood", op: "is", v: "Night" }] }, c),
+      tracks.filter((t) => t.genre === "classical" && t.moods.includes("Night")).map((t) => t.id), "all: genre ∧ mood");
+    eq(evaluate({ match: "any", rules: [{ f: "plays", v: 2 }, { f: "liked", v: "yes" }] }, c), ["c01", "c05", "c12"], "any: plays ∨ liked");
+    eq(evaluate({ match: "all", rules: [{ f: "liked", v: "yes" }, { f: "added", v: 7 }] }, c), ["c05"], "added in 7 days");
+    const nev = evaluate({ match: "all", rules: [{ f: "source", op: "is", v: "classic" }, { f: "never" }] }, c);
+    if (nev.length !== tracks.filter((t) => t.kind === "classic").length - 2) throw new Error("never played");
+    const top = evaluate({ match: "all", rules: [{ f: "plays", v: 1 }], sort: "plays", limit: 1 }, c);
+    eq(top, ["c01"], "sort + limit");
+    if (evaluate({ match: "all", rules: [{ f: "source", op: "not", v: "gen" }] }, c).some((id) => D().T[id].kind === "gen")) throw new Error("negation");
+    return "all/any, genre, mood, source, liked, plays ≥ n, never, added N days, sort, limit";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/smart.js', e); }
+/* ---- js/ambient.js ---- */
+try {
+/* NAVA — Ambient soundscape mixer. Four layers synthesised live with Web Audio (no files), on their own AudioContext so
+   they mix alongside the music and ignore its volume. Starts only from a user action; levels persist in the store. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const LAYERS = [["rain", "Rain"], ["fire", "Fire"], ["ocean", "Ocean waves"], ["night", "Night"]];
+  const PRESETS = {
+    Cozy: { rain: 0.35, fire: 0.65, ocean: 0, night: 0.2 },
+    Storm: { rain: 0.9, fire: 0, ocean: 0.4, night: 0 },
+    Seaside: { rain: 0, fire: 0, ocean: 0.8, night: 0.3 },
+    Off: { rain: 0, fire: 0, ocean: 0, night: 0 },
+  };
+  const DEF = { rain: 0, fire: 0, ocean: 0, night: 0, master: 0.6 };
+
+  /* ---------- noise ---------- */
+  function noise(ac, kind, secs) {
+    const n = Math.floor(ac.sampleRate * secs), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+      else if (kind === "pink") {
+        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+      } else d[i] = w;
+    }
+    // short crossfade so the loop point doesn't click
+    const f = Math.min(2000, n >> 3); for (let i = 0; i < f; i++) { const g = i / f; d[i] = d[i] * g + d[n - f + i] * (1 - g); }
+    return buf;
+  }
+  function loop(ac, buf, dest, nodes) { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random() * 0.5; s.connect(dest); nodes.push(s); return s; }
+  const filt = (ac, type, f, q, nodes) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; nodes.push(b); return b; };
+  const gain = (ac, v, nodes) => { const g = ac.createGain(); g.gain.value = v; nodes.push(g); return g; };
+
+  /* ---------- graph (works on AudioContext and OfflineAudioContext) ---------- */
+  function buildGraph(ac, dest, levels) {
+    const nodes = [], sources = [];
+    const master = gain(ac, levels.master != null ? levels.master : DEF.master, nodes); master.connect(dest);
+    const L = {};
+    LAYERS.forEach(([k]) => { L[k] = gain(ac, curve(levels[k] || 0), nodes); L[k].connect(master); });
+    const white = noise(ac, "white", 3), pink = noise(ac, "pink", 4), brown = noise(ac, "brown", 4);
+    const click = noise(ac, "white", 0.04); const cd = click.getChannelData(0); for (let i = 0; i < cd.length; i++) cd[i] *= Math.exp(-i / (ac.sampleRate * 0.004));
+
+    // Rain: filtered noise bed + random drop transients
+    const rHp = filt(ac, "highpass", 450, 0.5, nodes), rLp = filt(ac, "lowpass", 6500, 0.4, nodes), rBed = gain(ac, 0.32, nodes);
+    sources.push(loop(ac, white, rHp, nodes)); rHp.connect(rLp); rLp.connect(rBed); rBed.connect(L.rain);
+    const rDrops = gain(ac, 1, nodes); rDrops.connect(L.rain);
+    // Fire: brown-noise roar + crackle impulses
+    const fLp = filt(ac, "lowpass", 700, 0.7, nodes), fBed = gain(ac, 0.9, nodes);
+    sources.push(loop(ac, brown, fLp, nodes)); fLp.connect(fBed); fBed.connect(L.fire);
+    const fHp = filt(ac, "highpass", 1400, 0.6, nodes); fHp.connect(L.fire);
+    // Ocean: noise through a slowly modulated lowpass with a gain swell
+    const oLp = filt(ac, "lowpass", 650, 0.8, nodes), oSwell = gain(ac, 0.45, nodes);
+    sources.push(loop(ac, pink, oLp, nodes)); oLp.connect(oSwell); oSwell.connect(L.ocean);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.085; nodes.push(lfo);
+    const lfoF = gain(ac, 480, nodes), lfoG = gain(ac, 0.4, nodes);
+    lfo.connect(lfoF); lfoF.connect(oLp.frequency); lfo.connect(lfoG); lfoG.connect(oSwell.gain); sources.push(lfo);
+    const lfo2 = ac.createOscillator(); lfo2.frequency.value = 0.031; nodes.push(lfo2); const lfo2F = gain(ac, 220, nodes); lfo2.connect(lfo2F); lfo2F.connect(oLp.frequency); sources.push(lfo2);
+    // Night: low pink-noise air + occasional soft chirps
+    const nLp = filt(ac, "lowpass", 1100, 0.5, nodes), nBed = gain(ac, 0.5, nodes);
+    sources.push(loop(ac, pink, nLp, nodes)); nLp.connect(nBed); nBed.connect(L.night);
+    const nChirps = gain(ac, 1, nodes); nChirps.connect(L.night);
+
+    const ev = {
+      rain(t) {
+        const s = ac.createBufferSource(); s.buffer = click; s.playbackRate.value = 0.6 + Math.random() * 0.8;
+        const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800 + Math.random() * 4200; bp.Q.value = 6 + Math.random() * 6;
+        const g = ac.createGain(); const pk = 0.15 + Math.random() * 0.5;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        s.connect(bp); bp.connect(g); g.connect(rDrops); s.start(t); s.stop(t + 0.08);
+      },
+      fire(t) {
+        const s = ac.createBufferSource(); s.buffer = click; s.playbackRate.value = 0.4 + Math.random() * 1.4;
+        const g = ac.createGain(); g.gain.value = 0.25 + Math.random() * 0.9;
+        s.connect(g); g.connect(fHp); s.start(t); s.stop(t + 0.06);
+      },
+      night(t) {
+        const n = 2 + Math.floor(Math.random() * 3), f0 = 3200 + Math.random() * 1600;
+        for (let i = 0; i < n; i++) {
+          const t0 = t + i * (0.09 + Math.random() * 0.05);
+          const o = ac.createOscillator(); o.type = "sine";
+          o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f0 * 1.18, t0 + 0.05);
+          const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.035, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+          o.connect(g); g.connect(nChirps); o.start(t0); o.stop(t0 + 0.09);
+        }
+      },
+    };
+    sources.forEach((s) => s.start(0));
+    return { ac, master, layers: L, ev, nodes };
+  }
+  function curve(v) { v = Math.max(0, Math.min(1, +v || 0)); return v * v; }
+
+  /* ---------- live engine ---------- */
+  let g = null, timer = null, running = false;
+  let lv = Object.assign({}, DEF), loaded = false;
+  const load = () => { if (!loaded && NV._booted) { lv = Object.assign({}, DEF, NV.store.pref("ambient") || {}); loaded = true; } };
+  const persist = NV.debounce(() => NV.store.setPref("ambient", Object.assign({}, lv)), 300);
+  const anyOn = () => LAYERS.some(([k]) => lv[k] > 0.005) && lv.master > 0.005;
+  const RATES = { rain: 28, fire: 7, night: 0.35 };
+
+  function ensure() {
+    if (g) return g;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("Web Audio is not available in this browser.");
+    const ac = new AC({ latencyHint: "playback" });
+    g = buildGraph(ac, ac.destination, lv);
+    return g;
+  }
+  function tick() {
+    if (!g || g.ac.state !== "running") return;
+    const now = g.ac.currentTime, dt = 0.12;
+    for (const k in RATES) {
+      const level = lv[k]; if (level < 0.01) continue;
+      const exp = RATES[k] * dt * (k === "night" ? 1 : 0.4 + level);
+      let n = Math.floor(exp) + (Math.random() < exp % 1 ? 1 : 0);
+      while (n-- > 0) g.ev[k](now + 0.05 + Math.random() * dt);
+    }
+  }
+  function apply() {
+    if (!g) return;
+    const t = g.ac.currentTime;
+    LAYERS.forEach(([k]) => g.layers[k].gain.setTargetAtTime(curve(lv[k]), t, 0.12));
+    g.master.gain.setTargetAtTime(lv.master, t, 0.12);
+  }
+  async function start() {
+    load();
+    try { ensure(); } catch (e) { NV.toast(e.message, { err: true }); return false; }
+    apply();
+    if (g.ac.state !== "running") await g.ac.resume().catch(() => {});
+    if (!timer) timer = setInterval(tick, 120);
+    running = true; NV.bus.emit("ambient", true);
+    return true;
+  }
+  function stop() {
+    running = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (g) { const t = g.ac.currentTime; g.master.gain.setTargetAtTime(0, t, 0.08); setTimeout(() => { if (!running && g) g.ac.suspend().catch(() => {}); }, 400); }
+    NV.bus.emit("ambient", false);
+  }
+  function set(k, v) {
+    load(); lv[k] = Math.max(0, Math.min(1, +v || 0)); persist();
+    if (anyOn()) { if (!running) start(); else apply(); } else if (running) stop();
+  }
+  function preset(name) {
+    load(); Object.assign(lv, PRESETS[name]); persist();
+    if (anyOn()) { if (!running) start(); else apply(); } else if (running) stop();
+    NV.bus.emit("ambient-levels");
+  }
+  const matchingPreset = () => Object.keys(PRESETS).find((p) => LAYERS.every(([k]) => Math.abs((PRESETS[p][k] || 0) - lv[k]) < 0.01)) || null;
+
+  /* ---------- panel ---------- */
+  function open() {
+    load();
+    const sliders = {};
+    const status = h("p", { class: "note", role: "status", "aria-live": "polite" });
+    const toggle = h("button", { class: "btn btn-sm", type: "button" });
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Presets" }, Object.keys(PRESETS).map((p) => h("button", { type: "button", "data-p": p, "aria-pressed": "false", text: p, onclick: () => preset(p) })));
+    const row = (k, label) => {
+      const r = NV.ui.rangeSlider(label + " volume", 0, 1, 0.01, lv[k], (v) => { set(k, v); sync(false); }, (v) => Math.round(v * 100) + "%");
+      sliders[k] = r;
+      return h("div", { class: "x-amb-row" + (k === "master" ? " master" : "") }, h("span", { class: "x-amb-l" }, icon(k === "master" ? "vol" : "ambience"), h("span", { text: label })), r);
+    };
+    function sync(all) {
+      if (all !== false) Object.keys(sliders).forEach((k) => sliders[k].set(lv[k]));
+      const mp = matchingPreset();
+      seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === mp)));
+      status.textContent = running ? "Playing — generated live on this device, independent of the music volume." : anyOn() ? "Paused. Press Start, pick a preset or move a slider." : "Silent. Pick a preset or raise a layer.";
+      NV.clear(toggle); toggle.append(icon(running ? "pause" : "play"), running ? "Stop" : "Start");
+      toggle.disabled = !anyOn() && !running;
+    }
+    toggle.addEventListener("click", async () => { if (running) stop(); else { if (!anyOn()) return; await start(); } sync(); });
+    const offA = NV.bus.on("ambient", () => sync()), offB = NV.bus.on("ambient-levels", () => sync());
+    const body = h("div", { class: "x-amb" },
+      h("p", { class: "muted", text: "Rain, fire, waves and night air, synthesised in your browser. Mix them under any track." }),
+      seg, h("div", { class: "x-amb-rows" }, LAYERS.map(([k, l]) => row(k, l)), row("master", "Ambience master")),
+      h("div", { class: "x-line" }, toggle, status));
+    sync();
+    NV.dialog({ title: "Ambience", label: "Ambience mixer", body, actions: [{ label: "Done", primary: true }], onClose: () => { offA(); offB(); } });
+  }
+
+  NV.ambient = { LAYERS, PRESETS, buildGraph, open, start, stop, set, preset, levels: () => { load(); return Object.assign({}, lv); }, active: () => running };
+  NV.bus.on("restored", () => { lv = Object.assign({}, DEF, NV.store.pref("ambient") || {}); apply(); });
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Ambience graph (offline)", fn: async () => {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) throw new Error("OfflineAudioContext missing");
+    const rate = 22050, ctx = new OAC(1, rate, rate);
+    const gr = buildGraph(ctx, ctx.destination, { rain: 0.8, fire: 0.8, ocean: 0.8, night: 0.8, master: 0.8 });
+    if (Object.keys(gr.layers).length !== 4) throw new Error("expected 4 layers");
+    for (let i = 0; i < 8; i++) { gr.ev.rain(0.1 + i * 0.1); gr.ev.fire(0.12 + i * 0.1); }
+    gr.ev.night(0.5);
+    const b = await ctx.startRendering(); const d = b.getChannelData(0);
+    let sum = 0, bad = 0; for (let i = 0; i < d.length; i++) { if (!isFinite(d[i])) bad++; sum += d[i] * d[i]; }
+    const rms = Math.sqrt(sum / d.length);
+    if (bad || rms < 0.002) throw new Error("render silent or invalid (rms " + rms.toFixed(4) + ")");
+    return `4 layers, ${gr.nodes.length} nodes, rms ${rms.toFixed(3)}`;
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/ambient.js', e); }
+/* ---- js/ui/stats.js ---- */
+try {
+/* NAVA — "Your Sound": listening stats computed from local play history (route #/stats). Pure CSS/SVG charts, each with a text summary. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const P = () => NV.player, D = () => NV.data;
+  const V = (NV.views = NV.views || {});
+  const DAY = 86400000;
+  const RANGES = [["7", "7 days"], ["30", "30 days"], ["all", "All time"]];
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const DAYS_LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+
+  const dayKey = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const hr = (n) => String(n).padStart(2, "0") + ":00";
+  /* One rule for every duration on this page: under 60 s → "<1 min", else nearest minute (hours above 60 min in long form). */
+  const minFig = (secs) => (secs > 0 && secs < 60 ? "<1" : Math.round((secs || 0) / 60).toLocaleString());
+  const mins = (secs) => minFig(secs) + " min";
+  const minsLong = (secs) => { if (secs < 60) return "<1 min"; const m = Math.round(secs / 60), hh = Math.floor(m / 60); return hh ? `${hh} hr ${m % 60} min` : `${m} min`; };
+  NV.fmtMins = mins;
+
+  /* ---------- pure computation ---------- */
+  function compute(history, range, now, resolve) {
+    resolve = resolve || NV.track;
+    const since = range === "all" ? -Infinity : dayKey(now) - (+range - 1) * DAY;
+    const list = history.filter((e) => e && e.at >= since && e.at <= now + 60000 && resolve(e.id));
+    const tracks = new Map(), artists = new Map(), genres = new Map(), moods = new Map();
+    const heat = Array.from({ length: 7 }, () => Array(24).fill(0));
+    const days = new Set();
+    let secs = 0, first = null;
+    for (const e of list) {
+      const t = resolve(e.id), s = Math.max(0, e.secs || 0);
+      secs += s;
+      const tr = tracks.get(e.id) || { id: e.id, plays: 0, secs: 0 }; tr.plays++; tr.secs += s; tracks.set(e.id, tr);
+      const ak = t.artistId || "name:" + NV.artistName(t);
+      const ar = artists.get(ak) || { key: ak, id: t.artistId || null, name: NV.artistName(t), plays: 0, secs: 0 }; ar.plays++; ar.secs += s; artists.set(ak, ar);
+      const gname = (D().G[t.genre] && D().G[t.genre].name) || (t.kind === "import" ? "Imported" : "Other");
+      genres.set(gname, (genres.get(gname) || 0) + s);
+      (t.moods || []).forEach((m) => moods.set(m, (moods.get(m) || 0) + s));
+      const d = new Date(e.at);
+      heat[(d.getDay() + 6) % 7][d.getHours()] += s / 60;
+      days.add(dayKey(e.at));
+      if (!first || e.at < first.at) first = e;
+    }
+    const byPlays = (a, b) => b.plays - a.plays || b.secs - a.secs;
+    const toBars = (m) => [...m.entries()].map(([name, s]) => ({ name, secs: s })).filter((x) => x.secs > 0).sort((a, b) => b.secs - a.secs);
+    const sorted = [...days].sort((a, b) => a - b);
+    let longest = 0, run = 0, prev = null, longestEnd = null;
+    for (const k of sorted) {
+      run = prev != null && Math.round((k - prev) / DAY) === 1 ? run + 1 : 1;
+      if (run > longest) { longest = run; longestEnd = k; }
+      prev = k;
+    }
+    let current = 0;
+    for (let k = dayKey(now); days.has(k); k = dayKey(k - DAY / 2)) current++;
+    return {
+      plays: list.length, secs, minutes: Math.round(secs / 60), distinct: tracks.size, activeDays: days.size,
+      topTracks: [...tracks.values()].sort(byPlays).slice(0, 5),
+      topArtists: [...artists.values()].sort(byPlays).slice(0, 5),
+      genres: toBars(genres), moods: toBars(moods), heat,
+      streak: { longest, current, end: longestEnd }, first,
+    };
+  }
+
+  /* ---------- summaries (text alternatives) ---------- */
+  function heatSummary(heat) {
+    let best = { d: 0, h: 0, v: 0 }, tot = 0;
+    const parts = { "mornings (6–12)": 0, "afternoons (12–18)": 0, "evenings (18–24)": 0, "nights (0–6)": 0 };
+    heat.forEach((row, d) => row.forEach((v, hh) => {
+      tot += v; if (v > best.v) best = { d, h: hh, v };
+      parts[hh < 6 ? "nights (0–6)" : hh < 12 ? "mornings (6–12)" : hh < 18 ? "afternoons (12–18)" : "evenings (18–24)"] += v;
+    }));
+    if (!tot) return "No listening in this range.";
+    const top = Object.entries(parts).sort((a, b) => b[1] - a[1])[0];
+    return `Busiest slot: ${DAYS_LONG[best.d]} around ${hr(best.h)} (${mins(best.v * 60)}). ${pct(top[1], tot)}% of your listening happens in the ${top[0]}.`;
+  }
+  const barSummary = (bars, what) => {
+    if (!bars.length) return `No ${what} data in this range.`;
+    const tot = bars.reduce((s, b) => s + b.secs, 0);
+    return `Mostly ${bars[0].name} (${pct(bars[0].secs, tot)}%)` + (bars[1] ? `, then ${bars.slice(1, 3).map((b) => `${b.name} (${pct(b.secs, tot)}%)`).join(" and ")}.` : ".");
+  };
+
+  /* ---------- chart pieces ---------- */
+  function hbars(bars, label, summary) {
+    const max = Math.max(1, ...bars.map((b) => b.secs));
+    const tot = bars.reduce((s, b) => s + b.secs, 0);
+    return h("figure", { class: "x-chart" },
+      h("figcaption", null, h("h3", { text: label }), h("p", { class: "note", text: summary })),
+      h("ul", { class: "x-hbars", "aria-label": label }, bars.slice(0, 8).map((b, i) => h("li", null,
+        h("span", { class: "x-hb-l", text: b.name }),
+        h("span", { class: "x-hb-t", "aria-hidden": "true" }, h("i", { style: { width: Math.max(2, (b.secs / max) * 100) + "%", animationDelay: i * 50 + "ms" } })),
+        h("span", { class: "x-hb-v", text: `${mins(b.secs)} · ${pct(b.secs, tot)}%` })))));
+  }
+  function heatmap(heat) {
+    const max = Math.max(0.0001, ...heat.flat());
+    const NS = "http://www.w3.org/2000/svg", cw = 16, ch = 16, gap = 3, lw = 34, th = 16;
+    const svg = document.createElementNS(NS, "svg");
+    const W = lw + 24 * (cw + gap), H = th + 7 * (ch + gap);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "x-heat"); svg.setAttribute("role", "img");
+    const summary = heatSummary(heat);
+    svg.setAttribute("aria-label", "Listening heatmap by day and hour. " + summary);
+    const el = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; svg.appendChild(n); return n; };
+    [0, 6, 12, 18, 23].forEach((x) => el("text", { x: lw + x * (cw + gap) + cw / 2, y: 11, "text-anchor": "middle", class: "x-heat-ax" }, String(x).padStart(2, "0")));
+    heat.forEach((row, d) => {
+      el("text", { x: 0, y: th + d * (ch + gap) + 12, class: "x-heat-ax" }, DAYS[d]);
+      row.forEach((v, hh) => {
+        const r = el("rect", { x: lw + hh * (cw + gap), y: th + d * (ch + gap), width: cw, height: ch, rx: 3, class: "x-heat-c" + (v ? "" : " z"), style: v ? `fill-opacity:${(0.18 + 0.82 * Math.sqrt(v / max)).toFixed(3)}` : "" });
+        const t = document.createElementNS(NS, "title"); t.textContent = `${DAYS[d]} ${hr(hh)} — ${mins(v * 60)}`; r.appendChild(t);
+      });
+    });
+    return h("figure", { class: "x-chart" }, h("figcaption", null, h("h3", { text: "When you listen" }), h("p", { class: "note", text: summary })),
+      h("div", { class: "x-heat-wrap" }, svg),
+      h("p", { class: "x-heat-key note", "aria-hidden": "true" }, "Less ", h("i", { style: { opacity: 0.18 } }), h("i", { style: { opacity: 0.5 } }), h("i", { style: { opacity: 1 } }), " More"));
+  }
+  function topList(rows, kind) {
+    const max = Math.max(1, ...rows.map((r) => r.plays));
+    return h("ol", { class: "x-top" }, rows.map((r, i) => {
+      const t = kind === "track" ? NV.track(r.id) : null;
+      const a = kind === "artist" && r.id ? D().A[r.id] : null;
+      const art = kind === "track" ? NV.artEl(t, "track", { size: 48 }) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
+      const title = kind === "track" ? t.title : r.name;
+      const sub = kind === "track" ? NV.artistName(t) : `${r.plays} play${r.plays === 1 ? "" : "s"}`;
+      const href = kind === "track" ? (t.albumId ? "#/album/" + t.albumId : "#/library/imports") : a ? "#/artist/" + a.id : null;
+      return h("li", null, h("span", { class: "x-rank", text: String(i + 1) }), art,
+        h("div", { class: "x-tt" }, href ? h("a", { class: "t", href, text: title }) : h("span", { class: "t", text: title }), h("span", { class: "s", text: sub }),
+          h("span", { class: "x-mini", "aria-hidden": "true" }, h("i", { style: { width: (r.plays / max) * 100 + "%" } }))),
+        h("span", { class: "x-val", text: `${r.plays}× · ${mins(r.secs)}` }),
+        kind === "track" ? NV.iconBtn("play", "Play " + title, () => P().playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" }), { cls: "sm" }) : null);
+    }));
+  }
+
+  /* ---------- view ---------- */
+  V.stats = function () {
+    let range = String(NV.store.pref("statsRange") || "30");
+    if (!RANGES.some((r) => r[0] === range)) range = "30";
+    const v = NV.ui.view("Your Sound");
+    const all = NV.store.history();
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Your Sound" })));
+    if (!all.some((e) => NV.track(e.id))) {
+      v.append(h("div", { class: "empty x-empty" }, icon("stats"), h("h2", { text: "Your story starts with one song" }),
+        h("p", { text: "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser." }),
+        h("div", { class: "row-end", style: { justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/drift", text: "Start a Drift" }), h("a", { class: "btn", href: "#/search", text: "Browse music" }))));
+      return v;
+    }
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Time range" }, RANGES.map(([k, l]) =>
+      h("button", { type: "button", "aria-pressed": String(k === range), text: l, onclick: () => { NV.store.setPref("statsRange", k); NV.rerender(); } })));
+    v.append(h("div", { class: "actions-row" }, seg));
+    const s = compute(all, range, Date.now());
+    const rl = RANGES.find((r) => r[0] === range)[1].toLowerCase();
+    if (!s.plays) {
+      v.append(h("div", { class: "empty" }, h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
+        h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
+      return v;
+    }
+    const tiles = [[minFig(s.secs), s.secs >= 60 && Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
+    v.append(h("section", { class: "x-tiles", "aria-label": "Totals" }, tiles.map(([f, l]) => h("div", { class: "x-tile" }, h("b", { text: f }), h("span", { text: l })))));
+    v.append(h("p", { class: "note x-sum", text: `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
+
+    v.append(h("section", { class: "sec x-two", "aria-label": "Top tracks and artists" },
+      h("div", null, h("div", { class: "sec-head" }, h("h2", { text: "Top tracks" })), topList(s.topTracks, "track")),
+      h("div", null, h("div", { class: "sec-head" }, h("h2", { text: "Top artists" })), topList(s.topArtists, "artist"))));
+    v.append(h("section", { class: "sec x-two", "aria-label": "Genres and moods" },
+      hbars(s.genres, "Genres", barSummary(s.genres, "genre")), hbars(s.moods, "Moods", barSummary(s.moods, "mood"))));
+    v.append(h("section", { class: "sec", "aria-label": "Listening rhythm" }, heatmap(s.heat)));
+
+    const f = s.first, ft = f && NV.track(f.id);
+    const ago = f ? Math.round((dayKey(Date.now()) - dayKey(f.at)) / DAY) : 0;
+    v.append(h("section", { class: "sec x-two", "aria-label": "Streak and memory" },
+      h("div", { class: "x-card" }, h("p", { class: "eyebrow", text: "Longest streak" }), h("p", { class: "x-big", text: String(s.streak.longest) }),
+        h("p", { class: "note", text: s.streak.longest > 1 ? `${s.streak.longest} days in a row, ending ${new Date(s.streak.end).toLocaleDateString(undefined, { month: "long", day: "numeric" })}.` : "Listen on two days in a row to start a streak." }),
+        h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}.` : "No play today yet — your current streak is 0." })),
+      ft ? h("div", { class: "x-card x-memory" }, NV.artEl(ft, "track", { size: 96 }),
+        h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
+          h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),
+          h("p", { class: "x-ago", text: ago === 0 ? "That was today." : ago === 1 ? "That was yesterday." : `That was ${ago} days ago.` }),
+          h("button", { class: "btn btn-sm", type: "button", onclick: () => P().playList([ft.id], 0, { label: "Your Sound", href: "#/stats" }) }, icon("play"), "Play it again"))) : null));
+    return v;
+  };
+  NV.bus.on("history", NV.debounce(() => { if (NV.route().name === "stats") NV.rerender(); }, 400));
+  NV.stats = { compute, heatSummary };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Stats from history", fn: async () => {
+    const now = new Date(2026, 0, 15, 12, 0).getTime();
+    const at = (daysAgo, hh) => { const d = new Date(now - daysAgo * DAY); d.setHours(hh, 0, 0, 0); return d.getTime(); };
+    const fake = [
+      { id: "c01", at: at(0, 9), secs: 120 }, { id: "c01", at: at(1, 9), secs: 120 }, { id: "c01", at: at(2, 22), secs: 120 },
+      { id: "c04", at: at(5, 22), secs: 60 }, { id: "c05", at: at(40, 8), secs: 300 },
+    ];
+    const res = (id) => NV.data.T[id];
+    const a = compute(fake, "all", now, res), w = compute(fake, "7", now, res);
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    ok(a.minutes === 12 && w.minutes === 7, `minutes ${a.minutes}/${w.minutes}`);
+    ok(a.topTracks[0].id === "c01" && a.topTracks[0].plays === 3, "top track");
+    ok(a.topArtists[0].id === "beethoven" && a.topArtists[0].plays === 3, "top artist");
+    ok(a.streak.longest === 3 && a.streak.current === 3, "streak");
+    ok(a.first.id === "c05" && w.first.id === "c04", "first played");
+    ok(Math.abs(a.heat.flat().reduce((x, y) => x + y, 0) - 12) < 1e-9, "heatmap sum");
+    ok(a.genres[0].name === "Classical" && a.moods.length > 0, "genres/moods");
+    ok(mins(8) === "<1 min" && minFig(8) === "<1" && minsLong(8) === "<1 min" && mins(89) === "1 min" && mins(91) === "2 min" && minsLong(3690) === "1 hr 2 min", "duration format (<1 min / nearest minute)");
+    return "minutes, top 5s, genres/moods, 7×24 heatmap, streak, first play";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/stats.js', e); }
+/* ---- js/ui/palette.js ---- */
+try {
+/* NAVA — Command palette (Ctrl/Cmd+K): fuzzy search over tracks, albums, artists, playlists, routes and actions.
+   ARIA combobox + listbox, arrow keys + Enter, Esc closes, focus stays inside. Scoring reuses NV.search. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const P = () => NV.player;
+  const ui = (NV.ui = NV.ui || {});
+
+  const ROUTES = [
+    ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
+    ["library", "Your Library", "library", "playlists albums"], ["stats", "Your Sound — Stats", "stats", "statistics minutes top wrapped"],
+    ["history", "History", "clock", "recent plays"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "info", "self-test help licences"],
+  ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
+
+  const act = (id, label, ic, kw, run, sub) => ({ type: "action", id: "act-" + id, label, sub: sub || "Action", icon: ic, kw, run });
+  function actions() {
+    const playing = P() && P().isPlaying();
+    const paper = document.documentElement.getAttribute("data-theme") === "paper";
+    const sleep = (m) => act("sleep-" + m, `Sleep timer: ${m} minutes`, "moon", "sleep timer stop " + m, () => { P().setSleep(m); NV.toast("Sleep timer: " + m + " minutes"); });
+    return [
+      act("toggle", playing ? "Pause" : "Play", playing ? "pause" : "play", "play pause resume toggle", () => { if (!P().cur) { NV.toast("Pick something to play first"); return; } P().toggle(); }),
+      act("next", "Next track", "next", "skip forward", () => P().next()),
+      act("shuffle", P() && P().shuffle ? "Turn shuffle off" : "Turn shuffle on", "shuffle", "shuffle random", () => { P().setShuffle(!P().shuffle); NV.toast(P().shuffle ? "Shuffle on" : "Shuffle off", { ms: 1000 }); }),
+      act("theme", paper ? "Switch to dark theme (Nocturne)" : "Switch to light theme (Paper)", paper ? "moon" : "sparkle", "toggle theme dark light mode appearance", () => NV.store.setPref("theme", paper ? "nocturne" : "paper")),
+      act("ambience", "Open Ambience mixer", "ambience", "ambient rain fire ocean waves night soundscape", () => NV.ambient && NV.ambient.open()),
+      sleep(15), sleep(30), sleep(60),
+      act("new-pl", "Create playlist", "plus", "new playlist", () => ui.newPlaylist()),
+      act("new-smart", "Create smart playlist", "sparkle", "new smart rules auto", () => NV.smart && NV.smart.create()),
+      act("room", "Open Listening Room", "room", "lyrics visualiser now playing fullscreen", () => ui.openRoom()),
+    ].concat((NV.cmdkExtras || []).flatMap((f) => { try { return f() || []; } catch (e) { return []; } }).map((x) => act(x.id, x.label, x.icon, x.kw, x.run, x.sub)));
+  }
+
+  /* ---------- matching ---------- */
+  function match(q) {
+    const S = NV.search, nq = S.norm(q);
+    const fixed = ROUTES.concat(actions());
+    if (!nq) return fixed.map((x) => Object.assign({ s: 0 }, x));
+    const out = [];
+    fixed.forEach((x) => {
+      const s = Math.max(S.score(nq, S.norm(x.label.replace(/^Go to /, ""))) + 4, S.score(nq, S.norm(x.label)), S.score(nq, S.norm(x.kw)) * 0.75);
+      if (s > 0) out.push(Object.assign({ s }, x));
+    });
+    S.query(q).all.slice(0, 24).forEach((e) => {
+      const ic = { track: "note", album: "disc", artist: "user", playlist: "list" }[e.type];
+      const sub = { track: "Track · " + e.sub, album: "Album · " + e.sub, artist: "Artist", playlist: e.sub }[e.type];
+      out.push({ type: e.type, id: e.type + "-" + e.id, label: e.title, sub, icon: ic, s: e.s, run: () => {
+        if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Command palette" }); NV.toast("Playing " + t.title, { ms: 1400 }); }
+        else NV.go(`#/${e.type}/${e.id}`);
+      } });
+    });
+    return out.sort((a, b) => b.s - a.s || a.label.localeCompare(b.label)).slice(0, 30);
+  }
+
+  /* ---------- UI ---------- */
+  let openEl = null;
+  function open() {
+    if (openEl) { openEl.input.focus(); return; }
+    NV.closeMenu && NV.closeMenu();
+    const prev = document.activeElement;
+    const input = h("input", { class: "x-cmdk-in", type: "text", role: "combobox", "aria-expanded": "true", "aria-controls": "cmdk-list", "aria-autocomplete": "list", "aria-label": "Type a command or search", placeholder: "Type a command, page, track, artist…", autocomplete: "off", spellcheck: "false" });
+    const list = h("ul", { class: "x-cmdk-list", id: "cmdk-list", role: "listbox", "aria-label": "Results" });
+    const count = h("p", { class: "sr", role: "status", "aria-live": "polite" });
+    const box = h("div", { class: "x-cmdk", role: "dialog", "aria-modal": "true", "aria-label": "Command palette" },
+      h("div", { class: "x-cmdk-top" }, icon("search"), input, h("kbd", { text: "Esc" })), list, count,
+      h("p", { class: "x-cmdk-foot", "aria-hidden": "true" }, h("kbd", { text: "↑" }), h("kbd", { text: "↓" }), " move · ", h("kbd", { text: "Enter" }), " run · ", h("kbd", { text: "Esc" }), " close"));
+    const scrim = h("div", { class: "scrim x-cmdk-scrim" }, box);
+    let items = [], active = 0;
+
+    function render() {
+      items = match(input.value);
+      NV.clear(list);
+      if (!items.length) list.appendChild(h("li", { class: "x-cmdk-none", role: "presentation", text: "No matches — try fewer letters." }));
+      items.forEach((it, i) => list.appendChild(h("li", { id: "cmdk-o-" + i, role: "option", class: "x-cmdk-opt", "aria-selected": String(i === active), onmousedown: (e) => e.preventDefault(), onclick: () => run(i), onmousemove: () => { if (active !== i) setActive(i, false); } },
+        h("span", { class: "x-cmdk-ic" }, icon(it.icon)), h("span", { class: "x-cmdk-t", text: it.label }), h("span", { class: "x-cmdk-s", text: it.sub }))));
+      count.textContent = items.length ? `${items.length} result${items.length === 1 ? "" : "s"}` : "No results";
+      setActive(Math.min(active, Math.max(0, items.length - 1)), true);
+    }
+    function setActive(i, scroll) {
+      active = i;
+      list.querySelectorAll("[role='option']").forEach((o, k) => o.setAttribute("aria-selected", String(k === i)));
+      const el = document.getElementById("cmdk-o-" + i);
+      if (el) { input.setAttribute("aria-activedescendant", el.id); if (scroll !== false) el.scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant");
+    }
+    function run(i) { const it = items[i]; if (!it) return; close(); setTimeout(() => it.run(), 0); }
+    function close() {
+      if (!openEl) return;
+      scrim.remove(); document.removeEventListener("keydown", key, true); openEl = null;
+      if (prev && prev.focus && document.contains(prev)) prev.focus();
+    }
+    function key(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key === "Tab") { e.preventDefault(); input.focus(); return; }
+      if (e.target !== input) return;
+      const n = items.length;
+      if (e.key === "ArrowDown" && n) { e.preventDefault(); setActive((active + 1) % n); }
+      else if (e.key === "ArrowUp" && n) { e.preventDefault(); setActive((active - 1 + n) % n); }
+      else if (e.key === "Home" && n && e.ctrlKey) { e.preventDefault(); setActive(0); }
+      else if (e.key === "End" && n && e.ctrlKey) { e.preventDefault(); setActive(n - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); run(active); }
+      e.stopPropagation();
+    }
+    input.addEventListener("input", () => { active = 0; render(); });
+    scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) close(); });
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(scrim);
+    openEl = { input, close };
+    render();
+    setTimeout(() => input.focus(), 10);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      if (openEl) openEl.close(); else open();
+    }
+  });
+
+  NV.cmdk = { open, match, close: () => openEl && openEl.close() };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Command palette fuzzy match", fn: async () => {
+    const top = (q) => (match(q)[0] || {}).id;
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    ok(top("stats") === "route-stats", "“stats” → Stats page (got " + top("stats") + ")");
+    ok(top("ambience") === "act-ambience", "“ambience” → mixer");
+    ok(match("tggl theme").some((x) => x.id === "act-theme"), "typo “tggl theme” → toggle theme");
+    ok(match("sleep 30").slice(0, 3).some((x) => x.id === "act-sleep-30"), "“sleep 30” → 30-minute timer");
+    ok(match("clair de lune")[0].id === "track-c04", "track by title");
+    ok(match("beethovn").some((x) => x.id === "artist-beethoven"), "typo → artist");
+    ok(match("").length >= ROUTES.length + 10, "empty query lists pages and actions");
+    return "routes, actions, typos, tracks and artists";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/ui/palette.js', e); }
+/* ---- js/share.js ---- */
+try {
+/* NAVA — Share card: a 1080×1350 PNG drawn on a canvas from the track's artwork, title, artist, licence badge,
+   waveform peaks and the artwork/section tint. Poster and Minimal styles; Download PNG; Web Share with files when supported.
+   Nothing touches the network: artwork comes from the app's own (inlined) images. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n) => NV.icon(n);
+  const P = () => NV.player;
+  const W = 1080, H = 1350;
+  const STYLES = [["poster", "Poster"], ["minimal", "Minimal"]];
+
+  const cssVar = (n, el) => getComputedStyle(el || document.body).getPropertyValue(n).trim();
+  function badgeText(t) {
+    if (t.kind === "classic") return /CC/.test(t.licence || "") ? t.licence : "Public domain";
+    if (t.kind === "gen") return "NAVA sketch · original audio";
+    if (t.kind === "import") return "Local file";
+    return "";
+  }
+  function loadImg(url) {
+    return new Promise((res) => {
+      if (!url) return res(null);
+      const im = new Image(); im.decoding = "async";
+      im.onload = () => res(im); im.onerror = () => res(null); im.src = url;
+    });
+  }
+  async function colours(t, url) {
+    const al = NV.data.AL[t.albumId];
+    let p = null; try { p = await NV.palette(url, al && al.art); } catch (e) {}
+    const sec = [cssVar("--a1"), cssVar("--a2")].map((s) => s || "245, 165, 36");
+    return p ? [p[0], p[1]] : sec;
+  }
+  function wrap(x, text, maxW, maxLines) {
+    const words = String(text).split(/\s+/), lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? cur + " " + w : w;
+      if (x.measureText(test).width <= maxW || !cur) cur = test; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); let last = keep[maxLines - 1]; while (last && x.measureText(last + "…").width > maxW) last = last.slice(0, -1); keep[maxLines - 1] = last + "…"; return keep; }
+    return lines;
+  }
+  function rrect(x, X, Y, w, hh, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + hh, r); x.arcTo(X + w, Y + hh, X, Y + hh, r); x.arcTo(X, Y + hh, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  function wave(x, peaks, X, Y, w, hh, col, n) {
+    x.fillStyle = col;
+    const bw = w / n;
+    for (let i = 0; i < n; i++) {
+      const v = peaks ? peaks[Math.floor((i / n) * peaks.length)] || 0 : 0.5 + 0.35 * Math.sin(i * 0.37) * Math.sin(i * 0.11);
+      const bh = Math.max(4, v * hh);
+      rrect(x, X + i * bw + bw * 0.2, Y + (hh - bh) / 2, Math.max(2, bw * 0.6), bh, Math.min(3, bw * 0.3)); x.fill();
+    }
+  }
+
+  /* ---------- render ---------- */
+  async function render(canvas, id, style) {
+    const t = NV.track(id); if (!t) throw new Error("No track");
+    canvas.width = W; canvas.height = H;
+    const x = canvas.getContext("2d");
+    const url = NV.artFor(t);
+    const [img, [c1, c2]] = await Promise.all([loadImg(url), colours(t, url)]);
+    const serif = cssVar("--serif") || "Georgia, serif", sans = cssVar("--sans") || "system-ui, sans-serif";
+    const title = t.title, artist = NV.artistName(t), badge = badgeText(t), peaks = P().peaks(id);
+    const poster = style !== "minimal";
+
+    // background
+    if (poster) {
+      const g = x.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, `rgb(${c1})`); g.addColorStop(0.55, `rgb(${c2})`); g.addColorStop(1, "#0b0a0e");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      const r = x.createRadialGradient(W * 0.8, H * 0.15, 0, W * 0.8, H * 0.15, W * 0.9);
+      r.addColorStop(0, `rgba(${c1},0.55)`); r.addColorStop(1, `rgba(${c1},0)`);
+      x.fillStyle = r; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(0,0,0,0.28)"; x.fillRect(0, 0, W, H);
+    } else {
+      x.fillStyle = "#0e0d12"; x.fillRect(0, 0, W, H);
+      const g = x.createLinearGradient(0, H, W, 0);
+      g.addColorStop(0, `rgba(${c1},0.22)`); g.addColorStop(1, `rgba(${c2},0.04)`);
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+
+    // artwork
+    const S = poster ? 800 : 600, AX = (W - S) / 2, AY = poster ? 110 : 150;
+    x.save();
+    x.shadowColor = "rgba(0,0,0,0.55)"; x.shadowBlur = poster ? 80 : 40; x.shadowOffsetY = poster ? 30 : 16;
+    rrect(x, AX, AY, S, S, poster ? 28 : 12); x.fillStyle = `rgb(${c2})`; x.fill();
+    x.restore();
+    x.save(); rrect(x, AX, AY, S, S, poster ? 28 : 12); x.clip();
+    if (img) x.drawImage(img, AX, AY, S, S);
+    else { const g = x.createLinearGradient(AX, AY, AX + S, AY + S); g.addColorStop(0, `rgb(${c1})`); g.addColorStop(1, "#15131a"); x.fillStyle = g; x.fillRect(AX, AY, S, S); }
+    x.restore();
+
+    // text
+    const ink = "#f3eee6", ink2 = "rgba(243,238,230,0.74)";
+    const L = poster ? 140 : AX, maxW = W - L * 2;
+    let y = AY + S + (poster ? 92 : 110);
+    x.textBaseline = "alphabetic"; x.textAlign = poster ? "center" : "left";
+    const tx = poster ? W / 2 : L;
+    x.fillStyle = ink; x.font = `${poster ? 600 : 500} ${poster ? 64 : 56}px ${serif}`;
+    const lines = wrap(x, title, poster ? W - 160 : maxW, 2);
+    lines.forEach((ln, i) => x.fillText(ln, tx, y + i * (poster ? 72 : 64)));
+    y += (lines.length - 1) * (poster ? 72 : 64) + (poster ? 56 : 54);
+    x.fillStyle = ink2; x.font = `400 ${poster ? 36 : 34}px ${sans}`;
+    x.fillText(wrap(x, artist, maxW, 1)[0], tx, y);
+
+    // licence badge
+    if (badge) {
+      x.font = `600 24px ${sans}`;
+      const bw = x.measureText(badge).width + 40, bh = 46;
+      const bx = poster ? (W - bw) / 2 : L, by = y + 30;
+      rrect(x, bx, by, bw, bh, 23); x.fillStyle = "rgba(255,255,255,0.14)"; x.fill();
+      x.strokeStyle = "rgba(255,255,255,0.3)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = ink; x.textAlign = "center"; x.fillText(badge, bx + bw / 2, by + 31);
+      x.textAlign = poster ? "center" : "left";
+    }
+
+    // waveform strip
+    const wy = H - (poster ? 190 : 170);
+    if (poster) wave(x, peaks, 90, wy, W - 180, 70, "rgba(243,238,230,0.8)", 90);
+    else { x.globalAlpha = 0.9; wave(x, peaks, L, wy, W - L * 2, 44, `rgb(${c1})`, 70); x.globalAlpha = 1; }
+
+    // brand lockup: NV.logo mark + stroked wordmark (same geometry as the app's inline SVG)
+    const my = H - 70, ms = 48, wh = 24, ww = (wh * NV.logo.GEOM.word.w) / NV.logo.GEOM.word.h, gap = 16, total = ms + gap + ww;
+    const mx = poster ? (W - total) / 2 : L;
+    const logoCol = poster ? { a: ink, b: "#d9d2c6", ink: "#14100a" } : { a: `rgb(${c1})`, b: `rgb(${c2})`, ink: NV.logo.inkFor(c1) };
+    NV.logo.draw(x, mx, my - ms + 8, ms, logoCol);
+    NV.logo.drawWord(x, mx + ms + gap, my - ms + 8 + (ms - wh) / 2, wh, ink, poster ? ink : `rgb(${c1})`);
+    x.textAlign = "left";
+    if (!poster) { x.textAlign = "right"; x.fillStyle = "rgba(243,238,230,0.5)"; x.font = `400 24px ${sans}`; x.fillText("Listening on NAVA", W - L, my); }
+    return canvas;
+  }
+  const toBlob = (c) => new Promise((res, rej) => { try { c.toBlob((b) => (b ? res(b) : rej(new Error("Export failed"))), "image/png"); } catch (e) { rej(e); } });
+  const slug = (s) => NV.norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "track";
+
+  /* ---------- dialog ---------- */
+  function open(id) {
+    id = id || P().cur;
+    const t = NV.track(id); if (!t) { NV.toast("Play something first"); return; }
+    let style = NV.store.pref("shareStyle") || "poster", blob = null, busy = 0;
+    const canvas = h("canvas", { class: "x-share-cv", width: W, height: H, role: "img", "aria-label": `Share card for ${t.title} by ${NV.artistName(t)}` });
+    const status = h("p", { class: "note", role: "status", "aria-live": "polite", text: "Drawing…" });
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Card style" });
+    const dl = h("button", { class: "btn btn-primary", type: "button", disabled: true, onclick: download }, icon("download"), "Download PNG");
+    const sh = h("button", { class: "btn", type: "button", hidden: true, onclick: share }, icon("link"), "Share");
+    const fname = () => `nava-${slug(t.title)}-${style}.png`;
+    async function draw() {
+      const my = ++busy; dl.disabled = true; blob = null; status.textContent = "Drawing…";
+      NV.clear(seg); STYLES.forEach(([k, l]) => seg.appendChild(h("button", { type: "button", "aria-pressed": String(style === k), text: l, onclick: () => { if (style !== k) { style = k; NV.store.setPref("shareStyle", k); draw(); } } })));
+      try {
+        await render(canvas, id, style); const b = await toBlob(canvas);
+        if (my !== busy) return;
+        blob = b; dl.disabled = false; status.textContent = `${style === "poster" ? "Poster" : "Minimal"} card ready · 1080 × 1350 PNG`;
+        let can = false; try { can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([b], fname(), { type: "image/png" })] })); } catch (e) {}
+        sh.hidden = !can;
+      } catch (e) { if (my === busy) status.textContent = "Couldn't draw this card: " + (e.message || e); }
+    }
+    function download() {
+      if (!blob) return;
+      const u = URL.createObjectURL(blob), a = h("a", { href: u, download: fname() });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      NV.toast("Saved " + fname(), { ms: 1600 });
+    }
+    async function share() {
+      if (!blob) return;
+      const file = new File([blob], fname(), { type: "image/png" });
+      try { await navigator.share({ files: [file], title: t.title, text: `${t.title} — ${NV.artistName(t)} · on NAVA` }); }
+      catch (e) { if (e && e.name !== "AbortError") NV.toast("Share failed: " + (e.message || e), { err: true }); }
+    }
+    NV.dialog({ title: "Share card", label: "Share card for " + t.title,
+      body: h("div", { class: "x-share" }, h("div", { class: "x-share-pv" }, canvas), h("div", { class: "x-share-side" }, seg, status, h("div", { class: "x-share-btns" }, dl, sh),
+        h("p", { class: "note", text: "Drawn in your browser from the artwork, title, licence and waveform. Nothing is uploaded." }))),
+      actions: [{ label: "Close" }] });
+    draw();
+  }
+
+  /* ---------- entry points ---------- */
+  (NV.trackMenuExtras = NV.trackMenuExtras || []).push((id) => ({ label: "Share card…", icon: "download", fn: () => open(id) }));
+  (NV.roomControls = NV.roomControls || []).push((t) => NV.iconBtn("download", "Share card", () => open(t.id)));
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => [{ id: "share", label: "Share card for the current track", icon: "download", kw: "share card image png poster export instagram story", run: () => open() }]);
+
+  NV.share = { open, render };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Share card render (PNG)", fn: async () => {
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    const id = (NV.data.tracks.find((t) => t.kind === "gen") || NV.data.tracks[0]).id;
+    const out = [];
+    for (const [k] of STYLES) {
+      const c = document.createElement("canvas"); await render(c, id, k);
+      ok(c.width === W && c.height === H, k + " size");
+      const px = c.getContext("2d").getImageData(W / 2, 400, 1, 1).data; ok(px[3] === 255, k + " artwork pixel empty");
+      const b = await toBlob(c); ok(b.type === "image/png" && b.size > 5000, k + " PNG export");
+      out.push(`${k} ${Math.round(b.size / 1024)} KB`);
+    }
+    ok(NV.trackMenu(id).some((x) => x && x.label === "Share card…") && NV.cmdk.match("share card").some((x) => x.id === "act-share"), "entry points");
+    return out.join(", ") + "; menu + palette";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/share.js', e); }
+/* ---- js/loop.js ---- */
+try {
+/* NAVA — A–B loop: set A, set B, clear. Loops the segment, shows markers on every seek bar, [ ] \ keys,
+   Listening Room controls and palette actions. Cleared on track change. Hooks the player without editing it. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n) => NV.icon(n);
+  const P = () => NV.player;
+  const MIN_LEN = 0.5;
+  let A = null, B = null, trackId = null, timer = 0;
+  const seeks = new Set();
+
+  /* ---------- pure logic (tested) ---------- */
+  function normalise(a, b, dur) {
+    if (a == null) return { a: null, b: null };
+    a = Math.max(0, dur ? Math.min(a, dur - MIN_LEN) : a);
+    if (b == null) return { a, b: null };
+    if (dur) b = Math.min(b, dur);
+    if (b - a < MIN_LEN) return { a, b: null, err: "B must be after A" };
+    return { a, b };
+  }
+  const shouldJump = (t, a, b) => a != null && b != null && t >= b - 0.02;
+  const active = () => A != null && B != null;
+
+  /* ---------- state ---------- */
+  function emit() { NV.bus.emit("abloop", { a: A, b: B }); paintAll(); watch(); }
+  function setA(at) {
+    if (!P().cur) { NV.toast("Play something first"); return; }
+    trackId = P().cur;
+    const r = normalise(at != null ? at : P().time(), B, P().duration());
+    A = r.a; B = r.b; emit();
+    NV.toast("Loop A set at " + NV.fmt(A) + (B == null ? " — now set B" : ""), { ms: 1400 });
+  }
+  function setB(at) {
+    if (!P().cur) { NV.toast("Play something first"); return; }
+    if (A == null || trackId !== P().cur) { A = 0; trackId = P().cur; }
+    const r = normalise(A, at != null ? at : P().time(), P().duration());
+    if (r.err) { NV.toast("Loop: " + r.err + " (A is " + NV.fmt(A) + ")", { err: true }); return; }
+    B = r.b; emit();
+    NV.toast(`Looping ${NV.fmt(A)} – ${NV.fmt(B)}`, { ms: 1600 });
+    if (P().time() > B || P().time() < A) P().seek(A);
+  }
+  function clear(silent) {
+    const had = A != null || B != null;
+    A = B = null; trackId = null; emit();
+    if (had && !silent) NV.toast("Loop cleared", { ms: 1000 });
+  }
+
+  /* precise check while a loop is active (timeupdate alone fires only ~4×/s) */
+  function watch() {
+    clearInterval(timer); timer = 0;
+    if (!active()) return;
+    timer = setInterval(() => {
+      if (!active() || P().cur !== trackId) return;
+      if (P().isPlaying() && shouldJump(P().time(), A, B)) P().seek(A);
+    }, 50);
+  }
+  NV.bus.on("time", (t) => { if (active() && P().cur === trackId && shouldJump(t, A, B) && P().isPlaying()) P().seek(A); });
+  NV.bus.on("track", (id) => { if ((A != null || B != null) && id !== trackId) clear(true); });
+
+  /* never crossfade or advance out of a loop whose B sits near the end */
+  const P0 = NV.player;
+  const xf = P0.crossfade, ended = P0.onEnded;
+  P0.crossfade = function (cf) { if (active() && P0.cur === trackId) return; return xf.call(this, cf); };
+  P0.onEnded = function () {
+    if (active() && P0.cur === trackId) { P0.seek(A); P0.playEl ? P0.playEl(P0.el) : P0.play(); return; }
+    return ended.apply(this, arguments);
+  };
+
+  /* ---------- markers on seek bars ---------- */
+  function paint(el) {
+    const d = P().duration(), on = A != null && d > 0 && P().cur === trackId;
+    el.classList.toggle("x-ab-on", on);
+    const pos = (s) => Math.max(0, Math.min(100, (s / d) * 100)) + "%";
+    el._abA.hidden = !on; el._abB.hidden = !(on && B != null); el._abR.hidden = !(on && B != null);
+    if (!on) return;
+    el._abA.style.left = pos(A); el._abA.title = "Loop A " + NV.fmt(A);
+    if (B != null) { el._abB.style.left = pos(B); el._abB.title = "Loop B " + NV.fmt(B); el._abR.style.left = pos(A); el._abR.style.width = `calc(${pos(B)} - ${pos(A)})`; }
+  }
+  function paintAll() { seeks.forEach((el) => { if (!el.isConnected && el._abSeen) { seeks.delete(el); return; } el._abSeen = el.isConnected; paint(el); }); }
+  (NV.seekExtras = NV.seekExtras || []).push((el) => {
+    el._abR = h("span", { class: "x-ab-range", "aria-hidden": "true", hidden: true });
+    el._abA = h("span", { class: "x-ab-mk", "aria-hidden": "true", hidden: true }, h("b", { text: "A" }));
+    el._abB = h("span", { class: "x-ab-mk", "aria-hidden": "true", hidden: true }, h("b", { text: "B" }));
+    el.append(el._abR, el._abA, el._abB);
+    seeks.add(el); paint(el);
+  });
+  NV.bus.on("dur", paintAll); NV.bus.on("track", () => setTimeout(paintAll, 0));
+
+  /* ---------- keyboard: [ ] \ ---------- */
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (e.metaKey || e.ctrlKey || e.altKey || (t.closest && t.closest("input,textarea,select,[contenteditable='true']"))) return;
+    if (document.querySelector(".scrim,.menu")) return;
+    if (e.key === "[") { e.preventDefault(); setA(); }
+    else if (e.key === "]") { e.preventDefault(); setB(); }
+    else if (e.key === "\\") { e.preventDefault(); clear(); }
+  });
+
+  /* ---------- Listening Room controls ---------- */
+  (NV.roomControls = NV.roomControls || []).push(() => {
+    const mk = (txt, label, fn, pressed) => h("button", { class: "btn btn-sm x-ab-btn", type: "button", "aria-label": label, title: label, "aria-pressed": pressed == null ? null : String(pressed), onclick: fn }, txt);
+    const box = h("div", { class: "x-ab", role: "group", "aria-label": "A–B loop" });
+    const draw = () => {
+      NV.clear(box);
+      box.append(icon("repeat"),
+        mk("A", A != null ? "Loop start A: " + NV.fmt(A) + " (press to move)" : "Set loop start A ([)", () => setA(), A != null),
+        mk("B", B != null ? "Loop end B: " + NV.fmt(B) + " (press to move)" : "Set loop end B (])", () => setB(), B != null),
+        mk("Clear", "Clear loop (\\)", () => clear()),
+        h("span", { class: "x-ab-st", text: active() ? `${NV.fmt(A)}–${NV.fmt(B)}` : A != null ? `A ${NV.fmt(A)}` : "" }));
+      box.lastChild.previousSibling.disabled = A == null;
+    };
+    draw();
+    const off = NV.bus.on("abloop", () => { if (!box.isConnected) { off(); return; } draw(); });
+    return box;
+  });
+
+  /* ---------- palette ---------- */
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => [
+    { id: "loop-a", label: "Set loop point A", icon: "repeat", kw: "a-b ab loop repeat section start [", run: () => setA() },
+    { id: "loop-b", label: "Set loop point B", icon: "repeat", kw: "a-b ab loop repeat section end ]", run: () => setB() },
+    { id: "loop-clear", label: "Clear A–B loop", icon: "close", kw: "a-b ab loop clear remove \\", run: () => clear() },
+  ]);
+
+  NV.abloop = { setA, setB, clear, state: () => ({ a: A, b: B, active: active() }), normalise, shouldJump };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "A–B loop logic & markers", fn: async () => {
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    let r = normalise(10, 20, 100); ok(r.a === 10 && r.b === 20, "basic segment");
+    r = normalise(10, 10.2, 100); ok(r.b === null && r.err, "too-short segment rejected");
+    r = normalise(10, 140, 100); ok(r.b === 100, "B clamped to duration");
+    r = normalise(120, null, 100); ok(r.a === 99.5, "A clamped before end");
+    ok(shouldJump(20, 10, 20) && !shouldJump(15, 10, 20) && !shouldJump(25, 10, null), "jump decision");
+    ok(NV.cmdk.match("set loop a").some((x) => x.id === "act-loop-a") && NV.cmdk.match("clear loop").some((x) => x.id === "act-loop-clear"), "palette actions");
+    const sb = NV.ui.seekbar(); ok(sb.querySelectorAll(".x-ab-mk").length === 2 && sb.querySelector(".x-ab-range"), "markers on seek bar");
+    seeks.delete(sb);
+    return "segment rules, clamping, jump check, markers, palette";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/loop.js', e); }
+/* ---- js/focus.js ---- */
+try {
+/* NAVA — Focus timer (Pomodoro). Work/break minutes and rounds; work plays the queue (or starts Drift · Focus),
+   breaks fade the music low or pause it; a Web Audio chime and a live-region announcement mark each phase.
+   Countdown ring in the player bar; full view at #/focus in the "Deep Focus" world. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n) => NV.icon(n);
+  const P = () => NV.player;
+  const V = (NV.views = NV.views || {});
+  const DEF = { work: 25, brk: 5, rounds: 4, mode: "fade" };
+  const NS = "http://www.w3.org/2000/svg";
+  let S = { phase: "idle", round: 0, endAt: 0, total: 0, left: 0, paused: false };
+  let iv = 0, chimeAc = null, ducked = false;
+
+  const cfg = () => Object.assign({}, DEF, NV.store.pref("focus") || {});
+  const setCfg = (k, v) => NV.store.setPref("focus", Object.assign(cfg(), { [k]: v }));
+  const clampInt = (v, lo, hi, d) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const reduced = () => (NV.ui.reduced ? NV.ui.reduced() : matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const remaining = () => (S.paused ? S.left : Math.max(0, S.endAt - Date.now()));
+  const PHASE = { work: "Focus", break: "Break", done: "Done", idle: "Ready" };
+
+  /* ---------- pure phase logic (tested) ---------- */
+  function nextPhase(phase, round, rounds) {
+    if (phase === "work") return round >= rounds ? { phase: "done", round } : { phase: "break", round };
+    if (phase === "break") return { phase: "work", round: round + 1 };
+    return { phase, round };
+  }
+
+  /* ---------- live region ---------- */
+  const live = h("div", { class: "sr", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+  document.body.appendChild(live);
+  function announce(msg) { live.textContent = ""; setTimeout(() => (live.textContent = msg), 60); }
+
+  /* ---------- chime ---------- */
+  const NOTES = { work: [523.25, 783.99], break: [783.99, 523.25], done: [523.25, 659.25, 783.99] };
+  function buildChime(ac, dest, t0, kind) {
+    (NOTES[kind] || NOTES.work).forEach((f, i) => {
+      const t = t0 + i * 0.22;
+      [1, 2.01].forEach((m, j) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(j ? 0.05 : 0.22, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+        o.connect(g); g.connect(dest); o.start(t); o.stop(t + 1.5);
+      });
+    });
+  }
+  function chime(kind) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      chimeAc = chimeAc || new AC(); if (chimeAc.state === "suspended") chimeAc.resume().catch(() => {});
+      buildChime(chimeAc, chimeAc.destination, chimeAc.currentTime + 0.05, kind);
+    } catch (e) {}
+  }
+
+  /* ---------- music ---------- */
+  function startDrift() {
+    const discover = NV.store.pref("discover");
+    const ids = NV.recommend.mix({ mood: "Focus", discover, n: 20, round: Date.now() % 997 }).map((r) => r.id);
+    if (!ids.length) return;
+    P().drift = { mood: "Focus", discover };
+    if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
+    P().playList(ids, 0, { label: "Drift · Focus", href: "#/drift?mood=Focus" }, { shuffle: false });
+  }
+  function duck(on) {
+    const p = P(), v = NV.store.pref("muted") ? 0 : NV.store.pref("volume"), full = v * v;
+    if (on === ducked) return; ducked = on;
+    const target = on ? full * 0.12 : full;
+    if (p.graphOK && p.master) { const now = p.ac.currentTime; p.master.gain.cancelScheduledValues(now); p.master.gain.setTargetAtTime(target, now, reduced() ? 0.05 : on ? 1.2 : 0.6); }
+    else { p.els.forEach((el) => (el.volume = target)); if (p.plain) p.plain.volume = target; }
+  }
+  function beginWork() {
+    duck(false);
+    if (!P().cur) startDrift(); else if (!P().isPlaying()) P().play();
+  }
+  function beginBreak() { if (cfg().mode === "pause") P().pause(); else duck(true); }
+
+  /* ---------- engine ---------- */
+  function setPhase(phase, round) {
+    const c = cfg(), mins = phase === "work" ? c.work : c.brk;
+    S = { phase, round, total: mins * 60000, endAt: Date.now() + mins * 60000, left: 0, paused: false };
+  }
+  function start() {
+    const c = cfg();
+    setPhase("work", 1); beginWork(); chime("work");
+    announce(`Focus started: ${c.work} minutes, round 1 of ${c.rounds}.`);
+    run(); emit();
+  }
+  function advance() {
+    const c = cfg(), n = nextPhase(S.phase, S.round, c.rounds);
+    if (n.phase === "done") return finish();
+    setPhase(n.phase, n.round);
+    if (n.phase === "break") { beginBreak(); chime("break"); announce(`Break: ${c.brk} minutes. Music ${c.mode === "pause" ? "paused" : "turned down"}.`); }
+    else { beginWork(); chime("work"); announce(`Back to focus: round ${n.round} of ${c.rounds}, ${c.work} minutes.`); }
+    emit();
+  }
+  function finish() {
+    const r = S.round; clearInterval(iv); iv = 0; duck(false);
+    S = { phase: "done", round: r, endAt: 0, total: 0, left: 0, paused: false };
+    chime("done"); announce(`Focus session complete: ${r} round${r === 1 ? "" : "s"}. Nice work.`); NV.toast("Focus session complete");
+    emit();
+  }
+  function stop() {
+    if (S.phase === "idle") return;
+    clearInterval(iv); iv = 0; duck(false);
+    S = { phase: "idle", round: 0, endAt: 0, total: 0, left: 0, paused: false };
+    announce("Focus timer stopped."); emit();
+  }
+  function pause() { if (S.paused || !iv) return; S.left = remaining(); S.paused = true; announce(`Focus timer paused with ${mmss(S.left)} left.`); emit(); }
+  function resume() { if (!S.paused) return; S.endAt = Date.now() + S.left; S.paused = false; announce("Focus timer resumed."); emit(); }
+  function run() { clearInterval(iv); let last = -1; iv = setInterval(() => { if (S.paused) return; const r = remaining(); if (r <= 0) { advance(); return; } const s = Math.ceil(r / 1000); if (s !== last) { last = s; emit(); } }, 250); }
+  const running = () => S.phase === "work" || S.phase === "break";
+  function emit() { NV.bus.emit("focus", S); drawBar(); }
+
+  /* ---------- ring ---------- */
+  function ring(size, stroke) {
+    const svg = document.createElementNS(NS, "svg"), r = (size - stroke) / 2, C = 2 * Math.PI * r;
+    svg.setAttribute("viewBox", `0 0 ${size} ${size}`); svg.setAttribute("width", size); svg.setAttribute("height", size); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "x-fring");
+    const mk = (cls) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", size / 2); c.setAttribute("cy", size / 2); c.setAttribute("r", r); c.setAttribute("class", cls); c.setAttribute("stroke-width", stroke); svg.appendChild(c); return c; };
+    mk("x-fring-bg"); const fg = mk("x-fring-fg");
+    fg.setAttribute("stroke-dasharray", C.toFixed(2)); fg.setAttribute("transform", `rotate(-90 ${size / 2} ${size / 2})`);
+    svg.set = (frac) => fg.setAttribute("stroke-dashoffset", (C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(2));
+    svg.set(0); return svg;
+  }
+  const frac = () => (S.total ? remaining() / S.total : 0);
+
+  /* ---------- player bar countdown ---------- */
+  let barBtn = null;
+  function drawBar() {
+    const slot = document.getElementById("bar-ext"); if (!slot) return;
+    if (!running()) { if (barBtn) { barBtn.remove(); barBtn = null; } return; }
+    if (!barBtn || !slot.contains(barBtn)) {
+      const rg = ring(30, 3), tx = h("span", { class: "x-fbar-t" });
+      barBtn = h("a", { class: "x-fbar", href: "#/focus" }, rg, tx); barBtn.rg = rg; barBtn.tx = tx;
+      NV.clear(slot); slot.appendChild(barBtn);
+    }
+    barBtn.dataset.phase = S.phase; barBtn.rg.set(frac()); barBtn.tx.textContent = mmss(remaining());
+    const l = `${PHASE[S.phase]}${S.paused ? " (paused)" : ""}: ${mmss(remaining())} left, round ${S.round} of ${cfg().rounds}. Open focus view`;
+    barBtn.setAttribute("aria-label", l); barBtn.title = l;
+  }
+
+  /* ---------- #/focus view ---------- */
+  V.focus = function () {
+    const v = NV.ui.view("Focus");
+    const big = ring(300, 10), ph = h("p", { class: "x-focus-ph" }), tm = h("p", { class: "x-focus-tm" }), rd = h("p", { class: "x-focus-rd" });
+    const btns = h("div", { class: "x-focus-btns" }), np = h("p", { class: "note x-focus-np" });
+    const c = cfg();
+    const num = (id, label, k, lo, hi) => { const i = h("input", { class: "input", id, type: "number", min: lo, max: hi, step: 1, value: c[k], inputmode: "numeric" });
+      i.addEventListener("change", () => { const val = clampInt(i.value, lo, hi, DEF[k]); i.value = val; setCfg(k, val); paint(); }); return h("label", { class: "f", for: id }, label, i); };
+    const mode = h("select", { class: "input", id: "fx-mode" }, [["fade", "Fade music low"], ["pause", "Pause music"]].map(([k, l]) => h("option", { value: k, text: l, selected: c.mode === k })));
+    mode.addEventListener("change", () => setCfg("mode", mode.value));
+    const b = (label, ic, fn, primary) => h("button", { class: "btn" + (primary ? " btn-primary" : ""), type: "button", onclick: fn }, ic ? icon(ic) : null, label);
+    function paint() {
+      const cc = cfg(), on = running();
+      big.set(on ? frac() : S.phase === "done" ? 0 : 1);
+      ph.textContent = PHASE[S.phase] + (S.paused ? " · paused" : "");
+      tm.textContent = on ? mmss(remaining()) : S.phase === "done" ? "✓" : mmss(cc.work * 60000);
+      rd.textContent = on ? `Round ${S.round} of ${cc.rounds}` : S.phase === "done" ? `${S.round} round${S.round === 1 ? "" : "s"} complete` : `${cc.rounds} × ${cc.work} min focus, ${cc.brk} min breaks`;
+      NV.clear(btns);
+      if (!on) btns.append(b(S.phase === "done" ? "Start again" : "Start focus", "play", start, true));
+      else btns.append(S.paused ? b("Resume", "play", resume, true) : b("Pause timer", "pause", pause, true), b(S.phase === "work" ? "Skip to break" : "Skip break", "next", advance), b("Stop", "close", stop));
+      const t = NV.track(P().cur);
+      np.textContent = t ? `Music: ${t.title} — ${NV.artistName(t)}${P().ctx.label ? " · " + P().ctx.label : ""}` : "Nothing queued — starting will play Drift · Focus.";
+    }
+    v.append(h("section", { class: "x-focus", "aria-label": "Focus timer" },
+      h("div", { class: "x-focus-dial" }, big, h("div", { class: "x-focus-in" }, ph, tm, rd)),
+      h("div", { class: "x-focus-side" },
+        h("p", { class: "eyebrow nv-eyebrow" }, NV.logo ? NV.logo.svg(22) : null, "Deep Focus"), h("h1", { class: "display", text: "Focus timer" }),
+        h("p", { class: "lede", text: "Work in rounds with music, then take a real break. A soft chime marks every change." }),
+        btns, np,
+        h("div", { class: "x-focus-cfg" }, num("fx-work", "Work (min)", "work", 1, 180), num("fx-brk", "Break (min)", "brk", 1, 60), num("fx-rounds", "Rounds", "rounds", 1, 12),
+          h("label", { class: "f", for: "fx-mode" }, "At break", mode)))));
+    paint();
+    const offs = [NV.bus.on("focus", () => { if (!v.isConnected) { offs.forEach((f) => f()); return; } paint(); }), NV.bus.on("track", () => v.isConnected && paint())];
+    return v;
+  };
+
+  /* ---------- entry points ---------- */
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => running()
+    ? [{ id: "focus-open", label: "Open focus view", icon: "clock", kw: "focus pomodoro timer", run: () => NV.go("#/focus") }, { id: "focus-stop", label: "Stop focus timer", icon: "close", kw: "focus pomodoro stop end", run: stop }]
+    : [{ id: "focus", label: "Start focus (Pomodoro)", icon: "clock", kw: "focus pomodoro timer work study concentrate deep", run: () => { NV.go("#/focus"); start(); } }]);
+  (NV.barMenuExtras = NV.barMenuExtras || []).push(() => [{ label: running() ? "Focus timer: on" : "Focus timer", icon: "clock", fn: () => NV.go("#/focus") }]);
+  NV.bus.on("route", () => drawBar());
+  NV.bus.on("pref", ({ k }) => { if ((k === "volume" || k === "muted") && ducked) setTimeout(() => { if (ducked) { ducked = false; duck(true); } }, 0); });
+
+  NV.focus = { start, stop, pause, resume, skip: advance, state: () => Object.assign({ remaining: remaining() }, S), nextPhase };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Focus timer phases & chime", fn: async () => {
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    let st = { phase: "work", round: 1 }; const seq = [];
+    for (let i = 0; i < 10 && st.phase !== "done"; i++) { seq.push(st.phase[0]); st = nextPhase(st.phase, st.round, 3); }
+    ok(seq.join("") === "wbwbw" && st.round === 3, "3 rounds → work/break ×2 + work (got " + seq.join("") + ")");
+    ok(mmss(25 * 60000) === "25:00" && mmss(61000) === "1:01" && mmss(-5) === "0:00", "countdown format");
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; ok(OAC, "OfflineAudioContext missing");
+    const o = new OAC(1, 22050, 22050); buildChime(o, o.destination, 0, "done"); const buf = await o.startRendering();
+    ok(buf.getChannelData(0).some((x) => Math.abs(x) > 0.05), "chime silent");
+    const view = V.focus(); ok(view.querySelector(".x-fring-fg") && view.querySelector("#fx-work"), "focus view ring + settings");
+    ok(NV.cmdk.match("start focus").some((x) => x.id === "act-focus" || x.id === "act-focus-open"), "palette action");
+    ok(live.getAttribute("aria-live") === "polite", "live region");
+    return "phase order, countdown, Web Audio chime, view, palette";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/focus.js', e); }
+/* ---- js/pip.js ---- */
+try {
+/* NAVA — Floating mini-player via the Document Picture-in-Picture API. A 320×360 window with artwork, title, artist,
+   play/pause, previous/next and a progress bar, styled by copies of this page's stylesheets and synced through NV.bus.
+   Where the API is missing the entry points are simply not shown. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n) => NV.icon(n);
+  const P = () => NV.player;
+  const supported = () => "documentPictureInPicture" in window && !!window.documentPictureInPicture;
+  let win = null, offs = [];
+
+  function copyStyles(doc) {
+    [...document.styleSheets].forEach((ss) => {
+      try {
+        const st = doc.createElement("style");
+        st.textContent = [...ss.cssRules].map((r) => r.cssText).join("\n");
+        doc.head.appendChild(st);
+      } catch (e) {
+        if (ss.href) { const l = doc.createElement("link"); l.rel = "stylesheet"; l.href = ss.href; doc.head.appendChild(l); }
+      }
+    });
+    const de = document.documentElement;
+    ["data-theme", "data-motion"].forEach((a) => { if (de.hasAttribute(a)) doc.documentElement.setAttribute(a, de.getAttribute(a)); });
+    doc.documentElement.style.cssText = de.style.cssText;
+    doc.body.dataset.section = document.body.dataset.section || "home";
+  }
+
+  function build(doc) {
+    const img = h("img", { alt: "", width: 150, height: 150 });
+    const art = h("div", { class: "art x-pip-art" }, img);
+    const title = h("p", { class: "x-pip-t" }), artist = h("p", { class: "x-pip-s" });
+    const fill = h("i"), tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: "0:00" });
+    const bar = h("div", { class: "x-pip-prog", role: "slider", tabindex: "0", "aria-label": "Seek", "aria-valuemin": "0", "aria-valuemax": "0", "aria-valuenow": "0" }, fill);
+    const pp = h("button", { class: "pp", type: "button", "aria-label": "Play", onclick: () => P().toggle() }, icon("play"));
+    const brand = NV.logo ? h("span", { class: "nv-pip-brand", "aria-hidden": "true" }, NV.logo.svg(20), NV.logo.word(10)) : null;
+    const root = h("div", { class: "x-pip", role: "region", "aria-label": "NAVA mini-player" },
+      brand, art, h("div", { class: "x-pip-tt" }, title, artist),
+      h("div", { class: "x-pip-row" }, tCur, bar, tDur),
+      h("div", { class: "ctrls x-pip-ctrls" }, NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next())));
+    bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(), d = P().duration(); if (d && r.width) P().seek(((e.clientX - r.left) / r.width) * d); });
+    bar.addEventListener("keydown", (e) => { const m = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }; if (e.key in m) { e.preventDefault(); P().seekBy(m[e.key]); } });
+    doc.addEventListener("keydown", (e) => { if (e.key === " " && !(e.target.closest && e.target.closest("button,[role='slider']"))) { e.preventDefault(); P().toggle(); } });
+
+    function onTrack() {
+      const t = NV.track(P().cur);
+      if (!t) { title.textContent = "Nothing playing"; artist.textContent = "Pick something in NAVA"; img.removeAttribute("src"); return; }
+      img.src = NV.artFor(t); img.alt = (NV.albumTitle(t) || t.title) + " artwork";
+      title.textContent = t.title; artist.textContent = NV.artistName(t);
+      NV.tint(root, NV.artFor(t), (NV.data.AL[t.albumId] || {}).art);
+      doc.title = `${t.title} · ${NV.artistName(t)} — NAVA`;
+      onTime(P().time());
+    }
+    function onState() {
+      const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering";
+      NV.clear(pp); pp.appendChild(icon(on ? "pause" : "play")); pp.setAttribute("aria-label", on ? "Pause" : "Play");
+      pp.classList.toggle("busy", s === "loading" || s === "rendering" || s === "buffering");
+      doc.documentElement.classList.toggle("nv-playing", P().isPlaying()); // logo bars breathe only while audio plays
+    }
+    function onTime(t) {
+      const d = P().duration() || 0;
+      fill.style.width = (d ? Math.min(1, t / d) * 100 : 0) + "%";
+      tCur.textContent = NV.fmt(t); tDur.textContent = NV.fmt(d);
+      bar.setAttribute("aria-valuemax", String(Math.round(d))); bar.setAttribute("aria-valuenow", String(Math.round(t))); bar.setAttribute("aria-valuetext", `${NV.fmt(t)} of ${NV.fmt(d)}`);
+    }
+    offs = [NV.bus.on("track", onTrack), NV.bus.on("state", onState), NV.bus.on("time", onTime), NV.bus.on("dur", () => onTime(P().time())),
+      NV.bus.on("route", () => { doc.body.dataset.section = document.body.dataset.section || "home"; }),
+      NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") setTimeout(() => { const de = document.documentElement; doc.documentElement.toggleAttribute("data-theme", de.hasAttribute("data-theme")); if (de.hasAttribute("data-theme")) doc.documentElement.setAttribute("data-theme", de.getAttribute("data-theme")); doc.documentElement.style.cssText = de.style.cssText; }, 0); })];
+    onTrack(); onState();
+    return root;
+  }
+
+  function cleanup() { offs.forEach((f) => f()); offs = []; win = null; NV.bus.emit("pip", false); }
+  async function open() {
+    if (!supported()) return;
+    if (win && !win.closed) { win.focus(); return; }
+    try {
+      const w = await window.documentPictureInPicture.requestWindow({ width: 320, height: 360 });
+      win = w;
+      copyStyles(w.document);
+      w.document.body.classList.add("x-pip-body");
+      w.document.body.appendChild(build(w.document));
+      w.addEventListener("pagehide", cleanup, { once: true });
+      NV.bus.emit("pip", true);
+    } catch (e) { win = null; NV.toast("Couldn't pop out the player: " + (e.message || e), { err: true }); }
+  }
+  function close() { if (win && !win.closed) win.close(); }
+  window.addEventListener("pagehide", close);
+
+  /* ---------- entry points (only where the API exists) ---------- */
+  (NV.barMenuExtras = NV.barMenuExtras || []).push(() => supported() ? [{ label: win ? "Close pop-out player" : "Pop out player", icon: "expand", fn: () => (win ? close() : open()) }] : []);
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => supported() ? [{ id: "pip", label: win ? "Close pop-out player" : "Pop out player", icon: "expand", kw: "picture in picture pip mini player float window pop out", run: () => (win ? close() : open()) }] : []);
+
+  NV.pip = { supported, open, close, isOpen: () => !!win };
+
+  /* ---------- self-test ---------- */
+  (NV.extraTests = NV.extraTests || []).push({ name: "Pop-out player (Document PiP)", fn: async () => {
+    const ok = (c, m) => { if (!c) throw new Error(m); };
+    const inPal = NV.cmdk.match("pop out player").some((x) => x.id === "act-pip");
+    const inBar = NV.barMenuExtras.some((f) => (f() || []).some((x) => /pop.out/i.test(x.label)));
+    if (!supported()) { ok(!inPal && !inBar, "button shown without API support"); return "Document Picture-in-Picture not supported here — button hidden, as intended"; }
+    ok(inPal && inBar, "palette + bar menu entries");
+    if (win) return "supported and open right now";
+    const doc = document.implementation.createHTMLDocument("pip-test"); copyStyles(doc);
+    ok(doc.head.querySelectorAll("style,link").length >= 3, "stylesheets copied");
+    const root = build(doc); doc.body.appendChild(root);
+    ok(root.querySelectorAll("button").length === 3 && root.querySelector("[role='slider']"), "controls + progress");
+    offs.forEach((f) => f()); offs = [];
+    return "supported: entries shown, styles copied, controls built (open it from the ⋯ menu)";
+  } });
+})();
+
+} catch (e) { console.error('[NAVA] js/pip.js', e); }
+/* ---- js/app.js ---- */
+try {
+/* NAVA — router, boot, theme, keyboard shortcuts, drag-and-drop import. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a);
+  const $ = (id) => document.getElementById(id);
+  const P = () => NV.player;
+  const V = (NV.views = NV.views || {});
+
+  /* ---------- theme ---------- */
+  const mqLight = matchMedia("(prefers-color-scheme: light)");
+  NV.applyTheme = function () {
+    const t = NV.store.pref("theme");
+    const paper = t === "paper" || (t === "system" && mqLight.matches);
+    document.documentElement.toggleAttribute("data-theme", paper);
+    if (paper) document.documentElement.setAttribute("data-theme", "paper");
+    document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
+    const rm = NV.store.pref("reducedMotion");
+    if (rm === "reduce") document.documentElement.setAttribute("data-motion", "reduce"); else document.documentElement.removeAttribute("data-motion");
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
+  };
+  mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
+
+  /* ---------- router ---------- */
+  const scrollMem = new Map();
+  let current = null, bannerHidden = false;
+  function parse() {
+    const raw = (location.hash || "#/home").slice(1);
+    const [path, qs] = raw.split("?");
+    const parts = path.split("/").filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+    return { name: parts[0] || "home", params: parts.slice(1), query: new URLSearchParams(qs || ""), key: raw };
+  }
+  NV.route = parse;
+  NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
+  function render(keepScroll) {
+    const sc = $("scroller");
+    if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
+    const r = parse();
+    const sx = (r.name === "album" && NV.data.AL[r.params[0]]) || (r.name === "artist" && NV.data.A[r.params[0]]);
+    document.body.dataset.section = sx && sx.kind === "classic" ? "classics" : r.name;
+    const fn = V[r.name] || V.notfound;
+    let view;
+    try { view = fn(r.params, r.query); }
+    catch (e) { console.error(e); view = h("div", { class: "view" }, h("div", { class: "empty" }, h("h1", { class: "title", text: "Something went wrong" }), h("p", { text: String(e.message || e) }), h("a", { class: "btn", href: "#/home", text: "Go home" }))); }
+    const prevTop = sc.scrollTop;
+    NV.clear(sc);
+    if (!NV.store.persistent && !bannerHidden) {
+      sc.appendChild(h("div", { style: { padding: "0 clamp(16px,3vw,36px)" } }, h("div", { class: "banner", role: "note" },
+        NV.icon("info"), h("span", { text: "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages)." }),
+        h("button", { class: "icon-btn sm x", type: "button", "aria-label": "Dismiss", onclick: (e) => { bannerHidden = true; e.currentTarget.closest("div[style]").remove(); } }, NV.icon("close")))));
+    }
+    sc.appendChild(view);
+    const same = current === r.key;
+    current = r.key;
+    sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
+    if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
+    sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
+    document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
+    document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
+    const h1 = view.querySelector("h1");
+    if (!P().cur || !document.title.includes("·")) document.title = (h1 ? h1.textContent + " — " : "") + "NAVA";
+    if (!keepScroll && !same && NV._booted && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    NV.bus.emit("route", r);
+  }
+  NV.rerender = () => render(true);
+  window.addEventListener("hashchange", () => { NV.closeMenu(); const go = () => render(false);
+    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still || NV._vt) { go(); return; }
+    try { const t = document.startViewTransition(go); NV._vt = t;
+      const done = () => { if (NV._vt === t) NV._vt = null; };
+      [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+      t.finished.then(done, done);
+    } catch (e) { NV._vt = null; go(); } });
+
+  /* ---------- keyboard shortcuts ---------- */
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    const typing = t.closest && (t.closest("input,textarea,select,[contenteditable='true']"));
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector(".scrim,.menu")) return;
+    const k = e.key;
+    const onControl = t.closest && t.closest("button,a,[role='slider'],.trow,.qrow");
+    if (k === " " && !onControl) { e.preventDefault(); P().toggle(); return; }
+    if ((k === "ArrowLeft" || k === "ArrowRight") && !(t.closest && t.closest("[role='slider'],input"))) {
+      e.preventDefault();
+      if (e.shiftKey) k === "ArrowLeft" ? P().prev() : P().next(); else P().seekBy(k === "ArrowLeft" ? -5 : 5);
+      return;
+    }
+    if ((k === "ArrowUp" || k === "ArrowDown") && !(t.closest && t.closest(".trow,.menu,[role='slider'],.room-tab,.lyrics"))) {
+      e.preventDefault(); P().setVolume(NV.store.pref("volume") + (k === "ArrowUp" ? 0.05 : -0.05)); NV.toast("Volume " + Math.round(NV.store.pref("volume") * 100) + "%", { ms: 900 }); return;
+    }
+    const lk = k.toLowerCase();
+    if (lk === "m") { P().toggleMute(); NV.toast(NV.store.pref("muted") ? "Muted" : "Unmuted", { ms: 900 }); }
+    else if (lk === "l") { if (P().cur) NV.ui.like(P().cur); }
+    else if (lk === "s" && !e.shiftKey) { P().setShuffle(!P().shuffle); NV.toast(P().shuffle ? "Shuffle on" : "Shuffle off", { ms: 1000 }); }
+    else if (lk === "r") { P().cycleRepeat(); NV.toast("Repeat: " + P().repeat, { ms: 1000 }); }
+    else if (lk === "q") NV.ui.togglePanel("queue");
+    else if (k === "/") { e.preventDefault(); if (NV.ui.closeRoom) NV.ui.closeRoom(); if (parse().name !== "search") location.hash = "#/search"; setTimeout(() => { const i = $("search-q"); i && i.focus(); }, 60); }
+    else if (k === "?") NV.ui.shortcuts();
+  });
+
+  /* ---------- drag & drop import ---------- */
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  window.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; dragDepth++; $("dropzone").classList.add("on"); });
+  window.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("dropzone").classList.remove("on"); });
+  window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; $("dropzone").classList.remove("on");
+    const files = [...e.dataTransfer.files];
+    if (files.length && NV.importer) { if (parse().name !== "import") location.hash = "#/import"; setTimeout(() => NV.importer.importFiles(files), 50); }
+  });
+
+  /* ---------- boot ---------- */
+  const bootStep = (s) => { try { window.NVBoot && window.NVBoot.step(s); } catch (e) {} };
+  bootStep("scripts"); // app.js is the last script: everything before it has executed
+  async function boot() {
+    document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
+    try { await NV.store.init(); } catch (e) { console.warn(e); }
+    bootStep("store");
+    NV.applyTheme();
+    P().restore();
+    NV.ui.buildBar();
+    NV.ui.buildSide();
+    if (!location.hash) history.replaceState(null, "", "#/home");
+    try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
+    NV._booted = true;
+    if (NV.store.pref("panel") && matchMedia("(min-width: 1100px)").matches) NV.ui.togglePanel("queue");
+    const resume = () => { if (P().ac && P().ac.state === "suspended") P().ac.resume().catch(() => {}); };
+    document.addEventListener("pointerdown", resume, { passive: true });
+    document.addEventListener("keydown", resume);
+    NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
+    NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
+    NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
+    window.addEventListener("online", () => NV.toast("Back online"));
+    window.addEventListener("offline", () => NV.toast("You're offline — NAVA Classics need internet; sketches and imports still play.", { err: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+
+} catch (e) { console.error('[NAVA] js/app.js', e); }
