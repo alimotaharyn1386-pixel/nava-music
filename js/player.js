@@ -42,6 +42,9 @@
   const isPrime = (el) => el.getAttribute("src") === SILENT || (el._priming && !el.getAttribute("src"));
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   P.unlock = function () {
+    /* iOS: Web Audio alone counts as "ambient" sound and is muted by the silent switch; a looping silent <audio> keeps it in "playback" mode */
+    try { if (!this.keeper) { const k = (this.keeper = new Audio()); k.src = SILENT; k.loop = true; k.setAttribute("playsinline", ""); k.volume = 0.01;
+      const p = k.play(); if (p && p.then) p.then(() => { if (!this.live) k.pause(); }, () => {}); } } catch (e) {}
     this.ensureGraph();
     if (this.ac && this.ac.state !== "running") this.ac.resume().catch(() => {});
     if (this._unlocked) return;
@@ -223,6 +226,7 @@
       if (this.time() >= t.dur - 0.05) { this.liveStop(); this.liveAt = 0; this.endSession("ended"); this.onEnded(); }
     }, 250);
     this.liveAt = at;
+    try { this.keeper && this.keeper.play().catch(() => {}); } catch (e) {}
     this.setState("playing"); bus().emit("time", at);
     return true;
   };
@@ -236,6 +240,7 @@
   P.liveStop = function () {
     const L = this.live; if (!L) return;
     this.live = null; clearInterval(L.timer);
+    try { this.keeper && this.keeper.pause(); } catch (e) {}
     try { L.out.gain.setTargetAtTime(0, this.ac.currentTime, 0.012); } catch (e) {}
     setTimeout(() => { L.srcs.forEach((n) => { try { n.stop(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }, 90);
   };
