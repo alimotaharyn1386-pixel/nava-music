@@ -265,7 +265,7 @@
       list.classList.toggle("grid", grid);
       NV.clear(viewB); viewB.appendChild(icon(grid ? "list" : "grid")); viewB.setAttribute("aria-label", grid ? "Switch to list view" : "Switch to grid view");
       const items = ui.libItems(filter, q.value);
-      if (!items.length) list.appendChild(h("p", { class: "note", style: { padding: "12px 8px" }, text: q.value ? "Nothing in your library matches." : "Save albums, follow artists and create playlists — they'll live here." }));
+      if (!items.length && q.value) list.appendChild(h("p", { class: "note", style: { padding: "12px 8px" }, text: "Nothing in your library matches." }));
       items.forEach((i) => list.appendChild(h("a", { class: "lib-item", href: i.href, title: i.title, "aria-current": location.hash === i.href ? "page" : null },
         h("div", { class: "art" + (i.round ? " round" : "") }, h("img", { src: i.art, alt: "", width: 44, height: 44, loading: "lazy" })),
         h("div", { class: "meta", style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub })))));
