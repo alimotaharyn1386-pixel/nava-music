@@ -57,34 +57,54 @@
     if (!OAC) throw new Error("OfflineAudioContext is not available in this browser.");
     /* render window: events starting in [from-1, to]; times offset by -O (O = from minus a pre-roll trimmed on encode) */
     const from = Math.max(0, opts.from || 0), to = Math.min(dur, opts.to == null ? dur : opts.to);
-    const leadIn = Math.min(from, 1), O = from - leadIn, tail = opts.tail || 0;
+    const LV = opts.live || null; /* live: build the graph on the realtime AudioContext and play it straight away */
+    const leadIn = LV ? 0 : Math.min(from, 1), O = LV ? LV.O : from - leadIn, tail = opts.tail || 0;
     const fadeOut = opts.fadeOut !== false && to >= dur;
     const lo = from - 1 - O, hi = to - O;
-    const live = (t) => t >= lo && t <= hi;
-    const ctx = new OAC(2, Math.ceil(SR * (to - O + tail)), SR);
+    const live = LV ? (t) => t >= from - O - 0.001 && t < hi : (t) => t >= lo && t <= hi;
+    const srcs = [];
+    const ctx = LV ? new Proxy(LV.ctx, { get(tg, k) { const v = tg[k]; if (typeof v !== "function") return v;
+      return (...a) => { const n = v.apply(tg, a); if (k === "createOscillator" || k === "createBufferSource") srcs.push(n); return n; }; } })
+      : new OAC(2, Math.ceil(SR * (to - O + tail)), SR);
     const beat = 60 / bpm, step = beat / 4, bar = beat * 4;
 
-    /* master + reverb */
-    const comp = ctx.createDynamicsCompressor();
+    /* master + reverb (a live session shares one chain across its windows) */
+    const SH = LV && LV.shared;
+    const comp = SH ? SH.comp : ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
-    const master = ctx.createGain();
-    if (from <= 0) { master.gain.setValueAtTime(0, 0); master.gain.linearRampToValueAtTime(0.8, 1.2); }
-    else master.gain.setValueAtTime(0.8, 0);
-    if (fadeOut) {
-      master.gain.setValueAtTime(0.8, Math.max(1.3, dur - 4 - O));
-      master.gain.linearRampToValueAtTime(0, dur - 0.05 - O);
-    }
-    master.connect(comp); comp.connect(ctx.destination);
-    const verb = ctx.createConvolver();
+    const master = ctx.createGain(); /* per window, carries the fades */
+    const g0 = LV ? from - O : 0;
+    const fades = (g) => {
+      if (from <= 0) { g.gain.setValueAtTime(0, g0); g.gain.linearRampToValueAtTime(0.8, g0 + 1.2); }
+      else if (LV && LV.first) { g.gain.setValueAtTime(0, g0); g.gain.linearRampToValueAtTime(0.8, g0 + 0.08); }
+      else g.gain.setValueAtTime(0.8, 0);
+      if (fadeOut) { g.gain.setValueAtTime(0.8, Math.max(g0 + 1.3, dur - 4 - O)); g.gain.linearRampToValueAtTime(0, dur - 0.05 - O); }
+    };
+    fades(master);
+    if (!SH) comp.connect(LV ? LV.out : ctx.destination);
+    master.connect(comp);
     const irLen = Math.floor(SR * (1.5 + P.wet * 3));
-    const ir = ctx.createBuffer(2, irLen, SR);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < irLen; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / irLen, 2.6); }
-    verb.buffer = ir;
-    const wet = ctx.createGain(); wet.gain.value = P.wet * 0.9;
-    verb.connect(wet); wet.connect(master);
-    const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master); bus.connect(verb);
+    let verb;
+    if (SH) { for (let i = 0; i < irLen * 2; i++) rnd(); verb = SH.verb; } /* same random draws, so the arrangement matches */
+    else {
+      verb = ctx.createConvolver();
+      const ir = ctx.createBuffer(2, irLen, SR);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < irLen; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / irLen, 2.6); }
+      if (LV && ctx.sampleRate !== SR) { /* a realtime context runs at 44.1/48 kHz: resample the impulse for the convolver */
+        const k = ctx.sampleRate / SR, n = Math.floor(irLen * k), ir2 = ctx.createBuffer(2, n, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c), d = ir2.getChannelData(c); for (let i = 0; i < n; i++) { const x = i / k, j = x | 0, f = x - j; d[i] = a[j] * (1 - f) + (a[j + 1] || 0) * f; } }
+        verb.buffer = ir2;
+      } else verb.buffer = ir;
+    }
+    /* the window's sounds go through its own master gain into the shared compressor; reverb sits after the master */
+    const wet = SH ? SH.wet : ctx.createGain(); if (!SH) { wet.gain.value = P.wet * 0.9; verb.connect(wet); wet.connect(LV ? comp : master); }
+    const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master);
     const dry = ctx.createGain(); dry.gain.value = 1; dry.connect(master); // drums mostly dry
-    const dsend = ctx.createGain(); dsend.gain.value = 0.15; dry.connect(dsend); dsend.connect(verb);
+    const dsend = ctx.createGain(); dsend.gain.value = 0.15; dry.connect(dsend);
+    if (LV) { const send = ctx.createGain(); send.gain.value = 1; bus.connect(send); dsend.connect(send); /* the window's fades apply to its reverb send too */
+      const sendFade = ctx.createGain(); fades(sendFade); send.connect(sendFade); sendFade.connect(verb); }
+    else { bus.connect(verb); dsend.connect(verb); }
+    if (LV && !SH) LV.shared = { comp, verb, wet };
 
     const noiseBuf = ctx.createBuffer(1, SR, SR);
     { const d = noiseBuf.getChannelData(0); for (let i = 0; i < SR; i++) d[i] = rnd() * 2 - 1; }
@@ -249,6 +269,7 @@
         }
       }
     }
+    if (LV) return { srcs };
     const buf = await ctx.startRendering();
     const sr0 = buf.sampleRate;
     if (opts.preview) return { blob: encodeWav(buf, Math.round(leadIn * sr0)), peaks: null, bpm };
@@ -316,6 +337,8 @@
     get slow() { return FULL_SR < 24000; },
     cached(id) { return memo.get(id) || null; },
     stageFor(id) { return stages.get(id) || null; },
+    /* schedule track seconds [from, to) on a realtime context; O maps track time to context time (ctx = t - O) */
+    liveWindow(track, session, from, to) { const keep = SR; SR = 24000; try { return renderTrack(track, { from, to, fadeOut: to >= track.dur, live: session }); } finally { SR = keep; } },
     /* first 8 s (fade-in kept, no fade-out), memory cache only. On a slow device it also queues
        a longer 0–24 s segment so playback never runs dry while the full render finishes. */
     preview(track) {

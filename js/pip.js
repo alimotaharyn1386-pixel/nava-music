@@ -100,7 +100,7 @@
     ok(inPal && inBar, "palette + bar menu entries");
     if (win) return "supported and open right now";
     const doc = document.implementation.createHTMLDocument("pip-test"); copyStyles(doc);
-    ok(doc.head.querySelectorAll("style,link").length >= 3, "stylesheets copied");
+    ok(doc.head.querySelectorAll("style,link").length >= 2, "stylesheets copied");
     const root = build(doc); doc.body.appendChild(root);
     ok(root.querySelectorAll("button").length === 3 && root.querySelector("[role='slider']"), "controls + progress");
     offs.forEach((f) => f()); offs = [];

@@ -140,12 +140,22 @@
     if (!t) return;
     const token = ++this.token;
     let target = el || this.el;
-    if (!el) { this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
+    if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
     this.updateSession(t);
     this.persist();
+    /* generative track not rendered yet: play it live through Web Audio at once, swap to the rendered file when it is ready */
+    if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.liveWindow && this.ensureGraph()) {
+      this.previewing = null; this.seekWait = null; this.loadedId = null; this.pendingSeek = 0;
+      this.liveId = id; this.liveAt = Math.min(at || 0, Math.max(0, t.dur - 1));
+      this.startSession(id);
+      if (play) this.liveStart(this.liveAt); else this.setState("paused");
+      /* rendering in the background competes with live audio for the CPU, so only do it when a feature needs the file */
+      if (NV.store.pref("speed") !== 1 || NV.store.pref("crossfade") > 0) this.liveRender();
+      return;
+    }
     let src, fullP = null;
     if (!el) { this.previewing = null; this.previewEnded = false; this.seekWait = null; this.previewTo = 0; }
     if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.preview && (at || 0) < 7) {
@@ -182,6 +192,67 @@
     if (play) this.playEl(target);
     else this.setState("paused");
   };
+  /* ---------- live synthesis (generative tracks before their render is ready) ---------- */
+  P.liveStart = function (at) {
+    const t = NV.track(this.liveId); const ac = this.ac;
+    if (!t || !ac || !this.graphOK) return false;
+    if (ac.state !== "running") ac.resume().catch(() => {});
+    this.liveStop();
+    at = Math.max(0, Math.min(at || 0, t.dur - 0.5));
+    const out = ac.createGain(); out.gain.value = 1; out.connect(this.eq[0]);
+    const base = ac.currentTime + 0.12;
+    const L = (this.live = { id: t.id, from: at, base, out, srcs: [], builtTo: at, O: at - base, timer: null, first: true });
+    const build = () => {
+      if (this.live !== L) return;
+      const horizon = Math.min(t.dur, this.time() + 12);
+      let guard = 0;
+      while (L.builtTo < horizon - 0.01 && guard++ < 4) {
+        const a = L.builtTo, b = Math.min(t.dur, a + 6);
+        try { L.lv = L.lv || { ctx: ac, out, O: L.O }; L.lv.first = L.first; const r = NV.synth.liveWindow(t, L.lv, a, b); r.then((x) => { if (this.live === L) L.srcs.push(...x.srcs); else x.srcs.forEach((n) => { try { n.stop(); } catch (e) {} }); }, () => {}); } catch (e) { console.warn("live synth", e); }
+        L.first = false; L.builtTo = b;
+      }
+    };
+    build();
+    const wall0 = performance.now(), ac0 = ac.currentTime;
+    L.timer = setInterval(() => {
+      if (this.live !== L) return;
+      /* watchdog: if the audio clock is not moving (no output device, or the system holds the engine), fall back to the rendered file */
+      if (!L.clockOK) { const w = (performance.now() - wall0) / 1000, a = ac.currentTime - ac0;
+        if (a > 0.3) L.clockOK = true; else if (w > 1.5 && ac.state !== "running") ac.resume().catch(() => {}); if (!L.clockOK && w > 3) { L.clockOK = true; this.liveRender(); } }
+      build(); this.tick();
+      if (this.time() >= t.dur - 0.05) { this.liveStop(); this.liveAt = 0; this.endSession("ended"); this.onEnded(); }
+    }, 250);
+    this.liveAt = at;
+    this.setState("playing"); bus().emit("time", at);
+    return true;
+  };
+  P.liveRender = function () {
+    const id = this.liveId, t = NV.track(id), token = this.token;
+    if (!t || this._liveRendering === token) return;
+    this._liveRendering = token;
+    NV.synth.get(t).then((r) => this.liveSwap(id, r, token), () => {});
+  };
+  const liveMode = () => !!(NV.synth && NV.synth.liveWindow && P.graphOK) && !(NV.store.pref("crossfade") > 0);
+  P.liveStop = function () {
+    const L = this.live; if (!L) return;
+    this.live = null; clearInterval(L.timer);
+    try { L.out.gain.setTargetAtTime(0, this.ac.currentTime, 0.012); } catch (e) {}
+    setTimeout(() => { L.srcs.forEach((n) => { try { n.stop(); } catch (e) {} }); try { L.out.disconnect(); } catch (e) {} }, 90);
+  };
+  P.liveSwap = function (id, r, token) {
+    if (token !== this.token || this.liveId !== id || this.cur !== id) return;
+    const el = this.el, playing = !!this.live;
+    el.src = r.url; el.playbackRate = NV.store.pref("speed"); setPitch(el);
+    this.loadedId = id;
+    if (r.peaks) bus().emit("peaks", id);
+    if (!playing) { this.pendingSeek = this.liveAt || 0; this.liveId = null; return; }
+    this.pendingSeek = this.time() + 0.1;
+    const p = el.play();
+    const done = () => { if (this.liveId === id && this.cur === id) { this.liveStop(); this.liveId = null; } };
+    if (p && p.then) p.then(done, () => { /* keep the live version playing until the end of the track */ this.loadedId = null; });
+    else done();
+  };
+
   /* full render arrived while the 8 s preview plays: swap in place, keep position */
   P.swapFull = function (id, r, token) {
     if (token !== this.token || this.previewing !== id || this.cur !== id) return;
@@ -213,7 +284,7 @@
       const run = () => {
         if (token !== this.token || curId !== this.cur) return;
         const n = NV.track(this.nextId(true));
-        if (!n || n.kind !== "gen" || n.id === this.cur || NV.synth.cached(n.id)) return;
+        if (!n || n.kind !== "gen" || n.id === this.cur || NV.synth.cached(n.id) || liveMode()) return;
         NV.synth.get(cur).catch(() => {}).then(() => { if (token === this.token && !NV.synth.cached(n.id)) NV.synth.get(n, { prefetch: true }).catch(() => {}); });
       };
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 }); else run();
@@ -281,12 +352,14 @@
 
   P.setState = function (s) { if (this.state === s) return; this.state = s; bus().emit("state", s); this.updatePosState(); };
   P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
-  P.time = function () { return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
-  P.duration = function () { if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
+  P.time = function () {
+    if (this.liveId && this.liveId === this.cur) return this.live ? this.live.from + Math.max(0, this.ac.currentTime - this.live.base) : this.liveAt || 0;
+    return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
+  P.duration = function () { if (this.liveId && this.liveId === this.cur) return this.durationOf(this.cur); if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
 
   let lastPersist = 0;
   P.tick = function () {
-    const now = this.el.currentTime;
+    const now = this.time();
     if (this.session && this.isPlaying()) {
       if (this.session.last != null) { const d = now - this.session.last; if (d > 0 && d < 2) this.session.secs += d / (this.el.playbackRate || 1); }
       this.session.last = now;
@@ -295,14 +368,14 @@
     const dur = this.duration(), rem = dur - now;
     if (dur && rem < 20 && !this.preparing) this.prepareNext();
     const cf = NV.store.pref("crossfade");
-    if (cf > 0 && this.graphOK && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
+    if (cf > 0 && this.graphOK && !this.liveId && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
     if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); }
   };
 
   P.prepareNext = function () {
     const id = this.nextId(true); this.preparing = id || "none";
     const t = NV.track(id);
-    if (t && t.kind === "gen") NV.synth.get(t, { prefetch: true }).catch(() => {});
+    if (t && t.kind === "gen" && !liveMode()) NV.synth.get(t, { prefetch: true }).catch(() => {});
   };
 
   P.crossfade = async function (cf) {
@@ -360,6 +433,7 @@
   };
   P.onEnded = function () {
     if (this.sleep && this.sleep.end) { this.cancelSleep(); this.setState("paused"); NV.toast && NV.toast("Sleep timer: stopped at end of track"); return; }
+    if (this.repeat === "one" && this.liveId === this.cur) { this.startSession(this.cur); this.liveStart(0); return; }
     if (this.repeat === "one") { this.el.currentTime = 0; this.startSession(this.cur); this.playEl(this.el); return; }
     if (!this.advance(true)) { this.setState("paused"); this.el.currentTime = 0; bus().emit("time", 0); }
   };
@@ -385,11 +459,12 @@
   P.play = function () {
     if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
     this.ensureGraph();
+    if (this.liveId && this.liveId === this.cur) { if (!this.live) this.liveStart(this.liveAt || 0); return; }
     if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); this.restoreAt = 0; return; }
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
-  P.pause = function () { this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  P.pause = function () { if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
     if (this.xfading) return;
@@ -408,6 +483,7 @@
   P.seek = function (s) {
     const d = this.duration();
     s = Math.max(0, d ? Math.min(s, d - 0.25) : s);
+    if (this.liveId && this.liveId === this.cur) { if (this.live) this.liveStart(s); else this.liveAt = s; if (this.session) this.session.last = s; bus().emit("time", s); this.updatePosState(); return; }
     if (this.loadedId !== this.cur) { this.restoreAt = s; bus().emit("time", s); return; }
     /* seeking past the part of a generative track rendered so far: hold there, resume at the exact spot when it is ready */
     if (this.previewing && this.previewing === this.cur && s > (this.previewTo || 8) - 0.4) {
@@ -432,7 +508,7 @@
     bus().emit("modes"); bus().emit("queue"); this.persist();
   };
   P.cycleRepeat = function () { const m = { off: "all", all: "one", one: "off" }; this.repeat = m[this.repeat]; NV.store.setPref("repeat", this.repeat); bus().emit("modes"); this.preparing = null; };
-  P.setSpeed = function (r) { r = Math.max(0.5, Math.min(2, r)); NV.store.setPref("speed", r); this.els.forEach((el) => { el.playbackRate = r; setPitch(el); }); bus().emit("speed", r); this.updatePosState(); };
+  P.setSpeed = function (r) { if (this.liveId && r !== 1) this.liveRender(); r = Math.max(0.5, Math.min(2, r)); NV.store.setPref("speed", r); this.els.forEach((el) => { el.playbackRate = r; setPitch(el); }); bus().emit("speed", r); this.updatePosState(); };
 
   P.playNext = function (ids) { this.upNext.unshift(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
   P.addToQueue = function (ids) { this.upNext.push(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
