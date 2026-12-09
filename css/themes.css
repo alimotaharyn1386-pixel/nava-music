@@ -160,7 +160,7 @@ body[data-section="liked"] .phead .art img { filter: hue-rotate(-58deg) saturate
 .bar { border-width: 1px 0 0; }
 @media (max-width: 699px) {
   .mini {
-    background: color-mix(in srgb, rgb(var(--tint)) 22%, color-mix(in srgb, var(--surface-2) 72%, transparent));
+    background: color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2));
     backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
     border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px;
   }
@@ -204,7 +204,7 @@ input[type="range"]::-webkit-slider-thumb { background: var(--text); box-shadow:
 .sbox .input:focus { border-color: var(--accent); }
 .badge.gen { background: var(--accent); color: var(--accent-ink); }
 /* PD/CC items — Ivory & Gold everywhere */
-.badge.cc, :root[data-theme="paper"] .badge.cc { background: linear-gradient(135deg, #d4af37, #e9cf7a); color: #17120a; }
+.badge.cc, :root[data-theme="paper"] .badge.cc { background-color: #dcbc55; background-image: linear-gradient(135deg, #d4af37, #e9cf7a); color: #17120a; }
 .why .w { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .imp-row .bar2 i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .banner { background: var(--accent-soft); border: 1px solid rgba(var(--a1), 0.22); }
@@ -451,3 +451,14 @@ body[data-section="stats"] {
 @keyframes x-cover-sk { from { background-position: 110% 0; } to { background-position: -110% 0; } }
 @media (prefers-reduced-motion: reduce) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
 :root[data-motion="reduce"] .view .art:has(> img):not(.x-loaded), :root[data-motion="reduce"] .lib-item .art:has(> img):not(.x-loaded) { animation: none; }
+
+/* fix: mini player text sat on top of page content; keep it fully opaque and give Next a slot */
+@media (max-width: 699px) {
+  .mini { background-color: var(--bg); background-image: linear-gradient(color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2)), color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2))); }
+  .mini .icon-btn { flex: 0 0 auto; }
+  .mini .x-mnext { width: 40px; }
+}
+/* touch-friendly range sliders: 44 px hit area, no page scroll while dragging */
+input[type="range"] { touch-action: none; }
+@media (pointer: coarse) { input[type="range"]:not(.eqbox input) { height: 44px; } input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -8px; } input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; } }
+.seg { flex-wrap: wrap; max-width: 100%; }

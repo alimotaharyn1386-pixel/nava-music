@@ -2,7 +2,8 @@
 (function () {
   const NV = (window.NV = window.NV || {});
   const ENGINE = "v1";
-  const SR = 24000;
+  let SR = 24000; /* full renders drop to 16 kHz on devices measured too slow to render ahead of playback */
+  let FULL_SR = 24000;
 
   function mulberry32(a) {
     return function () {
@@ -249,8 +250,9 @@
       }
     }
     const buf = await ctx.startRendering();
-    if (opts.preview) return { blob: encodeWav(buf, Math.round(leadIn * SR)), peaks: null, bpm };
-    return { blob: encodeWav(buf, Math.round(leadIn * SR)), peaks: peaksOf(buf, 240), bpm };
+    const sr0 = buf.sampleRate;
+    if (opts.preview) return { blob: encodeWav(buf, Math.round(leadIn * sr0)), peaks: null, bpm };
+    return { blob: encodeWav(buf, Math.round(leadIn * sr0)), peaks: peaksOf(buf, 240), bpm };
   }
 
   function peaksOf(buf, n) {
@@ -280,40 +282,91 @@
     return new Blob([data], { type: "audio/wav" });
   }
 
-  /* cache: memory → IndexedDB → render */
-  const memo = new Map(), pending = new Map(), previews = new Map();
+  /* render queue: one OfflineAudioContext at a time, so the track you are hearing never competes for CPU.
+     prio 0 = preview / early segment of the current track, 1 = full render the player needs, 2 = prefetch.
+     Jobs for tracks that are no longer current (or next) are dropped when their turn comes. */
+  const queue = []; let busy = false, seqN = 0;
+  function wanted(id, nextOk) {
+    const P = NV.player; if (!P) return true;
+    if (P.cur === id) return true;
+    if (!nextOk) return false;
+    const n = P.upNext[0] || P.order[P.idx + 1] || (P.repeat === "all" ? P.order[0] : null) || P.autoList[0];
+    return n === id;
+  }
+  function pump() {
+    if (busy) return;
+    queue.sort((a, b) => a.prio - b.prio || a.seq - b.seq);
+    const j = queue.shift(); if (!j) return;
+    if (j.stale && j.stale()) { const e = new Error("Render skipped (track changed)."); e.stale = true; j.reject(e); return pump(); }
+    busy = true;
+    Promise.resolve().then(j.run).then(j.resolve, j.reject).finally(() => { busy = false; pump(); });
+  }
+  function schedule(run, prio, stale) {
+    let job; const p = new Promise((resolve, reject) => { job = { run, prio, stale, resolve, reject, seq: seqN++ }; });
+    /* the start of the track you just pressed never waits behind a long render already in progress */
+    if (prio === 0) { Promise.resolve().then(run).then(job.resolve, job.reject); p.job = job; return p; }
+    queue.push(job); setTimeout(pump, 0); p.job = job; return p;
+  }
+  async function renderAt(track, opts, sr) { const keep = SR; SR = sr; try { return await renderTrack(track, opts); } finally { SR = keep; } }
+
+  const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
   NV.synth = {
     ENGINE,
+    speed: null, /* seconds of render per second of audio, measured on the first preview */
+    get slow() { return FULL_SR < 24000; },
     cached(id) { return memo.get(id) || null; },
-    /* first 8 s (fade-in kept, no fade-out), memory cache only */
+    stageFor(id) { return stages.get(id) || null; },
+    /* first 8 s (fade-in kept, no fade-out), memory cache only. On a slow device it also queues
+       a longer 0–24 s segment so playback never runs dry while the full render finishes. */
     preview(track) {
       if (!previews.has(track.id)) {
-        const p = renderTrack(track, { from: 0, to: Math.min(8, track.dur), fadeOut: false, preview: true })
-          .then((r) => ({ blob: r.blob, peaks: null, url: URL.createObjectURL(r.blob) }));
+        const p = schedule(async () => {
+          const t0 = performance.now();
+          const r = await renderAt(track, { from: 0, to: Math.min(8, track.dur), fadeOut: false, preview: true }, 24000);
+          const ratio = (performance.now() - t0) / 1000 / Math.min(8, track.dur);
+          NV.synth.speed = NV.synth.speed == null ? ratio : Math.min(NV.synth.speed * 0.5 + ratio * 0.5, ratio * 2);
+          if (NV.synth.speed > 0.07) FULL_SR = 16000;
+          const estFull = NV.synth.speed * (FULL_SR / 24000) * track.dur * 2;
+          const key = track.id + "@" + ENGINE + (FULL_SR === 24000 ? "" : "@" + FULL_SR);
+          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.getRender(key).catch(() => null))) {
+            const L = Math.min(track.dur - 2, 26);
+            const sp = schedule(() => renderAt(track, { from: 0, to: L, fadeOut: false, preview: true }, FULL_SR).then((x) => ({ url: URL.createObjectURL(x.blob), to: L, partial: true })), 0, () => !wanted(track.id, false));
+            sp.catch(() => stages.delete(track.id));
+            stages.set(track.id, sp);
+          }
+          return { blob: r.blob, peaks: null, url: URL.createObjectURL(r.blob), to: Math.min(8, track.dur) };
+        }, 0, () => !wanted(track.id, false));
         p.catch(() => previews.delete(track.id));
         previews.set(track.id, p);
       }
       return previews.get(track.id);
     },
-    async get(track) {
-      if (memo.has(track.id)) return memo.get(track.id);
-      if (pending.has(track.id)) return pending.get(track.id);
-      const p = (async () => {
-        const key = track.id + "@" + ENGINE;
+    get(track, opts = {}) {
+      if (memo.has(track.id)) return Promise.resolve(memo.get(track.id));
+      if (pending.has(track.id)) { const pp = pending.get(track.id); if (!opts.prefetch && pp.job && pp.job.prio > 1) { pp.job.prio = 1; pp.job.stale = null; } return pp; }
+      const run = async () => {
         let rec = null;
-        try { rec = await NV.store.getRender(key); } catch (e) {}
-        if (!rec || !(rec.blob instanceof Blob)) {
+        for (const sr of [FULL_SR, 24000]) {
+          try { rec = await NV.store.getRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr)); } catch (e) {}
+          if (rec && rec.blob instanceof Blob) break; rec = null;
+        }
+        if (!rec) {
           NV.bus.emit("rendering", { id: track.id, on: true });
-          rec = await renderTrack(track);
-          NV.store.putRender(key, rec);
+          const sr = FULL_SR;
+          rec = await renderAt(track, {}, sr);
+          NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
         }
         const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
-        memo.set(track.id, out);
+        memo.set(track.id, out); stages.delete(track.id);
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
-      })();
-      pending.set(track.id, p);
-      try { return await p; } catch (e) { NV.bus.emit("rendering", { id: track.id, on: false }); throw e; } finally { pending.delete(track.id); }
+      };
+      const p = schedule(run, opts.prefetch ? 2 : 1, opts.prefetch ? () => !wanted(track.id, true) : () => !wanted(track.id, true));
+      const job = p.job;
+      const wrapped = p.catch((e) => { NV.bus.emit("rendering", { id: track.id, on: false }); throw e; }).finally(() => pending.delete(track.id));
+      wrapped.job = job;
+      pending.set(track.id, wrapped);
+      return wrapped;
     },
   };
 })();

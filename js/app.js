@@ -130,7 +130,7 @@
     document.addEventListener("pointerdown", resume, { passive: true });
     document.addEventListener("keydown", resume);
     NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
-    NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); });
+    NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
     NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
     window.addEventListener("online", () => NV.toast("Back online"));
     window.addEventListener("offline", () => NV.toast("You're offline — NAVA Classics need internet; sketches and imports still play.", { err: true }));

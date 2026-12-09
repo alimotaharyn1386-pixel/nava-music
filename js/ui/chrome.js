@@ -173,15 +173,16 @@
     const mArt = h("div", { class: "art" }), mT = h("span", { class: "t" }), mS = h("span", { class: "s" });
     const mPP = NV.iconBtn("play", "Play", (e) => { e.stopPropagation(); P().toggle(); });
     const mLike = NV.iconBtn("heart", "Like", (e) => { e.stopPropagation(); P().cur && ui.like(P().cur); });
+    const mNext = NV.iconBtn("next", "Next", (e) => { e.stopPropagation(); P().next(); }, { cls: "x-mnext" });
     const mProg = h("i");
     NV.clear(mini);
-    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
+    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
     mini.setAttribute("role", "button"); mini.tabIndex = 0;
-    mini.addEventListener("click", () => ui.openRoom());
+    mini.addEventListener("click", () => { if (mini._swiped && Date.now() - mini._swiped < 500) return; ui.openRoom(); });
     mini.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === mini) ui.openRoom(); });
     let sx = null;
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
-    mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { dx < 0 ? P().next() : P().prev(); } });
+    mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
 
     const setPP = (btn, playing, busy) => { NV.clear(btn); btn.appendChild(icon(playing ? "pause" : "play")); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); };
     function onTrack() {

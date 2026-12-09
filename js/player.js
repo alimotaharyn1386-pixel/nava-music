@@ -36,9 +36,29 @@
   };
   P.el = P.els[0]; P.spare = P.els[1];
 
+  /* ---------- mobile unlock: inside the first tap, start the audio engine and prime both players,
+     so later play() calls (after a render finishes) are allowed on iOS / Android ---------- */
+  const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+  const isPrime = (el) => el.getAttribute("src") === SILENT || (el._priming && !el.getAttribute("src"));
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  P.unlock = function () {
+    this.ensureGraph();
+    if (this.ac && this.ac.state !== "running") this.ac.resume().catch(() => {});
+    if (this._unlocked) return;
+    this._unlocked = true;
+    this.els.forEach((el) => {
+      if (el.getAttribute("src")) return;
+      el._priming = true; el.src = SILENT;
+      const done = () => { if (el.src === SILENT || el.getAttribute("src") === SILENT) { try { el.pause(); } catch (e) {} el.removeAttribute("src"); try { el.load(); } catch (e) {} } setTimeout(() => (el._priming = false), 600); };
+      try { const p = el.play(); p && p.then ? p.then(done, done) : done(); } catch (e) { done(); }
+    });
+  };
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, () => P.unlock(), { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && P.ac && P.ac.state !== "running" && P.isPlaying()) P.ac.resume().catch(() => {}); });
+
   /* ---------- Web Audio graph ---------- */
   P.ensureGraph = function () {
-    if (this.graphOK !== null) { if (this.ac && this.ac.state === "suspended") this.ac.resume().catch(() => {}); return this.graphOK; }
+    if (this.graphOK !== null) { if (this.ac && this.ac.state !== "running" && this.ac.state !== "closed") this.ac.resume().catch(() => {}); return this.graphOK; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error("Web Audio is not supported here.");
@@ -120,21 +140,21 @@
     if (!t) return;
     const token = ++this.token;
     let target = el || this.el;
-    if (!el) { this.endSession("skip"); this.cur = id; }
+    if (!el) { this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
     this.updateSession(t);
     this.persist();
     let src, fullP = null;
-    if (!el) { this.previewing = null; this.previewEnded = false; }
+    if (!el) { this.previewing = null; this.previewEnded = false; this.seekWait = null; this.previewTo = 0; }
     if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.preview && (at || 0) < 7) {
       /* preview + full in parallel; play the preview first, swap to the full render when ready */
       fullP = NV.synth.get(t); fullP.catch(() => {});
       let pv = null;
       try { pv = await Promise.race([NV.synth.preview(t), fullP.then(() => null)]); } catch (e) { pv = null; }
       if (token !== this.token) return;
-      if (pv && !NV.synth.cached(id)) src = { url: pv.url, preview: true };
+      if (pv && !NV.synth.cached(id)) src = { url: pv.url, preview: true, to: pv.to || 8 };
     }
     if (!src) {
       try { src = await this.sourceFor(t); }
@@ -154,7 +174,9 @@
     if (src.peaks) bus().emit("peaks", id);
     if (!el) this.startSession(id);
     if (src.preview) {
-      this.previewing = id;
+      this.previewing = id; this.previewTo = src.to;
+      const stage = NV.synth.stageFor && NV.synth.stageFor(id);
+      if (stage) stage.then((r) => this.swapFull(id, r, token), () => {});
       fullP.then((r) => this.swapFull(id, r, token), (e) => { if (token === this.token) { this.previewing = null; this.fail(id, e.message || "Could not prepare audio."); } });
     }
     if (play) this.playEl(target);
@@ -163,10 +185,15 @@
   /* full render arrived while the 8 s preview plays: swap in place, keep position */
   P.swapFull = function (id, r, token) {
     if (token !== this.token || this.previewing !== id || this.cur !== id) return;
+    if (r.partial && r.to <= (this.previewTo || 0)) return;
     const el = this.el;
-    const wasPlaying = (!el.paused && !el.ended) || this.previewEnded;
-    const at = el.currentTime || 0;
-    this.previewing = null; this.previewEnded = false;
+    const sw = this.seekWait;
+    const wasPlaying = sw ? sw.play : (!el.paused && !el.ended) || this.previewEnded;
+    const at = sw ? sw.s : el.currentTime || 0;
+    if (r.partial && at > r.to - 0.4) return; /* still beyond this segment: keep waiting for the next one */
+    this.seekWait = null;
+    if (r.partial) this.previewTo = r.to; else { this.previewing = null; this.previewTo = 0; }
+    this.previewEnded = false;
     el.src = r.url;
     el.playbackRate = NV.store.pref("speed"); setPitch(el);
     this.loadedId = id;
@@ -187,7 +214,7 @@
         if (token !== this.token || curId !== this.cur) return;
         const n = NV.track(this.nextId(true));
         if (!n || n.kind !== "gen" || n.id === this.cur || NV.synth.cached(n.id)) return;
-        NV.synth.get(cur).catch(() => {}).then(() => { if (token === this.token && !NV.synth.cached(n.id)) NV.synth.get(n).catch(() => {}); });
+        NV.synth.get(cur).catch(() => {}).then(() => { if (token === this.token && !NV.synth.cached(n.id)) NV.synth.get(n, { prefetch: true }).catch(() => {}); });
       };
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 }); else run();
     }, 3000);
@@ -199,7 +226,7 @@
     const p = el.play();
     if (p && p.catch) p.catch((e) => {
       if (e && e.name === "AbortError") return;
-      if (e && e.name === "NotAllowedError") { this.setState("paused"); return; }
+      if (e && e.name === "NotAllowedError") { this.setState("paused"); if (!this._naToast && NV.toast) { this._naToast = 1; NV.toast("Tap play to start the sound"); } return; }
       this.fail(this.cur, "Playback failed: " + (e.message || e.name));
     });
   };
@@ -235,14 +262,15 @@
       if (t && !t.dur && isFinite(el.duration)) { const d = NV.store.pref("durs"); if (!d[id]) { d[id] = Math.round(el.duration); NV.store.setPref("durs", d); bus().emit("dur", id); } }
       if (P.pendingSeek) { try { el.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
     });
-    el.addEventListener("playing", () => { if (el === P.el) { P.setState("playing"); P.prerenderNext(); } });
-    el.addEventListener("waiting", () => { if (el === P.el && !el.paused) P.setState("buffering"); });
-    el.addEventListener("pause", () => { if (el === P.el && P.state !== "error" && !P.xfading) P.setState("paused"); });
+    el.addEventListener("playing", () => { if (isPrime(el)) return; if (el === P.el) { P._switching = false; P.setState("playing"); P.prerenderNext(); } });
+    el.addEventListener("waiting", () => { if (isPrime(el)) return; if (el === P.el && !el.paused) P.setState("buffering"); });
+    el.addEventListener("pause", () => { if (isPrime(el)) return; if (el === P.el && P.state !== "error" && !P.xfading && !P.seekWait && !(P._switching && (P.state === "loading" || P.state === "rendering"))) P.setState("paused"); });
     el.addEventListener("timeupdate", () => { if (el === P.el) P.tick(); });
-    el.addEventListener("ended", () => {
+    el.addEventListener("ended", () => { if (isPrime(el)) return;
       if (el === P.el && P.previewing && P.previewing === P.cur) { P.previewEnded = true; P.setState("buffering"); return; }
       if (el === P.el && !P.xfading) { P.endSession("ended"); P.onEnded(); } });
     el.addEventListener("error", () => {
+      if (isPrime(el)) return;
       if (el !== P.el || !el.getAttribute("src") && !el.src) return;
       const code = el.error ? el.error.code : 0;
       const msg = { 1: "Playback aborted.", 2: "Network error — check your connection (Wikimedia may also be rate-limiting).", 3: "The audio could not be decoded.", 4: "This source is unavailable or blocked." }[code] || "Audio error.";
@@ -253,7 +281,7 @@
 
   P.setState = function (s) { if (this.state === s) return; this.state = s; bus().emit("state", s); this.updatePosState(); };
   P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
-  P.time = function () { return this.el.currentTime || 0; };
+  P.time = function () { return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
   P.duration = function () { if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
 
   let lastPersist = 0;
@@ -274,7 +302,7 @@
   P.prepareNext = function () {
     const id = this.nextId(true); this.preparing = id || "none";
     const t = NV.track(id);
-    if (t && t.kind === "gen") NV.synth.get(t).catch(() => {});
+    if (t && t.kind === "gen") NV.synth.get(t, { prefetch: true }).catch(() => {});
   };
 
   P.crossfade = async function (cf) {
@@ -361,7 +389,7 @@
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
-  P.pause = function () { this.previewEnded = false; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  P.pause = function () { this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
     if (this.xfading) return;
@@ -381,6 +409,15 @@
     const d = this.duration();
     s = Math.max(0, d ? Math.min(s, d - 0.25) : s);
     if (this.loadedId !== this.cur) { this.restoreAt = s; bus().emit("time", s); return; }
+    /* seeking past the part of a generative track rendered so far: hold there, resume at the exact spot when it is ready */
+    if (this.previewing && this.previewing === this.cur && s > (this.previewTo || 8) - 0.4) {
+      const play = this.seekWait ? this.seekWait.play : this.isPlaying() || this.previewEnded;
+      this.seekWait = { s, play };
+      try { this.el.pause(); } catch (e) {}
+      this.setState(play ? "buffering" : "paused");
+      bus().emit("time", s); return;
+    }
+    if (this.seekWait) { const play = this.seekWait.play; this.seekWait = null; if (play && this.el.paused) this.playEl(this.el); }
     try { this.el.currentTime = s; } catch (e) {}
     if (this.session) this.session.last = s;
     bus().emit("time", s); this.updatePosState();
