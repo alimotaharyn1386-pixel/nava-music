@@ -15,9 +15,9 @@
   const GEOM = {
     badge: { x: 1, y: 1, w: 46, h: 46, r: 14 },
     // full size: bars 14..34, sine diagonal from the left bar's top to the right bar's foot
-    full: { sw: 4.4, left: "M14 34V14", wave: "M14 14C19.7 15 23 18.3 24 24C25 29.7 28.3 33 34 34", right: "M34 34V14" },
+    full: { sw: 4.4, left: "M13 34V19", wave: "M13 19C17.5 14.5 21.5 15.5 24 24C26.5 32.5 30.5 33.5 35 29", right: "M35 29V15.5" },
     // small sizes (favicon, 16–24 px): heavier strokes, larger glyph, gentler wave so it stays crisp
-    small: { sw: 5.6, left: "M13 35V13", wave: "M13 13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35", right: "M35 35V13" },
+    small: { sw: 5.6, left: "M12.5 35V19", wave: "M12.5 19C17.5 13.5 21.5 14.5 24 24C26.5 33.5 30.5 34.5 35.5 29", right: "M35.5 29V13" },
     word: {
       w: 66, h: 20, sw: 2.6,
       strokes: ["M2 18V2L12 18V2", "M17 18L23.5 2L30 18", "M34 2L40.5 18L47 2", "M51 18L57.5 2L64 18"],

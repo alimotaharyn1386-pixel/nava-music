@@ -9,8 +9,8 @@
     <meta name="description" content="NAVA — a music streaming and discovery web app: real public-domain recordings, original generative sketches, Drift mixes and a Listening Room." />
     <title>NAVA</title>
     <!-- Brand icon: static copy of NV.logo's small geometry (js/logo.js); the PNG apple-touch-icon is drawn from it at runtime. -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M13 35V13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M13 35V13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12.5 35V19C17.5 13.5 21.5 14.5 24 24C26.5 33.5 30.5 34.5 35.5 29V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12.5 35V19C17.5 13.5 21.5 14.5 24 24C26.5 33.5 30.5 34.5 35.5 29V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <style>
       /* Splash: inline so it paints before the stylesheets and scripts arrive. Home palette, always dark. */
       #nv-splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; color: #f3eee6;
@@ -36,7 +36,7 @@
       }
     </style>
     <noscript><style>#nv-splash { display: none; }</style></noscript>
-    <link rel="stylesheet" href="css/nava.css?v=c6458c19" />
+    <link rel="stylesheet" href="css/nava.css?v=b62ba131" />
   </head>
   <body>
     <div id="nv-splash" role="status">
@@ -49,7 +49,7 @@
           <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#nv-sp-g)" />
           <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#nv-sp-h)" />
           <g fill="none" stroke="#1b1006" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-            <path class="b l" d="M14 34V14" /><path d="M14 14C19.7 15 23 18.3 24 24C25 29.7 28.3 33 34 34" /><path class="b r" d="M34 34V14" />
+            <path class="b l" d="M13 34V19" /><path d="M13 19C17.5 14.5 21.5 15.5 24 24C26.5 32.5 30.5 33.5 35 29" /><path class="b r" d="M35 29V15.5" />
           </g>
         </svg>
         <svg class="nv-sp-word" viewBox="0 0 66 20" focusable="false">
@@ -151,6 +151,6 @@
     <noscript><p style="padding:24px">NAVA needs JavaScript to play music.</p></noscript>
 
     <script>window.NVBoot && NVBoot.step("shell");</script>
-    <script src="js/nava.js?v=c6458c19"></script>
+    <script src="js/nava.js?v=b62ba131"></script>
   </body>
 </html>
