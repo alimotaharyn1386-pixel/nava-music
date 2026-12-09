@@ -1280,7 +1280,7 @@ try {
   }
   P.els.forEach(bindEl);
 
-  P.setState = function (s) { if (this.state === s) return; this.state = s; bus().emit("state", s); this.updatePosState(); };
+  P.setState = function (s) { if (this.state === s) return; this.state = s; try { if (this.keeper) { if (s === "playing") this.keeper.play().catch(() => {}); else if (s === "paused" || s === "error" || s === "idle") this.keeper.pause(); } } catch (e) {} bus().emit("state", s); this.updatePosState(); };
   P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
   P.time = function () {
     if (this.liveId && this.liveId === this.cur) return this.live ? this.live.from + Math.max(0, this.ac.currentTime - this.live.base) : this.liveAt || 0;
