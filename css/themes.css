@@ -21,7 +21,7 @@ body {
   --hair: rgba(255, 255, 255, 0.06);
   --glass: color-mix(in srgb, var(--bg) 70%, transparent);
   --mesh-a: 0.42; --mesh-b: 0.3; --mesh-c: 0.18;
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring: cubic-bezier(0.34, 1.32, 0.64, 1); /* gentle: a hint of overshoot, no wobble */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background:
     radial-gradient(900px 640px at 0% 0%, rgba(var(--a1), calc(0.1 * var(--k))), transparent 62%),
@@ -145,7 +145,7 @@ body[data-section="playlist"] .view, body[data-section="album"] .view, body[data
 body[data-section="drift"] .view { --tint: 20, 184, 166 !important; --tint-2: 139, 92, 246 !important; }
 /* Liked Songs: heart-pink hero */
 body[data-section="liked"] .view { --tint: 244, 114, 182 !important; --tint-2: 214, 51, 132 !important; --a1: 244, 114, 182; --a2: 214, 51, 132; }
-body[data-section="liked"] .phead .art img { filter: hue-rotate(-58deg) saturate(1.25); }
+body[data-section="liked"] .phead .art img { filter: none; }
 
 /* ---------- shell: glass ---------- */
 .main { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--hair); transition: background-color 400ms; }
@@ -393,6 +393,7 @@ body[data-section="stats"] {
 .nv-logo .nv-la { stop-color: var(--logo-a); transition: stop-color 400ms var(--ease); }
 .nv-logo .nv-lb { stop-color: var(--logo-b); transition: stop-color 400ms var(--ease); }
 .nv-logo .nv-lk { stroke: var(--logo-ink); }
+.nv-logo .nv-note { fill: var(--logo-ink); }
 .nv-word { display: block; flex: none; color: var(--text); overflow: visible; }
 .nv-word .nv-dot { fill: var(--accent); }
 :root[data-theme="paper"] body:not([data-section="focus"]) .nv-logo { --logo-a: var(--text); --logo-b: color-mix(in oklab, var(--text) 72%, var(--bg)); --logo-ink: var(--bg); }
@@ -404,23 +405,21 @@ body[data-section="stats"] {
 @media (forced-colors: active) {
   .nv-logo .nv-lbadge { fill: CanvasText; }
   .nv-logo .nv-lk { stroke: Canvas; }
+  .nv-logo .nv-note { fill: Canvas; }
   .nv-word { color: CanvasText; }
   .nv-word .nv-dot { fill: CanvasText; }
 }
-/* bars breathe only while audio plays (html.nv-playing); joints stay attached: left bar from its top, right from its foot */
-.nv-logo .nv-bar { transform-box: fill-box; }
-.nv-logo .nv-bar-l { transform-origin: 50% 0; }
-.nv-logo .nv-bar-r { transform-origin: 50% 100%; }
-.nv-playing .nv-logo .nv-bar-l { animation: nv-breathe 1.6s ease-in-out infinite alternate; }
-.nv-playing .nv-logo .nv-bar-r { animation: nv-breathe 1.6s ease-in-out -0.8s infinite alternate; }
-@keyframes nv-breathe { from { transform: scaleY(1); } to { transform: scaleY(0.74); } }
-@media (prefers-reduced-motion: reduce) { .nv-logo .nv-bar { animation: none !important; } }
-:root[data-motion="reduce"] .nv-logo .nv-bar { animation: none !important; }
+/* the note dot floats gently while audio plays (html.nv-playing); transform only, eased back to rest on pause */
+.nv-logo .nv-note { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 320ms var(--ease-out, ease); }
+.nv-playing .nv-logo .nv-note { animation: nv-note 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@keyframes nv-note { from { transform: translateY(0.6px); } to { transform: translateY(-2.2px); } }
+@media (prefers-reduced-motion: reduce) { .nv-logo .nv-note { animation: none !important; } }
+:root[data-motion="reduce"] .nv-logo .nv-note { animation: none !important; }
 
 /* sidebar brand: slots reserve their size so nothing shifts when js/logo.js fills them */
 .brand { gap: 12px; padding: 6px 8px 12px; border-radius: 12px; }
 .brand .nv-slot-mark { display: block; width: 30px; height: 30px; flex: none; filter: drop-shadow(0 6px 16px rgba(var(--a1), 0.35)); }
-.brand .word { width: 56px; height: 17px; flex: none; } /* flex item: sized even when chrome.css toggles display */
+.brand .word { width: 58px; height: 17px; flex: none; } /* flex item: sized even when chrome.css toggles display */
 .brand:hover .nv-word { color: var(--text); }
 @media (max-width: 1099px) {
   .brand { justify-content: center; padding: 6px 0 12px; }

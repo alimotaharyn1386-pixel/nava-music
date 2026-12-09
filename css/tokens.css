@@ -37,8 +37,13 @@
   --e2: 0 8px 24px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
   --e3: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t1: 120ms; --t2: 200ms; --t3: 320ms;
+  /* motion tokens: one ease-out for UI, one in-out for loops/morphs, a gentle spring for presses.
+     UI durations stay in 150–350 ms; only ambient loops run longer. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease: var(--ease-out);
+  --t1: 150ms; --t2: 220ms; --t3: 320ms;
 
   --sidebar-w: 280px;
   --panel-w: 340px;
