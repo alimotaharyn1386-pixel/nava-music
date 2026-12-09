@@ -113,7 +113,7 @@
     v.append(h("div", { class: "prose", style: { paddingTop: "8px" } },
       NV.logo ? h("div", { class: "nv-about-brand" },
         h("div", { class: "nv-about-lockup", role: "img", "aria-label": "NAVA" }, NV.logo.svg(96), NV.logo.word(36)),
-        h("p", { class: "nv-about-meaning" }, "Nava (", h("span", { lang: "fa", dir: "rtl", text: "نوا" }), ") is Persian for melody, or voice. The mark is an N drawn as a sound wave.")) : null,
+        h("p", { class: "nv-about-meaning" }, "Nava (", h("span", { lang: "fa", dir: "rtl", text: "نوا" }), ") is Persian for melody, or voice. The mark is an N drawn as one continuous sound wave, with a single note floating over its curve — the dot of ن.")) : null,
       h("p", { class: "eyebrow", text: "About NAVA" }), h("h1", { class: "display", text: "Music for the late hours." }),
       h("p", { class: "serif", style: { fontSize: "20px", color: "var(--text-2)" }, text: "NAVA is a static, serverless music app: real public-domain recordings, original sketches rendered on your device, your own files, and a recommender that explains itself." }),
       h("h2", { text: "Research brief" }),

@@ -96,17 +96,23 @@
   ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => { renderPanel(); if (roomOpen) renderRoomTab(); }));
 
   /* ---------- Listening Room ---------- */
-  let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {};
+  let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {}, closeT = 0;
   ui.openRoom = function () {
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
+    clearTimeout(closeT); room.classList.remove("closing");
     buildRoom(); room.classList.add("open");
     els.close.focus(); loop();
     history.pushState({ room: 1 }, "", location.hash);
   };
   ui.closeRoom = function (fromPop) {
     if (!roomOpen) return;
-    roomOpen = false; $("room").classList.remove("open"); cancelAnimationFrame(raf);
+    roomOpen = false; cancelAnimationFrame(raf);
+    /* play the exit animation, then hide; reduced motion hides at once */
+    const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
+    const onEnd = (e) => { if (e.target === room) fin(); };
+    clearTimeout(closeT);
+    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 320); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };
@@ -125,7 +131,9 @@
     els.tCur = tCur; els.tDur = tDur;
     seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
     seek.setPeaks(P().peaks(t.id));
-    const pp = h("button", { class: "pp", type: "button", "aria-label": P().isPlaying() ? "Pause" : "Play", onclick: () => P().toggle() }, icon(P().isPlaying() ? "pause" : "play"));
+    const ppOn = () => { const s = P().state; return P().isPlaying() || s === "loading" || s === "rendering"; };
+    const pp = h("button", { class: "pp", type: "button", "aria-label": ppOn() ? "Pause" : "Play", onclick: () => P().toggle() }, NV.ppIcon());
+    if (ppOn()) pp.classList.add("is-playing");
     els.pp = pp;
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
@@ -158,7 +166,7 @@
     room.append(amb, h("div", { class: "room-in" },
       h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
       left, right));
-    els.cv = cv; els.stage = cv.parentNode;
+    els.cv = cv; els.stage = cv.parentNode; vizKey = "";
     NV.tint(room, artUrl, (al || {}).art);
     renderRoomTab();
     seek.update(P().time());
@@ -248,20 +256,32 @@
     const on = els.tab.querySelector(".lyrics p.on");
     if (on) els.tab.scrollTo({ top: on.offsetTop - els.tab.clientHeight / 2 + on.clientHeight / 2, behavior: reduced() ? "auto" : "smooth" });
   }
-  let lastDraw = 0;
+  let lastDraw = 0, vizKey = "", tintAt = 0, tintC = "242, 165, 65";
   function draw() {
     const cv = els.cv; if (!cv) return;
     const now = performance.now();
     const rm = reduced();
     if (rm && now - lastDraw < 500) return; // calm, low-rate fallback
-    lastDraw = now;
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
-    const x = cv.getContext("2d"); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, r.width, r.height);
     const an = P().analyser, live = an && P().graphOK && !P().usingPlain && P().isPlaying();
+    /* size and tint are read at most every 250 ms (no per-frame layout / style recalc) */
+    if (now - tintAt > 250 || !cv._w) {
+      tintAt = now;
+      tintC = getComputedStyle($("room")).getPropertyValue("--tint").trim() || "242, 165, 65";
+      cv._w = cv.clientWidth; cv._h = cv.clientHeight;
+    }
+    const r = { width: cv._w, height: cv._h }, dpr = Math.min(2, devicePixelRatio || 1);
+    if (!r.width || !r.height) return;
+    /* when nothing is moving (paused / no analyser), draw the idle frame once instead of every frame */
+    const key = `${r.width}x${r.height}|${tintC}|${rm}`;
+    if (!live && vizKey === key) return;
+    vizKey = live ? "" : key;
+    lastDraw = now;
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext("2d"); if (!x) return; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, r.width, r.height);
     const N = 96;
     if (an) { if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(freq); }
-    const tint = getComputedStyle($("room")).getPropertyValue("--tint").trim() || "242, 165, 65";
+    const tint = tintC;
     const cx = r.width / 2, cy = r.height / 2, R = r.width * (rm ? 0.4 : 0.37);
     let energy = 0;
     for (let i = 0; i < N; i++) {
@@ -282,13 +302,13 @@
   }
 
   NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
-  NV.bus.on("state", () => { if (roomOpen && els.pp) { NV.clear(els.pp); els.pp.appendChild(icon(P().isPlaying() ? "pause" : "play")); els.pp.setAttribute("aria-label", P().isPlaying() ? "Pause" : "Play"); } });
+  NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
   NV.bus.on("peaks", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(P().peaks(id)); });
   document.addEventListener("keydown", (e) => {
     if (!roomOpen) return;
-    if (e.key === "Escape" && !document.querySelector(".scrim,.menu")) { e.preventDefault(); ui.closeRoom(); }
-    if (e.key === "Tab" && !document.querySelector(".scrim,.menu")) {
+    if (e.key === "Escape" && !document.querySelector(".scrim:not(.closing),.menu")) { e.preventDefault(); ui.closeRoom(); }
+    if (e.key === "Tab" && !document.querySelector(".scrim:not(.closing),.menu")) {
       const f = [...$("room").querySelectorAll("button,a[href],textarea,[tabindex='0']")].filter((n) => n.offsetParent !== null);
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }

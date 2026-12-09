@@ -84,7 +84,7 @@
     function run(i) { const it = items[i]; if (!it) return; close(); setTimeout(() => it.run(), 0); }
     function close() {
       if (!openEl) return;
-      scrim.remove(); document.removeEventListener("keydown", key, true); openEl = null;
+      NV.dismiss(scrim); document.removeEventListener("keydown", key, true); openEl = null;
       if (prev && prev.focus && document.contains(prev)) prev.focus();
     }
     function key(e) {

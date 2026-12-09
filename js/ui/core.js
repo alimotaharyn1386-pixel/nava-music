@@ -94,6 +94,18 @@
     return s;
   }
   NV.icon = icon;
+  /* Play/pause glyph pair: both icons stay in the button and cross-fade/morph via CSS (.is-playing), so every
+     play button in the app switches the same way. NV.ppSet(btn, on) upgrades a button's single play icon in place. */
+  NV.ppIcon = () => h("span", { class: "ppi", "aria-hidden": "true" }, icon("play", "ppi-play"), icon("pause", "ppi-pause"));
+  NV.ppSet = function (btn, on) {
+    if (!btn) return;
+    if (!btn.querySelector(":scope > .ppi")) {
+      const old = btn.querySelector(":scope > svg.i");
+      const pi = NV.ppIcon();
+      if (old) old.replaceWith(pi); else btn.prepend(pi);
+    }
+    btn.classList.toggle("is-playing", !!on);
+  };
   NV.iconBtn = (name, label, onclick, extra = {}) => h("button", Object.assign({ class: "icon-btn" + (extra.cls ? " " + extra.cls : ""), type: "button", "aria-label": label, title: label, onclick }, extra.attrs || {}), icon(name));
 
   /* ---------- formatting ---------- */
@@ -110,6 +122,11 @@
     const c1 = s.c1, c2 = s.c2, t = escX(s.t || "");
     const r = NV.hash(key);
     let body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b0a0e"/></linearGradient><radialGradient id="h" cx=".7" cy=".25" r=".6"><stop offset="0" stop-color="${c2}" stop-opacity=".35"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/>`;
+    if (s.k === "liked") {
+      body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1228"/><stop offset="1" stop-color="#140a10"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#f472b6" stop-opacity=".4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/><path d="M200 312C200 312 96 250 96 174C96 134 125 106 160 106C181 106 195 117 200 129C205 117 219 106 240 106C275 106 304 134 304 174C304 250 200 312 200 312Z" fill="url(#k)"/><path d="M146 150C152 138 162 132 174 131" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>`;
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
+      svgCache.set(key, url); return url;
+    }
     for (let i = 0; i < 26; i++) { const x = (r * (i + 3) * 7919) % 400, y = (r * (i + 11) * 104729) % 260; body += `<circle cx="${x}" cy="${y}" r="${(i % 3) * 0.6 + 0.6}" fill="${c2}" opacity="${0.25 + (i % 4) * 0.1}"/>`; }
     if (s.k === "moon") { const ph = 30 + (r % 70); body += `<circle cx="250" cy="150" r="92" fill="${c2}"/><circle cx="${250 - ph}" cy="${140 - (r % 20)}" r="92" fill="${c1}"/><circle cx="250" cy="150" r="130" fill="none" stroke="${c2}" stroke-opacity=".2"/>`; }
     if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="Georgia,serif" font-size="${t.length > 3 ? 72 : 120}" font-style="italic" fill="${c2}">${t}</text>`;
@@ -201,13 +218,24 @@
   };
 
   /* ---------- dialogs (focus-trapped) ---------- */
+  /* Remove an overlay (.scrim) after a short exit animation; at once under reduced motion. */
+  NV.dismiss = function (el) {
+    if (!el || !el.parentNode || el.classList.contains("closing")) return;
+    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { el.remove(); return; }
+    el.classList.add("closing");
+    const done = () => { clearTimeout(t); el.remove(); };
+    const t = setTimeout(done, 240);
+    el.addEventListener("animationend", (e) => { if (e.target === el) done(); });
+  };
   NV.dialog = function ({ title, body, actions = [], onClose, label }) {
     const prev = document.activeElement;
     const box = h("div", { class: "dialog", role: "dialog", "aria-modal": "true", "aria-label": label || title });
     const scrim = h("div", { class: "scrim" }, box);
     if (title) box.appendChild(h("h2", { text: title }));
     if (body) box.appendChild(body);
-    const close = (val) => { scrim.remove(); document.removeEventListener("keydown", key, true); if (prev && prev.focus) prev.focus(); onClose && onClose(val); };
+    let closed = false;
+    const close = (val) => { if (closed) return; closed = true; NV.dismiss(scrim); document.removeEventListener("keydown", key, true); if (prev && prev.focus) prev.focus(); onClose && onClose(val); };
     if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: () => { if (a.onClick && a.onClick() === false) return; close(a.value); } }))));
     function key(e) {
       if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); }
@@ -326,7 +354,7 @@
         onclick: (e) => { if (matchMedia("(max-width: 699px)").matches && !e.target.closest("button,a")) play(i); },
       },
         opts.handles ? h("span", { class: "handle", title: "Drag to reorder (or Alt+↑/↓)", "aria-hidden": "true" }, icon("drag")) : null,
-        h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
+        h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": id, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
         h("div", { class: "main-c" }, opts.art === false ? null : NV.artEl(t, "track", { size: 40 }), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
         showAlb ? h("div", { class: "alb" }, t.albumId ? h("a", { href: "#/album/" + t.albumId, text: NV.albumTitle(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: t.album || "Imported" })) : null,
         h("div", { class: "d", "data-dur": id, text: NV.fmt(NV.player.durationOf(id) || NaN) }),
@@ -350,10 +378,10 @@
   };
 
   /* card */
-  NV.card = function ({ href, title, sub, art, round, onPlay, why }) {
+  NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
     return h("div", { class: "card" },
       h("div", { class: "art-wrap" }, h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })),
-        onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
+        onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
       why ? h("button", { class: "why-btn", type: "button", text: "Why this?", onclick: why }) : null);
