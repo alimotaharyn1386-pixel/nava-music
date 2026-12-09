@@ -1,23 +1,183 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="NAVA — Listen with intention. A music platform for discovery, playlists, and immersive listening." />
-    <meta name="theme-color" content="#F7F4EF" />
-    <title>NAVA — Listen with intention</title>
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem('nava-theme');
-          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-        } catch (e) {}
-      })();
-    </script>
-    <script type="module" crossorigin src="./index-97dP1wKh.js"></script>
-    <link rel="stylesheet" crossorigin href="./index-BrK_Goyi.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; media-src 'self' blob: data: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://upload.wikimedia.org" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e0d12" />
+    <meta name="description" content="NAVA — a music streaming and discovery web app: real public-domain recordings, original generative sketches, Drift mixes and a Listening Room." />
+    <title>NAVA</title>
+    <!-- Brand icon: static copy of NV.logo's small geometry (js/logo.js); the PNG apple-touch-icon is drawn from it at runtime. -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M13 35V13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a524'/%3E%3Cstop offset='1' stop-color='%23e2673c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='url(%23g)'/%3E%3Cpath d='M13 35V13C19 13.6 22.6 17.6 24 24C25.4 30.4 29 34.4 35 35V13' fill='none' stroke='%231b1006' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <style>
+      /* Splash: inline so it paints before the stylesheets and scripts arrive. Home palette, always dark. */
+      #nv-splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; color: #f3eee6;
+        background: radial-gradient(70vmax 55vmax at 12% 0%, rgba(245, 165, 36, 0.16), transparent 62%), radial-gradient(60vmax 50vmax at 100% 100%, rgba(226, 103, 60, 0.12), transparent 62%), #0e0c14;
+        transition: opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 320ms; }
+      #nv-splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+      .nv-sp-in { display: grid; justify-items: center; gap: 18px; }
+      .nv-sp-mark { display: block; width: 76px; height: 76px; filter: drop-shadow(0 12px 32px rgba(245, 165, 36, 0.35)); }
+      .nv-sp-mark .b { transform-box: fill-box; animation: nv-sp-breathe 1.4s ease-in-out infinite alternate; }
+      .nv-sp-mark .l { transform-origin: 50% 0; }
+      .nv-sp-mark .r { transform-origin: 50% 100%; animation-delay: -0.7s; }
+      @keyframes nv-sp-breathe { from { transform: scaleY(1); } to { transform: scaleY(0.72); } }
+      .nv-sp-word { display: block; width: 92px; height: 28px; opacity: 0; transform: translateY(4px); animation: nv-sp-in 600ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+      @keyframes nv-sp-in { to { opacity: 1; transform: none; } }
+      .nv-sp-bar { width: 140px; height: 2px; border-radius: 2px; background: rgba(243, 238, 230, 0.12); overflow: hidden; }
+      .nv-sp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f5a524, #e2673c); transform: scaleX(0.04); transform-origin: 0 50%; transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+      .nv-sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @media (prefers-reduced-motion: reduce) {
+        #nv-splash { transition: opacity 200ms linear, visibility 0s linear 200ms; }
+        .nv-sp-mark .b { animation: none; }
+        .nv-sp-word { animation: none; opacity: 1; transform: none; }
+        .nv-sp-bar i { transition: none; }
+      }
+    </style>
+    <noscript><style>#nv-splash { display: none; }</style></noscript>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/chrome.css" />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/features.css" />
+    <link rel="stylesheet" href="css/features-b.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="nv-splash" role="status">
+      <div class="nv-sp-in" aria-hidden="true">
+        <svg class="nv-sp-mark" viewBox="0 0 48 48" focusable="false">
+          <defs>
+            <linearGradient id="nv-sp-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5a524" /><stop offset="1" stop-color="#e2673c" /></linearGradient>
+            <radialGradient id="nv-sp-h" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#nv-sp-g)" />
+          <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#nv-sp-h)" />
+          <g fill="none" stroke="#1b1006" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+            <path class="b l" d="M14 34V14" /><path d="M14 14C19.7 15 23 18.3 24 24C25 29.7 28.3 33 34 34" /><path class="b r" d="M34 34V14" />
+          </g>
+        </svg>
+        <svg class="nv-sp-word" viewBox="0 0 66 20" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V2L12 18V2" /><path d="M17 18L23.5 2L30 18" /><path d="M34 2L40.5 18L47 2" /><path d="M51 18L57.5 2L64 18" /></g>
+          <circle cx="23.5" cy="13" r="1.75" fill="#f5a524" /><circle cx="57.5" cy="13" r="1.75" fill="#f5a524" />
+        </svg>
+        <div class="nv-sp-bar"><i id="nv-sp-fill"></i></div>
+      </div>
+      <span class="nv-sp-sr">Loading NAVA</span>
+    </div>
+    <script>
+      /* Boot progress from real milestones only: shell parsed, scripts executed, store ready, first view rendered.
+         A 6 s safety net removes the splash even if boot fails, so the app is never stuck behind it. */
+      (function () {
+        var d = document, sp = d.getElementById("nv-splash"), fill = d.getElementById("nv-sp-fill"), finished = false;
+        var W = { shell: 0.15, scripts: 0.55, store: 0.8, view: 1 }, p = 0;
+        function remove() { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }
+        function done() {
+          if (finished) return; finished = true; clearTimeout(safety);
+          var app = d.getElementById("app"); if (app) app.removeAttribute("aria-busy");
+          if (fill) fill.style.transform = "scaleX(1)";
+          if (!sp) return;
+          sp.setAttribute("aria-hidden", "true"); sp.classList.add("out");
+          sp.addEventListener("transitionend", remove); setTimeout(remove, 600);
+        }
+        var safety = setTimeout(done, 6000);
+        window.NVBoot = {
+          step: function (name) {
+            var w = W[name] || 0;
+            if (w > p) { p = w; if (fill) fill.style.transform = "scaleX(" + w + ")"; }
+            if (name === "view") done();
+          },
+          done: done,
+        };
+      })();
+    </script>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="app" id="app" aria-busy="true">
+      <nav class="side" id="side" aria-label="Primary">
+        <div class="box">
+          <a class="brand" href="#/home" aria-label="NAVA"><span class="nv-slot-mark" data-nv-logo="mark" data-size="30"></span><span class="word" data-nv-logo="word" data-size="17"></span></a>
+          <div class="navlist">
+            <a class="nav-item" href="#/home" data-route="home"><i data-icon="home"></i><span class="lbl-t">Home</span></a>
+            <a class="nav-item" href="#/search" data-route="search"><i data-icon="search"></i><span class="lbl-t">Search</span></a>
+            <a class="nav-item" href="#/drift" data-route="drift"><i data-icon="drift"></i><span class="lbl-t">Drift</span></a>
+            <a class="nav-item" href="#/stats" data-route="stats"><i data-icon="stats"></i><span class="lbl-t">Your Sound</span></a>
+          </div>
+        </div>
+        <section class="box lib" aria-labelledby="lib-h">
+          <div class="lib-top">
+            <h2 id="lib-h"><button type="button" class="icon-btn sm" id="side-toggle" aria-label="Expand library" title="Expand library"><i data-icon="library"></i></button><span><a href="#/library">Your Library</a></span></h2>
+            <button type="button" class="icon-btn sm lbl-t" id="lib-new" aria-label="Create playlist" title="Create playlist"><i data-icon="plus"></i></button>
+          </div>
+          <div class="pills" id="lib-pills" role="group" aria-label="Filter library"></div>
+          <div class="lib-tools">
+            <input id="lib-q" type="search" aria-label="Search in Your Library" placeholder="Search in Library" autocomplete="off" />
+            <button type="button" class="icon-btn sm" id="lib-view" aria-label="Switch to grid view" title="Grid / list"><i data-icon="grid"></i></button>
+          </div>
+          <div class="lib-list" id="lib-list"></div>
+          <div class="side-foot">
+            <a class="icon-btn" href="#/history" aria-label="History" title="History"><i data-icon="clock"></i></a>
+            <a class="icon-btn" href="#/import" aria-label="Import music" title="Import music"><i data-icon="upload"></i></a>
+            <a class="icon-btn" href="#/settings" aria-label="Settings" title="Settings"><i data-icon="gear"></i></a>
+            <a class="icon-btn" href="#/about" aria-label="About NAVA" title="About NAVA"><i data-icon="info"></i></a>
+          </div>
+        </section>
+      </nav>
+      <main class="main" id="main" tabindex="-1">
+        <div class="scroller" id="scroller"></div>
+      </main>
+      <aside class="panel" id="panel" aria-label="Queue and now playing"></aside>
+      <footer class="bar" id="bar" aria-label="Player"></footer>
+    </div>
+    <div class="mini empty" id="mini" aria-label="Now playing"></div>
+    <nav class="tabbar" id="tabbar" aria-label="Sections">
+      <a href="#/home" data-route="home"><i data-icon="home"></i>Home</a>
+      <a href="#/search" data-route="search"><i data-icon="search"></i>Search</a>
+      <a href="#/drift" data-route="drift"><i data-icon="drift"></i>Drift</a>
+      <a href="#/library" data-route="library"><i data-icon="library"></i>Library</a>
+      <a href="#/stats" data-route="stats"><i data-icon="stats"></i>Stats</a>
+    </nav>
+    <div class="room" id="room" role="dialog" aria-modal="true" aria-label="Listening Room"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="dropzone" id="dropzone" aria-hidden="true">Drop audio files to import</div>
+    <div hidden aria-hidden="true" id="assets">
+      <img data-asset="cover_tidal_glass.webp" src="cover_tidal_glass.webp" alt="" loading="lazy" />
+      <img data-asset="cover_paper_moons.webp" src="cover_paper_moons.webp" alt="" loading="lazy" />
+      <img data-asset="cover_northbound_static.webp" src="cover_northbound_static.webp" alt="" loading="lazy" />
+      <img data-asset="cover_saffron_hours.webp" src="cover_saffron_hours.webp" alt="" loading="lazy" />
+      <img data-asset="cover_copper_rain.webp" src="cover_copper_rain.webp" alt="" loading="lazy" />
+      <img data-asset="cover_kindling.webp" src="cover_kindling.webp" alt="" loading="lazy" />
+      <img data-asset="cover_concrete_bloom.webp" src="cover_concrete_bloom.webp" alt="" loading="lazy" />
+      <img data-asset="cover_quiet_rooms.webp" src="cover_quiet_rooms.webp" alt="" loading="lazy" />
+      <img data-asset="artist_lumen_atlas.webp" src="artist_lumen_atlas.webp" alt="" loading="lazy" />
+      <img data-asset="artist_sora_vale.webp" src="artist_sora_vale.webp" alt="" loading="lazy" />
+      <img data-asset="artist_kian_rahe.webp" src="artist_kian_rahe.webp" alt="" loading="lazy" />
+      <img data-asset="artist_marisol_okafor.webp" src="artist_marisol_okafor.webp" alt="" loading="lazy" />
+    </div>
+    <noscript><p style="padding:24px">NAVA needs JavaScript to play music.</p></noscript>
+
+    <script>window.NVBoot && NVBoot.step("shell");</script>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/logo.js"></script>
+    <script src="js/synth.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/recommend.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/import.js"></script>
+    <script src="js/ui/core.js"></script>
+    <script src="js/ui/chrome.js"></script>
+    <script src="js/ui/room.js"></script>
+    <script src="js/ui/views.js"></script>
+    <script src="js/ui/views2.js"></script>
+    <script src="js/ui/settings.js"></script>
+    <script src="js/smart.js"></script>
+    <script src="js/ambient.js"></script>
+    <script src="js/ui/stats.js"></script>
+    <script src="js/ui/palette.js"></script>
+    <script src="js/share.js"></script>
+    <script src="js/loop.js"></script>
+    <script src="js/focus.js"></script>
+    <script src="js/pip.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

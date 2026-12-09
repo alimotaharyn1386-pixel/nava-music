@@ -1,0 +1,85 @@
+/* NAVA — Feature batch B: share card, A–B loop, focus timer ("Deep Focus" world), pop-out player. Theme tokens only. */
+
+/* ---------- Deep Focus world (#/focus) — dark in both themes ---------- */
+:root body[data-section="focus"] {
+  color-scheme: dark;
+  --bg: #071A14; --bg-2: #0a2219;
+  --text: #e8f5ee; --text-2: #a9c7b8; --text-3: #7fa192;
+  --line: rgba(232, 245, 238, 0.1); --line-strong: rgba(232, 245, 238, 0.2);
+  --accent: #3DDC97; --accent-2: #1fa774; --accent-ink: #04140d;
+  --a1: 61, 220, 151; --a2: 31, 167, 116; --a3: 16, 110, 96;
+  --surface: color-mix(in oklab, rgb(var(--a1)) 5%, color-mix(in oklab, #fff 5%, var(--bg)));
+  --surface-1: var(--surface);
+  --surface-2: color-mix(in oklab, rgb(var(--a1)) 6%, color-mix(in oklab, #fff 9%, var(--bg)));
+  --surface-3: color-mix(in oklab, rgb(var(--a1)) 7%, color-mix(in oklab, #fff 14%, var(--bg)));
+  --accent-soft: rgba(var(--a1), 0.16);
+  --hair: rgba(255, 255, 255, 0.06);
+  --glass: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text);
+}
+.x-focus { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; min-height: calc(100dvh - var(--player-h) - 140px); padding: 8px clamp(16px, 3vw, 36px) 40px; }
+.x-focus-dial { position: relative; width: min(300px, 70vw); aspect-ratio: 1; justify-self: center; }
+.x-focus-dial .x-fring { width: 100%; height: 100%; filter: drop-shadow(0 0 30px rgba(var(--a1), 0.25)); }
+.x-focus-in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; }
+.x-focus-ph { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.x-focus-tm { font: 600 clamp(48px, 9vw, 72px)/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--text); }
+.x-focus-rd { font-size: 13px; color: var(--text-2); }
+.x-focus-side { display: grid; gap: 14px; max-width: 560px; }
+.x-focus-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.x-focus-btns .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.x-focus-np { min-height: 1.4em; }
+.x-focus-cfg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .x-focus { grid-template-columns: 1fr; } .x-focus-cfg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* countdown ring (bar + view) */
+.x-fring circle { fill: none; }
+.x-fring-bg { stroke: var(--surface-3); }
+.x-fring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 900ms linear; }
+:root[data-motion="reduce"] .x-fring-fg { transition: none; }
+@media (prefers-reduced-motion: reduce) { .x-fring-fg { transition: none; } }
+
+.x-bar-ext:empty { display: none; }
+.x-fbar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: var(--r-pill); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.x-fbar:hover, .x-fbar:focus-visible { background: var(--surface-2); color: var(--text); }
+.x-fbar[data-phase="break"] .x-fring-fg { stroke: var(--text-3); }
+
+/* ---------- A–B loop ---------- */
+.x-ab-mk { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: var(--accent); border-radius: 1px; pointer-events: none; z-index: 2; }
+.x-ab-mk b { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 800; line-height: 1; color: var(--accent); }
+.x-ab-range { position: absolute; top: 6px; bottom: 6px; background: var(--accent-soft); border-radius: 3px; pointer-events: none; z-index: 1; }
+.x-ab-mk[hidden], .x-ab-range[hidden] { display: none; }
+.room .x-ab-mk, .room .x-ab-mk b { background: var(--accent); }
+.room .x-ab-mk b { background: none; }
+.x-ab { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; color: rgba(243, 238, 230, 0.75); }
+.x-ab .btn { min-height: 36px; min-width: 44px; }
+.x-ab .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.x-ab-st { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 6.5em; }
+.x-room-ext { flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Share card dialog ---------- */
+.scrim .dialog:has(.x-share) { width: min(860px, calc(100vw - 32px)); max-width: none; }
+.x-share { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.x-share-pv { border-radius: var(--r-m); overflow: hidden; background: var(--surface-2); aspect-ratio: 1080 / 1350; }
+.x-share-cv { display: block; width: 100%; height: 100%; }
+.x-share-side { display: grid; gap: 12px; align-content: start; }
+.x-share-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.x-share-btns .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.x-share-btns .btn[hidden] { display: none; }
+@media (max-width: 640px) { .x-share { grid-template-columns: 1fr; } .x-share-pv { max-width: 260px; justify-self: center; width: 100%; } }
+
+/* ---------- Pop-out player window ---------- */
+.x-pip-body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); overflow: hidden; }
+.x-pip { min-height: 100vh; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 14px 18px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(var(--tint), 0.45), transparent 70%), var(--bg); }
+.x-pip-art { width: 150px; height: 150px; border-radius: var(--r-art); overflow: hidden; box-shadow: var(--e3); }
+.x-pip-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.x-pip-tt { text-align: center; width: 100%; min-width: 0; }
+.x-pip-t { font: 600 16px/1.25 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-pip-s { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-pip-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.x-pip-prog { position: relative; height: 16px; cursor: pointer; }
+.x-pip-prog::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 4px; background: var(--surface-3); }
+.x-pip-prog i { position: absolute; left: 0; top: 6px; height: 4px; border-radius: 4px; background: var(--accent); }
+.x-pip-prog:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.x-pip-ctrls { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.x-pip-ctrls .pp { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }

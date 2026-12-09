@@ -1,0 +1,75 @@
+/* NAVA — "Nocturne Editorial" design tokens */
+:root {
+  color-scheme: dark;
+  --bg: #0e0d12;
+  --bg-2: #15131a;
+  --surface-1: #1b1920;
+  --surface-2: #232028;
+  --surface-3: #2d2932;
+  --line: rgba(243, 238, 230, 0.09);
+  --line-strong: rgba(243, 238, 230, 0.18);
+  --text: #f3eee6;
+  --text-2: #b9b1a6;
+  --text-3: #8f877d;
+  --accent: #f2a541;
+  --accent-ink: #1b1208;
+  --accent-soft: rgba(242, 165, 65, 0.16);
+  --mist: #7fc4c0;
+  --danger: #ef7a6a;
+  --ok: #8fd19e;
+  --tint: 242, 165, 65; /* rgb of current atmosphere */
+  --tint-2: 127, 196, 192;
+  --tint-strength: 0.55;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px;
+  --fs-28: 28px; --fs-40: 40px; --fs-64: 64px;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
+
+  --r-s: 6px; --r-m: 12px; --r-pill: 999px; --r-art: 8px;
+
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --e2: 0 8px 24px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --e3: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t1: 120ms; --t2: 200ms; --t3: 320ms;
+
+  --sidebar-w: 280px;
+  --panel-w: 340px;
+  --player-h: 88px;
+  --tabbar-h: 60px;
+  --mini-h: 60px;
+}
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f6f1e7;
+  --bg-2: #efe8db;
+  --surface-1: #fbf7ef;
+  --surface-2: #ece4d5;
+  --surface-3: #e2d8c6;
+  --line: rgba(40, 30, 20, 0.1);
+  --line-strong: rgba(40, 30, 20, 0.2);
+  --text: #221c16;
+  --text-2: #5a5047;
+  --text-3: #6f655b;
+  --accent: #a35a00;
+  --accent-ink: #fff8ee;
+  --accent-soft: rgba(163, 90, 0, 0.12);
+  --mist: #2f7d78;
+  --danger: #b3392a;
+  --ok: #2f7d43;
+  --e2: 0 8px 24px rgba(60, 40, 20, 0.12), 0 1px 2px rgba(60, 40, 20, 0.1);
+  --e3: 0 24px 64px rgba(60, 40, 20, 0.2), 0 2px 6px rgba(60, 40, 20, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t1: 0ms; --t2: 0ms; --t3: 0ms; }
+}
+:root[data-motion="reduce"] { --t1: 0ms; --t2: 0ms; --t3: 0ms; }

@@ -1,0 +1,130 @@
+/* NAVA — Drift: a transparent local recommender. Every score is the sum of named signals, so "Why this?" shows real reasons. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const DAY = 86400000;
+
+  function profile() {
+    const st = NV.store.stats();
+    const likes = new Set(NV.store.list("likes").map((x) => x.id));
+    const follows = new Set(NV.store.list("follows").map((x) => x.id));
+    const saved = new Set(NV.store.list("savedAlbums").map((x) => x.id));
+    const genre = {}, mood = {}, artist = {};
+    const bump = (t, w) => {
+      if (!t) return;
+      genre[t.genre] = (genre[t.genre] || 0) + w;
+      (t.moods || []).forEach((m) => (mood[m] = (mood[m] || 0) + w * 0.6));
+      if (t.artistId) artist[t.artistId] = (artist[t.artistId] || 0) + w;
+    };
+    for (const id in st) { const s = st[id], t = NV.track(id); bump(t, s.plays * 0.5 + s.done * 0.8 - s.skips * 0.9); }
+    likes.forEach((id) => bump(NV.track(id), 2));
+    follows.forEach((a) => (artist[a] = (artist[a] || 0) + 2.5));
+    saved.forEach((al) => { const A = NV.data.AL[al]; if (A) A.tracks.forEach((id) => bump(NV.track(id), 0.4)); });
+    const normalize = (o) => { const mx = Math.max(0.001, ...Object.values(o).map(Math.abs)); for (const k in o) o[k] /= mx; return o; };
+    const signals = Object.keys(st).length + likes.size + follows.size + saved.size;
+    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), signals };
+  }
+
+  function score(t, P, o = {}) {
+    const r = [];
+    const add = (w, label) => { if (Math.abs(w) > 0.05) r.push({ w, label }); };
+    const s = P.st[t.id];
+    const d = o.discover == null ? 0.5 : o.discover;
+    const an = NV.artistName(t), gn = (NV.data.G[t.genre] || {}).name || t.genre;
+    if (P.likes.has(t.id)) add(3 * (1 - d * 0.5), "You liked this track");
+    if (s) {
+      const comp = s.plays ? s.done / s.plays : 0;
+      add(Math.log2(1 + s.plays) * 1.1 * (0.4 + comp) * (1 - d * 0.6), `Played ${s.plays}× · finished ${Math.round(comp * 100)}%`);
+      if (s.skips) add(-1.6 * s.skips, `Skipped in under 30s ${s.skips}×`);
+      const age = (Date.now() - s.last) / DAY;
+      if (age < 1) add(-1.2 * (0.5 + d), "Played in the last day — giving it a rest");
+      else add(0.4 * Math.exp(-age / 14) * (1 - d), "Played recently");
+      add((1 - d) * 1.6, "Familiar: you've played it before");
+    } else add(d * 3, "New to you");
+    if (t.artistId && P.follows.has(t.artistId)) add(2, `You follow ${an}`);
+    if (t.artistId && P.artist[t.artistId] > 0.05) add(P.artist[t.artistId] * 1.8, `You often play ${an}`);
+    if (P.genre[t.genre]) add(P.genre[t.genre] * 2, `Matches your taste for ${gn}`);
+    const mAff = (t.moods || []).reduce((a, m) => a + (P.mood[m] || 0), 0);
+    if (mAff) add(mAff * 0.8, "Fits moods you play");
+    if (o.mood) { if ((t.moods || []).includes(o.mood)) add(2.6, `Fits the mood: ${o.mood}`); else add(-3, `Off-mood for ${o.mood}`); }
+    if (o.like) {
+      const ref = NV.track(o.like);
+      if (ref) {
+        if (ref.artistId && ref.artistId === t.artistId) add(1.6, `Same artist as “${ref.title}”`);
+        else { const A = NV.data.A[ref.artistId]; if (A && A.related && A.related.includes(t.artistId)) add(1.4, `${an} is related to ${NV.artistName(ref)}`); }
+        if (ref.genre === t.genre) add(1.2, `Same genre as “${ref.title}”`);
+        const shared = (t.moods || []).filter((m) => (ref.moods || []).includes(m));
+        if (shared.length) add(0.6 * shared.length, `Shares the ${shared.join(" & ")} mood`);
+        add(-Math.abs((t.energy || 0.5) - (ref.energy || 0.5)) * 1.5, "Energy difference");
+      }
+    }
+    if (t.year && +t.year >= 2026) add(0.4, "New release");
+    const jitter = (NV.hash((o.seed || "") + t.id) % 1000) / 1000 * (o.jitter == null ? 0.9 : o.jitter);
+    const total = r.reduce((a, x) => a + x.w, 0) + jitter;
+    return { id: t.id, score: total, reasons: r.sort((a, b) => Math.abs(b.w) - Math.abs(a.w)) };
+  }
+
+  function pool(opts = {}) {
+    const ex = new Set(opts.exclude || []);
+    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id));
+    return opts.kind ? list.filter((t) => t.kind === opts.kind) : list;
+  }
+  function rank(opts = {}) {
+    const P = opts.P || profile();
+    return pool(opts).map((t) => score(t, P, opts)).sort((a, b) => b.score - a.score);
+  }
+  /* spread artists so one doesn't dominate */
+  function diversify(ranked, n, perArtist = 2) {
+    const out = [], cnt = {};
+    for (const r of ranked) { const a = NV.track(r.id).artistId || r.id; if ((cnt[a] = (cnt[a] || 0) + 1) > perArtist) continue; out.push(r); if (out.length >= n) break; }
+    return out;
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  NV.recommend = {
+    profile, score, rank,
+    mix(opts = {}) { return diversify(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
+    autoplay(curId, exclude, n) {
+      const pl = NV.player;
+      if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
+        // infinite Drift: keep the session's mood & balance, avoid repeats from this session
+        let ex = [curId, ...(exclude || [])];
+        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId), seed: "drift" + Date.now() }), n, 2);
+        return out.map((r) => r.id);
+      }
+      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
+      return res.map((r) => r.id);
+    },
+    why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
+    dailyMix() { return this.mix({ discover: 0.45, seed: "daily" + today(), n: 18 }); },
+    recentFavs() {
+      const P = profile();
+      const ids = Object.keys(P.st).filter((id) => NV.track(id)).sort((a, b) => P.st[b].done + (P.likes.has(b) ? 3 : 0) - (P.st[a].done + (P.likes.has(a) ? 3 : 0)) || P.st[b].last - P.st[a].last);
+      const liked = [...P.likes].filter((id) => !ids.includes(id) && NV.track(id));
+      return ids.concat(liked).slice(0, 16);
+    },
+    discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
+    newForYou() { return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); return t.year && +t.year >= 2025 && t.kind === "gen"; }), 12, 2); },
+    similarArtists() {
+      const P = profile();
+      const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
+      const sc = {};
+      seedA.forEach((a) => (NV.data.A[a].related || []).forEach((r) => { if (!P.follows.has(r) && !seedA.includes(r)) sc[r] = (sc[r] || 0) + 1 + (P.genre[NV.data.A[r].genres[0]] || 0); }));
+      const out = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, because: seedA.find((a) => NV.data.A[a].related.includes(id)) }));
+      if (!out.length) return NV.data.artists.filter((a) => a.kind === "gen").slice(0, 6).map((a) => ({ id: a.id, because: null }));
+      return out.slice(0, 8);
+    },
+    madeForYou() {
+      const P = profile();
+      const mixes = [];
+      mixes.push({ id: "daily", title: "Daily Drift", sub: "A fresh blend for " + new Date().toLocaleDateString(undefined, { weekday: "long" }), ids: this.dailyMix().map((r) => r.id), why: P.signals ? "Built from your likes, plays and skips, re-seeded every day." : "You have no listening history yet, so this mixes NAVA's catalogue evenly. It adapts as you play, like and skip." });
+      const topG = Object.entries(P.genre).sort((a, b) => b[1] - a[1])[0];
+      if (topG && topG[1] > 0) { const g = NV.data.G[topG[0]]; mixes.push({ id: "g-" + topG[0], title: (g ? g.name : topG[0]) + " Mix", sub: "Your most-played genre", ids: rank({ P, seed: "g" + today() }).filter((r) => NV.track(r.id).genre === topG[0]).slice(0, 15).map((r) => r.id), why: `${g ? g.name : topG[0]} is your strongest genre signal (${Math.round(topG[1] * 100)}% of your top genre weight).` }); }
+      const disc = this.discoverMore();
+      mixes.push({ id: "discover", title: "Discover More", sub: "Tracks you haven't played yet", ids: disc.map((r) => r.id), why: "Only tracks with no plays or likes from you, ranked by how well they fit your genres and moods." });
+      const night = this.mix({ mood: "Night", discover: 0.5, seed: "night" + today(), n: 15 });
+      mixes.push({ id: "night", title: "Night Drift", sub: "Moody, late, unhurried", ids: night.map((r) => r.id), why: "Tracks tagged Night, ranked with your taste signals." });
+      return mixes.filter((m) => m.ids.length);
+    },
+  };
+})();

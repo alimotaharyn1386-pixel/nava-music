@@ -1,0 +1,479 @@
+/* NAVA — AudioController: queue, shuffle/repeat, Web Audio graph (EQ, analyser), crossfade, speed, sleep timer, Media Session. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const bus = () => NV.bus;
+  NV.track = (id) => (id && (NV.data.T[id] || NV.store.importMeta(id))) || null;
+
+  const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const EQ_PRESETS = {
+    Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    Warm: [3, 2.5, 2, 1, 0, -0.5, -1, -1.5, -2, -2.5],
+    Bass: [7, 6, 4.5, 2, 0, 0, 0, 0, 0, 0],
+    Vocal: [-2, -2, -1, 1, 3, 4, 3.5, 1.5, 0, -1],
+    Night: [2, 1.5, 1, 0, -0.5, -1, -2, -3, -4.5, -6],
+    Classical: [3, 2, 1, 0, -1, -1, 0, 1.5, 2.5, 3],
+  };
+
+  function fisherYates(a, rnd = Math.random) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function mkEl() {
+    const el = new Audio();
+    el.preload = "auto";
+    el.crossOrigin = "anonymous";
+    return el;
+  }
+
+  const P = {
+    EQ_FREQS, EQ_PRESETS, fisherYates,
+    els: [mkEl(), mkEl()], plain: null, el: null, spare: null,
+    ac: null, graphOK: null, graphNote: "", eq: [], master: null, sleepGain: null, analyser: null, elGains: new Map(),
+    cur: null, ctx: { label: "", href: "" }, ctxIds: [], order: [], idx: -1, upNext: [], autoList: [],
+    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, loadedId: null, pendingSeek: 0,
+    session: null, xfading: false, sleep: null, preparing: null, objUrl: null, rendering: false,
+  };
+  P.el = P.els[0]; P.spare = P.els[1];
+
+  /* ---------- Web Audio graph ---------- */
+  P.ensureGraph = function () {
+    if (this.graphOK !== null) { if (this.ac && this.ac.state === "suspended") this.ac.resume().catch(() => {}); return this.graphOK; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("Web Audio is not supported here.");
+      const ac = (this.ac = new AC());
+      this.eq = EQ_FREQS.map((f, i) => {
+        const b = ac.createBiquadFilter();
+        b.type = i === 0 ? "lowshelf" : i === EQ_FREQS.length - 1 ? "highshelf" : "peaking";
+        b.frequency.value = f; b.Q.value = 1.1; b.gain.value = 0; return b;
+      });
+      for (let i = 0; i < this.eq.length - 1; i++) this.eq[i].connect(this.eq[i + 1]);
+      this.master = ac.createGain(); this.sleepGain = ac.createGain();
+      this.analyser = ac.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.8;
+      this.eq[this.eq.length - 1].connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(this.analyser); this.analyser.connect(ac.destination);
+      this.els.forEach((el) => {
+        const src = ac.createMediaElementSource(el); const g = ac.createGain(); g.gain.value = el === this.el ? 1 : 0;
+        src.connect(g); g.connect(this.eq[0]); this.elGains.set(el, g); el.volume = 1;
+      });
+      this.graphOK = true;
+      this.applyEQ(NV.store.pref("eqGains"));
+      this.applyVolume();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+    } catch (e) {
+      console.warn("Web Audio unavailable, plain playback", e);
+      this.graphOK = false; this.graphNote = "Web Audio graph unavailable (" + (e.message || e) + "). Plain playback: EQ, visualiser and crossfade are off.";
+      this.applyVolume();
+    }
+    return this.graphOK;
+  };
+  P.applyEQ = function (gains) {
+    if (!this.eq.length) return;
+    gains.forEach((g, i) => { try { this.eq[i].gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { this.eq[i].gain.value = g; } });
+  };
+  P.setEQ = function (gains, name) { NV.store.setPref("eqGains", gains); NV.store.setPref("eq", name || "Custom"); this.applyEQ(gains); };
+  P.applyVolume = function () {
+    const v = NV.store.pref("muted") ? 0 : NV.store.pref("volume");
+    if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); }
+    else { this.els.forEach((el) => (el.volume = v * v)); }
+    if (this.plain) this.plain.volume = v * v;
+    bus().emit("volume", { v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
+  };
+  P.setVolume = function (v) { v = Math.max(0, Math.min(1, v)); NV.store.setPref("volume", v); if (v > 0) NV.store.setPref("muted", false); this.applyVolume(); };
+  P.toggleMute = function () { NV.store.setPref("muted", !NV.store.pref("muted")); this.applyVolume(); };
+
+  /* ---------- sources ---------- */
+  P.sourceFor = async function (t) {
+    if (t.kind === "classic") return { url: t.src };
+    if (t.kind === "gen") { const r = await NV.synth.get(t); return { url: r.url, peaks: r.peaks }; }
+    if (t.kind === "import") {
+      const blob = await NV.store.getBlob(t.id);
+      if (!blob) throw new Error("The imported file is missing from this device.");
+      return { url: URL.createObjectURL(blob), obj: true, peaks: t.peaks };
+    }
+    throw new Error("Unknown track");
+  };
+  P.peaks = function (id) {
+    const t = NV.track(id); if (!t) return null;
+    if (t.kind === "gen") { const c = NV.synth.cached(id); return c && c.peaks; }
+    return t.peaks || null;
+  };
+
+  /* ---------- session logging ---------- */
+  P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
+  P.endSession = function (reason) {
+    const s = this.session; this.session = null;
+    if (!s || s.secs < 1.5) return;
+    const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
+    const done = reason === "ended" || (dur && s.secs >= dur * 0.9);
+    NV.store.addHistory({ id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur), done: !!done, skip: !done && reason === "skip" && s.secs < 30 });
+  };
+  P.durationOf = function (id) {
+    const t = NV.track(id); if (!t) return 0;
+    if (t.dur) return t.dur;
+    const d = NV.store.pref("durs"); return d[id] || 0;
+  };
+
+  /* ---------- loading ---------- */
+  P.load = async function (id, { play = true, at = 0, el } = {}) {
+    const t = NV.track(id);
+    if (!t) return;
+    const token = ++this.token;
+    let target = el || this.el;
+    if (!el) { this.endSession("skip"); this.cur = id; }
+    delete this.errors[id];
+    this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
+    bus().emit("track", id);
+    this.updateSession(t);
+    this.persist();
+    let src, fullP = null;
+    if (!el) { this.previewing = null; this.previewEnded = false; }
+    if (t.kind === "gen" && !el && !NV.synth.cached(id) && NV.synth.preview && (at || 0) < 7) {
+      /* preview + full in parallel; play the preview first, swap to the full render when ready */
+      fullP = NV.synth.get(t); fullP.catch(() => {});
+      let pv = null;
+      try { pv = await Promise.race([NV.synth.preview(t), fullP.then(() => null)]); } catch (e) { pv = null; }
+      if (token !== this.token) return;
+      if (pv && !NV.synth.cached(id)) src = { url: pv.url, preview: true };
+    }
+    if (!src) {
+      try { src = await this.sourceFor(t); }
+      catch (e) { if (token === this.token) this.fail(id, e.message || "Could not prepare audio."); return; }
+    }
+    if (token !== this.token && !el) { if (src.obj) URL.revokeObjectURL(src.url); return; }
+    if (this.usingPlain && !el) { try { this.plain.pause(); } catch (e) {} this.el = this.els[0]; this.spare = this.els[1]; this.usingPlain = false;
+      if (this.graphOK) { this.elGains.get(this.el).gain.value = 1; this.elGains.get(this.spare).gain.value = 0; } }
+    if (!el && this.objUrl) { URL.revokeObjectURL(this.objUrl); this.objUrl = null; }
+    if (src.obj && !el) this.objUrl = src.url;
+    if (!el) target = this.el;
+    target.crossOrigin = "anonymous";
+    target.src = src.url;
+    target.playbackRate = NV.store.pref("speed"); setPitch(target);
+    this.loadedId = id;
+    this.pendingSeek = at || 0;
+    if (src.peaks) bus().emit("peaks", id);
+    if (!el) this.startSession(id);
+    if (src.preview) {
+      this.previewing = id;
+      fullP.then((r) => this.swapFull(id, r, token), (e) => { if (token === this.token) { this.previewing = null; this.fail(id, e.message || "Could not prepare audio."); } });
+    }
+    if (play) this.playEl(target);
+    else this.setState("paused");
+  };
+  /* full render arrived while the 8 s preview plays: swap in place, keep position */
+  P.swapFull = function (id, r, token) {
+    if (token !== this.token || this.previewing !== id || this.cur !== id) return;
+    const el = this.el;
+    const wasPlaying = (!el.paused && !el.ended) || this.previewEnded;
+    const at = el.currentTime || 0;
+    this.previewing = null; this.previewEnded = false;
+    el.src = r.url;
+    el.playbackRate = NV.store.pref("speed"); setPitch(el);
+    this.loadedId = id;
+    this.pendingSeek = at;
+    if (this.session) this.session.last = at;
+    if (r.peaks) bus().emit("peaks", id);
+    if (wasPlaying) this.playEl(el);
+    else this.setState("paused");
+  };
+  /* when a gen track starts playing, pre-render the next gen track after 3 s */
+  P.prerenderNext = function () {
+    const cur = NV.track(this.cur), key = this.token + ":" + this.cur;
+    if (!cur || cur.kind !== "gen" || this._preKey === key) return;
+    this._preKey = key;
+    const token = this.token, curId = this.cur;
+    setTimeout(() => {
+      const run = () => {
+        if (token !== this.token || curId !== this.cur) return;
+        const n = NV.track(this.nextId(true));
+        if (!n || n.kind !== "gen" || n.id === this.cur || NV.synth.cached(n.id)) return;
+        NV.synth.get(cur).catch(() => {}).then(() => { if (token === this.token && !NV.synth.cached(n.id)) NV.synth.get(n).catch(() => {}); });
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 }); else run();
+    }, 3000);
+  };
+  function setPitch(el) { el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; }
+
+  P.playEl = function (el) {
+    this.ensureGraph();
+    const p = el.play();
+    if (p && p.catch) p.catch((e) => {
+      if (e && e.name === "AbortError") return;
+      if (e && e.name === "NotAllowedError") { this.setState("paused"); return; }
+      this.fail(this.cur, "Playback failed: " + (e.message || e.name));
+    });
+  };
+
+  P.fail = function (id, msg) {
+    const t = NV.track(id);
+    // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
+    if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+      this._plainTried = id;
+      if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
+      const at = this.el.currentTime || 0;
+      try { this.el.pause(); } catch (e) {}
+      this.el = this.plain; this.usingPlain = true; this.loadedId = id;
+      this.plain.src = t.src; this.plain.playbackRate = NV.store.pref("speed"); setPitch(this.plain); this.applyVolume();
+      this.pendingSeek = at;
+      this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
+      bus().emit("plain", id);
+      this.plain.play().catch(() => this.setState("paused"));
+      return;
+    }
+    this.errors[id] = msg;
+    this.setState("error");
+    bus().emit("trackerror", { id, msg });
+    const token = this.token;
+    if (this.nextId(true)) setTimeout(() => { if (token === this.token && this.state === "error") this.next(false); }, 1500);
+  };
+
+  /* element events (both elements) */
+  function bindEl(el) {
+    el.addEventListener("loadedmetadata", () => {
+      if (el !== P.el) return;
+      const id = P.loadedId, t = NV.track(id);
+      if (t && !t.dur && isFinite(el.duration)) { const d = NV.store.pref("durs"); if (!d[id]) { d[id] = Math.round(el.duration); NV.store.setPref("durs", d); bus().emit("dur", id); } }
+      if (P.pendingSeek) { try { el.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
+    });
+    el.addEventListener("playing", () => { if (el === P.el) { P.setState("playing"); P.prerenderNext(); } });
+    el.addEventListener("waiting", () => { if (el === P.el && !el.paused) P.setState("buffering"); });
+    el.addEventListener("pause", () => { if (el === P.el && P.state !== "error" && !P.xfading) P.setState("paused"); });
+    el.addEventListener("timeupdate", () => { if (el === P.el) P.tick(); });
+    el.addEventListener("ended", () => {
+      if (el === P.el && P.previewing && P.previewing === P.cur) { P.previewEnded = true; P.setState("buffering"); return; }
+      if (el === P.el && !P.xfading) { P.endSession("ended"); P.onEnded(); } });
+    el.addEventListener("error", () => {
+      if (el !== P.el || !el.getAttribute("src") && !el.src) return;
+      const code = el.error ? el.error.code : 0;
+      const msg = { 1: "Playback aborted.", 2: "Network error — check your connection (Wikimedia may also be rate-limiting).", 3: "The audio could not be decoded.", 4: "This source is unavailable or blocked." }[code] || "Audio error.";
+      P.fail(P.cur, msg);
+    });
+  }
+  P.els.forEach(bindEl);
+
+  P.setState = function (s) { if (this.state === s) return; this.state = s; bus().emit("state", s); this.updatePosState(); };
+  P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
+  P.time = function () { return this.el.currentTime || 0; };
+  P.duration = function () { if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
+
+  let lastPersist = 0;
+  P.tick = function () {
+    const now = this.el.currentTime;
+    if (this.session && this.isPlaying()) {
+      if (this.session.last != null) { const d = now - this.session.last; if (d > 0 && d < 2) this.session.secs += d / (this.el.playbackRate || 1); }
+      this.session.last = now;
+    }
+    bus().emit("time", now);
+    const dur = this.duration(), rem = dur - now;
+    if (dur && rem < 20 && !this.preparing) this.prepareNext();
+    const cf = NV.store.pref("crossfade");
+    if (cf > 0 && this.graphOK && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
+    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); }
+  };
+
+  P.prepareNext = function () {
+    const id = this.nextId(true); this.preparing = id || "none";
+    const t = NV.track(id);
+    if (t && t.kind === "gen") NV.synth.get(t).catch(() => {});
+  };
+
+  P.crossfade = async function (cf) {
+    const id = this.nextId(true); const t = NV.track(id);
+    if (this.usingPlain || !t || (t.kind === "gen" && !NV.synth.cached(id)) || t.kind === "import") return;
+    this.xfading = true;
+    const old = this.el, nu = this.spare;
+    const src = t.kind === "classic" ? t.src : NV.synth.cached(id).url;
+    nu.src = src; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
+    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
+    g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
+    g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
+    try { await nu.play(); } catch (e) { this.xfading = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    this.endSession("ended");
+    this.advance(true, true);
+    this.el = nu; this.spare = old; this.loadedId = this.cur;
+    this.startSession(this.cur);
+    this.setState("playing");
+    setTimeout(() => { old.pause(); this.xfading = false; this.preparing = null; }, cf * 1000 + 100);
+  };
+
+  /* ---------- queue logic ---------- */
+  P.nextId = function (auto) {
+    if (auto && this.repeat === "one") return this.cur;
+    if (this.upNext.length) return this.upNext[0];
+    if (this.idx + 1 < this.order.length) return this.order[this.idx + 1];
+    if (this.repeat === "all" && this.order.length) return this.order[0];
+    if (NV.store.pref("autoplay")) { this.fillAuto(); return this.autoList[0] || null; }
+    return null;
+  };
+  P.fillAuto = function () {
+    if (this.autoList.length || !NV.recommend) return;
+    try { this.autoList = NV.recommend.autoplay(this.cur, [...this.order, ...this.upNext], 10); } catch (e) { this.autoList = []; }
+    bus().emit("queue");
+  };
+  /* move pointer to next track; returns id or null. noLoad: used by crossfade */
+  P.advance = function (auto, noLoad) {
+    this.preparing = null;
+    let id = null;
+    if (this.upNext.length) { id = this.upNext.shift(); this.fromQ = true; }
+    else if (this.idx + 1 < this.order.length) { this.idx++; id = this.order[this.idx]; this.fromQ = false; }
+    else if (this.repeat === "all" && this.order.length) {
+      if (this.shuffle) this.order = fisherYates(this.order.slice());
+      this.idx = 0; id = this.order[0]; this.fromQ = false;
+    } else if (NV.store.pref("autoplay")) {
+      this.fillAuto();
+      id = this.autoList.shift() || null;
+      if (id) { this.order.push(id); this.idx = this.order.length - 1; this.fromQ = false; if (this.ctx.label.indexOf("Autoplay") < 0 && !/^Drift/.test(this.ctx.label)) this.ctx = { label: "Autoplay · " + (this.ctx.label || "NAVA"), href: this.ctx.href }; }
+    }
+    if (!id) return null;
+    this.cur = id; bus().emit("queue");
+    if (!noLoad) this.load(id, { play: true });
+    else { bus().emit("track", id); this.updateSession(NV.track(id)); this.persist(); }
+    return id;
+  };
+  P.onEnded = function () {
+    if (this.sleep && this.sleep.end) { this.cancelSleep(); this.setState("paused"); NV.toast && NV.toast("Sleep timer: stopped at end of track"); return; }
+    if (this.repeat === "one") { this.el.currentTime = 0; this.startSession(this.cur); this.playEl(this.el); return; }
+    if (!this.advance(true)) { this.setState("paused"); this.el.currentTime = 0; bus().emit("time", 0); }
+  };
+
+  /* ---------- public controls ---------- */
+  P.playList = function (ids, start = 0, ctx = {}, opts = {}) {
+    ids = ids.filter((id) => NV.track(id));
+    if (!ids.length) return;
+    this.ctx = { label: ctx.label || "", href: ctx.href || "" };
+    if (!/^Drift/.test(this.ctx.label)) this.drift = null;
+    this.ctxIds = ids.slice();
+    this.autoList = [];
+    const shuffle = opts.shuffle !== undefined ? opts.shuffle : this.shuffle;
+    if (opts.shuffle !== undefined) { this.shuffle = opts.shuffle; NV.store.setPref("shuffle", this.shuffle); bus().emit("modes"); }
+    if (shuffle) {
+      const first = opts.shuffle && opts.random ? ids[Math.floor(Math.random() * ids.length)] : ids[start];
+      this.order = [first, ...fisherYates(ids.filter((x, i) => x !== first || ids.indexOf(x) !== i))];
+      this.idx = 0;
+    } else { this.order = ids.slice(); this.idx = Math.max(0, Math.min(start, ids.length - 1)); }
+    bus().emit("queue");
+    this.load(this.order[this.idx], { play: true });
+  };
+  P.play = function () {
+    if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
+    this.ensureGraph();
+    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); this.restoreAt = 0; return; }
+    if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
+    this.playEl(this.el);
+  };
+  P.pause = function () { this.previewEnded = false; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
+  P.next = function (user = true) {
+    if (this.xfading) return;
+    if (user) this.endSession("skip");
+    const id = this.advance(false);
+    if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
+  };
+  P.prev = function () {
+    if (this.time() > 3 || (this.idx <= 0 && !this.fromQ)) { this.seek(0); return; }
+    this.endSession("skip");
+    if (!this.fromQ) this.idx--;
+    this.fromQ = false;
+    this.cur = this.order[this.idx]; bus().emit("queue");
+    this.load(this.cur, { play: true });
+  };
+  P.seek = function (s) {
+    const d = this.duration();
+    s = Math.max(0, d ? Math.min(s, d - 0.25) : s);
+    if (this.loadedId !== this.cur) { this.restoreAt = s; bus().emit("time", s); return; }
+    try { this.el.currentTime = s; } catch (e) {}
+    if (this.session) this.session.last = s;
+    bus().emit("time", s); this.updatePosState();
+  };
+  P.seekBy = function (d) { this.seek(this.time() + d); };
+  P.setShuffle = function (on) {
+    this.shuffle = on; NV.store.setPref("shuffle", on);
+    if (this.order.length) {
+      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [this.cur, ...fisherYates(rest)]; this.idx = 0; }
+      else { const base = this.ctxIds.length ? this.ctxIds : this.order; this.order = base.slice(); this.idx = Math.max(0, this.order.indexOf(this.cur)); }
+    }
+    bus().emit("modes"); bus().emit("queue"); this.persist();
+  };
+  P.cycleRepeat = function () { const m = { off: "all", all: "one", one: "off" }; this.repeat = m[this.repeat]; NV.store.setPref("repeat", this.repeat); bus().emit("modes"); this.preparing = null; };
+  P.setSpeed = function (r) { r = Math.max(0.5, Math.min(2, r)); NV.store.setPref("speed", r); this.els.forEach((el) => { el.playbackRate = r; setPitch(el); }); bus().emit("speed", r); this.updatePosState(); };
+
+  P.playNext = function (ids) { this.upNext.unshift(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
+  P.addToQueue = function (ids) { this.upNext.push(...ids.filter((id) => NV.track(id))); bus().emit("queue"); this.persist(); if (!this.cur) this.next(false); };
+  P.removeUpNext = function (i) { const r = this.upNext.splice(i, 1); bus().emit("queue"); this.persist(); return r[0]; };
+  P.moveUpNext = function (from, to) { if (to < 0 || to >= this.upNext.length) return; const [x] = this.upNext.splice(from, 1); this.upNext.splice(to, 0, x); bus().emit("queue"); this.persist(); };
+  P.removeCtx = function (i) { const j = this.idx + 1 + i; if (j < this.order.length) this.order.splice(j, 1); bus().emit("queue"); this.persist(); };
+  P.moveCtx = function (from, to) { const a = this.idx + 1 + from, b = this.idx + 1 + to; if (b <= this.idx || b >= this.order.length) return; const [x] = this.order.splice(a, 1); this.order.splice(b, 0, x); bus().emit("queue"); this.persist(); };
+  P.clearQueue = function () { this.upNext = []; this.order = this.order.slice(0, this.idx + 1); this.autoList = []; bus().emit("queue"); this.persist(); };
+  P.upcoming = function () { return this.order.slice(this.idx + 1); };
+  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.upNext.splice(0, 0); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
+  P.jumpCtx = function (i) { this.endSession("skip"); this.idx = this.idx + 1 + i; this.cur = this.order[this.idx]; this.fromQ = false; bus().emit("queue"); this.load(this.cur); };
+  P.jumpAuto = function (i) { this.endSession("skip"); const [id] = this.autoList.splice(i, 1); this.order.push(id); this.idx = this.order.length - 1; this.cur = id; bus().emit("queue"); this.load(id); };
+
+  /* ---------- sleep timer ---------- */
+  P.setSleep = function (mins) {
+    this.cancelSleep(true);
+    if (mins === "end") { this.sleep = { end: true }; bus().emit("sleep", this.sleep); return; }
+    if (!mins) { bus().emit("sleep", null); return; }
+    const at = Date.now() + mins * 60000;
+    this.sleep = { at, t: setTimeout(() => this.sleepFade(), Math.max(0, mins * 60000 - 10000)) };
+    bus().emit("sleep", this.sleep);
+  };
+  P.sleepFade = function () {
+    const fade = 10;
+    if (this.graphOK && this.sleepGain) {
+      const now = this.ac.currentTime; this.sleepGain.gain.cancelScheduledValues(now); this.sleepGain.gain.setValueAtTime(1, now); this.sleepGain.gain.linearRampToValueAtTime(0.0001, now + fade);
+    } else { const v0 = this.el.volume; let k = 0; const iv = setInterval(() => { k++; this.el.volume = v0 * Math.max(0, 1 - k / 20); if (k >= 20) clearInterval(iv); }, fade * 50); }
+    setTimeout(() => { this.pause(); this.cancelSleep(); NV.toast && NV.toast("Sleep timer: paused. Sleep well."); }, fade * 1000);
+  };
+  P.cancelSleep = function (silent) {
+    if (this.sleep && this.sleep.t) clearTimeout(this.sleep.t);
+    this.sleep = null;
+    if (this.sleepGain) { this.sleepGain.gain.cancelScheduledValues(this.ac.currentTime); this.sleepGain.gain.setValueAtTime(1, this.ac.currentTime); }
+    this.applyVolume();
+    if (!silent) bus().emit("sleep", null);
+  };
+
+  /* ---------- persistence ---------- */
+  P.persist = function () {
+    NV.store.saveQueue({ ctx: this.ctx, ctxIds: this.ctxIds, order: this.order, idx: this.idx, upNext: this.upNext, cur: this.cur, t: Math.floor(this.time()), shuffle: this.shuffle });
+  };
+  P.restore = function () {
+    this.shuffle = !!NV.store.pref("shuffle"); this.repeat = NV.store.pref("repeat") || "off";
+    const q = NV.store.queueState();
+    if (q && q.cur && NV.track(q.cur)) {
+      const ok = (a) => (Array.isArray(a) ? a.filter((id) => NV.track(id)) : []);
+      this.ctx = q.ctx || { label: "", href: "" }; this.ctxIds = ok(q.ctxIds); this.order = ok(q.order);
+      this.idx = Math.max(0, this.order.indexOf(q.cur)); if (this.order[this.idx] !== q.cur) { this.order.unshift(q.cur); this.idx = 0; }
+      this.upNext = ok(q.upNext); this.cur = q.cur; this.restoreAt = q.t || 0; this.state = "paused";
+      bus().emit("track", this.cur); bus().emit("queue"); bus().emit("time", this.restoreAt);
+      this.updateSession(NV.track(this.cur));
+    }
+  };
+
+  /* ---------- Media Session ---------- */
+  P.updateSession = function (t) {
+    if (!("mediaSession" in navigator) || !t) return;
+    try {
+      const a = NV.data.A[t.artistId];
+      const art = NV.artFor ? NV.artFor(t) : "";
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: a ? a.name : t.artist || "Unknown artist", album: (NV.data.AL[t.albumId] || {}).title || t.album || "", artwork: art ? [{ src: art, sizes: "512x512" }] : [] });
+    } catch (e) {}
+  };
+  P.updatePosState = function () {
+    try {
+      if (!("mediaSession" in navigator)) return;
+      navigator.mediaSession.playbackState = this.isPlaying() ? "playing" : "paused";
+      const d = this.duration();
+      if (d && navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState({ duration: d, position: Math.min(d, this.time()), playbackRate: this.el.playbackRate || 1 });
+    } catch (e) {}
+  };
+  if ("mediaSession" in navigator) {
+    const h = {
+      play: () => P.play(), pause: () => P.pause(), previoustrack: () => P.prev(), nexttrack: () => P.next(),
+      seekbackward: (d) => P.seekBy(-(d.seekOffset || 10)), seekforward: (d) => P.seekBy(d.seekOffset || 10), seekto: (d) => P.seek(d.seekTime),
+    };
+    for (const k in h) { try { navigator.mediaSession.setActionHandler(k, h[k]); } catch (e) {} }
+  }
+
+  NV.player = P;
+})();
