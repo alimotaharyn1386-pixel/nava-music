@@ -2,6 +2,8 @@
 
 **Nava (نوا)** is Persian for melody or voice. NAVA is a static, serverless music app that runs entirely in the browser.
 
+**▶ Live site:** https://alimotaharyn1386-pixel.github.io/nava-music/
+
 ## Features
 - Home, Search (typo-tolerant), Drift radio, Library, Liked Songs, History, Your Sound stats
 - Listening Room with a real FFT visualiser and synced lyrics
