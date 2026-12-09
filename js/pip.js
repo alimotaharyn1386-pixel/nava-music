@@ -51,7 +51,7 @@
     }
     function onState() {
       const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering";
-      NV.clear(pp); pp.appendChild(icon(on ? "pause" : "play")); pp.setAttribute("aria-label", on ? "Pause" : "Play");
+      NV.ppSet(pp, on); pp.setAttribute("aria-label", on ? "Pause" : "Play");
       pp.classList.toggle("busy", s === "loading" || s === "rendering" || s === "buffering");
       doc.documentElement.classList.toggle("nv-playing", P().isPlaying()); // logo bars breathe only while audio plays
     }

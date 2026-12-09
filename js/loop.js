@@ -89,7 +89,7 @@
   document.addEventListener("keydown", (e) => {
     const t = e.target;
     if (e.metaKey || e.ctrlKey || e.altKey || (t.closest && t.closest("input,textarea,select,[contenteditable='true']"))) return;
-    if (document.querySelector(".scrim,.menu")) return;
+    if (document.querySelector(".scrim:not(.closing),.menu")) return;
     if (e.key === "[") { e.preventDefault(); setA(); }
     else if (e.key === "]") { e.preventDefault(); setB(); }
     else if (e.key === "\\") { e.preventDefault(); clear(); }

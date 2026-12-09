@@ -1,7 +1,10 @@
 /* NAVA — brand: the single source of truth for the logo.
-   Mark: a rounded-square badge holding an "N" whose two rounded bars are joined by one sine-wave diagonal
-   ("Nava", نوا, is Persian for melody / voice). Wordmark: N·A·V·A drawn as strokes, each A's crossbar replaced
-   by a dot. The same path strings feed the inline SVG (NV.logo.svg / .word / .lockup), the canvas renderer
+   Mark: a rounded-square badge holding an "N" drawn as ONE continuous rounded stroke — up the left stem, over a
+   crest, down a steep wave diagonal, through a trough and up the right stem — i.e. one period of a sound wave
+   ("Nava", نوا, is Persian for melody / voice). A single dot floats over the trough, so the N's lower-right half
+   is literally «ن» (bowl + dot) — and the dot doubles as a note head. The stroke is point-symmetric about the centre (24, 24) with vertical tangents at both
+   stems, so it reads as crafted rather than hand-wobbled. A heavier, larger cut is used at 24 px and below.
+   Wordmark: N·A·V·A as monoline strokes; its N is the same wave, and each A's crossbar is replaced by a dot. The same path strings feed the inline SVG (NV.logo.svg / .word / .lockup), the canvas renderer
    (NV.logo.draw / .drawWord, used by the Share card) and the PNG apple-touch-icon made at runtime.
    Colours come from CSS custom properties (--logo-a, --logo-b, --logo-ink; see css/themes.css), so the mark follows
    each section's accent and turns monochrome in Paper and high-contrast modes.
@@ -13,15 +16,15 @@
 
   /* ---------- geometry (viewBox 0 0 48 48 for the mark, 0 0 66 20 for the wordmark) ---------- */
   const GEOM = {
-    badge: { x: 1, y: 1, w: 46, h: 46, r: 14 },
-    // full size: bars 14..34, sine diagonal from the left bar's top to the right bar's foot
-    full: { sw: 4.4, left: "M13 34V19", wave: "M13 19C17.5 14.5 21.5 15.5 24 24C26.5 32.5 30.5 33.5 35 29", right: "M35 29V15.5" },
-    // small sizes (favicon, 16–24 px): heavier strokes, larger glyph, gentler wave so it stays crisp
-    small: { sw: 5.6, left: "M12.5 35V19", wave: "M12.5 19C17.5 13.5 21.5 14.5 24 24C26.5 33.5 30.5 34.5 35.5 29", right: "M35.5 29V13" },
+    badge: { x: 1, y: 1, w: 46, h: 46, r: 13 },
+    // full size: one stroke, stems at x 12.5 / 35.5, point-symmetric wave; the dot floats over the trough («ن»)
+    full: { sw: 4.8, wave: "M12.5 35V21C12.5 11 23.4 11 24 24C24.6 37 35.5 37 35.5 27V13", dot: [29.2, 15, 2.8] },
+    // small sizes (favicon, 16–24 px): heavier stroke, wider glyph so the dot keeps its gap from the strokes
+    small: { sw: 5.6, wave: "M11.5 36V20C11.5 9.5 23.6 9.5 24 24C24.4 38.5 36.5 38.5 36.5 28V12", dot: [29.8, 13.8, 2.9] },
     word: {
-      w: 66, h: 20, sw: 2.6,
-      strokes: ["M2 18V2L12 18V2", "M17 18L23.5 2L30 18", "M34 2L40.5 18L47 2", "M51 18L57.5 2L64 18"],
-      dots: [[23.5, 13], [57.5, 13]], dotR: 1.75,
+      w: 68, h: 20, sw: 2.7,
+      strokes: ["M2 18V7.5C2 1.5 6.7 1.5 7.5 10C8.3 18.5 13 18.5 13 12.5V2", "M18 18L24.5 2L31 18", "M35 2L41.5 18L48 2", "M52.5 18L59 2L65.5 18"],
+      dots: [[24.5, 13], [59, 13]], dotR: 1.8,
     },
   };
   const AMBER = { a: "#f5a524", b: "#e2673c", ink: "#1b1006" };
@@ -37,13 +40,14 @@
     const stopA = c ? `stop-color="${c.a}"` : `class="nv-la" stop-color="${AMBER.a}"`;
     const stopB = c ? `stop-color="${c.b}"` : `class="nv-lb" stop-color="${AMBER.b}"`;
     const ink = c ? `stroke="${c.ink}"` : `class="nv-lk" stroke="${AMBER.ink}"`;
-    const gloss = simple ? "" : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="url(#${id}h)"/><rect x="${b.x + 0.5}" y="${b.y + 0.5}" width="${b.w - 1}" height="${b.h - 1}" rx="${b.r - 0.5}" fill="none" stroke="#fff" stroke-opacity=".18"/>`;
-    const glossDef = simple ? "" : `<radialGradient id="${id}h" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+    const dotFill = c ? `fill="${c.ink}"` : `class="nv-note" fill="${AMBER.ink}"`;
+    const gloss = simple ? "" : `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="url(#${id}h)"/><rect x="${b.x + 0.5}" y="${b.y + 0.5}" width="${b.w - 1}" height="${b.h - 1}" rx="${b.r - 0.5}" fill="none" stroke="#fff" stroke-opacity=".14"/>`;
+    const glossDef = simple ? "" : `<radialGradient id="${id}h" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
     return `<svg xmlns="${NS}" viewBox="0 0 48 48" width="${size}" height="${size}"${c ? "" : ` class="nv-logo${opts.cls ? " " + opts.cls : ""}" aria-hidden="true" focusable="false"`}>` +
       `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" ${stopA}/><stop offset="1" ${stopB}/></linearGradient>${glossDef}</defs>` +
       `<rect class="nv-lbadge" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.r}" fill="url(#${id})"/>${gloss}` +
-      `<g fill="none" ${ink} stroke-width="${g.sw}" stroke-linecap="round" stroke-linejoin="round">` +
-      `<path class="nv-bar nv-bar-l" d="${g.left}"/><path class="nv-wave" d="${g.wave}"/><path class="nv-bar nv-bar-r" d="${g.right}"/></g></svg>`;
+      `<path class="nv-wave" d="${g.wave}" pathLength="1" fill="none" ${ink} stroke-width="${g.sw}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<circle ${dotFill} cx="${g.dot[0]}" cy="${g.dot[1]}" r="${g.dot[2]}"/></svg>`;
   }
 
   /* The mark as a live, theme-following SVG element. */
@@ -77,20 +81,21 @@
   /* ---------- canvas ---------- */
   function p2d(d) { try { return new Path2D(d); } catch (e) { return null; } }
   function rrect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
-  /* Draws the mark at (X, Y), size px square. colors: { a, b, ink } as CSS colour strings. */
-  function draw(x, X, Y, size, colors = AMBER) {
+  /* Draws the mark at (X, Y), size px square. colors: { a, b, ink } as CSS colour strings; bleed: square (unrounded) badge. */
+  function draw(x, X, Y, size, colors = AMBER, bleed = false) {
     const g = size <= 24 ? GEOM.small : GEOM.full, b = GEOM.badge, k = size / 48;
     x.save(); x.translate(X, Y); x.scale(k, k);
     const grad = x.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
     grad.addColorStop(0, colors.a); grad.addColorStop(1, colors.b || colors.a);
-    rrect(x, b.x, b.y, b.w, b.h, b.r); x.fillStyle = grad; x.fill();
+    rrect(x, b.x, b.y, b.w, b.h, bleed ? 0.01 : b.r); x.fillStyle = grad; x.fill(); /* bleed: square tile, the OS rounds it */
     if (size > 24) {
       const gl = x.createRadialGradient(b.x + b.w * 0.3, b.y + b.h * 0.18, 0, b.x + b.w * 0.3, b.y + b.h * 0.18, b.w * 0.75);
-      gl.addColorStop(0, "rgba(255,255,255,0.32)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+      gl.addColorStop(0, "rgba(255,255,255,0.26)"); gl.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = gl; x.fill();
     }
     x.strokeStyle = colors.ink; x.lineWidth = g.sw; x.lineCap = "round"; x.lineJoin = "round";
-    [g.left, g.wave, g.right].forEach((d) => { const p = p2d(d); if (p) x.stroke(p); });
+    const p = p2d(g.wave); if (p) x.stroke(p);
+    x.fillStyle = colors.ink; x.beginPath(); x.arc(g.dot[0], g.dot[1], g.dot[2], 0, Math.PI * 2); x.fill();
     x.restore();
   }
   /* Draws the wordmark with its top-left at (X, Y), height px tall. Returns the drawn width. */
@@ -131,11 +136,11 @@
       const c = document.createElement("canvas"); c.width = c.height = 180;
       const x = c.getContext("2d");
       // iOS rounds the corners itself, so the badge fills the tile edge to edge (badge spans 46/48 of the mark)
-      if (x) { x.fillStyle = AMBER.a; x.fillRect(0, 0, 180, 180); const s = (180 * 48) / 46; draw(x, -s / 48, -s / 48, s, AMBER); link.href = c.toDataURL("image/png"); }
+      if (x) { x.fillStyle = AMBER.a; x.fillRect(0, 0, 180, 180); const s = (180 * 48) / 46; draw(x, -s / 48, -s / 48, s, AMBER, true); link.href = c.toDataURL("image/png"); }
     }
   } catch (e) { /* the SVG favicon still stands in */ }
 
-  /* "Breathing" bars: html.nv-playing while audio plays; the CSS animation is off under reduced motion. */
+  /* html.nv-playing while audio plays: the note dot gently bobs (CSS, transform only; off under reduced motion). */
   function onState() { const p = NV.player; document.documentElement.classList.toggle("nv-playing", !!(p && p.isPlaying && p.isPlaying())); }
   if (NV.bus && NV.bus.on) NV.bus.on("state", onState);
   else document.addEventListener("DOMContentLoaded", () => { if (NV.bus && NV.bus.on) NV.bus.on("state", onState); });

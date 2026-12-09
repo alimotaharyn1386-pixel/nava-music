@@ -182,7 +182,7 @@
       { label: "Save a snapshot as a playlist", icon: "plus", fn: () => ui.duplicatePlaylist({ ...p, smart: undefined, tracks: ids, user: false }) },
       "-", { label: "Delete smart playlist", icon: "trash", fn: () => remove(p.id) }];
     v.append(h("div", { class: "actions-row" },
-      ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play " + p.title, onclick: () => P().playList(ids, 0, ctx, { shuffle: false }) }, icon("play")) : null,
+      ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play " + p.title, "data-play-ctx": ctx.href, onclick: () => P().playList(ids, 0, ctx, { shuffle: false }) }, icon("play")) : null,
       ids.length ? NV.iconBtn("shuffle", "Shuffle play", () => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       h("button", { class: "btn", type: "button", onclick: () => dialog(p) }, icon("edit"), "Edit rules"),
       NV.iconBtn("more", "Smart playlist options", (e) => NV.menuAt(e.currentTarget, menu))));

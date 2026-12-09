@@ -48,8 +48,9 @@
         NV.icon("info"), h("span", { text: "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages)." }),
         h("button", { class: "icon-btn sm x", type: "button", "aria-label": "Dismiss", onclick: (e) => { bannerHidden = true; e.currentTarget.closest("div[style]").remove(); } }, NV.icon("close")))));
     }
-    sc.appendChild(view);
     const same = current === r.key;
+    if (!keepScroll && !same) view.classList.add("nv-enter"); /* list items rise in (css/motion.css); not on in-place re-renders */
+    sc.appendChild(view);
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
@@ -76,7 +77,7 @@
     const t = e.target;
     const typing = t.closest && (t.closest("input,textarea,select,[contenteditable='true']"));
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (document.querySelector(".scrim,.menu")) return;
+    if (document.querySelector(".scrim:not(.closing),.menu")) return;
     const k = e.key;
     const onControl = t.closest && t.closest("button,a,[role='slider'],.trow,.qrow");
     if (k === " " && !onControl) { e.preventDefault(); P().toggle(); return; }
