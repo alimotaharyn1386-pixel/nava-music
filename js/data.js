@@ -142,8 +142,8 @@
     const ids = [];
     g.t.forEach((title, i) => {
       const id = `${g.id}-${i + 1}`;
-      const lrc = LRC[id] || null;
-      const dur = lrc ? 64 : 30 + (hash(id) % 46);
+      const dur = LRC[id] ? 64 : 30 + (hash(id) % 46); /* every sketch is instrumental: no lyrics; the Listening Room shows its notes */
+      const lrc = null;
       const r = hash(id + "m");
       const moods = g.moods.filter((m, k) => k === 0 || (r >> k) & 1);
       tracks.push({ id, title, artistId: g.a, albumId: g.id, kind: "gen", genre: g.genre, moods, energy: Math.max(0.05, Math.min(1, g.energy + ((r % 21) - 10) / 100)), dur, lrc, year: g.date.slice(0, 4), licence: "Original — NAVA generative sketch", performer: artists.find((a) => a.id === g.a).name });

@@ -110,7 +110,10 @@
       });
     });
     return h("figure", { class: "x-chart" }, h("figcaption", null, h("h3", { text: "When you listen" }), h("p", { class: "note", text: summary })),
-      h("div", { class: "x-heat-wrap" }, svg),
+      (() => { const w = h("div", { class: "x-heat-wrap compact", role: "button", tabindex: "0", "aria-expanded": "false", title: "Tap to enlarge" }, svg);
+        const t = () => { const big = w.classList.toggle("compact") === false; w.setAttribute("aria-expanded", String(big)); w.title = big ? "Tap to shrink" : "Tap to enlarge"; };
+        w.addEventListener("click", t); w.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+        return w; })(),
       h("p", { class: "x-heat-key note", "aria-hidden": "true" }, "Less ", h("i", { style: { opacity: 0.18 } }), h("i", { style: { opacity: 0.5 } }), h("i", { style: { opacity: 1 } }), " More"));
   }
   function topList(rows, kind) {

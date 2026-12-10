@@ -115,6 +115,19 @@
     if (files.length && NV.importer) { if (parse().name !== "import") location.hash = "#/import"; setTimeout(() => NV.importer.importFiles(files), 50); }
   });
 
+  /* ---------- back to top: appears after scrolling down a page, glides back up ---------- */
+  function backToTop() {
+    const sc = $("scroller"), main = $("main"); if (!sc || !main) return;
+    const reduce = () => document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
+      onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
+    main.appendChild(b);
+    let raf = 0, on = false;
+    const upd = () => { raf = 0; const v = sc.scrollTop > 600; if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } };
+    sc.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    NV.bus.on("route", () => requestAnimationFrame(upd));
+  }
+
   /* ---------- boot ---------- */
   const bootStep = (s) => { try { window.NVBoot && window.NVBoot.step(s); } catch (e) {} };
   bootStep("scripts"); // app.js is the last script: everything before it has executed
@@ -136,6 +149,7 @@
     if (!location.hash) history.replaceState(null, "", "#/home");
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
+    backToTop();
     if (NV.store.pref("panel") && matchMedia("(min-width: 1100px)").matches) NV.ui.togglePanel("queue");
     const resume = () => { if (P().ac && P().ac.state === "suspended") P().ac.resume().catch(() => {}); };
     document.addEventListener("pointerdown", resume, { passive: true });

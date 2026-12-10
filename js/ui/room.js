@@ -159,7 +159,7 @@
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
           NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
         (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
-    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", "Lyrics"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
       h("button", { type: "button", role: "tab", "aria-selected": String(roomTab === k), "aria-pressed": String(roomTab === k), text: l, onclick: () => { roomTab = k; buildRoom(); } })));
     els.tab = h("div", { class: "room-tab", role: "tabpanel" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
@@ -203,14 +203,33 @@
           box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", onclick: () => P().seek(l.t) }))));
         } else box.appendChild(h("div", { class: "lyrics plain" }, raw.split(/\n/).map((l) => h("p", { text: l || " " }))));
         if (NV.store.pref("lyrics")[t.id]) box.appendChild(h("button", { class: "btn btn-sm", type: "button", text: "Remove my lyrics", onclick: () => { const L = NV.store.pref("lyrics"); delete L[t.id]; NV.store.setPref("lyrics", L); renderRoomTab(); } }));
+      } else if (t.kind === "gen" && NV.synth && NV.synth.score) {
+        /* instrumental sketch: its chords and melody notes, in time with the music */
+        const sc = NV.synth.score(t);
+        els.lines = sc.bars.map((b) => ({ t: b.t }));
+        box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
+          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, onclick: () => P().seek(b.t) },
+            h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
+      } else if (t.kind === "classic") {
+        const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
+        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
+          h("p", { class: "serif", style: { fontSize: "24px" }, text: "Instrumental" }),
+          h("p", { class: "note", text: (k ? "Key: " + k[1].replace("-flat", "♭").replace("-sharp", "♯") + ". " : "") + "A real recording with no words, so there are no lyrics to show." })));
       } else {
         const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
           h("p", { class: "serif", style: { fontSize: "24px" }, text: "No lyrics for this track." }),
-          h("p", { class: "note", text: t.kind === "classic" ? "It's an instrumental recording." : "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
+          h("p", { class: "note", text: "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
           ta,
           h("div", null, h("button", { class: "btn", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
       }
+    } else if (roomTab === "eq" && ui.eqControls) {
+      const { eqSeg, eqBox } = ui.eqControls();
+      const note = P().graphOK === false ? P().graphNote : "";
+      box.append(h("div", { class: "room-eq" },
+        h("p", { class: "note", text: "Equaliser · 10 bands, ±12 dB · applies to everything you play" }),
+        note ? h("p", { class: "note", text: note }) : null,
+        h("div", { class: "room-eq-presets" }, eqSeg), eqBox));
     } else if (roomTab === "artist") {
       const a = NV.data.A[t.artistId];
       if (!a) box.appendChild(h("p", { class: "note", text: "Imported track — no artist profile." }));
