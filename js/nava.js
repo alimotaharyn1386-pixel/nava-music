@@ -1403,7 +1403,7 @@ try {
       this.idx = 0;
     } else { this.order = ids.slice(); this.idx = Math.max(0, Math.min(start, ids.length - 1)); }
     bus().emit("queue");
-    this.load(this.order[this.idx], { play: true });
+    this.load(this.order[this.idx], { play: true, at: opts.at && this.order[this.idx] === ids[start] ? opts.at : 0 });
   };
   P.play = function () {
     if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
@@ -2439,12 +2439,24 @@ try {
   };
 
   /* ---------- playing state on rows ---------- */
+  /* thin progress line under the track that is playing: its row in any list, and its Continue-listening card */
+  ui.rowProgress = function (t, d) {
+    const cur = P().cur; if (!cur) return;
+    const f = d ? Math.min(1, Math.max(0, t / d)) : 0, w = f * 100 + "%";
+    document.querySelectorAll(`.trow.playing[data-id="${CSS.escape(cur)}"] > .rprog`).forEach((b) => (b.style.transform = `scaleX(${f})`));
+    document.querySelectorAll(`.cont[data-id="${CSS.escape(cur)}"]`).forEach((c) => {
+      let b = c.querySelector(".prog"); if (!b) { b = h("i", { class: "prog", "aria-hidden": "true" }); c.appendChild(b); }
+      b.style.width = w;
+    });
+  };
   ui.markPlaying = function () {
     const cur = P().cur, playing = P().isPlaying();
-    document.querySelectorAll(".trow.playing,.qrow.cur").forEach((r) => { if (r.dataset.id !== cur) { r.classList.remove("playing", "cur"); const n = r.querySelector(".num"); if (n) n.textContent = String(+r.dataset.i + 1); } });
+    document.querySelectorAll(".trow.playing,.qrow.cur").forEach((r) => { if (r.dataset.id !== cur) { r.classList.remove("playing", "cur"); const n = r.querySelector(".num"); if (n) n.textContent = String(+r.dataset.i + 1); const b = r.querySelector(":scope > .rprog"); if (b) b.remove(); } });
     if (!cur) return;
+    const T = P().time ? P().time() : 0; requestAnimationFrame(() => ui.rowProgress(T, P().duration()));
     document.querySelectorAll(`.trow[data-id="${CSS.escape(cur)}"]`).forEach((r) => {
       r.classList.add("playing");
+      if (!r.querySelector(":scope > .rprog")) r.appendChild(h("i", { class: "rprog", "aria-hidden": "true" }));
       const n = r.querySelector(".num");
       if (n) { n.textContent = ""; n.appendChild(h("span", { class: "eqg" + (playing ? "" : " paused"), "aria-label": playing ? "Now playing" : "Paused" }, h("i"), h("i"), h("i"))); }
     });
@@ -2567,7 +2579,8 @@ try {
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
       mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty");
       tDur.textContent = NV.fmt(P().duration());
-      seek.setPeaks(P().peaks(t.id));
+      ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
+      seek.setPeaks(ui.wavePeaks);
       onLike(); onState(); ui.markPlaying();
       NV.tint(mini, NV.artFor(t), (NV.data.AL[t.albumId] || {}).art);
       document.title = `${t.title} · ${NV.artistName(t)} — NAVA`;
@@ -2590,9 +2603,9 @@ try {
     function onVol({ v, muted }) { vol.set(muted ? 0 : v); NV.clear(muteB); muteB.appendChild(icon(muted || v === 0 ? "mute" : "vol")); muteB.setAttribute("aria-label", muted ? "Unmute" : "Mute"); }
     NV.bus.on("track", onTrack); NV.bus.on("state", onState); NV.bus.on("modes", onModes); NV.bus.on("volume", onVol);
     NV.bus.on("lib", onLike);
-    NV.bus.on("peaks", (id) => { if (id === P().cur) seek.setPeaks(P().peaks(id)); });
+    NV.bus.on("peaks", (id) => { if (id !== P().cur || ui.waveLock === id) return; ui.wavePeaks = P().peaks(id) || null; ui.waveId = id; seek.setPeaks(ui.wavePeaks); if (NV.bus) NV.bus.emit("wave", id); });
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
-    NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; });
+    NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
     NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
     NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
@@ -2793,7 +2806,7 @@ try {
     const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: NV.fmt(P().duration()) });
     els.tCur = tCur; els.tDur = tDur;
     seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
-    seek.setPeaks(P().peaks(t.id));
+    seek.setPeaks(ui.waveId === t.id ? ui.wavePeaks : null);
     const ppOn = () => { const s = P().state; return P().isPlaying() || s === "loading" || s === "rendering"; };
     const pp = h("button", { class: "pp", type: "button", "aria-label": ppOn() ? "Pause" : "Play", onclick: () => P().toggle() }, NV.ppIcon());
     if (ppOn()) pp.classList.add("is-playing");
@@ -2967,7 +2980,7 @@ try {
   NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
   NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
-  NV.bus.on("peaks", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(P().peaks(id)); });
+  NV.bus.on("wave", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(ui.wavePeaks); });
   document.addEventListener("keydown", (e) => {
     if (!roomOpen) return;
     if (e.key === "Escape" && !document.querySelector(".scrim:not(.closing),.menu")) { e.preventDefault(); ui.closeRoom(); }
@@ -3039,8 +3052,8 @@ try {
     if (recent.length) {
       v.append(h("section", { class: "sec", "aria-label": "Continue listening", style: { marginTop: "4px" } },
         h("div", { class: "continue" }, recent.slice(0, 6).map((e, i) => { const t = NV.track(e.id); const pct = e.dur ? Math.min(100, (e.secs / e.dur) * 100) : 0;
-          return h("div", { class: "cont" }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
-            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }) }, icon("play")),
+          return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
+            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && e.secs > 5 && e.secs < e.dur - 10 ? e.secs : 0 }) }, icon("play")),
             pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); }))));
     } else {
       v.append(h("section", { class: "sec", style: { marginTop: "4px" }, "aria-label": "Start here" }, h("div", { class: "continue" }, D().playlists.slice(0, 4).map((p) =>

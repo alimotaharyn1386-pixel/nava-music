@@ -469,7 +469,7 @@
       this.idx = 0;
     } else { this.order = ids.slice(); this.idx = Math.max(0, Math.min(start, ids.length - 1)); }
     bus().emit("queue");
-    this.load(this.order[this.idx], { play: true });
+    this.load(this.order[this.idx], { play: true, at: opts.at && this.order[this.idx] === ids[start] ? opts.at : 0 });
   };
   P.play = function () {
     if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
