@@ -301,3 +301,6 @@ body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); }
 :root[data-theme="paper"] a.tile[href^="#/drift?mood=Energy"] { background-color: #d0602a !important; }
 :root[data-theme="paper"] a.tile[href^="#/drift?mood=Romance"] { background-color: #c0466e !important; }
 :root[data-theme="paper"] a.tile[href^="#/drift?mood=Night"] { background-color: #3b3570 !important; }
+
+/* phones: no grain layer at all (saves a full-screen composited layer while scrolling) */
+@media (max-width: 699px), (pointer: coarse) { body::after { display: none; } }
