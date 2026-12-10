@@ -148,6 +148,7 @@
   P.load = async function (id, { play = true, at = 0, el } = {}) {
     const t = NV.track(id);
     if (!t) return;
+    if (!el && this._xf) this.cutCrossfade();
     const token = ++this.token;
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
@@ -403,13 +404,23 @@
     const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
     g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
     g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
-    try { await nu.play(); } catch (e) { this.xfading = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
     this.endSession("ended");
     this.advance(true, true);
     this.el = nu; this.spare = old; this.loadedId = this.cur;
     this.startSession(this.cur);
     this.setState("playing");
-    setTimeout(() => { old.pause(); this.xfading = false; this.preparing = null; }, cf * 1000 + 100);
+    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); this.xfading = false; this.preparing = null; this._xf = null; };
+    this._xf = { fin, g1, timer: setTimeout(fin, cf * 1000 + 100) };
+    /* Next pressed while the fade was starting: honour it now */
+    if (this._xfNext) { this._xfNext = false; this.next(); }
+  };
+  /* end a running crossfade at once: the incoming track takes full volume */
+  P.cutCrossfade = function () {
+    if (!this._xf) return;
+    const { fin, g1 } = this._xf;
+    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(1, now); } catch (e) {}
+    fin();
   };
 
   /* ---------- queue logic ---------- */
@@ -433,7 +444,7 @@
     if (this.upNext.length) { id = this.upNext.shift(); this.fromQ = true; }
     else if (this.idx + 1 < this.order.length) { this.idx++; id = this.order[this.idx]; this.fromQ = false; }
     else if (this.repeat === "all" && this.order.length) {
-      if (this.shuffle) this.order = fisherYates(this.order.slice());
+      if (this.shuffle) { const last = this.order[this.order.length - 1]; this.order = fisherYates(this.order.slice()); if (this.order.length > 1 && this.order[0] === last) { const j = 1 + Math.floor(Math.random() * (this.order.length - 1)); [this.order[0], this.order[j]] = [this.order[j], this.order[0]]; } }
       this.idx = 0; id = this.order[0]; this.fromQ = false;
     } else if (NV.store.pref("autoplay")) {
       this.fillAuto();
@@ -482,12 +493,13 @@
   P.pause = function () { if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
-    if (this.xfading) return;
+    if (this.xfading) { if (!this._xf) { this._xfNext = true; return; } this.cutCrossfade(); }
     if (user) this.endSession("skip");
     const id = this.advance(false);
     if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
   };
   P.prev = function () {
+    if (this.xfading) { if (!this._xf) return; this.cutCrossfade(); }
     if (this.time() > 3) { this.seek(0); return; }
     const to = this.fromQ ? this.idx : this.idx - 1; /* a queued track goes back to the context track before it */
     if (to < 0 || !this.order[to]) { this.seek(0); return; }
@@ -519,8 +531,14 @@
   P.setShuffle = function (on) {
     this.shuffle = on; NV.store.setPref("shuffle", on);
     if (this.order.length) {
-      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [this.cur, ...fisherYates(rest)]; this.idx = 0; }
-      else { const base = this.ctxIds.length ? this.ctxIds : this.order; this.order = base.slice(); this.idx = Math.max(0, this.order.indexOf(this.cur)); }
+      /* while a queued track plays, the context position is order[idx], not cur */
+      const anchor = this.fromQ ? this.order[this.idx] : this.cur;
+      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [anchor, ...fisherYates(rest)]; this.idx = 0; }
+      else {
+        const base = (this.ctxIds.length ? this.ctxIds : this.order).slice();
+        this.order = base.concat(this.order.filter((id) => !base.includes(id))); /* keep autoplay additions */
+        this.idx = Math.max(0, this.order.indexOf(anchor));
+      }
     }
     bus().emit("modes"); bus().emit("queue"); this.persist();
   };
@@ -535,7 +553,7 @@
   P.moveCtx = function (from, to) { const a = this.idx + 1 + from, b = this.idx + 1 + to; if (b <= this.idx || b >= this.order.length) return; const [x] = this.order.splice(a, 1); this.order.splice(b, 0, x); bus().emit("queue"); this.persist(); };
   P.clearQueue = function () { this.upNext = []; this.order = this.order.slice(0, this.idx + 1); this.autoList = []; bus().emit("queue"); this.persist(); };
   P.upcoming = function () { return this.order.slice(this.idx + 1); };
-  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.upNext.splice(0, 0); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
+  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
   P.jumpCtx = function (i) { this.endSession("skip"); this.idx = this.idx + 1 + i; this.cur = this.order[this.idx]; this.fromQ = false; bus().emit("queue"); this.load(this.cur); };
   P.jumpAuto = function (i) { this.endSession("skip"); const [id] = this.autoList.splice(i, 1); this.order.push(id); this.idx = this.order.length - 1; this.cur = id; bus().emit("queue"); this.load(id); };
 

@@ -367,7 +367,9 @@
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
   /* keep at most MEMO_CAP full renders as object URLs; older ones are revoked (they reload from the disk cache).
      The playing track and the newest one are never evicted, and a revoke waits so a fading element can finish. */
-  const MEMO_CAP = 6, PREVIEW_CAP = 10;
+  const MEMO_CAP = 6, PREVIEW_CAP = 10, STAGE_CAP = 3;
+  const revokeLater = (p) => Promise.resolve(p).then((x) => x && x.url && setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+  function dropStage(id) { const s = stages.get(id); stages.delete(id); if (s) revokeLater(s); }
   function trimMemo(keep) {
     const cur = NV.player && NV.player.cur;
     for (const id of [...memo.keys()]) {
@@ -380,7 +382,12 @@
       if (previews.size <= PREVIEW_CAP) break;
       if (id === keep || id === cur) continue;
       const p = previews.get(id); previews.delete(id);
-      p.then((x) => setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+      revokeLater(p);
+    }
+    for (const id of [...stages.keys()]) {
+      if (stages.size <= STAGE_CAP) break;
+      if (id === keep || id === cur) continue;
+      dropStage(id);
     }
   }
   NV.synth = {
@@ -404,16 +411,18 @@
           if (NV.synth.speed > 0.07) FULL_SR = 16000;
           const estFull = NV.synth.speed * (FULL_SR / 24000) * track.dur * 2;
           const key = track.id + "@" + ENGINE + (FULL_SR === 24000 ? "" : "@" + FULL_SR);
-          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.getRender(key).catch(() => null))) {
+          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.hasRender(key).catch(() => false))) {
             const L = Math.min(track.dur - 2, 26);
             const sp = schedule(() => renderAt(track, { from: 0, to: L, fadeOut: false, preview: true }, FULL_SR).then((x) => ({ url: URL.createObjectURL(x.blob), to: L, partial: true })), 0, () => !wanted(track.id, false));
             sp.catch(() => stages.delete(track.id));
             stages.set(track.id, sp);
+            trimMemo(track.id);
           }
           return { blob: r.blob, peaks: null, url: URL.createObjectURL(r.blob), to: Math.min(8, track.dur) };
         }, 0, () => !wanted(track.id, false));
         p.catch(() => previews.delete(track.id));
         previews.set(track.id, p);
+        trimMemo(track.id);
       }
       return previews.get(track.id);
     },
@@ -433,7 +442,7 @@
           NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
         }
         const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
-        memo.set(track.id, out); stages.delete(track.id); trimMemo(track.id);
+        memo.set(track.id, out); dropStage(track.id); trimMemo(track.id);
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };
