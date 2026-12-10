@@ -365,6 +365,24 @@
   }
 
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
+  /* keep at most MEMO_CAP full renders as object URLs; older ones are revoked (they reload from the disk cache).
+     The playing track and the newest one are never evicted, and a revoke waits so a fading element can finish. */
+  const MEMO_CAP = 6, PREVIEW_CAP = 10;
+  function trimMemo(keep) {
+    const cur = NV.player && NV.player.cur;
+    for (const id of [...memo.keys()]) {
+      if (memo.size <= MEMO_CAP) break;
+      if (id === keep || id === cur) continue;
+      const out = memo.get(id); memo.delete(id);
+      setTimeout(() => URL.revokeObjectURL(out.url), 120000);
+    }
+    for (const id of [...previews.keys()]) {
+      if (previews.size <= PREVIEW_CAP) break;
+      if (id === keep || id === cur) continue;
+      const p = previews.get(id); previews.delete(id);
+      p.then((x) => setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+    }
+  }
   NV.synth = {
     ENGINE,
     score,
@@ -415,7 +433,7 @@
           NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
         }
         const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
-        memo.set(track.id, out); stages.delete(track.id);
+        memo.set(track.id, out); stages.delete(track.id); trimMemo(track.id);
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };

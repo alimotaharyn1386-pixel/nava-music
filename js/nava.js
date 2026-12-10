@@ -176,7 +176,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] data', e); }
+} catch (e) { console.error('[NAVA] data', e); (window.__navaFailed = window.__navaFailed || []).push('data'); }
 /* ---- js/store.js ---- */
 try {
 /* NAVA — event bus + persistence (IndexedDB with in-memory fallback). */
@@ -268,6 +268,21 @@ try {
     libView: "list", libFilter: "all", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
+  /* backup values are clamped to what the UI itself can set */
+  const num = (v, lo, hi, d) => { const n = +v; return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const CLAMP = {
+    volume: (v) => num(v, 0, 1, 0.8),
+    accent: (v) => num(v, 0, 1.6, 1.2),
+    speed: (v) => ([0.5, 0.75, 1, 1.25, 1.5, 2].includes(+v) ? +v : 1),
+    crossfade: (v) => Math.round(num(v, 0, 8, 0)),
+    discover: (v) => num(v, 0, 1, 0.5),
+    theme: (v) => (["nocturne", "paper", "system"].includes(v) ? v : "nocturne"),
+    repeat: (v) => (["off", "all", "one"].includes(v) ? v : "off"),
+    eqGains: (v) => Array.from({ length: 10 }, (_, i) => num(Array.isArray(v) ? v[i] : 0, -12, 12, 0)),
+    reducedMotion: (v) => (["system", "reduce", "allow"].includes(v) ? v : "system"),
+    muted: (v) => !!v, shuffle: (v) => !!v, autoplay: (v) => v !== false, licenceBadges: (v) => v !== false,
+  };
+
   const store = {
     persistent: false,
     async init() {
@@ -329,8 +344,24 @@ try {
     async clearImports() { await clear("blobs"); await clear("tracksMeta"); NV.bus.emit("imports"); },
 
     /* render cache */
-    getRender(id) { return get("renders", id); },
-    putRender(id, rec) { return put("renders", id, rec); },
+    /* LRU index kept in the renders store itself (never in prefs, so it is not exported or imported) */
+    RENDER_CAP: 120 * 1024 * 1024,
+    async _renderIdx() { try { const i = await get("renders", "__index"); return Array.isArray(i) ? i : []; } catch (e) { return []; } },
+    async getRender(id) {
+      const rec = await get("renders", id);
+      if (rec) { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); put("renders", "__index", idx); } }
+      return rec;
+    },
+    async putRender(id, rec) {
+      let idx = (await this._renderIdx()).filter((e) => e.id !== id);
+      idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
+      let total = idx.reduce((t, e) => t + (e.size || 0), 0);
+      while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
+      const ok = await put("renders", id, rec);
+      await put("renders", "__index", idx);
+      return ok;
+    },
+    async clearRenders() { await clear("renders"); },
 
     /* queue */
     queueState() { return mem.queue.get("state") || null; },
@@ -356,7 +387,7 @@ try {
         if (!obj[k]) continue;
         await clear(k);
         for (const [key, v] of obj[k]) {
-          if (k === "prefs" && !(key in DEFAULT_PREFS)) continue;
+          if (k === "prefs") { if (!(key in DEFAULT_PREFS)) continue; await put(k, key, CLAMP[key] ? CLAMP[key](v) : v); continue; }
           await put(k, key, v);
         }
       }
@@ -379,7 +410,7 @@ try {
   NV.store = store;
 })();
 
-} catch (e) { console.error('[NAVA] store', e); }
+} catch (e) { console.error('[NAVA] store', e); (window.__navaFailed = window.__navaFailed || []).push('store'); }
 /* ---- js/logo.js ---- */
 try {
 /* NAVA — brand: the single source of truth for the logo.
@@ -530,7 +561,7 @@ try {
   else document.addEventListener("DOMContentLoaded", () => { if (NV.bus && NV.bus.on) NV.bus.on("state", onState); });
 })();
 
-} catch (e) { console.error('[NAVA] logo', e); }
+} catch (e) { console.error('[NAVA] logo', e); (window.__navaFailed = window.__navaFailed || []).push('logo'); }
 /* ---- js/synth.js ---- */
 try {
 /* NAVA — deterministic generative sketch renderer (OfflineAudioContext → WAV Blob). */
@@ -900,6 +931,24 @@ try {
   }
 
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
+  /* keep at most MEMO_CAP full renders as object URLs; older ones are revoked (they reload from the disk cache).
+     The playing track and the newest one are never evicted, and a revoke waits so a fading element can finish. */
+  const MEMO_CAP = 6, PREVIEW_CAP = 10;
+  function trimMemo(keep) {
+    const cur = NV.player && NV.player.cur;
+    for (const id of [...memo.keys()]) {
+      if (memo.size <= MEMO_CAP) break;
+      if (id === keep || id === cur) continue;
+      const out = memo.get(id); memo.delete(id);
+      setTimeout(() => URL.revokeObjectURL(out.url), 120000);
+    }
+    for (const id of [...previews.keys()]) {
+      if (previews.size <= PREVIEW_CAP) break;
+      if (id === keep || id === cur) continue;
+      const p = previews.get(id); previews.delete(id);
+      p.then((x) => setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+    }
+  }
   NV.synth = {
     ENGINE,
     score,
@@ -950,7 +999,7 @@ try {
           NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
         }
         const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
-        memo.set(track.id, out); stages.delete(track.id);
+        memo.set(track.id, out); stages.delete(track.id); trimMemo(track.id);
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };
@@ -964,7 +1013,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] synth', e); }
+} catch (e) { console.error('[NAVA] synth', e); (window.__navaFailed = window.__navaFailed || []).push('synth'); }
 /* ---- js/player.js ---- */
 try {
 /* NAVA — AudioController: queue, shuffle/repeat, Web Audio graph (EQ, analyser), crossfade, speed, sleep timer, Media Session. */
@@ -1060,12 +1109,12 @@ try {
     return this.graphOK;
   };
   P.applyEQ = function (gains) {
-    if (!this.eq.length) return;
-    gains.forEach((g, i) => { try { this.eq[i].gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { this.eq[i].gain.value = g; } });
+    if (!this.eq.length || !Array.isArray(gains)) return;
+    this.eq.forEach((band, i) => { const g = Math.max(-12, Math.min(12, +gains[i] || 0)); try { band.gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { band.gain.value = g; } });
   };
   P.setEQ = function (gains, name) { NV.store.setPref("eqGains", gains); NV.store.setPref("eq", name || "Custom"); this.applyEQ(gains); };
   P.applyVolume = function () {
-    const v = NV.store.pref("muted") ? 0 : NV.store.pref("volume");
+    const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8));
     if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); }
     else { this.els.forEach((el) => (el.volume = v * v)); }
     if (this.plain) this.plain.volume = v * v;
@@ -1457,9 +1506,11 @@ try {
     if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
   };
   P.prev = function () {
-    if (this.time() > 3 || (this.idx <= 0 && !this.fromQ)) { this.seek(0); return; }
+    if (this.time() > 3) { this.seek(0); return; }
+    const to = this.fromQ ? this.idx : this.idx - 1; /* a queued track goes back to the context track before it */
+    if (to < 0 || !this.order[to]) { this.seek(0); return; }
     this.endSession("skip");
-    if (!this.fromQ) this.idx--;
+    this.idx = to;
     this.fromQ = false;
     this.cur = this.order[this.idx]; bus().emit("queue");
     this.load(this.cur, { play: true });
@@ -1575,7 +1626,7 @@ try {
   NV.player = P;
 })();
 
-} catch (e) { console.error('[NAVA] player', e); }
+} catch (e) { console.error('[NAVA] player', e); (window.__navaFailed = window.__navaFailed || []).push('player'); }
 /* ---- js/recommend.js ---- */
 try {
 /* NAVA — Drift: a transparent local recommender. Every score is the sum of named signals, so "Why this?" shows real reasons. */
@@ -1709,7 +1760,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] recommend', e); }
+} catch (e) { console.error('[NAVA] recommend', e); (window.__navaFailed = window.__navaFailed || []).push('recommend'); }
 /* ---- js/search.js ---- */
 try {
 /* NAVA — diacritic-insensitive fuzzy search over tracks, artists, albums, playlists and imports. */
@@ -1793,7 +1844,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] search', e); }
+} catch (e) { console.error('[NAVA] search', e); (window.__navaFailed = window.__navaFailed || []).push('search'); }
 /* ---- js/import.js ---- */
 try {
 /* NAVA — local file import: magic-byte validation, ID3v2 / FLAC metadata, SHA-256 dedupe, decode check, IndexedDB storage. */
@@ -2000,7 +2051,7 @@ try {
   NV.importer = imp;
 })();
 
-} catch (e) { console.error('[NAVA] import', e); }
+} catch (e) { console.error('[NAVA] import', e); (window.__navaFailed = window.__navaFailed || []).push('import'); }
 /* ---- js/ui/core.js ---- */
 try {
 /* NAVA — UI core: DOM builder, icons, artwork, Atmosphere palette, toasts, dialogs, context menu, track lists. */
@@ -2403,7 +2454,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] ui/core', e); }
+} catch (e) { console.error('[NAVA] ui/core', e); (window.__navaFailed = window.__navaFailed || []).push('ui/core'); }
 /* ---- js/ui/chrome.js ---- */
 try {
 /* NAVA — persistent chrome: player bar, mini player, seek bar, sidebar library, queue panel, shared actions & dialogs. */
@@ -2512,17 +2563,21 @@ try {
       if (peaks) drawWave(f);
     }
     function drawWave(f) {
-      const r = el.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-      if (!r.width) return;
-      cv.width = r.width * dpr; cv.height = r.height * dpr;
-      const x = cv.getContext("2d"); if (!x) return; x.scale(dpr, dpr);
-      const n = Math.max(20, Math.floor(r.width / 3)), bw = r.width / n;
-      const room = el.closest(".room");
-      const on = room ? "#f3eee6" : css("--text"), off = room ? "rgba(255,255,255,.22)" : css("--surface-3");
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      if (!el._w) { const r = el.getBoundingClientRect(); el._w = r.width; el._h = r.height; }
+      if (!el._w) return;
+      const Wp = Math.round(el._w * dpr), Hp = Math.round(el._h * dpr);
+      if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
+      const x = cv.getContext("2d"); if (!x) return;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
+      const now = performance.now();
+      if (!el._col || now - el._colAt > 250) { const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
+      const [on, off] = el._col, W = el._w, H = el._h;
+      const n = Math.max(20, Math.floor(W / 3)), bw = W / n;
       for (let i = 0; i < n; i++) {
-        const v = peaks[Math.floor((i / n) * peaks.length)] || 0, hh = Math.max(2, v * (r.height - 4));
+        const v = peaks[Math.floor((i / n) * peaks.length)] || 0, hh = Math.max(2, v * (H - 4));
         x.fillStyle = i / n <= f ? on : off;
-        x.fillRect(i * bw, (r.height - hh) / 2, Math.max(1, bw - 1), hh);
+        x.fillRect(i * bw, (H - hh) / 2, Math.max(1, bw - 1), hh);
       }
     }
     el.update = (t) => {
@@ -2545,7 +2600,7 @@ try {
       if (e.key === "Home") { e.preventDefault(); P().seek(0); }
       if (e.key === "End") { e.preventDefault(); P().seek(dur() - 1); }
     });
-    new ResizeObserver(() => paint(frac)).observe(el);
+    const ro = new ResizeObserver(() => { if (!el.isConnected) { ro.disconnect(); return; } el._w = 0; paint(frac); }); ro.observe(el);
     (NV.seekExtras || []).forEach((f) => f(el));
     return el;
   };
@@ -2706,7 +2761,7 @@ try {
   NV.clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 })();
 
-} catch (e) { console.error('[NAVA] ui/chrome', e); }
+} catch (e) { console.error('[NAVA] ui/chrome', e); (window.__navaFailed = window.__navaFailed || []).push('ui/chrome'); }
 /* ---- js/ui/room.js ---- */
 try {
 /* NAVA — Queue / Now Playing panel, Listening Room (visualiser + synced lyrics). */
@@ -3046,7 +3101,7 @@ try {
   });
 })();
 
-} catch (e) { console.error('[NAVA] ui/room', e); }
+} catch (e) { console.error('[NAVA] ui/room', e); (window.__navaFailed = window.__navaFailed || []).push('ui/room'); }
 /* ---- js/ui/views.js ---- */
 try {
 /* NAVA — views: Home, Album, Artist, Playlist, Liked Songs. */
@@ -3170,7 +3225,9 @@ try {
     const st = NV.store.stats();
     const pop = Object.keys(st).filter((id) => NV.track(id) && st[id].plays).sort((a, b) => st[b].plays - st[a].plays || st[b].done - st[a].done).slice(0, 5);
     const honest = pop.length >= 3;
-    const popIds = honest ? pop : ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
+    const PICKS = ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
+    if (!honest) { const miss = PICKS.filter((id) => !NV.track(id)); if (miss.length && !NV._picksWarned) { NV._picksWarned = 1; console.warn("[NAVA] Editor's picks: unknown track ids", miss); } }
+    const popIds = honest ? pop : PICKS.filter((id) => NV.track(id));
     const sim = NV.recommend.similarArtists().slice(0, 4);
     v.append(h("div", { class: "sec split" },
       h("section", { "aria-label": "Popular" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: honest ? "Popular on this device" : "Editor's picks" }),
@@ -3349,7 +3406,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] ui/views', e); }
+} catch (e) { console.error('[NAVA] ui/views', e); (window.__navaFailed = window.__navaFailed || []).push('ui/views'); }
 /* ---- js/ui/views2.js ---- */
 try {
 /* NAVA — views: Search, Library, Drift, History. */
@@ -3624,7 +3681,7 @@ try {
   };
 })();
 
-} catch (e) { console.error('[NAVA] ui/views2', e); }
+} catch (e) { console.error('[NAVA] ui/views2', e); (window.__navaFailed = window.__navaFailed || []).push('ui/views2'); }
 /* ---- js/ui/settings.js ---- */
 try {
 /* NAVA — views: Import, Settings, About (with live self-test). */
@@ -3733,6 +3790,7 @@ try {
         row("Restore backup", "Validated before anything is replaced", h("span", null, h("label", { class: "btn btn-sm", for: "bk-file", tabindex: "0", onkeydown: (e) => e.key === "Enter" && bk.click(), text: "Choose backup…" }), bk)),
         row("Reset taste data", "Clears likes, follows and history used by Drift", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Reset", onclick: async () => { if (await NV.confirm("Reset taste data?", "Likes, follows and listening history will be cleared.", "Reset")) { await S.resetTaste(); NV.toast("Taste data reset"); } } })),
         row("Clear history", null, h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { if (await NV.confirm("Clear history?", "All listening history on this device will be removed.", "Clear")) { await S.clearHistory(); NV.toast("History cleared"); } } })),
+        row("Rendered audio", "Generated tracks are cached on this device (up to 120 MB) so they start instantly", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { await S.clearRenders(); NV.toast("Rendered audio cleared"); } })),
         row("Clear imports", NV.store.imports().length + " imported files", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Delete all", onclick: async () => { if (await NV.confirm("Delete all imports?", "Every imported file will be removed from this device.", "Delete all")) { await S.clearImports(); NV.rerender(); NV.toast("Imports cleared"); } } })),
         row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))));
     return v;
@@ -3862,7 +3920,7 @@ try {
   }
 })();
 
-} catch (e) { console.error('[NAVA] ui/settings', e); }
+} catch (e) { console.error('[NAVA] ui/settings', e); (window.__navaFailed = window.__navaFailed || []).push('ui/settings'); }
 /* ---- js/smart.js ---- */
 try {
 /* NAVA — Smart playlists: rule engine (any/all), create/edit dialog with live preview, auto-updating view, Library integration. */
@@ -4107,7 +4165,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] smart', e); }
+} catch (e) { console.error('[NAVA] smart', e); (window.__navaFailed = window.__navaFailed || []).push('smart'); }
 /* ---- js/ambient.js ---- */
 try {
 /* NAVA — Ambient soundscape mixer. Four layers synthesised live with Web Audio (no files), on their own AudioContext so
@@ -4311,7 +4369,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] ambient', e); }
+} catch (e) { console.error('[NAVA] ambient', e); (window.__navaFailed = window.__navaFailed || []).push('ambient'); }
 /* ---- js/ui/stats.js ---- */
 try {
 /* NAVA — "Your Sound": listening stats computed from local play history (route #/stats). Pure CSS/SVG charts, each with a text summary. */
@@ -4522,7 +4580,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] ui/stats', e); }
+} catch (e) { console.error('[NAVA] ui/stats', e); (window.__navaFailed = window.__navaFailed || []).push('ui/stats'); }
 /* ---- js/ui/palette.js ---- */
 try {
 /* NAVA — Command palette (Ctrl/Cmd+K): fuzzy search over tracks, albums, artists, playlists, routes and actions.
@@ -4659,7 +4717,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] ui/palette', e); }
+} catch (e) { console.error('[NAVA] ui/palette', e); (window.__navaFailed = window.__navaFailed || []).push('ui/palette'); }
 /* ---- js/share.js ---- */
 try {
 /* NAVA — Share card: a 1080×1350 PNG drawn on a canvas from the track's artwork, title, artist, licence badge,
@@ -4859,7 +4917,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] share', e); }
+} catch (e) { console.error('[NAVA] share', e); (window.__navaFailed = window.__navaFailed || []).push('share'); }
 /* ---- js/loop.js ---- */
 try {
 /* NAVA — A–B loop: set A, set B, clear. Loops the segment, shows markers on every seek bar, [ ] \ keys,
@@ -5001,7 +5059,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] loop', e); }
+} catch (e) { console.error('[NAVA] loop', e); (window.__navaFailed = window.__navaFailed || []).push('loop'); }
 /* ---- js/focus.js ---- */
 try {
 /* NAVA — Focus timer (Pomodoro). Work/break minutes and rounds; work plays the queue (or starts Drift · Focus),
@@ -5207,7 +5265,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] focus', e); }
+} catch (e) { console.error('[NAVA] focus', e); (window.__navaFailed = window.__navaFailed || []).push('focus'); }
 /* ---- js/pip.js ---- */
 try {
 /* NAVA — Floating mini-player via the Document Picture-in-Picture API. A 320×360 window with artwork, title, artist,
@@ -5320,7 +5378,7 @@ try {
   } });
 })();
 
-} catch (e) { console.error('[NAVA] pip', e); }
+} catch (e) { console.error('[NAVA] pip', e); (window.__navaFailed = window.__navaFailed || []).push('pip'); }
 /* ---- js/playsync.js ---- */
 try {
 /* NAVA — every Play button on the page mirrors the player: ▶ morphs into ❚❚ while its music plays (or is
@@ -5408,7 +5466,7 @@ try {
   hook();
 })();
 
-} catch (e) { console.error('[NAVA] playsync', e); }
+} catch (e) { console.error('[NAVA] playsync', e); (window.__navaFailed = window.__navaFailed || []).push('playsync'); }
 /* ---- js/app.js ---- */
 try {
 /* NAVA — router, boot, theme, keyboard shortcuts, drag-and-drop import. */
@@ -5577,4 +5635,18 @@ try {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 
-} catch (e) { console.error('[NAVA] app', e); }
+} catch (e) { console.error('[NAVA] app', e); (window.__navaFailed = window.__navaFailed || []).push('app'); }
+/* ---- module failure notice ---- */
+(function () {
+  function show() {
+    var f = window.__navaFailed; if (!f || !f.length || document.getElementById("nv-fail")) return;
+    var d = document.createElement("div"); d.id = "nv-fail"; d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#1c1a22;color:#f3eee6;border:1px solid #f2a541;border-radius:12px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5)";
+    var t = document.createElement("span"); t.textContent = "Part of NAVA didn’t load (" + f.join(", ") + "). Some features may not work.";
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Reload";
+    b.style.cssText = "background:#f2a541;color:#1c1a22;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:600 14px system-ui,sans-serif";
+    b.onclick = function () { location.reload(); };
+    d.appendChild(t); d.appendChild(b); document.body.appendChild(d);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else setTimeout(show, 0);
+})();

@@ -119,7 +119,9 @@
     const st = NV.store.stats();
     const pop = Object.keys(st).filter((id) => NV.track(id) && st[id].plays).sort((a, b) => st[b].plays - st[a].plays || st[b].done - st[a].done).slice(0, 5);
     const honest = pop.length >= 3;
-    const popIds = honest ? pop : ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
+    const PICKS = ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
+    if (!honest) { const miss = PICKS.filter((id) => !NV.track(id)); if (miss.length && !NV._picksWarned) { NV._picksWarned = 1; console.warn("[NAVA] Editor's picks: unknown track ids", miss); } }
+    const popIds = honest ? pop : PICKS.filter((id) => NV.track(id));
     const sim = NV.recommend.similarArtists().slice(0, 4);
     v.append(h("div", { class: "sec split" },
       h("section", { "aria-label": "Popular" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: honest ? "Popular on this device" : "Editor's picks" }),

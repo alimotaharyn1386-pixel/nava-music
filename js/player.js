@@ -91,12 +91,12 @@
     return this.graphOK;
   };
   P.applyEQ = function (gains) {
-    if (!this.eq.length) return;
-    gains.forEach((g, i) => { try { this.eq[i].gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { this.eq[i].gain.value = g; } });
+    if (!this.eq.length || !Array.isArray(gains)) return;
+    this.eq.forEach((band, i) => { const g = Math.max(-12, Math.min(12, +gains[i] || 0)); try { band.gain.setTargetAtTime(g, this.ac.currentTime, 0.02); } catch (e) { band.gain.value = g; } });
   };
   P.setEQ = function (gains, name) { NV.store.setPref("eqGains", gains); NV.store.setPref("eq", name || "Custom"); this.applyEQ(gains); };
   P.applyVolume = function () {
-    const v = NV.store.pref("muted") ? 0 : NV.store.pref("volume");
+    const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8));
     if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); }
     else { this.els.forEach((el) => (el.volume = v * v)); }
     if (this.plain) this.plain.volume = v * v;
@@ -488,9 +488,11 @@
     if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
   };
   P.prev = function () {
-    if (this.time() > 3 || (this.idx <= 0 && !this.fromQ)) { this.seek(0); return; }
+    if (this.time() > 3) { this.seek(0); return; }
+    const to = this.fromQ ? this.idx : this.idx - 1; /* a queued track goes back to the context track before it */
+    if (to < 0 || !this.order[to]) { this.seek(0); return; }
     this.endSession("skip");
-    if (!this.fromQ) this.idx--;
+    this.idx = to;
     this.fromQ = false;
     this.cur = this.order[this.idx]; bus().emit("queue");
     this.load(this.cur, { play: true });
