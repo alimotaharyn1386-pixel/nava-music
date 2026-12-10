@@ -51,13 +51,15 @@
       prev = k;
     }
     let current = 0;
-    for (let k = dayKey(now); days.has(k); k = dayKey(k - DAY / 2)) current++;
+    const playedToday = days.has(dayKey(now));
+    let k0 = dayKey(now); if (!playedToday) k0 = dayKey(k0 - DAY / 2); /* yesterday's streak is still alive */
+    for (let k = k0; days.has(k); k = dayKey(k - DAY / 2)) current++;
     return {
       plays: list.length, secs, minutes: Math.round(secs / 60), distinct: tracks.size, activeDays: days.size,
       topTracks: [...tracks.values()].sort(byPlays).slice(0, 5),
       topArtists: [...artists.values()].sort(byPlays).slice(0, 5),
       genres: toBars(genres), moods: toBars(moods), heat,
-      streak: { longest, current, end: longestEnd }, first,
+      streak: { longest, current, end: longestEnd, playedToday }, first,
     };
   }
 
@@ -151,7 +153,7 @@
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
-    const tiles = [[minFig(s.secs), s.secs >= 60 && Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
+    const tiles = [[minFig(s.secs), s.secs < 60 || Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
     v.append(h("section", { class: "x-tiles", "aria-label": "Totals" }, tiles.map(([f, l]) => h("div", { class: "x-tile" }, h("b", { text: f }), h("span", { text: l })))));
     v.append(h("p", { class: "note x-sum", text: `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
 
@@ -167,7 +169,7 @@
     v.append(h("section", { class: "sec x-two", "aria-label": "Streak and memory" },
       h("div", { class: "x-card" }, h("p", { class: "eyebrow", text: "Longest streak" }), h("p", { class: "x-big", text: String(s.streak.longest) }),
         h("p", { class: "note", text: s.streak.longest > 1 ? `${s.streak.longest} days in a row, ending ${new Date(s.streak.end).toLocaleDateString(undefined, { month: "long", day: "numeric" })}.` : "Listen on two days in a row to start a streak." }),
-        h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}.` : "No play today yet — your current streak is 0." })),
+        h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}${s.streak.playedToday ? "." : " — listen today to keep it going."}` : "No current streak — play something today to start one." })),
       ft ? h("div", { class: "x-card x-memory" }, NV.artEl(ft, "track", { size: 96 }),
         h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
           h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),

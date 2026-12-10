@@ -17,6 +17,7 @@
       else if (v === true) el.setAttribute(k, "");
       else el.setAttribute(k, v);
     }
+    if (!el.hasAttribute("dir") && (tag === "textarea" || (tag === "input" && (!el.type || /^(text|search)$/.test(el.type))))) el.setAttribute("dir", "auto");
     add(el, kids);
     return el;
   }
@@ -28,6 +29,15 @@
     }
   }
   NV.h = h;
+
+  /* Right-to-left text (Persian, Arabic, Hebrew) in titles, playlist names, tags and the player bar: the element holding it gets dir="auto",
+     so it aligns and orders correctly, while English text is left alone. Covers text set later through textContent as well. */
+  const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) el.setAttribute("dir", "auto"); };
+  const dirScan = (n) => { if (n.nodeType === 3) return dirFix(n); if (n.nodeType !== 1) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) dirFix(t); };
+  NV.autoDir = dirScan;
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === "characterData") dirFix(m.target); else m.addedNodes.forEach(dirScan); } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   /* Cover skeleton: every .art box shimmers (CSS) until its <img> loads or fails, then gets .x-loaded.
      load/error don't bubble, so one capturing listener covers every cover rendered from now on. */
