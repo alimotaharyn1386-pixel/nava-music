@@ -20,9 +20,39 @@
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
     return v;
   };
-  ui.shelf = (title, items, opts = {}) => items.length ? h("section", { class: "sec", "aria-label": title },
-    h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null), opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null),
-    h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items)) : document.createDocumentFragment();
+  ui.shelf = (title, items, opts = {}) => {
+    if (!items.length) return document.createDocumentFragment();
+    const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
+    let nav = null;
+    if (!opts.grid) {
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; row.scrollBy({ left: d * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
+      const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
+      nav = h("div", { class: "sh-navs" }, prev, next);
+      let raf = 0;
+      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max; };
+      const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+      row.addEventListener("scroll", q, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
+      requestAnimationFrame(upd);
+      /* drag with the mouse to scroll sideways (touch already swipes natively) */
+      let sx = 0, sl = 0, down = false, moved = false;
+      row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
+      row.addEventListener("pointermove", (e) => {
+        if (!down) return; const dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (moved) row.scrollLeft = sl - dx;
+      });
+      const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
+      row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
+      row.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+      row.addEventListener("dragstart", (e) => e.preventDefault());
+    }
+    return h("section", { class: "sec", "aria-label": title },
+      h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null),
+        (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
+      row);
+  };
   const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });

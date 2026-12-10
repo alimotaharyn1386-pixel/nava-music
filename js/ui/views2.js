@@ -90,10 +90,37 @@
         if (trend.length) wrap.append(h("section", { class: "sec", "aria-label": "Trending on this device" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Trending on this device" }), h("p", { class: "sec-sub", text: "Your most-played tracks this week" }))), NV.trackList(trend, { header: false, ctx: { label: "Trending on this device" } })));
       }
       wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
-        h("div", { class: "tiles" }, D().GENRES.map((g) => h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name })), D().MOODS.map((m) => h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m })))));
+        h("h3", { class: "tiles-sub", text: "Genres" }),
+        h("div", { class: "tiles" }, D().GENRES.map((g) => tileIcon(h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), g.id))),
+        h("h3", { class: "tiles-sub", text: "Moods" }),
+        h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
       return wrap;
     }
   };
+  /* Browse all: a drawn icon for each genre and mood (replaces the plain ring). 48x48 line art, currentColor. */
+  const TILE_ICONS = {
+    classical: '<path d="M24 5v6M21 11h6"/><path d="M24 11c-4 0-7 2-7 5.5 0 2 1.2 3.2 1.2 4.5S15 23 15 28c0 7 4 13 9 13s9-6 9-13c0-5-3.2-5.7-3.2-7S31 18.5 31 16.5C31 13 28 11 24 11z"/><path d="M20 25.5c.8 1 .8 2.5 0 3.5M28 25.5c-.8 1-.8 2.5 0 3.5M24 17v19"/><path d="M21 41l3 3 3-3"/>',
+    ambient: '<path d="M5 30c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0 6.5 3 9 1"/><path d="M5 38c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0 6.5 3 9 1"/><path d="M33 8a8 8 0 1 0 7 12 7 7 0 0 1-7-12z"/>',
+    dreampop: '<path d="M14 34h21a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-2 16z"/><path d="M9 9v5M6.5 11.5h5M39 7v4M37 9h4M41 38v4M39 40h4"/>',
+    indierock: '<rect x="5" y="12" width="38" height="25" rx="3"/><circle cx="15" cy="24.5" r="5"/><circle cx="33" cy="24.5" r="5"/><path d="M15 24.5h18M12 37l2.5-5h19l2.5 5"/>',
+    neosoul: '<rect x="18" y="5" width="12" height="20" rx="6"/><path d="M12 21a12 12 0 0 0 24 0M24 33v8M17 43h14M18 12h4M18 17h4"/>',
+    afrojazz: '<path d="M25 5l7 4v20a9 9 0 0 1-18 0v-4"/><path d="M9 20l5 5 5-5z"/><circle cx="32" cy="15" r="1.6" fill="currentColor"/><circle cx="32" cy="21" r="1.6" fill="currentColor"/><circle cx="32" cy="27" r="1.6" fill="currentColor"/><path d="M21 4l4 1"/>',
+    folk: '<path d="M29 6l5 5-9 9"/><path d="M25 20a9 9 0 0 0-11 2 6 6 0 0 1-6 2c-4 3-4 10 1 15s12 5 15 1a6 6 0 0 1 2-6 9 9 0 0 0 2-11z"/><circle cx="20" cy="30" r="3"/><path d="M14 36l2-2"/>',
+    techno: '<rect x="5" y="8" width="38" height="32" rx="4"/><circle cx="20" cy="24" r="10"/><circle cx="20" cy="24" r="2.5"/><path d="M37 13v10l-6 7M37 34h.01"/>',
+    piano: '<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M14.5 10v28M24 10v28M33.5 10v28"/><path d="M11 10v15h7V10M20.5 10v15h7V10M30 10v15h7V10" fill="currentColor"/>',
+    Chill: '<path d="M10 20h24v8a12 12 0 0 1-24 0z"/><path d="M34 22h3a5 5 0 0 1 0 10h-4M8 44h28M17 6c-2 3 2 5 0 9M25 6c-2 3 2 5 0 9"/>',
+    Focus: '<path d="M7 30v-6a17 17 0 0 1 34 0v6"/><rect x="5" y="28" width="8" height="13" rx="3"/><rect x="35" y="28" width="8" height="13" rx="3"/>',
+    Melancholy: '<path d="M13 28h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-3 16z"/><path d="M16 34l-2 5M24 34l-2 5M32 34l-2 5"/>',
+    Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
+    Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
+    Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+  };
+  function tileIcon(el, key) {
+    const svg = TILE_ICONS[key]; if (!svg) return el;
+    const s = document.createElement("span"); s.className = "tile-ic"; s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
+    el.classList.add("has-ic"); el.appendChild(s); return el;
+  }
   function artFor(e) { return e.type === "track" ? NV.artFor(NV.track(e.id)) : e.type === "artist" ? NV.artUrl(D().A[e.id], "artist") : e.type === "album" ? NV.artUrl(D().AL[e.id], "album") : NV.artUrl(NV.store.playlist(e.id) || D().P[e.id], "playlist"); }
   function playEntity(e) {
     if (e.type === "track") P().playList([e.id], 0, { label: "Search" });
