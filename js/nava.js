@@ -228,8 +228,8 @@ try {
   /* raw ops — never throw */
   async function put(store, key, val) {
     mem[store].set(key, val);
-    if (!db) return;
-    try { await tx(store, "readwrite", (s) => s.put(val, key)); } catch (e) { console.warn("idb put", store, e); }
+    if (!db) return true;
+    try { await tx(store, "readwrite", (s) => s.put(val, key)); return true; } catch (e) { console.warn("idb put", store, e); return false; }
   }
   async function del(store, key) {
     mem[store].delete(key);
@@ -318,7 +318,11 @@ try {
     /* imports */
     imports() { return [...mem.tracksMeta.values()].sort((a, b) => b.added - a.added); },
     importMeta(id) { return mem.tracksMeta.get(id); },
-    async putImport(meta, blob) { if (blob) await put("blobs", meta.id, blob); await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
+    async putImport(meta, blob) {
+      if (blob && !(await put("blobs", meta.id, blob))) { mem.blobs.delete(meta.id); throw new Error("Couldn't save the file: this browser has no storage space left for it."); }
+      if (!(await put("tracksMeta", meta.id, meta))) { mem.tracksMeta.delete(meta.id); await del("blobs", meta.id); throw new Error("Couldn't save the file's details on this device."); }
+      NV.bus.emit("imports");
+    },
     async updateImport(meta) { await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
     getBlob(id) { return get("blobs", id); },
     async deleteImport(id) { await del("blobs", id); await del("tracksMeta", id); NV.bus.emit("imports"); },
@@ -1056,10 +1060,17 @@ try {
   P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
   P.endSession = function (reason) {
     const s = this.session; this.session = null;
+    if (s) NV.store._raw.del("queue", "pendingSession");
     if (!s || s.secs < 1.5) return;
     const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
     const done = reason === "ended" || (dur && s.secs >= dur * 0.9);
     NV.store.addHistory({ id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur), done: !!done, skip: !done && reason === "skip" && s.secs < 30 });
+  };
+  /* Snapshot of the running session, so listening is not lost when the tab is closed or killed; boot turns a leftover snapshot into a history entry. */
+  P.snapshotSession = function () {
+    const s = this.session; if (!s || s.secs < 1.5) return;
+    const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
+    NV.store._raw.put("queue", "pendingSession", { id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur) });
   };
   P.durationOf = function (id) {
     const t = NV.track(id); if (!t) return 0;
@@ -1304,8 +1315,11 @@ try {
     if (dur && rem < 20 && !this.preparing) this.prepareNext();
     const cf = NV.store.pref("crossfade");
     if (cf > 0 && this.graphOK && !this.liveId && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
-    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); }
+    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); this.snapshotSession(); }
   };
+
+  window.addEventListener("pagehide", () => P.snapshotSession());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) P.snapshotSession(); });
 
   P.prepareNext = function () {
     const id = this.nextId(true); this.preparing = id || "none";
@@ -1766,9 +1780,20 @@ try {
   }
 
   /* ---------- ID3v2 ---------- */
+  /* ID3 "ISO-8859-1" text is often really UTF-8 or, for Persian files, windows-1256 */
+  function decodeLatin(bytes) {
+    const clean = (s) => s.replace(/\0+$/, "");
+    if (!bytes.some((b) => b >= 0x80)) return clean(new TextDecoder("latin1").decode(bytes));
+    try { return clean(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch (e) {}
+    try {
+      const a = new TextDecoder("windows-1256").decode(bytes), hi = [...a].filter((c) => c.charCodeAt(0) >= 0x80);
+      if (hi.length && hi.filter((c) => /[\u0600-\u06FF]/.test(c)).length / hi.length >= 0.6) return clean(a);
+    } catch (e) {}
+    return clean(new TextDecoder("latin1").decode(bytes));
+  }
   function decodeText(bytes, enc) {
     try {
-      if (enc === 0) return new TextDecoder("latin1").decode(bytes).replace(/\0+$/, "");
+      if (enc === 0) return decodeLatin(bytes);
       if (enc === 1) { const le = bytes[0] === 0xff && bytes[1] === 0xfe; const be = bytes[0] === 0xfe && bytes[1] === 0xff; return new TextDecoder(be ? "utf-16be" : "utf-16le").decode(le || be ? bytes.slice(2) : bytes).replace(/\0+$/, ""); }
       if (enc === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\0+$/, "");
       return new TextDecoder("utf-8").decode(bytes).replace(/\0+$/, "");
@@ -1962,6 +1987,7 @@ try {
       else if (v === true) el.setAttribute(k, "");
       else el.setAttribute(k, v);
     }
+    if (!el.hasAttribute("dir") && (tag === "textarea" || (tag === "input" && (!el.type || /^(text|search)$/.test(el.type))))) el.setAttribute("dir", "auto");
     add(el, kids);
     return el;
   }
@@ -1973,6 +1999,15 @@ try {
     }
   }
   NV.h = h;
+
+  /* Right-to-left text (Persian, Arabic, Hebrew) in titles, playlist names, tags and the player bar: the element holding it gets dir="auto",
+     so it aligns and orders correctly, while English text is left alone. Covers text set later through textContent as well. */
+  const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) el.setAttribute("dir", "auto"); };
+  const dirScan = (n) => { if (n.nodeType === 3) return dirFix(n); if (n.nodeType !== 1) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) dirFix(t); };
+  NV.autoDir = dirScan;
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === "characterData") dirFix(m.target); else m.addedNodes.forEach(dirScan); } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   /* Cover skeleton: every .art box shimmers (CSS) until its <img> loads or fails, then gets .x-loaded.
      load/error don't bubble, so one capturing listener covers every cover rendered from now on. */
@@ -4202,13 +4237,15 @@ try {
       prev = k;
     }
     let current = 0;
-    for (let k = dayKey(now); days.has(k); k = dayKey(k - DAY / 2)) current++;
+    const playedToday = days.has(dayKey(now));
+    let k0 = dayKey(now); if (!playedToday) k0 = dayKey(k0 - DAY / 2); /* yesterday's streak is still alive */
+    for (let k = k0; days.has(k); k = dayKey(k - DAY / 2)) current++;
     return {
       plays: list.length, secs, minutes: Math.round(secs / 60), distinct: tracks.size, activeDays: days.size,
       topTracks: [...tracks.values()].sort(byPlays).slice(0, 5),
       topArtists: [...artists.values()].sort(byPlays).slice(0, 5),
       genres: toBars(genres), moods: toBars(moods), heat,
-      streak: { longest, current, end: longestEnd }, first,
+      streak: { longest, current, end: longestEnd, playedToday }, first,
     };
   }
 
@@ -4302,7 +4339,7 @@ try {
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
-    const tiles = [[minFig(s.secs), s.secs >= 60 && Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
+    const tiles = [[minFig(s.secs), s.secs < 60 || Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
     v.append(h("section", { class: "x-tiles", "aria-label": "Totals" }, tiles.map(([f, l]) => h("div", { class: "x-tile" }, h("b", { text: f }), h("span", { text: l })))));
     v.append(h("p", { class: "note x-sum", text: `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
 
@@ -4318,7 +4355,7 @@ try {
     v.append(h("section", { class: "sec x-two", "aria-label": "Streak and memory" },
       h("div", { class: "x-card" }, h("p", { class: "eyebrow", text: "Longest streak" }), h("p", { class: "x-big", text: String(s.streak.longest) }),
         h("p", { class: "note", text: s.streak.longest > 1 ? `${s.streak.longest} days in a row, ending ${new Date(s.streak.end).toLocaleDateString(undefined, { month: "long", day: "numeric" })}.` : "Listen on two days in a row to start a streak." }),
-        h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}.` : "No play today yet — your current streak is 0." })),
+        h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}${s.streak.playedToday ? "." : " — listen today to keep it going."}` : "No current streak — play something today to start one." })),
       ft ? h("div", { class: "x-card x-memory" }, NV.artEl(ft, "track", { size: 96 }),
         h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
           h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),
@@ -5285,6 +5322,8 @@ try {
     try { view = fn(r.params, r.query); }
     catch (e) { console.error(e); view = h("div", { class: "view" }, h("div", { class: "empty" }, h("h1", { class: "title", text: "Something went wrong" }), h("p", { text: String(e.message || e) }), h("a", { class: "btn", href: "#/home", text: "Go home" }))); }
     const prevTop = sc.scrollTop;
+    let fk = null; const ae = document.activeElement; /* in-place re-render: remember what had focus */
+    if (keepScroll && ae && ae !== document.body && sc.contains(ae) && ae.matches("button,a,input,select,textarea,[tabindex]")) fk = { tag: ae.tagName, label: (ae.getAttribute("aria-label") || ae.textContent || "").trim(), idx: [...sc.querySelectorAll(ae.tagName)].indexOf(ae) };
     NV.clear(sc);
     if (!NV.store.persistent && !bannerHidden) {
       sc.appendChild(h("div", { style: { padding: "0 clamp(16px,3vw,36px)" } }, h("div", { class: "banner", role: "note" },
@@ -5297,6 +5336,7 @@ try {
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
+    if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => (e.getAttribute("aria-label") || e.textContent || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
@@ -5362,6 +5402,13 @@ try {
     document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
     try { await NV.store.init(); } catch (e) { console.warn(e); }
     bootStep("store");
+    try { /* a session that was still running when the tab last closed */
+      const pend = NV.store._raw.mem.queue.get("pendingSession");
+      if (pend) {
+        if (NV.track(pend.id) && pend.secs >= 1.5) NV.store.addHistory({ id: pend.id, at: pend.at, secs: pend.secs, dur: pend.dur, done: !!(pend.dur && pend.secs >= pend.dur * 0.9), skip: false });
+        NV.store._raw.del("queue", "pendingSession");
+      }
+    } catch (e) { console.warn(e); }
     NV.applyTheme();
     P().restore();
     NV.ui.buildBar();

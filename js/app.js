@@ -42,6 +42,8 @@
     try { view = fn(r.params, r.query); }
     catch (e) { console.error(e); view = h("div", { class: "view" }, h("div", { class: "empty" }, h("h1", { class: "title", text: "Something went wrong" }), h("p", { text: String(e.message || e) }), h("a", { class: "btn", href: "#/home", text: "Go home" }))); }
     const prevTop = sc.scrollTop;
+    let fk = null; const ae = document.activeElement; /* in-place re-render: remember what had focus */
+    if (keepScroll && ae && ae !== document.body && sc.contains(ae) && ae.matches("button,a,input,select,textarea,[tabindex]")) fk = { tag: ae.tagName, label: (ae.getAttribute("aria-label") || ae.textContent || "").trim(), idx: [...sc.querySelectorAll(ae.tagName)].indexOf(ae) };
     NV.clear(sc);
     if (!NV.store.persistent && !bannerHidden) {
       sc.appendChild(h("div", { style: { padding: "0 clamp(16px,3vw,36px)" } }, h("div", { class: "banner", role: "note" },
@@ -54,6 +56,7 @@
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
+    if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => (e.getAttribute("aria-label") || e.textContent || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
@@ -119,6 +122,13 @@
     document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
     try { await NV.store.init(); } catch (e) { console.warn(e); }
     bootStep("store");
+    try { /* a session that was still running when the tab last closed */
+      const pend = NV.store._raw.mem.queue.get("pendingSession");
+      if (pend) {
+        if (NV.track(pend.id) && pend.secs >= 1.5) NV.store.addHistory({ id: pend.id, at: pend.at, secs: pend.secs, dur: pend.dur, done: !!(pend.dur && pend.secs >= pend.dur * 0.9), skip: false });
+        NV.store._raw.del("queue", "pendingSession");
+      }
+    } catch (e) { console.warn(e); }
     NV.applyTheme();
     P().restore();
     NV.ui.buildBar();

@@ -126,10 +126,17 @@
   P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
   P.endSession = function (reason) {
     const s = this.session; this.session = null;
+    if (s) NV.store._raw.del("queue", "pendingSession");
     if (!s || s.secs < 1.5) return;
     const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
     const done = reason === "ended" || (dur && s.secs >= dur * 0.9);
     NV.store.addHistory({ id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur), done: !!done, skip: !done && reason === "skip" && s.secs < 30 });
+  };
+  /* Snapshot of the running session, so listening is not lost when the tab is closed or killed; boot turns a leftover snapshot into a history entry. */
+  P.snapshotSession = function () {
+    const s = this.session; if (!s || s.secs < 1.5) return;
+    const t = NV.track(s.id); const dur = this.durationOf(s.id) || (t && t.dur) || 0;
+    NV.store._raw.put("queue", "pendingSession", { id: s.id, at: s.at, secs: Math.round(s.secs), dur: Math.round(dur) });
   };
   P.durationOf = function (id) {
     const t = NV.track(id); if (!t) return 0;
@@ -374,8 +381,11 @@
     if (dur && rem < 20 && !this.preparing) this.prepareNext();
     const cf = NV.store.pref("crossfade");
     if (cf > 0 && this.graphOK && !this.liveId && !this.xfading && this.repeat !== "one" && dur > cf * 2 && rem <= cf && rem > 0.3 && this.isPlaying()) this.crossfade(cf);
-    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); }
+    if (Date.now() - lastPersist > 5000) { lastPersist = Date.now(); this.persist(); this.snapshotSession(); }
   };
+
+  window.addEventListener("pagehide", () => P.snapshotSession());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) P.snapshotSession(); });
 
   P.prepareNext = function () {
     const id = this.nextId(true); this.preparing = id || "none";
