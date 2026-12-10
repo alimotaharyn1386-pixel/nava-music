@@ -3182,7 +3182,7 @@ try {
     v.append(ui.shelf("Editorial playlists", D().playlists.map(plCard)));
     v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic").map(albumCard), { sub: "Real public-domain & Creative Commons recordings from Wikimedia Commons" }));
     v.append(h("section", { class: "sec", "aria-label": "Genres" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse by genre" })),
-      h("div", { class: "tiles" }, D().GENRES.map((g) => h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name })))));
+      h("div", { class: "tiles" }, D().GENRES.map((g) => { const el = h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }); return NV.ui.tileIcon ? NV.ui.tileIcon(el, g.id) : el; }))));
     return v;
   };
 
@@ -3475,6 +3475,7 @@ try {
     s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
     el.classList.add("has-ic"); el.appendChild(s); return el;
   }
+  NV.ui.tileIcon = tileIcon;
   function artFor(e) { return e.type === "track" ? NV.artFor(NV.track(e.id)) : e.type === "artist" ? NV.artUrl(D().A[e.id], "artist") : e.type === "album" ? NV.artUrl(D().AL[e.id], "album") : NV.artUrl(NV.store.playlist(e.id) || D().P[e.id], "playlist"); }
   function playEntity(e) {
     if (e.type === "track") P().playList([e.id], 0, { label: "Search" });
