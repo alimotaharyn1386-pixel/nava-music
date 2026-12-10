@@ -125,7 +125,7 @@
     try { /* a session that was still running when the tab last closed */
       const pend = NV.store._raw.mem.queue.get("pendingSession");
       if (pend) {
-        if (NV.track(pend.id) && pend.secs >= 1.5) NV.store.addHistory({ id: pend.id, at: pend.at, secs: pend.secs, dur: pend.dur, done: !!(pend.dur && pend.secs >= pend.dur * 0.9), skip: false });
+        if (NV.track(pend.id) && pend.secs >= 1.5) NV.store.addHistory({ id: pend.id, at: pend.at, secs: pend.secs, dur: pend.dur, pos: pend.pos, done: !!(pend.dur && pend.secs >= pend.dur * 0.9), skip: false });
         NV.store._raw.del("queue", "pendingSession");
       }
     } catch (e) { console.warn(e); }
