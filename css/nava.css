@@ -1428,3 +1428,10 @@ body[data-section="drift"] .view::before { animation: nv-aurora 40s var(--ease-i
   .app:not(.side-open) .side .side-foot { flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 0; }
 }
 
+/* Mobile: no blue tap flash / accidental selection on taps */
+html, body, *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .lib-item, summary, label {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+:focus:not(:focus-visible) { outline: none; }
+
