@@ -104,17 +104,21 @@
       if (peaks) drawWave(f);
     }
     function drawWave(f) {
-      const r = el.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-      if (!r.width) return;
-      cv.width = r.width * dpr; cv.height = r.height * dpr;
-      const x = cv.getContext("2d"); if (!x) return; x.scale(dpr, dpr);
-      const n = Math.max(20, Math.floor(r.width / 3)), bw = r.width / n;
-      const room = el.closest(".room");
-      const on = room ? "#f3eee6" : css("--text"), off = room ? "rgba(255,255,255,.22)" : css("--surface-3");
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      if (!el._w) { const r = el.getBoundingClientRect(); el._w = r.width; el._h = r.height; }
+      if (!el._w) return;
+      const Wp = Math.round(el._w * dpr), Hp = Math.round(el._h * dpr);
+      if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
+      const x = cv.getContext("2d"); if (!x) return;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
+      const now = performance.now();
+      if (!el._col || now - el._colAt > 250) { const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
+      const [on, off] = el._col, W = el._w, H = el._h;
+      const n = Math.max(20, Math.floor(W / 3)), bw = W / n;
       for (let i = 0; i < n; i++) {
-        const v = peaks[Math.floor((i / n) * peaks.length)] || 0, hh = Math.max(2, v * (r.height - 4));
+        const v = peaks[Math.floor((i / n) * peaks.length)] || 0, hh = Math.max(2, v * (H - 4));
         x.fillStyle = i / n <= f ? on : off;
-        x.fillRect(i * bw, (r.height - hh) / 2, Math.max(1, bw - 1), hh);
+        x.fillRect(i * bw, (H - hh) / 2, Math.max(1, bw - 1), hh);
       }
     }
     el.update = (t) => {
@@ -137,7 +141,7 @@
       if (e.key === "Home") { e.preventDefault(); P().seek(0); }
       if (e.key === "End") { e.preventDefault(); P().seek(dur() - 1); }
     });
-    new ResizeObserver(() => paint(frac)).observe(el);
+    const ro = new ResizeObserver(() => { if (!el.isConnected) { ro.disconnect(); return; } el._w = 0; paint(frac); }); ro.observe(el);
     (NV.seekExtras || []).forEach((f) => f(el));
     return el;
   };
