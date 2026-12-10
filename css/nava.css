@@ -1493,6 +1493,12 @@ body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); }
 .lyrics.notes p { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .lyrics.notes .nt-ch { font-weight: 700; min-width: 3.2em; }
 .lyrics.notes .nt-mel { font: 500 0.62em/1.4 var(--mono, ui-monospace, monospace); letter-spacing: 0.04em; opacity: 0.85; }
+/* Notes stay sharp and readable: no blur, clearer contrast; the playing line still stands out */
+.lyrics.notes p, .lyrics.notes p.past { filter: none; color: rgba(243, 238, 230, 0.62); }
+.lyrics.notes p.past { color: rgba(243, 238, 230, 0.5); }
+.lyrics.notes p.on { color: #fff; }
+.lyrics.notes .nt-mel { opacity: 1; color: rgba(243, 238, 230, 0.78); }
+.lyrics.notes p.on .nt-mel { color: #FFC46B; }
 
 /* Listening Room panel: scrolls without visible bars (lyrics/notes auto-follow the music) */
 .room-tab { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
