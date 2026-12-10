@@ -144,8 +144,8 @@ try {
     const ids = [];
     g.t.forEach((title, i) => {
       const id = `${g.id}-${i + 1}`;
-      const lrc = LRC[id] || null;
-      const dur = lrc ? 64 : 30 + (hash(id) % 46);
+      const dur = LRC[id] ? 64 : 30 + (hash(id) % 46); /* every sketch is instrumental: no lyrics; the Listening Room shows its notes */
+      const lrc = null;
       const r = hash(id + "m");
       const moods = g.moods.filter((m, k) => k === 0 || (r >> k) & 1);
       tracks.push({ id, title, artistId: g.a, albumId: g.id, kind: "gen", genre: g.genre, moods, energy: Math.max(0.05, Math.min(1, g.energy + ((r % 21) - 10) / 100)), dur, lrc, year: g.date.slice(0, 4), licence: "Original — NAVA generative sketch", performer: artists.find((a) => a.id === g.a).name });
@@ -865,9 +865,44 @@ try {
   }
   async function renderAt(track, opts, sr) { const keep = SR; SR = sr; try { return await renderTrack(track, opts); } finally { SR = keep; } }
 
+  /* the notes a sketch plays, bar by bar: same seed and random draws as renderTrack, no audio */
+  const SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"], FLAT = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+  let NOTE = SHARP;
+  const SCALE_NAME = { major: "major", minor: "minor", dorian: "Dorian", lydian: "Lydian", mixo: "Mixolydian", hijaz: "Hijaz" };
+  const nn = (m) => NOTE[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  function chordName(ch) {
+    const a = ch[1] - ch[0], b = ch[2] - ch[0], r = NOTE[((ch[0] % 12) + 12) % 12];
+    return r + (a === 3 && b === 6 ? "dim" : a === 4 && b === 8 ? "aug" : a === 3 ? "m" : "");
+  }
+  function score(track) {
+    const rnd = mulberry32(NV.hash(track.id + ENGINE));
+    const P = PRESETS[track.genre] || PRESETS.ambient;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const bpm = P.bpm[0] + Math.floor(rnd() * (P.bpm[1] - P.bpm[0] + 1));
+    const sname = pick(P.scales), scale = SCALES[sname];
+    const root = pick(P.roots);
+    const prog = pick(P.progs);
+    const pc = root % 12, minorish = sname === "minor" || sname === "dorian" || sname === "hijaz";
+    NOTE = [5, 10, 3, 8, 1].includes(pc) || (minorish && [2, 7, 0].includes(pc)) ? FLAT : SHARP; /* spell notes the way the key is written */
+    const irLen = Math.floor(SR * (1.5 + P.wet * 3));
+    for (let i = 0, n = irLen * 2 + SR; i < n; i++) rnd(); /* reverb + noise draws, as in renderTrack */
+    const motif = Array.from({ length: 8 }, () => (rnd() < 0.72 ? Math.floor(rnd() * 7) : null));
+    const motif2 = motif.map((d) => (d === null ? (rnd() < 0.3 ? Math.floor(rnd() * 7) : null) : (d + (rnd() < 0.4 ? 1 : 0)) % 7));
+    const dur = track.dur, bar = (60 / bpm) * 4, out = [];
+    const melOn = (b) => P.piano ? b % 2 === 0 : P.tar ? b % 2 === 1 : (P.horn || P.fiddle) ? b % 4 >= 2 : !!P.lead;
+    for (let b = 0; b * bar <= dur - 1; b++) {
+      const tb = b * bar, deg = prog[b % prog.length], ch = chord(scale, root + 12, deg, 4);
+      const intro = b < 2, outro = tb > dur - bar * 1.5;
+      const mel = !intro && !outro && melOn(b) ? (b % 4 >= 2 ? motif2 : motif).filter((d) => d !== null).map((d) => nn(root + 24 + scale[d] - (P.horn ? 12 : 0))) : [];
+      out.push({ t: tb, chord: chordName(ch), notes: mel });
+    }
+    return { key: NOTE[root % 12] + " " + SCALE_NAME[sname], bpm, bars: out };
+  }
+
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
   NV.synth = {
     ENGINE,
+    score,
     speed: null, /* seconds of render per second of audio, measured on the first preview */
     get slow() { return FULL_SR < 24000; },
     cached(id) { return memo.get(id) || null; },
@@ -2835,7 +2870,7 @@ try {
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
           NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
         (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
-    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", "Lyrics"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
       h("button", { type: "button", role: "tab", "aria-selected": String(roomTab === k), "aria-pressed": String(roomTab === k), text: l, onclick: () => { roomTab = k; buildRoom(); } })));
     els.tab = h("div", { class: "room-tab", role: "tabpanel" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
@@ -2879,14 +2914,33 @@ try {
           box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", onclick: () => P().seek(l.t) }))));
         } else box.appendChild(h("div", { class: "lyrics plain" }, raw.split(/\n/).map((l) => h("p", { text: l || " " }))));
         if (NV.store.pref("lyrics")[t.id]) box.appendChild(h("button", { class: "btn btn-sm", type: "button", text: "Remove my lyrics", onclick: () => { const L = NV.store.pref("lyrics"); delete L[t.id]; NV.store.setPref("lyrics", L); renderRoomTab(); } }));
+      } else if (t.kind === "gen" && NV.synth && NV.synth.score) {
+        /* instrumental sketch: its chords and melody notes, in time with the music */
+        const sc = NV.synth.score(t);
+        els.lines = sc.bars.map((b) => ({ t: b.t }));
+        box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
+          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, onclick: () => P().seek(b.t) },
+            h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
+      } else if (t.kind === "classic") {
+        const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
+        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
+          h("p", { class: "serif", style: { fontSize: "24px" }, text: "Instrumental" }),
+          h("p", { class: "note", text: (k ? "Key: " + k[1].replace("-flat", "♭").replace("-sharp", "♯") + ". " : "") + "A real recording with no words, so there are no lyrics to show." })));
       } else {
         const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
           h("p", { class: "serif", style: { fontSize: "24px" }, text: "No lyrics for this track." }),
-          h("p", { class: "note", text: t.kind === "classic" ? "It's an instrumental recording." : "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
+          h("p", { class: "note", text: "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
           ta,
           h("div", null, h("button", { class: "btn", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
       }
+    } else if (roomTab === "eq" && ui.eqControls) {
+      const { eqSeg, eqBox } = ui.eqControls();
+      const note = P().graphOK === false ? P().graphNote : "";
+      box.append(h("div", { class: "room-eq" },
+        h("p", { class: "note", text: "Equaliser · 10 bands, ±12 dB · applies to everything you play" }),
+        note ? h("p", { class: "note", text: note }) : null,
+        h("div", { class: "room-eq-presets" }, eqSeg), eqBox));
     } else if (roomTab === "artist") {
       const a = NV.data.A[t.artistId];
       if (!a) box.appendChild(h("p", { class: "note", text: "Imported track — no artist profile." }));
@@ -3017,9 +3071,39 @@ try {
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
     return v;
   };
-  ui.shelf = (title, items, opts = {}) => items.length ? h("section", { class: "sec", "aria-label": title },
-    h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null), opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null),
-    h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items)) : document.createDocumentFragment();
+  ui.shelf = (title, items, opts = {}) => {
+    if (!items.length) return document.createDocumentFragment();
+    const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
+    let nav = null;
+    if (!opts.grid) {
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; row.scrollBy({ left: d * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
+      const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
+      nav = h("div", { class: "sh-navs" }, prev, next);
+      let raf = 0;
+      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max; };
+      const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+      row.addEventListener("scroll", q, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
+      requestAnimationFrame(upd);
+      /* drag with the mouse to scroll sideways (touch already swipes natively) */
+      let sx = 0, sl = 0, down = false, moved = false;
+      row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
+      row.addEventListener("pointermove", (e) => {
+        if (!down) return; const dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (moved) row.scrollLeft = sl - dx;
+      });
+      const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
+      row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
+      row.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+      row.addEventListener("dragstart", (e) => e.preventDefault());
+    }
+    return h("section", { class: "sec", "aria-label": title },
+      h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null),
+        (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
+      row);
+  };
   const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
@@ -3360,10 +3444,37 @@ try {
         if (trend.length) wrap.append(h("section", { class: "sec", "aria-label": "Trending on this device" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Trending on this device" }), h("p", { class: "sec-sub", text: "Your most-played tracks this week" }))), NV.trackList(trend, { header: false, ctx: { label: "Trending on this device" } })));
       }
       wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
-        h("div", { class: "tiles" }, D().GENRES.map((g) => h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name })), D().MOODS.map((m) => h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m })))));
+        h("h3", { class: "tiles-sub", text: "Genres" }),
+        h("div", { class: "tiles" }, D().GENRES.map((g) => tileIcon(h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), g.id))),
+        h("h3", { class: "tiles-sub", text: "Moods" }),
+        h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
       return wrap;
     }
   };
+  /* Browse all: a drawn icon for each genre and mood (replaces the plain ring). 48x48 line art, currentColor. */
+  const TILE_ICONS = {
+    classical: '<path d="M24 5v6M21 11h6"/><path d="M24 11c-4 0-7 2-7 5.5 0 2 1.2 3.2 1.2 4.5S15 23 15 28c0 7 4 13 9 13s9-6 9-13c0-5-3.2-5.7-3.2-7S31 18.5 31 16.5C31 13 28 11 24 11z"/><path d="M20 25.5c.8 1 .8 2.5 0 3.5M28 25.5c-.8 1-.8 2.5 0 3.5M24 17v19"/><path d="M21 41l3 3 3-3"/>',
+    ambient: '<path d="M5 30c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0 6.5 3 9 1"/><path d="M5 38c3.5-3 6.5-3 10 0s6.5 3 10 0 6.5-3 10 0 6.5 3 9 1"/><path d="M33 8a8 8 0 1 0 7 12 7 7 0 0 1-7-12z"/>',
+    dreampop: '<path d="M14 34h21a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-2 16z"/><path d="M9 9v5M6.5 11.5h5M39 7v4M37 9h4M41 38v4M39 40h4"/>',
+    indierock: '<rect x="5" y="12" width="38" height="25" rx="3"/><circle cx="15" cy="24.5" r="5"/><circle cx="33" cy="24.5" r="5"/><path d="M15 24.5h18M12 37l2.5-5h19l2.5 5"/>',
+    neosoul: '<rect x="18" y="5" width="12" height="20" rx="6"/><path d="M12 21a12 12 0 0 0 24 0M24 33v8M17 43h14M18 12h4M18 17h4"/>',
+    afrojazz: '<path d="M25 5l7 4v20a9 9 0 0 1-18 0v-4"/><path d="M9 20l5 5 5-5z"/><circle cx="32" cy="15" r="1.6" fill="currentColor"/><circle cx="32" cy="21" r="1.6" fill="currentColor"/><circle cx="32" cy="27" r="1.6" fill="currentColor"/><path d="M21 4l4 1"/>',
+    folk: '<path d="M29 6l5 5-9 9"/><path d="M25 20a9 9 0 0 0-11 2 6 6 0 0 1-6 2c-4 3-4 10 1 15s12 5 15 1a6 6 0 0 1 2-6 9 9 0 0 0 2-11z"/><circle cx="20" cy="30" r="3"/><path d="M14 36l2-2"/>',
+    techno: '<rect x="5" y="8" width="38" height="32" rx="4"/><circle cx="20" cy="24" r="10"/><circle cx="20" cy="24" r="2.5"/><path d="M37 13v10l-6 7M37 34h.01"/>',
+    piano: '<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M14.5 10v28M24 10v28M33.5 10v28"/><path d="M11 10v15h7V10M20.5 10v15h7V10M30 10v15h7V10" fill="currentColor"/>',
+    Chill: '<path d="M10 20h24v8a12 12 0 0 1-24 0z"/><path d="M34 22h3a5 5 0 0 1 0 10h-4M8 44h28M17 6c-2 3 2 5 0 9M25 6c-2 3 2 5 0 9"/>',
+    Focus: '<path d="M7 30v-6a17 17 0 0 1 34 0v6"/><rect x="5" y="28" width="8" height="13" rx="3"/><rect x="35" y="28" width="8" height="13" rx="3"/>',
+    Melancholy: '<path d="M13 28h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-3 16z"/><path d="M16 34l-2 5M24 34l-2 5M32 34l-2 5"/>',
+    Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
+    Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
+    Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+  };
+  function tileIcon(el, key) {
+    const svg = TILE_ICONS[key]; if (!svg) return el;
+    const s = document.createElement("span"); s.className = "tile-ic"; s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
+    el.classList.add("has-ic"); el.appendChild(s); return el;
+  }
   function artFor(e) { return e.type === "track" ? NV.artFor(NV.track(e.id)) : e.type === "artist" ? NV.artUrl(D().A[e.id], "artist") : e.type === "album" ? NV.artUrl(D().AL[e.id], "album") : NV.artUrl(NV.store.playlist(e.id) || D().P[e.id], "playlist"); }
   function playEntity(e) {
     if (e.type === "track") P().playList([e.id], 0, { label: "Search" });
@@ -3576,6 +3687,14 @@ try {
   const sw = (on, label, fn) => h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(!!on), "aria-label": label, onclick: (e) => { const v = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(v)); fn(v); } });
   const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
   const row = (title, desc, ctl) => h("div", { class: "set" }, h("div", { class: "lbl" }, h("b", { text: title }), desc ? h("span", { text: desc }) : null), ctl);
+  /* the 10-band equaliser: one control set used in Settings and in the Listening Room */
+  ui.eqControls = function () {
+    const pr = (k) => NV.store.pref(k);
+      const eqBox = h("div", { class: "eqbox", role: "group", "aria-label": "10-band equaliser" });
+      const bands = P().EQ_FREQS.map((f, i) => { const r = ui.rangeSlider(`${f < 1000 ? f + " Hz" : f / 1000 + " kHz"} gain`, -12, 12, 0.5, pr("eqGains")[i], (x) => { const g = pr("eqGains").slice(); g[i] = x; P().setEQ(g, "Custom"); eqSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); }, (x) => (x > 0 ? "+" : "") + x + " dB"); eqBox.appendChild(h("label", null, r, h("span", { text: f < 1000 ? f : f / 1000 + "k" }))); return r; });
+      const eqSeg = seg("EQ preset", Object.keys(P().EQ_PRESETS).map((k) => [k, k]), pr("eq"), (k) => { P().setEQ(P().EQ_PRESETS[k], k); bands.forEach((b, i) => b.set(P().EQ_PRESETS[k][i])); });
+    return { eqSeg, eqBox };
+  };
   V.settings = function () {
     const S = NV.store, pr = (k) => S.pref(k);
     const v = ui.view("Settings");
@@ -3583,10 +3702,7 @@ try {
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
         [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "info", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
-    // EQ
-    const eqBox = h("div", { class: "eqbox", role: "group", "aria-label": "10-band equaliser" });
-    const bands = P().EQ_FREQS.map((f, i) => { const r = ui.rangeSlider(`${f < 1000 ? f + " Hz" : f / 1000 + " kHz"} gain`, -12, 12, 0.5, pr("eqGains")[i], (x) => { const g = pr("eqGains").slice(); g[i] = x; P().setEQ(g, "Custom"); eqSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); }, (x) => (x > 0 ? "+" : "") + x + " dB"); eqBox.appendChild(h("label", null, r, h("span", { text: f < 1000 ? f : f / 1000 + "k" }))); return r; });
-    const eqSeg = seg("EQ preset", Object.keys(P().EQ_PRESETS).map((k) => [k, k]), pr("eq"), (k) => { P().setEQ(P().EQ_PRESETS[k], k); bands.forEach((b, i) => b.set(P().EQ_PRESETS[k][i])); });
+    const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
     const cfL = h("span", { class: "mono", style: { width: "40px" }, text: pr("crossfade") ? pr("crossfade") + " s" : "Off" });
     const sleepCur = P().sleep ? (P().sleep.end ? "end" : "on") : 0;
@@ -4309,7 +4425,10 @@ try {
       });
     });
     return h("figure", { class: "x-chart" }, h("figcaption", null, h("h3", { text: "When you listen" }), h("p", { class: "note", text: summary })),
-      h("div", { class: "x-heat-wrap" }, svg),
+      (() => { const w = h("div", { class: "x-heat-wrap compact", role: "button", tabindex: "0", "aria-expanded": "false", title: "Tap to enlarge" }, svg);
+        const t = () => { const big = w.classList.toggle("compact") === false; w.setAttribute("aria-expanded", String(big)); w.title = big ? "Tap to shrink" : "Tap to enlarge"; };
+        w.addEventListener("click", t); w.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+        return w; })(),
       h("p", { class: "x-heat-key note", "aria-hidden": "true" }, "Less ", h("i", { style: { opacity: 0.18 } }), h("i", { style: { opacity: 0.5 } }), h("i", { style: { opacity: 1 } }), " More"));
   }
   function topList(rows, kind) {
@@ -5408,6 +5527,19 @@ try {
     if (files.length && NV.importer) { if (parse().name !== "import") location.hash = "#/import"; setTimeout(() => NV.importer.importFiles(files), 50); }
   });
 
+  /* ---------- back to top: appears after scrolling down a page, glides back up ---------- */
+  function backToTop() {
+    const sc = $("scroller"), main = $("main"); if (!sc || !main) return;
+    const reduce = () => document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
+      onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
+    main.appendChild(b);
+    let raf = 0, on = false;
+    const upd = () => { raf = 0; const v = sc.scrollTop > 600; if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } };
+    sc.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    NV.bus.on("route", () => requestAnimationFrame(upd));
+  }
+
   /* ---------- boot ---------- */
   const bootStep = (s) => { try { window.NVBoot && window.NVBoot.step(s); } catch (e) {} };
   bootStep("scripts"); // app.js is the last script: everything before it has executed
@@ -5429,6 +5561,7 @@ try {
     if (!location.hash) history.replaceState(null, "", "#/home");
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
+    backToTop();
     if (NV.store.pref("panel") && matchMedia("(min-width: 1100px)").matches) NV.ui.togglePanel("queue");
     const resume = () => { if (P().ac && P().ac.state === "suspended") P().ac.resume().catch(() => {}); };
     document.addEventListener("pointerdown", resume, { passive: true });

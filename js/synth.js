@@ -330,9 +330,44 @@
   }
   async function renderAt(track, opts, sr) { const keep = SR; SR = sr; try { return await renderTrack(track, opts); } finally { SR = keep; } }
 
+  /* the notes a sketch plays, bar by bar: same seed and random draws as renderTrack, no audio */
+  const SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"], FLAT = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+  let NOTE = SHARP;
+  const SCALE_NAME = { major: "major", minor: "minor", dorian: "Dorian", lydian: "Lydian", mixo: "Mixolydian", hijaz: "Hijaz" };
+  const nn = (m) => NOTE[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  function chordName(ch) {
+    const a = ch[1] - ch[0], b = ch[2] - ch[0], r = NOTE[((ch[0] % 12) + 12) % 12];
+    return r + (a === 3 && b === 6 ? "dim" : a === 4 && b === 8 ? "aug" : a === 3 ? "m" : "");
+  }
+  function score(track) {
+    const rnd = mulberry32(NV.hash(track.id + ENGINE));
+    const P = PRESETS[track.genre] || PRESETS.ambient;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const bpm = P.bpm[0] + Math.floor(rnd() * (P.bpm[1] - P.bpm[0] + 1));
+    const sname = pick(P.scales), scale = SCALES[sname];
+    const root = pick(P.roots);
+    const prog = pick(P.progs);
+    const pc = root % 12, minorish = sname === "minor" || sname === "dorian" || sname === "hijaz";
+    NOTE = [5, 10, 3, 8, 1].includes(pc) || (minorish && [2, 7, 0].includes(pc)) ? FLAT : SHARP; /* spell notes the way the key is written */
+    const irLen = Math.floor(SR * (1.5 + P.wet * 3));
+    for (let i = 0, n = irLen * 2 + SR; i < n; i++) rnd(); /* reverb + noise draws, as in renderTrack */
+    const motif = Array.from({ length: 8 }, () => (rnd() < 0.72 ? Math.floor(rnd() * 7) : null));
+    const motif2 = motif.map((d) => (d === null ? (rnd() < 0.3 ? Math.floor(rnd() * 7) : null) : (d + (rnd() < 0.4 ? 1 : 0)) % 7));
+    const dur = track.dur, bar = (60 / bpm) * 4, out = [];
+    const melOn = (b) => P.piano ? b % 2 === 0 : P.tar ? b % 2 === 1 : (P.horn || P.fiddle) ? b % 4 >= 2 : !!P.lead;
+    for (let b = 0; b * bar <= dur - 1; b++) {
+      const tb = b * bar, deg = prog[b % prog.length], ch = chord(scale, root + 12, deg, 4);
+      const intro = b < 2, outro = tb > dur - bar * 1.5;
+      const mel = !intro && !outro && melOn(b) ? (b % 4 >= 2 ? motif2 : motif).filter((d) => d !== null).map((d) => nn(root + 24 + scale[d] - (P.horn ? 12 : 0))) : [];
+      out.push({ t: tb, chord: chordName(ch), notes: mel });
+    }
+    return { key: NOTE[root % 12] + " " + SCALE_NAME[sname], bpm, bars: out };
+  }
+
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
   NV.synth = {
     ENGINE,
+    score,
     speed: null, /* seconds of render per second of audio, measured on the first preview */
     get slow() { return FULL_SR < 24000; },
     cached(id) { return memo.get(id) || null; },
