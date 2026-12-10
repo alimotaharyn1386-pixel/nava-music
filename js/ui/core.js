@@ -219,11 +219,15 @@
   NV.toast = function (msg, opts = {}) {
     const host = document.getElementById("toasts");
     if (!host) return;
-    const t = h("div", { class: "toast" + (opts.err ? " err" : ""), role: "status" }, h("span", { text: msg }));
+    /* one toast per key (default: its text): a repeat replaces the old one instead of stacking */
+    const key = opts.key || msg;
+    for (const old of [...host.children]) if (old._key === key) old.remove();
+    const t = h("div", { class: "toast" + (opts.err ? " err" : ""), role: opts.err ? "alert" : "status" }, h("span", { text: msg }));
+    t._key = key;
     if (opts.undo) t.appendChild(h("button", { type: "button", text: "Undo", onclick: () => { opts.undo(); t.remove(); } }));
     if (opts.action) t.appendChild(h("button", { type: "button", text: opts.action.label, onclick: () => { opts.action.fn(); t.remove(); } }));
     host.appendChild(t);
-    while (host.children.length > 3) host.firstChild.remove();
+    while (host.children.length > 2) host.firstChild.remove();
     setTimeout(() => t.remove(), opts.ms || (opts.undo ? 6000 : 3800));
   };
 

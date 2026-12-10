@@ -92,6 +92,9 @@
   };
 
   /* ---------- seek bar (bar + room) ---------- */
+  /* bumped on a theme change so every waveform re-reads its colours on the next frame */
+  let colEpoch = 0;
+  NV.bus.on("pref", ({ k }) => { if (k === "theme") { colEpoch++; setTimeout(() => document.querySelectorAll(".seek.wave").forEach((s) => s.update && s.update(P().time())), 50); } });
   ui.seekbar = function () {
     const fill = h("div", { class: "fill" }), rail = h("div", { class: "rail" }, fill), knob = h("div", { class: "knob" }), tip = h("div", { class: "tip", "aria-hidden": "true" });
     const cv = h("canvas", { "aria-hidden": "true" });
@@ -112,7 +115,7 @@
       const x = cv.getContext("2d"); if (!x) return;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
       const now = performance.now();
-      if (!el._col || now - el._colAt > 250) { const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
+      if (!el._col || now - el._colAt > 250 || el._colEpoch !== colEpoch) { el._colEpoch = colEpoch; const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
       const [on, off] = el._col, W = el._w, H = el._h;
       const n = Math.max(20, Math.floor(W / 3)), bw = W / n;
       for (let i = 0; i < n; i++) {
@@ -237,7 +240,7 @@
     NV.bus.on("peaks", (id) => { if (id !== P().cur || ui.waveLock === id) return; ui.wavePeaks = P().peaks(id) || null; ui.waveId = id; seek.setPeaks(ui.wavePeaks); if (NV.bus) NV.bus.emit("wave", id); });
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
     NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
-    NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
+    NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, key: "trackerror", action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
     NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
