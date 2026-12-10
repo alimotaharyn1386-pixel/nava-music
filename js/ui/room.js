@@ -93,7 +93,13 @@
     renderPanel();
     if (open) { const f = $("panel").querySelector("button"); f && f.focus(); }
   };
-  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => { renderPanel(); if (roomOpen) renderRoomTab(); }));
+  /* the Room's tab re-renders only when its content depends on the event, and never over lyrics being typed */
+  const typing = () => { const ta = els.tab && els.tab.querySelector("#lrc-in"); return !!(ta && (ta.value || document.activeElement === ta)); };
+  const roomNeeds = { queue: ["next"], lib: ["artist", "next"], imports: ["lyrics", "credits", "next"] };
+  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => {
+    renderPanel();
+    if (roomOpen && ev !== "track" && (roomNeeds[ev] || []).includes(roomTab) && !typing()) renderRoomTab();
+  }));
 
   /* ---------- Listening Room ---------- */
   let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {}, closeT = 0;
@@ -101,13 +107,13 @@
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
     clearTimeout(closeT); room.classList.remove("closing");
-    buildRoom(); room.classList.add("open");
+    buildRoom(); room.classList.add("open"); document.documentElement.classList.add("room-open");
     els.close.focus(); loop();
     history.pushState({ room: 1 }, "", location.hash);
   };
   ui.closeRoom = function (fromPop) {
     if (!roomOpen) return;
-    roomOpen = false; cancelAnimationFrame(raf);
+    roomOpen = false; cancelAnimationFrame(raf); document.documentElement.classList.remove("room-open");
     /* play the exit animation, then hide; reduced motion hides at once */
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
@@ -149,19 +155,29 @@
         prov,
         h("div", { class: "progress" }, tCur, seek, tDur),
         h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
-          NV.iconBtn("shuffle", P().shuffle ? "Shuffle on" : "Shuffle off", () => { P().setShuffle(!P().shuffle); buildRoom(); }, { attrs: { "aria-pressed": String(P().shuffle) } }),
+          (els.shuffle = NV.iconBtn("shuffle", P().shuffle ? "Shuffle on" : "Shuffle off", () => P().setShuffle(!P().shuffle), { attrs: { "aria-pressed": String(P().shuffle) } })),
           NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next()),
-          NV.iconBtn("repeat", "Repeat: " + P().repeat, () => { P().cycleRepeat(); buildRoom(); }, { attrs: { "aria-pressed": String(P().repeat !== "off") } })),
+          (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
-          h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => { ui.like(t.id); buildRoom(); } }, icon("heart", liked ? "fill" : "")),
+          (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
           NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
           NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
           NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
         (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
-    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
-      h("button", { type: "button", role: "tab", "aria-selected": String(roomTab === k), "aria-pressed": String(roomTab === k), text: l, onclick: () => { roomTab = k; buildRoom(); } })));
-    els.tab = h("div", { class: "room-tab", role: "tabpanel" });
+    /* tabs follow the ARIA tabs pattern: one tab stop, arrow keys move between tabs, switching re-renders only the panel */
+    const selectTab = (k, focus) => {
+      roomTab = k;
+      tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.k === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) { els.tab.setAttribute("aria-labelledby", b.id); if (focus) b.focus(); } });
+      renderRoomTab();
+    };
+    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room", onkeydown: (e) => {
+      const ks = [...tabs.querySelectorAll("[role=tab]")].map((b) => b.dataset.k), i = ks.indexOf(roomTab);
+      const j = e.key === "ArrowRight" ? (i + 1) % ks.length : e.key === "ArrowLeft" ? (i - 1 + ks.length) % ks.length : e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : -1;
+      if (j >= 0) { e.preventDefault(); selectTab(ks[j], true); }
+    } }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+      h("button", { type: "button", role: "tab", id: "room-tab-" + k, "data-k": k, "aria-controls": "room-tabpanel", "aria-selected": String(roomTab === k), tabindex: roomTab === k ? "0" : "-1", text: l, onclick: () => selectTab(k) })));
+    els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
     room.append(amb, h("div", { class: "room-in" },
       h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
@@ -170,12 +186,27 @@
     NV.tint(room, artUrl, (al || {}).art);
     renderRoomTab();
     seek.update(P().time());
-    // swipe down to close (mobile)
-    let sy = null;
-    room.querySelector(".room-top").addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
-    els.stage.addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
-    room.addEventListener("touchend", (e) => { if (sy != null && e.changedTouches[0].clientY - sy > 110) ui.closeRoom(); sy = null; });
   }
+  /* swipe down to close (mobile): bound once on the Room itself, never per build */
+  (function () {
+    let sy = null;
+    const room = $("room"); if (!room) return;
+    room.addEventListener("touchstart", (e) => { sy = e.target.closest && e.target.closest(".room-top,.stage") ? e.touches[0].clientY : null; }, { passive: true });
+    room.addEventListener("touchend", (e) => { if (roomOpen && sy != null && e.changedTouches[0].clientY - sy > 110) ui.closeRoom(); sy = null; });
+  })();
+  /* shuffle, repeat and like change in place, so focus stays on the button */
+  NV.bus.on("modes", () => {
+    if (!roomOpen || !els.shuffle) return;
+    els.shuffle.setAttribute("aria-pressed", String(P().shuffle)); els.shuffle.setAttribute("aria-label", P().shuffle ? "Shuffle on" : "Shuffle off"); els.shuffle.title = els.shuffle.getAttribute("aria-label");
+    const r = P().repeat; els.repeat.setAttribute("aria-pressed", String(r !== "off")); els.repeat.setAttribute("aria-label", "Repeat: " + r); els.repeat.title = "Repeat: " + r;
+    NV.clear(els.repeat); els.repeat.appendChild(icon("repeat")); if (r === "one") els.repeat.appendChild(h("span", { text: "1", style: { position: "absolute", fontSize: "9px", fontWeight: 800, top: "9px", right: "8px" } }));
+  });
+  NV.bus.on("lib", () => {
+    if (!roomOpen || !els.like) return;
+    const on = NV.store.has("likes", P().cur);
+    els.like.classList.toggle("liked", on); els.like.setAttribute("aria-pressed", String(on)); els.like.setAttribute("aria-label", on ? "Remove from Liked Songs" : "Save to Liked Songs");
+    NV.clear(els.like); els.like.appendChild(icon("heart", on ? "fill" : ""));
+  });
 
   function parseLRC(txt) {
     const out = [];
@@ -189,6 +220,13 @@
   ui.parseLRC = parseLRC;
   function lyricsFor(t) { const user = NV.store.pref("lyrics")[t.id]; return user || t.lrc || null; }
 
+  /* a lyric or notes line is a keyboard-reachable control that seeks to its time */
+  /* one tab stop for the whole list (the current line); arrow keys move between lines, Enter or Space seeks */
+  const seekLine = (t) => ({ role: "button", tabindex: "-1", title: "Jump to " + NV.fmt(t), onclick: () => P().seek(t), onkeydown: (e) => {
+    const p = e.currentTarget;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); P().seek(t); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { const n = e.key === "ArrowDown" ? p.nextElementSibling : p.previousElementSibling; if (n) { e.preventDefault(); p.tabIndex = -1; n.tabIndex = 0; n.focus(); } }
+  } });
   function renderRoomTab() {
     if (!roomOpen || !els.tab) return;
     const t = NV.track(P().cur); if (!t) return;
@@ -200,7 +238,7 @@
         const lrc = parseLRC(raw);
         if (lrc.length) {
           els.lines = lrc;
-          box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", onclick: () => P().seek(l.t) }))));
+          box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", ...seekLine(l.t) }))));
         } else box.appendChild(h("div", { class: "lyrics plain" }, raw.split(/\n/).map((l) => h("p", { text: l || " " }))));
         if (NV.store.pref("lyrics")[t.id]) box.appendChild(h("button", { class: "btn btn-sm", type: "button", text: "Remove my lyrics", onclick: () => { const L = NV.store.pref("lyrics"); delete L[t.id]; NV.store.setPref("lyrics", L); renderRoomTab(); } }));
       } else if (t.kind === "gen" && NV.synth && NV.synth.score) {
@@ -208,7 +246,7 @@
         const sc = NV.synth.score(t);
         els.lines = sc.bars.map((b) => ({ t: b.t }));
         box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
-          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, onclick: () => P().seek(b.t) },
+          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, ...seekLine(b.t) },
             h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
       } else if (t.kind === "classic") {
         const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
@@ -271,7 +309,8 @@
     for (let i = 0; i < els.lines.length; i++) if (els.lines[i].t <= t + 0.15) a = i; else break;
     if (a === lastActive && els.tab.querySelector("p.on")) return;
     lastActive = a;
-    els.tab.querySelectorAll(".lyrics p").forEach((p, i) => { p.classList.toggle("on", i === a); p.classList.toggle("past", i < a); });
+    const inList = document.activeElement && document.activeElement.closest && document.activeElement.closest(".lyrics");
+    els.tab.querySelectorAll(".lyrics p").forEach((p, i) => { p.classList.toggle("on", i === a); p.classList.toggle("past", i < a); if (!inList && p.getAttribute("role") === "button") p.tabIndex = i === Math.max(0, a) ? 0 : -1; });
     const on = els.tab.querySelector(".lyrics p.on");
     if (on) els.tab.scrollTo({ top: on.offsetTop - els.tab.clientHeight / 2 + on.clientHeight / 2, behavior: reduced() ? "auto" : "smooth" });
   }
@@ -320,7 +359,14 @@
     }
   }
 
-  NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
+  /* a new track rebuilds the Room; focus returns to the same control (Next, Play, a tab…) */
+  NV.bus.on("track", () => {
+    if (!roomOpen) return;
+    const a = document.activeElement, room = $("room");
+    const key = a && room.contains(a) ? (a.id ? "#" + CSS.escape(a.id) : a.getAttribute("aria-label") ? `[aria-label="${CSS.escape(a.getAttribute("aria-label"))}"]` : null) : null;
+    lastActive = -1; buildRoom();
+    if (key) { const n = room.querySelector(key) || room.querySelector(".pp"); if (n) n.focus({ preventScroll: true }); }
+  });
   NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
   NV.bus.on("wave", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(ui.wavePeaks); });

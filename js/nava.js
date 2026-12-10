@@ -226,8 +226,10 @@ try {
     });
   }
   /* raw ops — never throw */
+  /* audio blobs and renders live only on disk when IndexedDB works, so RAM stays small */
+  const HEAVY = new Set(["blobs", "renders"]);
   async function put(store, key, val) {
-    mem[store].set(key, val);
+    if (!db || !HEAVY.has(store) || key === "__index") mem[store].set(key, val);
     if (!db) return true;
     try { await tx(store, "readwrite", (s) => s.put(val, key)); return true; } catch (e) { console.warn("idb put", store, e); return false; }
   }
@@ -281,7 +283,21 @@ try {
     eqGains: (v) => Array.from({ length: 10 }, (_, i) => num(Array.isArray(v) ? v[i] : 0, -12, 12, 0)),
     reducedMotion: (v) => (["system", "reduce", "allow"].includes(v) ? v : "system"),
     muted: (v) => !!v, shuffle: (v) => !!v, autoplay: (v) => v !== false, licenceBadges: (v) => v !== false,
+    durs: (v) => objOf(v, (x) => Number.isFinite(x) && x > 0 && x < 86400),
+    lyrics: (v) => { const o = objOf(v, (x) => typeof x === "string"); for (const k in o) o[k] = o[k].slice(0, 20000); return o; },
+    recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
+    libView: (v) => (v === "grid" ? "grid" : "list"),
+    libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
+    eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
+    panelTab: (v) => (typeof v === "string" ? v.slice(0, 20) : "queue"),
+    panel: (v) => !!v,
   };
+  function objOf(v, ok, max = 5000) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    const o = {}; for (const [k, x] of Object.entries(v).slice(0, max)) if (ok(x)) o[k] = x; return o;
+  }
+  /* a pref read is always the shape its default has, even if storage holds something else */
+  function shapeOk(k, v) { const d = DEFAULT_PREFS[k]; if (d === undefined) return true; if (v === null || v === undefined) return false; return Array.isArray(d) ? Array.isArray(v) : typeof v === typeof d && !Array.isArray(v); }
 
   const store = {
     persistent: false,
@@ -289,12 +305,13 @@ try {
       db = await openDB();
       this.persistent = !!db;
       if (db) await Promise.all(["tracksMeta", "playlists", "likes", "follows", "savedAlbums", "history", "prefs", "queue"].map(loadAll));
+      if (db) setTimeout(() => this.reconcileRenders(), 4000);
       return this.persistent;
     },
     _raw: { put, del, get, clear, mem },
 
     /* prefs */
-    pref(k) { return mem.prefs.has(k) ? mem.prefs.get(k) : structuredCloneSafe(DEFAULT_PREFS[k]); },
+    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
     setPref(k, v) { put("prefs", k, v); NV.bus.emit("pref", { k, v }); },
     defaults: DEFAULT_PREFS,
 
@@ -347,21 +364,42 @@ try {
     /* LRU index kept in the renders store itself (never in prefs, so it is not exported or imported) */
     RENDER_CAP: 120 * 1024 * 1024,
     async _renderIdx() { try { const i = await get("renders", "__index"); return Array.isArray(i) ? i : []; } catch (e) { return []; } },
+    /* every read-modify-write of the index runs one at a time, so no entry is lost */
+    _withIdx(fn) { const run = this._idxQ.then(fn, fn); this._idxQ = run.catch(() => {}); return run; },
+    _idxQ: Promise.resolve(),
     async getRender(id) {
       const rec = await get("renders", id);
-      if (rec) { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); put("renders", "__index", idx); } }
+      if (rec) this._withIdx(async () => { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); await put("renders", "__index", idx); } });
       return rec;
     },
-    async putRender(id, rec) {
-      let idx = (await this._renderIdx()).filter((e) => e.id !== id);
-      idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
-      let total = idx.reduce((t, e) => t + (e.size || 0), 0);
-      while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
-      const ok = await put("renders", id, rec);
-      await put("renders", "__index", idx);
-      return ok;
+    /* existence check from the index alone: no multi-MB blob read, no LRU touch */
+    async hasRender(id) { if (!db) return mem.renders.has(id); return (await this._renderIdx()).some((e) => e.id === id); },
+    putRender(id, rec) {
+      return this._withIdx(async () => {
+        const idx = (await this._renderIdx()).filter((e) => e.id !== id);
+        idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
+        let total = idx.reduce((t, e) => t + (e.size || 0), 0);
+        while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
+        const ok = await put("renders", id, rec);
+        if (!ok) { const i = idx.findIndex((e) => e.id === id); if (i >= 0) idx.splice(i, 1); }
+        await put("renders", "__index", idx);
+        return ok;
+      });
     },
-    async clearRenders() { await clear("renders"); },
+    /* drop renders the index does not know (left by an older build or an interrupted write) */
+    async reconcileRenders() {
+      if (!db) return;
+      try {
+        const keys = await tx("renders", "readonly", (s) => s.getAllKeys());
+        await this._withIdx(async () => {
+          const idx = await this._renderIdx(), known = new Set(idx.map((e) => e.id));
+          for (const k of keys || []) if (k !== "__index" && !known.has(k)) await del("renders", k);
+          const have = new Set(keys || []); const kept = idx.filter((e) => have.has(e.id));
+          if (kept.length !== idx.length) await put("renders", "__index", kept);
+        });
+      } catch (e) {}
+    },
+    clearRenders() { return this._withIdx(() => clear("renders")); },
 
     /* queue */
     queueState() { return mem.queue.get("state") || null; },
@@ -383,14 +421,34 @@ try {
         p.tracks = p.tracks.filter((t) => typeof t === "string" && (T[t] || t.startsWith("imp-")));
         if (p.cover && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(p.cover)) p.cover = null;
       }
+      /* validate and clamp everything first, then replace all sections in one transaction (all or nothing) */
+      const isSetEntry = (v) => v && typeof v === "object" && typeof v.id === "string" && Number.isFinite(v.at);
+      const plan = {};
       for (const k of ["prefs", "likes", "follows", "savedAlbums", "playlists", "history"]) {
         if (!obj[k]) continue;
-        await clear(k);
+        const rows = [];
         for (const [key, v] of obj[k]) {
-          if (k === "prefs") { if (!(key in DEFAULT_PREFS)) continue; await put(k, key, CLAMP[key] ? CLAMP[key](v) : v); continue; }
-          await put(k, key, v);
+          if (k === "prefs") {
+            if (!(key in DEFAULT_PREFS)) continue;
+            const c = CLAMP[key] ? CLAMP[key](v) : v;
+            if (shapeOk(key, c)) rows.push([key, c]);
+          } else if (k === "history") {
+            if (v && typeof v === "object" && typeof v.id === "string" && Number.isFinite(v.at)) rows.push([key, { ...v, secs: Number.isFinite(v.secs) ? Math.max(0, v.secs) : 0 }]);
+          } else if (k === "playlists") rows.push([key, v]);
+          else if (isSetEntry(v)) rows.push([key, v]);
         }
+        plan[k] = rows;
       }
+      const ks = Object.keys(plan);
+      if (db && ks.length) {
+        await new Promise((res, rej) => {
+          let t;
+          try { t = db.transaction(ks, "readwrite"); } catch (e) { return rej(e); }
+          for (const k of ks) { const os = t.objectStore(k); os.clear(); for (const [key, v] of plan[k]) os.put(v, key); }
+          t.oncomplete = res; t.onerror = () => rej(t.error || new Error("Restore failed")); t.onabort = () => rej(t.error || new Error("Restore failed: not enough storage space."));
+        });
+      }
+      for (const k of ks) { mem[k].clear(); for (const [key, v] of plan[k]) mem[k].set(key, v); }
       NV.bus.emit("restored");
     },
     async resetTaste() { await clear("likes"); await clear("follows"); await clear("history"); NV.bus.emit("lib", {}); NV.bus.emit("history"); },
@@ -933,7 +991,9 @@ try {
   const memo = new Map(), pending = new Map(), previews = new Map(), stages = new Map();
   /* keep at most MEMO_CAP full renders as object URLs; older ones are revoked (they reload from the disk cache).
      The playing track and the newest one are never evicted, and a revoke waits so a fading element can finish. */
-  const MEMO_CAP = 6, PREVIEW_CAP = 10;
+  const MEMO_CAP = 6, PREVIEW_CAP = 10, STAGE_CAP = 3;
+  const revokeLater = (p) => Promise.resolve(p).then((x) => x && x.url && setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+  function dropStage(id) { const s = stages.get(id); stages.delete(id); if (s) revokeLater(s); }
   function trimMemo(keep) {
     const cur = NV.player && NV.player.cur;
     for (const id of [...memo.keys()]) {
@@ -946,7 +1006,12 @@ try {
       if (previews.size <= PREVIEW_CAP) break;
       if (id === keep || id === cur) continue;
       const p = previews.get(id); previews.delete(id);
-      p.then((x) => setTimeout(() => URL.revokeObjectURL(x.url), 120000)).catch(() => {});
+      revokeLater(p);
+    }
+    for (const id of [...stages.keys()]) {
+      if (stages.size <= STAGE_CAP) break;
+      if (id === keep || id === cur) continue;
+      dropStage(id);
     }
   }
   NV.synth = {
@@ -970,16 +1035,18 @@ try {
           if (NV.synth.speed > 0.07) FULL_SR = 16000;
           const estFull = NV.synth.speed * (FULL_SR / 24000) * track.dur * 2;
           const key = track.id + "@" + ENGINE + (FULL_SR === 24000 ? "" : "@" + FULL_SR);
-          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.getRender(key).catch(() => null))) {
+          if (estFull > 5 && track.dur > 16 && !memo.has(track.id) && !stages.has(track.id) && !(await NV.store.hasRender(key).catch(() => false))) {
             const L = Math.min(track.dur - 2, 26);
             const sp = schedule(() => renderAt(track, { from: 0, to: L, fadeOut: false, preview: true }, FULL_SR).then((x) => ({ url: URL.createObjectURL(x.blob), to: L, partial: true })), 0, () => !wanted(track.id, false));
             sp.catch(() => stages.delete(track.id));
             stages.set(track.id, sp);
+            trimMemo(track.id);
           }
           return { blob: r.blob, peaks: null, url: URL.createObjectURL(r.blob), to: Math.min(8, track.dur) };
         }, 0, () => !wanted(track.id, false));
         p.catch(() => previews.delete(track.id));
         previews.set(track.id, p);
+        trimMemo(track.id);
       }
       return previews.get(track.id);
     },
@@ -999,7 +1066,7 @@ try {
           NV.store.putRender(track.id + "@" + ENGINE + (sr === 24000 ? "" : "@" + sr), rec);
         }
         const out = { url: URL.createObjectURL(rec.blob), peaks: rec.peaks };
-        memo.set(track.id, out); stages.delete(track.id); trimMemo(track.id);
+        memo.set(track.id, out); dropStage(track.id); trimMemo(track.id);
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };
@@ -1166,6 +1233,7 @@ try {
   P.load = async function (id, { play = true, at = 0, el } = {}) {
     const t = NV.track(id);
     if (!t) return;
+    if (!el && this._xf) this.cutCrossfade();
     const token = ++this.token;
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
@@ -1421,13 +1489,23 @@ try {
     const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
     g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
     g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
-    try { await nu.play(); } catch (e) { this.xfading = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
     this.endSession("ended");
     this.advance(true, true);
     this.el = nu; this.spare = old; this.loadedId = this.cur;
     this.startSession(this.cur);
     this.setState("playing");
-    setTimeout(() => { old.pause(); this.xfading = false; this.preparing = null; }, cf * 1000 + 100);
+    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); this.xfading = false; this.preparing = null; this._xf = null; };
+    this._xf = { fin, g1, timer: setTimeout(fin, cf * 1000 + 100) };
+    /* Next pressed while the fade was starting: honour it now */
+    if (this._xfNext) { this._xfNext = false; this.next(); }
+  };
+  /* end a running crossfade at once: the incoming track takes full volume */
+  P.cutCrossfade = function () {
+    if (!this._xf) return;
+    const { fin, g1 } = this._xf;
+    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(1, now); } catch (e) {}
+    fin();
   };
 
   /* ---------- queue logic ---------- */
@@ -1451,7 +1529,7 @@ try {
     if (this.upNext.length) { id = this.upNext.shift(); this.fromQ = true; }
     else if (this.idx + 1 < this.order.length) { this.idx++; id = this.order[this.idx]; this.fromQ = false; }
     else if (this.repeat === "all" && this.order.length) {
-      if (this.shuffle) this.order = fisherYates(this.order.slice());
+      if (this.shuffle) { const last = this.order[this.order.length - 1]; this.order = fisherYates(this.order.slice()); if (this.order.length > 1 && this.order[0] === last) { const j = 1 + Math.floor(Math.random() * (this.order.length - 1)); [this.order[0], this.order[j]] = [this.order[j], this.order[0]]; } }
       this.idx = 0; id = this.order[0]; this.fromQ = false;
     } else if (NV.store.pref("autoplay")) {
       this.fillAuto();
@@ -1500,12 +1578,13 @@ try {
   P.pause = function () { if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
-    if (this.xfading) return;
+    if (this.xfading) { if (!this._xf) { this._xfNext = true; return; } this.cutCrossfade(); }
     if (user) this.endSession("skip");
     const id = this.advance(false);
     if (!id) { this.pause(); NV.toast && NV.toast("End of queue"); }
   };
   P.prev = function () {
+    if (this.xfading) { if (!this._xf) return; this.cutCrossfade(); }
     if (this.time() > 3) { this.seek(0); return; }
     const to = this.fromQ ? this.idx : this.idx - 1; /* a queued track goes back to the context track before it */
     if (to < 0 || !this.order[to]) { this.seek(0); return; }
@@ -1537,8 +1616,14 @@ try {
   P.setShuffle = function (on) {
     this.shuffle = on; NV.store.setPref("shuffle", on);
     if (this.order.length) {
-      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [this.cur, ...fisherYates(rest)]; this.idx = 0; }
-      else { const base = this.ctxIds.length ? this.ctxIds : this.order; this.order = base.slice(); this.idx = Math.max(0, this.order.indexOf(this.cur)); }
+      /* while a queued track plays, the context position is order[idx], not cur */
+      const anchor = this.fromQ ? this.order[this.idx] : this.cur;
+      if (on) { const rest = this.order.filter((x, i) => i !== this.idx); this.order = [anchor, ...fisherYates(rest)]; this.idx = 0; }
+      else {
+        const base = (this.ctxIds.length ? this.ctxIds : this.order).slice();
+        this.order = base.concat(this.order.filter((id) => !base.includes(id))); /* keep autoplay additions */
+        this.idx = Math.max(0, this.order.indexOf(anchor));
+      }
     }
     bus().emit("modes"); bus().emit("queue"); this.persist();
   };
@@ -1553,7 +1638,7 @@ try {
   P.moveCtx = function (from, to) { const a = this.idx + 1 + from, b = this.idx + 1 + to; if (b <= this.idx || b >= this.order.length) return; const [x] = this.order.splice(a, 1); this.order.splice(b, 0, x); bus().emit("queue"); this.persist(); };
   P.clearQueue = function () { this.upNext = []; this.order = this.order.slice(0, this.idx + 1); this.autoList = []; bus().emit("queue"); this.persist(); };
   P.upcoming = function () { return this.order.slice(this.idx + 1); };
-  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.upNext.splice(0, 0); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
+  P.jumpUpNext = function (i) { this.endSession("skip"); const [id] = this.upNext.splice(i, 1); this.cur = id; this.fromQ = true; bus().emit("queue"); this.load(id); };
   P.jumpCtx = function (i) { this.endSession("skip"); this.idx = this.idx + 1 + i; this.cur = this.order[this.idx]; this.fromQ = false; bus().emit("queue"); this.load(this.cur); };
   P.jumpAuto = function (i) { this.endSession("skip"); const [id] = this.autoList.splice(i, 1); this.order.push(id); this.idx = this.order.length - 1; this.cur = id; bus().emit("queue"); this.load(id); };
 
@@ -2275,11 +2360,15 @@ try {
   NV.toast = function (msg, opts = {}) {
     const host = document.getElementById("toasts");
     if (!host) return;
-    const t = h("div", { class: "toast" + (opts.err ? " err" : ""), role: "status" }, h("span", { text: msg }));
+    /* one toast per key (default: its text): a repeat replaces the old one instead of stacking */
+    const key = opts.key || msg;
+    for (const old of [...host.children]) if (old._key === key) old.remove();
+    const t = h("div", { class: "toast" + (opts.err ? " err" : ""), role: opts.err ? "alert" : "status" }, h("span", { text: msg }));
+    t._key = key;
     if (opts.undo) t.appendChild(h("button", { type: "button", text: "Undo", onclick: () => { opts.undo(); t.remove(); } }));
     if (opts.action) t.appendChild(h("button", { type: "button", text: opts.action.label, onclick: () => { opts.action.fn(); t.remove(); } }));
     host.appendChild(t);
-    while (host.children.length > 3) host.firstChild.remove();
+    while (host.children.length > 2) host.firstChild.remove();
     setTimeout(() => t.remove(), opts.ms || (opts.undo ? 6000 : 3800));
   };
 
@@ -2551,6 +2640,9 @@ try {
   };
 
   /* ---------- seek bar (bar + room) ---------- */
+  /* bumped on a theme change so every waveform re-reads its colours on the next frame */
+  let colEpoch = 0;
+  NV.bus.on("pref", ({ k }) => { if (k === "theme") { colEpoch++; setTimeout(() => document.querySelectorAll(".seek.wave").forEach((s) => s.update && s.update(P().time())), 50); } });
   ui.seekbar = function () {
     const fill = h("div", { class: "fill" }), rail = h("div", { class: "rail" }, fill), knob = h("div", { class: "knob" }), tip = h("div", { class: "tip", "aria-hidden": "true" });
     const cv = h("canvas", { "aria-hidden": "true" });
@@ -2571,7 +2663,7 @@ try {
       const x = cv.getContext("2d"); if (!x) return;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
       const now = performance.now();
-      if (!el._col || now - el._colAt > 250) { const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
+      if (!el._col || now - el._colAt > 250 || el._colEpoch !== colEpoch) { el._colEpoch = colEpoch; const room = el.closest(".room"); el._col = room ? ["#f3eee6", "rgba(255,255,255,.22)"] : [css("--text"), css("--surface-3")]; el._colAt = now; }
       const [on, off] = el._col, W = el._w, H = el._h;
       const n = Math.max(20, Math.floor(W / 3)), bw = W / n;
       for (let i = 0; i < n; i++) {
@@ -2696,7 +2788,7 @@ try {
     NV.bus.on("peaks", (id) => { if (id !== P().cur || ui.waveLock === id) return; ui.wavePeaks = P().peaks(id) || null; ui.waveId = id; seek.setPeaks(ui.wavePeaks); if (NV.bus) NV.bus.emit("wave", id); });
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
     NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
-    NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
+    NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, key: "trackerror", action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
     NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
@@ -2859,7 +2951,13 @@ try {
     renderPanel();
     if (open) { const f = $("panel").querySelector("button"); f && f.focus(); }
   };
-  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => { renderPanel(); if (roomOpen) renderRoomTab(); }));
+  /* the Room's tab re-renders only when its content depends on the event, and never over lyrics being typed */
+  const typing = () => { const ta = els.tab && els.tab.querySelector("#lrc-in"); return !!(ta && (ta.value || document.activeElement === ta)); };
+  const roomNeeds = { queue: ["next"], lib: ["artist", "next"], imports: ["lyrics", "credits", "next"] };
+  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => {
+    renderPanel();
+    if (roomOpen && ev !== "track" && (roomNeeds[ev] || []).includes(roomTab) && !typing()) renderRoomTab();
+  }));
 
   /* ---------- Listening Room ---------- */
   let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {}, closeT = 0;
@@ -2867,13 +2965,13 @@ try {
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
     clearTimeout(closeT); room.classList.remove("closing");
-    buildRoom(); room.classList.add("open");
+    buildRoom(); room.classList.add("open"); document.documentElement.classList.add("room-open");
     els.close.focus(); loop();
     history.pushState({ room: 1 }, "", location.hash);
   };
   ui.closeRoom = function (fromPop) {
     if (!roomOpen) return;
-    roomOpen = false; cancelAnimationFrame(raf);
+    roomOpen = false; cancelAnimationFrame(raf); document.documentElement.classList.remove("room-open");
     /* play the exit animation, then hide; reduced motion hides at once */
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
@@ -2915,19 +3013,29 @@ try {
         prov,
         h("div", { class: "progress" }, tCur, seek, tDur),
         h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
-          NV.iconBtn("shuffle", P().shuffle ? "Shuffle on" : "Shuffle off", () => { P().setShuffle(!P().shuffle); buildRoom(); }, { attrs: { "aria-pressed": String(P().shuffle) } }),
+          (els.shuffle = NV.iconBtn("shuffle", P().shuffle ? "Shuffle on" : "Shuffle off", () => P().setShuffle(!P().shuffle), { attrs: { "aria-pressed": String(P().shuffle) } })),
           NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next()),
-          NV.iconBtn("repeat", "Repeat: " + P().repeat, () => { P().cycleRepeat(); buildRoom(); }, { attrs: { "aria-pressed": String(P().repeat !== "off") } })),
+          (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
-          h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => { ui.like(t.id); buildRoom(); } }, icon("heart", liked ? "fill" : "")),
+          (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
           NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
           NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
           NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
         (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
-    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room" }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
-      h("button", { type: "button", role: "tab", "aria-selected": String(roomTab === k), "aria-pressed": String(roomTab === k), text: l, onclick: () => { roomTab = k; buildRoom(); } })));
-    els.tab = h("div", { class: "room-tab", role: "tabpanel" });
+    /* tabs follow the ARIA tabs pattern: one tab stop, arrow keys move between tabs, switching re-renders only the panel */
+    const selectTab = (k, focus) => {
+      roomTab = k;
+      tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.k === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) { els.tab.setAttribute("aria-labelledby", b.id); if (focus) b.focus(); } });
+      renderRoomTab();
+    };
+    const tabs = h("div", { class: "seg", role: "tablist", "aria-label": "Listening Room", onkeydown: (e) => {
+      const ks = [...tabs.querySelectorAll("[role=tab]")].map((b) => b.dataset.k), i = ks.indexOf(roomTab);
+      const j = e.key === "ArrowRight" ? (i + 1) % ks.length : e.key === "ArrowLeft" ? (i - 1 + ks.length) % ks.length : e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : -1;
+      if (j >= 0) { e.preventDefault(); selectTab(ks[j], true); }
+    } }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+      h("button", { type: "button", role: "tab", id: "room-tab-" + k, "data-k": k, "aria-controls": "room-tabpanel", "aria-selected": String(roomTab === k), tabindex: roomTab === k ? "0" : "-1", text: l, onclick: () => selectTab(k) })));
+    els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
     room.append(amb, h("div", { class: "room-in" },
       h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
@@ -2936,12 +3044,27 @@ try {
     NV.tint(room, artUrl, (al || {}).art);
     renderRoomTab();
     seek.update(P().time());
-    // swipe down to close (mobile)
-    let sy = null;
-    room.querySelector(".room-top").addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
-    els.stage.addEventListener("touchstart", (e) => (sy = e.touches[0].clientY), { passive: true });
-    room.addEventListener("touchend", (e) => { if (sy != null && e.changedTouches[0].clientY - sy > 110) ui.closeRoom(); sy = null; });
   }
+  /* swipe down to close (mobile): bound once on the Room itself, never per build */
+  (function () {
+    let sy = null;
+    const room = $("room"); if (!room) return;
+    room.addEventListener("touchstart", (e) => { sy = e.target.closest && e.target.closest(".room-top,.stage") ? e.touches[0].clientY : null; }, { passive: true });
+    room.addEventListener("touchend", (e) => { if (roomOpen && sy != null && e.changedTouches[0].clientY - sy > 110) ui.closeRoom(); sy = null; });
+  })();
+  /* shuffle, repeat and like change in place, so focus stays on the button */
+  NV.bus.on("modes", () => {
+    if (!roomOpen || !els.shuffle) return;
+    els.shuffle.setAttribute("aria-pressed", String(P().shuffle)); els.shuffle.setAttribute("aria-label", P().shuffle ? "Shuffle on" : "Shuffle off"); els.shuffle.title = els.shuffle.getAttribute("aria-label");
+    const r = P().repeat; els.repeat.setAttribute("aria-pressed", String(r !== "off")); els.repeat.setAttribute("aria-label", "Repeat: " + r); els.repeat.title = "Repeat: " + r;
+    NV.clear(els.repeat); els.repeat.appendChild(icon("repeat")); if (r === "one") els.repeat.appendChild(h("span", { text: "1", style: { position: "absolute", fontSize: "9px", fontWeight: 800, top: "9px", right: "8px" } }));
+  });
+  NV.bus.on("lib", () => {
+    if (!roomOpen || !els.like) return;
+    const on = NV.store.has("likes", P().cur);
+    els.like.classList.toggle("liked", on); els.like.setAttribute("aria-pressed", String(on)); els.like.setAttribute("aria-label", on ? "Remove from Liked Songs" : "Save to Liked Songs");
+    NV.clear(els.like); els.like.appendChild(icon("heart", on ? "fill" : ""));
+  });
 
   function parseLRC(txt) {
     const out = [];
@@ -2955,6 +3078,13 @@ try {
   ui.parseLRC = parseLRC;
   function lyricsFor(t) { const user = NV.store.pref("lyrics")[t.id]; return user || t.lrc || null; }
 
+  /* a lyric or notes line is a keyboard-reachable control that seeks to its time */
+  /* one tab stop for the whole list (the current line); arrow keys move between lines, Enter or Space seeks */
+  const seekLine = (t) => ({ role: "button", tabindex: "-1", title: "Jump to " + NV.fmt(t), onclick: () => P().seek(t), onkeydown: (e) => {
+    const p = e.currentTarget;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); P().seek(t); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { const n = e.key === "ArrowDown" ? p.nextElementSibling : p.previousElementSibling; if (n) { e.preventDefault(); p.tabIndex = -1; n.tabIndex = 0; n.focus(); } }
+  } });
   function renderRoomTab() {
     if (!roomOpen || !els.tab) return;
     const t = NV.track(P().cur); if (!t) return;
@@ -2966,7 +3096,7 @@ try {
         const lrc = parseLRC(raw);
         if (lrc.length) {
           els.lines = lrc;
-          box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", onclick: () => P().seek(l.t) }))));
+          box.appendChild(h("div", { class: "lyrics", "aria-live": "off" }, lrc.map((l, i) => h("p", { "data-i": i, text: l.text || "♪", ...seekLine(l.t) }))));
         } else box.appendChild(h("div", { class: "lyrics plain" }, raw.split(/\n/).map((l) => h("p", { text: l || " " }))));
         if (NV.store.pref("lyrics")[t.id]) box.appendChild(h("button", { class: "btn btn-sm", type: "button", text: "Remove my lyrics", onclick: () => { const L = NV.store.pref("lyrics"); delete L[t.id]; NV.store.setPref("lyrics", L); renderRoomTab(); } }));
       } else if (t.kind === "gen" && NV.synth && NV.synth.score) {
@@ -2974,7 +3104,7 @@ try {
         const sc = NV.synth.score(t);
         els.lines = sc.bars.map((b) => ({ t: b.t }));
         box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
-          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, onclick: () => P().seek(b.t) },
+          h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, ...seekLine(b.t) },
             h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
       } else if (t.kind === "classic") {
         const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
@@ -3037,7 +3167,8 @@ try {
     for (let i = 0; i < els.lines.length; i++) if (els.lines[i].t <= t + 0.15) a = i; else break;
     if (a === lastActive && els.tab.querySelector("p.on")) return;
     lastActive = a;
-    els.tab.querySelectorAll(".lyrics p").forEach((p, i) => { p.classList.toggle("on", i === a); p.classList.toggle("past", i < a); });
+    const inList = document.activeElement && document.activeElement.closest && document.activeElement.closest(".lyrics");
+    els.tab.querySelectorAll(".lyrics p").forEach((p, i) => { p.classList.toggle("on", i === a); p.classList.toggle("past", i < a); if (!inList && p.getAttribute("role") === "button") p.tabIndex = i === Math.max(0, a) ? 0 : -1; });
     const on = els.tab.querySelector(".lyrics p.on");
     if (on) els.tab.scrollTo({ top: on.offsetTop - els.tab.clientHeight / 2 + on.clientHeight / 2, behavior: reduced() ? "auto" : "smooth" });
   }
@@ -3086,7 +3217,14 @@ try {
     }
   }
 
-  NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
+  /* a new track rebuilds the Room; focus returns to the same control (Next, Play, a tab…) */
+  NV.bus.on("track", () => {
+    if (!roomOpen) return;
+    const a = document.activeElement, room = $("room");
+    const key = a && room.contains(a) ? (a.id ? "#" + CSS.escape(a.id) : a.getAttribute("aria-label") ? `[aria-label="${CSS.escape(a.getAttribute("aria-label"))}"]` : null) : null;
+    lastActive = -1; buildRoom();
+    if (key) { const n = room.querySelector(key) || room.querySelector(".pp"); if (n) n.focus({ preventScroll: true }); }
+  });
   NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
   NV.bus.on("wave", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(ui.wavePeaks); });

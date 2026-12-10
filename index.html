@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; media-src 'self' blob: data: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://upload.wikimedia.org" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-cetvEmO7zzrL+MkcWi5zAuO1j3+/ZkxyU4gYK6ju4PM=' 'sha256-P/Is4zkKnqRdLOeH7GJ4mWO6Rh5U7zrNjmF3YHHcDlc='; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://upload.wikimedia.org; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e0d12" />
     <meta name="description" content="NAVA — a music streaming and discovery web app: real public-domain recordings, original generative sketches, Drift mixes and a Listening Room." />
@@ -38,7 +38,7 @@
       }
     </style>
     <noscript><style>#nv-splash { display: none; }</style></noscript>
-    <link rel="stylesheet" href="css/nava.css?v=574d5496" />
+    <link rel="stylesheet" href="css/nava.css?v=e9db9c8b" />
   </head>
   <body>
     <div id="nv-splash" role="status">
@@ -90,11 +90,29 @@
           prog();
         }
         w.addEventListener("load", function () { loaded = true; check(); });
-        var safety = setTimeout(done, 6000);
+        /* boot watchdog: an error or rejected promise before the first view, or no view after 6 s,
+           shows a notice with Reload (the bundle's own notice cannot run if the bundle itself fails) */
+        function bootFail(why) {
+          if (viewed || d.getElementById("nv-fail") || !d.body) return;
+          var b = d.createElement("div"); b.id = "nv-fail"; b.setAttribute("role", "alert"); b.setAttribute("data-boot", "1");
+          b.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#1c1a22;color:#f3eee6;border:1px solid #f2a541;border-radius:12px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5)";
+          var t = d.createElement("span"); t.textContent = why === "slow" ? "NAVA is taking longer than usual to start." : "NAVA didn\u2019t start properly (" + why + ").";
+          var r = d.createElement("button"); r.type = "button"; r.textContent = "Reload";
+          r.style.cssText = "background:#f2a541;color:#1c1a22;border:0;border-radius:8px;padding:8px 12px;min-height:44px;font:600 14px system-ui,sans-serif";
+          r.onclick = function () { location.reload(); };
+          b.appendChild(t); b.appendChild(r); d.body.appendChild(b);
+        }
+        w.addEventListener("error", function (e) { if (!viewed && e && (!e.filename || /\/js\/nava\.js|index\.html|\/nava-music\/(\?|#|$)/.test(e.filename))) bootFail(String((e.error && e.error.name) || "script error")); });
+        w.addEventListener("unhandledrejection", function (e) { if (!viewed) bootFail(String((e.reason && e.reason.name) || "startup error")); });
+        var safety = setTimeout(function () { if (!viewed) bootFail("slow"); done(); }, 6000);
         w.NVBoot = {
           step: function (name) {
             set(W[name] || 0);
-            if (name === "view") { viewed = true; trackImages(); check(); }
+            if (name === "view") {
+              viewed = true;
+              var f = d.getElementById("nv-fail"); if (f && f.getAttribute("data-boot")) f.parentNode.removeChild(f); /* it started after all */
+              trackImages(); check();
+            }
           },
           done: done,
         };
@@ -165,6 +183,6 @@
     <noscript><p style="padding:24px">NAVA needs JavaScript to play music.</p></noscript>
 
     <script>window.NVBoot && NVBoot.step("shell");</script>
-    <script src="js/nava.js?v=574d5496"></script>
+    <script src="js/nava.js?v=e9db9c8b"></script>
   </body>
 </html>

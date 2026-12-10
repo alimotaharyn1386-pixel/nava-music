@@ -45,8 +45,10 @@
     });
   }
   /* raw ops — never throw */
+  /* audio blobs and renders live only on disk when IndexedDB works, so RAM stays small */
+  const HEAVY = new Set(["blobs", "renders"]);
   async function put(store, key, val) {
-    mem[store].set(key, val);
+    if (!db || !HEAVY.has(store) || key === "__index") mem[store].set(key, val);
     if (!db) return true;
     try { await tx(store, "readwrite", (s) => s.put(val, key)); return true; } catch (e) { console.warn("idb put", store, e); return false; }
   }
@@ -100,7 +102,21 @@
     eqGains: (v) => Array.from({ length: 10 }, (_, i) => num(Array.isArray(v) ? v[i] : 0, -12, 12, 0)),
     reducedMotion: (v) => (["system", "reduce", "allow"].includes(v) ? v : "system"),
     muted: (v) => !!v, shuffle: (v) => !!v, autoplay: (v) => v !== false, licenceBadges: (v) => v !== false,
+    durs: (v) => objOf(v, (x) => Number.isFinite(x) && x > 0 && x < 86400),
+    lyrics: (v) => { const o = objOf(v, (x) => typeof x === "string"); for (const k in o) o[k] = o[k].slice(0, 20000); return o; },
+    recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
+    libView: (v) => (v === "grid" ? "grid" : "list"),
+    libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
+    eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
+    panelTab: (v) => (typeof v === "string" ? v.slice(0, 20) : "queue"),
+    panel: (v) => !!v,
   };
+  function objOf(v, ok, max = 5000) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    const o = {}; for (const [k, x] of Object.entries(v).slice(0, max)) if (ok(x)) o[k] = x; return o;
+  }
+  /* a pref read is always the shape its default has, even if storage holds something else */
+  function shapeOk(k, v) { const d = DEFAULT_PREFS[k]; if (d === undefined) return true; if (v === null || v === undefined) return false; return Array.isArray(d) ? Array.isArray(v) : typeof v === typeof d && !Array.isArray(v); }
 
   const store = {
     persistent: false,
@@ -108,12 +124,13 @@
       db = await openDB();
       this.persistent = !!db;
       if (db) await Promise.all(["tracksMeta", "playlists", "likes", "follows", "savedAlbums", "history", "prefs", "queue"].map(loadAll));
+      if (db) setTimeout(() => this.reconcileRenders(), 4000);
       return this.persistent;
     },
     _raw: { put, del, get, clear, mem },
 
     /* prefs */
-    pref(k) { return mem.prefs.has(k) ? mem.prefs.get(k) : structuredCloneSafe(DEFAULT_PREFS[k]); },
+    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
     setPref(k, v) { put("prefs", k, v); NV.bus.emit("pref", { k, v }); },
     defaults: DEFAULT_PREFS,
 
@@ -166,21 +183,42 @@
     /* LRU index kept in the renders store itself (never in prefs, so it is not exported or imported) */
     RENDER_CAP: 120 * 1024 * 1024,
     async _renderIdx() { try { const i = await get("renders", "__index"); return Array.isArray(i) ? i : []; } catch (e) { return []; } },
+    /* every read-modify-write of the index runs one at a time, so no entry is lost */
+    _withIdx(fn) { const run = this._idxQ.then(fn, fn); this._idxQ = run.catch(() => {}); return run; },
+    _idxQ: Promise.resolve(),
     async getRender(id) {
       const rec = await get("renders", id);
-      if (rec) { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); put("renders", "__index", idx); } }
+      if (rec) this._withIdx(async () => { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); await put("renders", "__index", idx); } });
       return rec;
     },
-    async putRender(id, rec) {
-      let idx = (await this._renderIdx()).filter((e) => e.id !== id);
-      idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
-      let total = idx.reduce((t, e) => t + (e.size || 0), 0);
-      while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
-      const ok = await put("renders", id, rec);
-      await put("renders", "__index", idx);
-      return ok;
+    /* existence check from the index alone: no multi-MB blob read, no LRU touch */
+    async hasRender(id) { if (!db) return mem.renders.has(id); return (await this._renderIdx()).some((e) => e.id === id); },
+    putRender(id, rec) {
+      return this._withIdx(async () => {
+        const idx = (await this._renderIdx()).filter((e) => e.id !== id);
+        idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
+        let total = idx.reduce((t, e) => t + (e.size || 0), 0);
+        while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
+        const ok = await put("renders", id, rec);
+        if (!ok) { const i = idx.findIndex((e) => e.id === id); if (i >= 0) idx.splice(i, 1); }
+        await put("renders", "__index", idx);
+        return ok;
+      });
     },
-    async clearRenders() { await clear("renders"); },
+    /* drop renders the index does not know (left by an older build or an interrupted write) */
+    async reconcileRenders() {
+      if (!db) return;
+      try {
+        const keys = await tx("renders", "readonly", (s) => s.getAllKeys());
+        await this._withIdx(async () => {
+          const idx = await this._renderIdx(), known = new Set(idx.map((e) => e.id));
+          for (const k of keys || []) if (k !== "__index" && !known.has(k)) await del("renders", k);
+          const have = new Set(keys || []); const kept = idx.filter((e) => have.has(e.id));
+          if (kept.length !== idx.length) await put("renders", "__index", kept);
+        });
+      } catch (e) {}
+    },
+    clearRenders() { return this._withIdx(() => clear("renders")); },
 
     /* queue */
     queueState() { return mem.queue.get("state") || null; },
@@ -202,14 +240,34 @@
         p.tracks = p.tracks.filter((t) => typeof t === "string" && (T[t] || t.startsWith("imp-")));
         if (p.cover && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(p.cover)) p.cover = null;
       }
+      /* validate and clamp everything first, then replace all sections in one transaction (all or nothing) */
+      const isSetEntry = (v) => v && typeof v === "object" && typeof v.id === "string" && Number.isFinite(v.at);
+      const plan = {};
       for (const k of ["prefs", "likes", "follows", "savedAlbums", "playlists", "history"]) {
         if (!obj[k]) continue;
-        await clear(k);
+        const rows = [];
         for (const [key, v] of obj[k]) {
-          if (k === "prefs") { if (!(key in DEFAULT_PREFS)) continue; await put(k, key, CLAMP[key] ? CLAMP[key](v) : v); continue; }
-          await put(k, key, v);
+          if (k === "prefs") {
+            if (!(key in DEFAULT_PREFS)) continue;
+            const c = CLAMP[key] ? CLAMP[key](v) : v;
+            if (shapeOk(key, c)) rows.push([key, c]);
+          } else if (k === "history") {
+            if (v && typeof v === "object" && typeof v.id === "string" && Number.isFinite(v.at)) rows.push([key, { ...v, secs: Number.isFinite(v.secs) ? Math.max(0, v.secs) : 0 }]);
+          } else if (k === "playlists") rows.push([key, v]);
+          else if (isSetEntry(v)) rows.push([key, v]);
         }
+        plan[k] = rows;
       }
+      const ks = Object.keys(plan);
+      if (db && ks.length) {
+        await new Promise((res, rej) => {
+          let t;
+          try { t = db.transaction(ks, "readwrite"); } catch (e) { return rej(e); }
+          for (const k of ks) { const os = t.objectStore(k); os.clear(); for (const [key, v] of plan[k]) os.put(v, key); }
+          t.oncomplete = res; t.onerror = () => rej(t.error || new Error("Restore failed")); t.onabort = () => rej(t.error || new Error("Restore failed: not enough storage space."));
+        });
+      }
+      for (const k of ks) { mem[k].clear(); for (const [key, v] of plan[k]) mem[k].set(key, v); }
       NV.bus.emit("restored");
     },
     async resetTaste() { await clear("likes"); await clear("follows"); await clear("history"); NV.bus.emit("lib", {}); NV.bus.emit("history"); },
