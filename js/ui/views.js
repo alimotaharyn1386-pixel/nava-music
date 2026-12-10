@@ -54,9 +54,9 @@
     for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
     if (recent.length) {
       v.append(h("section", { class: "sec", "aria-label": "Continue listening", style: { marginTop: "4px" } },
-        h("div", { class: "continue" }, recent.slice(0, 6).map((e, i) => { const t = NV.track(e.id); const pct = e.dur ? Math.min(100, (e.secs / e.dur) * 100) : 0;
+        h("div", { class: "continue" }, recent.slice(0, 6).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
           return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
-            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && e.secs > 5 && e.secs < e.dur - 10 ? e.secs : 0 }) }, icon("play")),
+            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }) }, icon("play")),
             pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); }))));
     } else {
       v.append(h("section", { class: "sec", style: { marginTop: "4px" }, "aria-label": "Start here" }, h("div", { class: "continue" }, D().playlists.slice(0, 4).map((p) =>
