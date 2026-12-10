@@ -93,7 +93,7 @@
 .x-cmdk-in:focus, .x-cmdk-in:focus-visible { outline: none; box-shadow: none; }
 .x-cmdk-in::placeholder { color: var(--text-3); }
 .x-cmdk-list { list-style: none; overflow-y: auto; padding: 6px; flex: 1; overscroll-behavior: contain; }
-.x-cmdk-opt { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 4px 10px; border-radius: 10px; cursor: pointer; }
+.x-cmdk-opt { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 4px 10px; border-radius: 10px; cursor: var(--cur-pointer, pointer); }
 .x-cmdk-opt[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .x-cmdk-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-3); color: var(--text-2); }
 .x-cmdk-opt[aria-selected="true"] .x-cmdk-ic { color: var(--accent); }

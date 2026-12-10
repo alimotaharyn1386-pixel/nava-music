@@ -1,7 +1,7 @@
 /* NAVA — player bar, panel, Listening Room, overlays, responsive */
 .bar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr) minmax(180px, 1fr); align-items: center; gap: 16px; padding: 0 16px; background: var(--bg); }
 .now { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.now .art { width: 56px; height: 56px; cursor: pointer; box-shadow: var(--e1); }
+.now .art { width: 56px; height: 56px; cursor: var(--cur-pointer, pointer); box-shadow: var(--e1); }
 .now .tt { min-width: 0; }
 .now .t { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .now .t:hover, .now .s a:hover { text-decoration: underline; }
@@ -15,7 +15,7 @@
 @keyframes pulse { 50% { opacity: 0.55; } }
 .progress { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 680px; font-size: 12px; color: var(--text-2); }
 .progress .tm { width: 42px; text-align: center; }
-.seek { position: relative; flex: 1; height: 24px; cursor: pointer; touch-action: none; }
+.seek { position: relative; flex: 1; height: 24px; cursor: var(--cur-pointer, pointer); touch-action: none; }
 .seek canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .seek .rail { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
 .seek .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text); border-radius: 4px; }
@@ -44,7 +44,7 @@
 .qrow .ops { display: flex; opacity: 0; }
 .qrow:hover .ops, .qrow:focus-within .ops { opacity: 1; }
 .qrow.cur .t { color: var(--accent); }
-.qrow[draggable="true"] { cursor: grab; }
+.qrow[draggable="true"] { cursor: var(--cur-grab, grab); }
 .np-card { display: grid; gap: 12px; }
 .np-card .art { width: 100%; aspect-ratio: 1; box-shadow: var(--e2); }
 
@@ -81,10 +81,10 @@
 .room-right .seg button[aria-pressed="true"] { background: #f3eee6; color: #0e0d12; }
 .room-tab { flex: 1; overflow-y: auto; margin-top: 16px; padding-right: 6px; min-height: 240px; }
 .lyrics { display: grid; gap: 14px; padding: 30% 0; font: 600 clamp(22px, 2.6vw, 32px)/1.25 var(--serif); }
-.lyrics p { color: rgba(243, 238, 230, 0.4); filter: blur(1.5px); transition: color var(--t3), filter var(--t3), transform var(--t3) var(--ease); transform-origin: left; cursor: pointer; }
+.lyrics p { color: rgba(243, 238, 230, 0.4); filter: blur(1.5px); transition: color var(--t3), filter var(--t3), transform var(--t3) var(--ease); transform-origin: left; cursor: var(--cur-pointer, pointer); }
 .lyrics p.on { color: #fff; filter: none; transform: scale(1.03); }
 .lyrics p.past { color: rgba(243, 238, 230, 0.55); filter: blur(0.6px); }
-.lyrics.plain p { color: rgba(243, 238, 230, 0.85); filter: none; cursor: default; }
+.lyrics.plain p { color: rgba(243, 238, 230, 0.85); filter: none; cursor: var(--cur-default, default); }
 .room .qrow:hover { background: rgba(255, 255, 255, 0.08); }
 .room .qrow .s, .room .credits, .room .note { color: rgba(243, 238, 230, 0.7); }
 .room .credits strong { color: #fff; }
@@ -126,7 +126,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
 .s-chips + .split .sec-head { margin-top: 0; }
 .sugg[hidden] { display: none !important; }
 .sugg { position: absolute; left: 0; right: 0; top: 54px; z-index: 20; max-height: min(60vh, 420px); overflow-y: auto; background: var(--surface-2); border-radius: var(--r-s); padding: 4px; box-shadow: var(--e3); list-style: none; margin: 0; }
-.sugg li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 4px; cursor: pointer; min-height: 44px; }
+.sugg li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 4px; cursor: var(--cur-pointer, pointer); min-height: 44px; }
 .sugg li[aria-selected="true"], .sugg li:hover { background: var(--surface-3); }
 .top-result { display: grid; gap: 14px; padding: 20px; border-radius: var(--r-m); background: var(--surface-1); position: relative; transition: background var(--t2); }
 .top-result:hover { background: var(--surface-2); }
