@@ -17,9 +17,20 @@
   }
 
   /* ---------- ID3v2 ---------- */
+  /* ID3 "ISO-8859-1" text is often really UTF-8 or, for Persian files, windows-1256 */
+  function decodeLatin(bytes) {
+    const clean = (s) => s.replace(/\0+$/, "");
+    if (!bytes.some((b) => b >= 0x80)) return clean(new TextDecoder("latin1").decode(bytes));
+    try { return clean(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch (e) {}
+    try {
+      const a = new TextDecoder("windows-1256").decode(bytes), hi = [...a].filter((c) => c.charCodeAt(0) >= 0x80);
+      if (hi.length && hi.filter((c) => /[\u0600-\u06FF]/.test(c)).length / hi.length >= 0.6) return clean(a);
+    } catch (e) {}
+    return clean(new TextDecoder("latin1").decode(bytes));
+  }
   function decodeText(bytes, enc) {
     try {
-      if (enc === 0) return new TextDecoder("latin1").decode(bytes).replace(/\0+$/, "");
+      if (enc === 0) return decodeLatin(bytes);
       if (enc === 1) { const le = bytes[0] === 0xff && bytes[1] === 0xfe; const be = bytes[0] === 0xfe && bytes[1] === 0xff; return new TextDecoder(be ? "utf-16be" : "utf-16le").decode(le || be ? bytes.slice(2) : bytes).replace(/\0+$/, ""); }
       if (enc === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\0+$/, "");
       return new TextDecoder("utf-8").decode(bytes).replace(/\0+$/, "");

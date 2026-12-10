@@ -47,8 +47,8 @@
   /* raw ops — never throw */
   async function put(store, key, val) {
     mem[store].set(key, val);
-    if (!db) return;
-    try { await tx(store, "readwrite", (s) => s.put(val, key)); } catch (e) { console.warn("idb put", store, e); }
+    if (!db) return true;
+    try { await tx(store, "readwrite", (s) => s.put(val, key)); return true; } catch (e) { console.warn("idb put", store, e); return false; }
   }
   async function del(store, key) {
     mem[store].delete(key);
@@ -137,7 +137,11 @@
     /* imports */
     imports() { return [...mem.tracksMeta.values()].sort((a, b) => b.added - a.added); },
     importMeta(id) { return mem.tracksMeta.get(id); },
-    async putImport(meta, blob) { if (blob) await put("blobs", meta.id, blob); await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
+    async putImport(meta, blob) {
+      if (blob && !(await put("blobs", meta.id, blob))) { mem.blobs.delete(meta.id); throw new Error("Couldn't save the file: this browser has no storage space left for it."); }
+      if (!(await put("tracksMeta", meta.id, meta))) { mem.tracksMeta.delete(meta.id); await del("blobs", meta.id); throw new Error("Couldn't save the file's details on this device."); }
+      NV.bus.emit("imports");
+    },
     async updateImport(meta) { await put("tracksMeta", meta.id, meta); NV.bus.emit("imports"); },
     getBlob(id) { return get("blobs", id); },
     async deleteImport(id) { await del("blobs", id); await del("tracksMeta", id); NV.bus.emit("imports"); },
