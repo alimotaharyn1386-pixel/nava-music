@@ -62,11 +62,14 @@
       <span class="nv-sp-sr">Loading NAVA</span>
     </div>
     <script>
-      /* Boot progress from real milestones only: shell parsed, scripts executed, store ready, first view rendered.
-         A 6 s safety net removes the splash even if boot fails, so the app is never stuck behind it. */
+      /* Boot progress from real milestones only: scripts executed, store ready, first view rendered, then the
+         browser's own load (images and other files the page asked for). The splash leaves when the browser
+         finishes loading too, so the site and the browser finish together. A 6 s safety net removes the splash
+         even if boot fails, so the app is never stuck behind it. */
       (function () {
-        var d = document, sp = d.getElementById("nv-splash"), fill = d.getElementById("nv-sp-fill"), finished = false;
-        var W = { shell: 0.15, scripts: 0.55, store: 0.8, view: 1 }, p = 0;
+        var d = document, w = window, sp = d.getElementById("nv-splash"), fill = d.getElementById("nv-sp-fill"), finished = false;
+        var W = { shell: 0.1, scripts: 0.4, store: 0.55, view: 0.7 }, p = 0, viewed = false, loaded = d.readyState === "complete";
+        function set(v) { if (v > p) { p = v; if (fill) fill.style.transform = "scaleX(" + v + ")"; } }
         function remove() { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }
         function done() {
           if (finished) return; finished = true; clearTimeout(safety);
@@ -76,12 +79,22 @@
           sp.setAttribute("aria-hidden", "true"); sp.classList.add("out");
           sp.addEventListener("transitionend", remove); setTimeout(remove, 600);
         }
+        var imgsLeft = 0;
+        function check() { if (viewed && loaded && imgsLeft <= 0) done(); }
+        function trackImages() { /* the pictures on the first screen count as part of the load */
+          var imgs = [].slice.call(d.images).filter(function (im) { var r = im.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }), total = imgs.length;
+          if (!total) return;
+          function prog() { set(W.view + (1 - W.view) * 0.95 * (total - Math.max(imgsLeft, 0)) / total); }
+          function tick() { imgsLeft--; prog(); check(); }
+          imgs.forEach(function (im) { if (!im.complete) { imgsLeft++; im.addEventListener("load", tick, { once: true }); im.addEventListener("error", tick, { once: true }); } });
+          prog();
+        }
+        w.addEventListener("load", function () { loaded = true; check(); });
         var safety = setTimeout(done, 6000);
-        window.NVBoot = {
+        w.NVBoot = {
           step: function (name) {
-            var w = W[name] || 0;
-            if (w > p) { p = w; if (fill) fill.style.transform = "scaleX(" + w + ")"; }
-            if (name === "view") done();
+            set(W[name] || 0);
+            if (name === "view") { viewed = true; trackImages(); check(); }
           },
           done: done,
         };
