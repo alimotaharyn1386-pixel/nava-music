@@ -130,7 +130,7 @@
     const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: NV.fmt(P().duration()) });
     els.tCur = tCur; els.tDur = tDur;
     seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
-    seek.setPeaks(P().peaks(t.id));
+    seek.setPeaks(ui.waveId === t.id ? ui.wavePeaks : null);
     const ppOn = () => { const s = P().state; return P().isPlaying() || s === "loading" || s === "rendering"; };
     const pp = h("button", { class: "pp", type: "button", "aria-label": ppOn() ? "Pause" : "Play", onclick: () => P().toggle() }, NV.ppIcon());
     if (ppOn()) pp.classList.add("is-playing");
@@ -304,7 +304,7 @@
   NV.bus.on("track", () => { if (roomOpen) { lastActive = -1; buildRoom(); } });
   NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
-  NV.bus.on("peaks", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(P().peaks(id)); });
+  NV.bus.on("wave", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(ui.wavePeaks); });
   document.addEventListener("keydown", (e) => {
     if (!roomOpen) return;
     if (e.key === "Escape" && !document.querySelector(".scrim:not(.closing),.menu")) { e.preventDefault(); ui.closeRoom(); }
