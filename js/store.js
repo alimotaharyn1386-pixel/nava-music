@@ -87,6 +87,21 @@
     libView: "list", libFilter: "all", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
+  /* backup values are clamped to what the UI itself can set */
+  const num = (v, lo, hi, d) => { const n = +v; return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  const CLAMP = {
+    volume: (v) => num(v, 0, 1, 0.8),
+    accent: (v) => num(v, 0, 1.6, 1.2),
+    speed: (v) => ([0.5, 0.75, 1, 1.25, 1.5, 2].includes(+v) ? +v : 1),
+    crossfade: (v) => Math.round(num(v, 0, 8, 0)),
+    discover: (v) => num(v, 0, 1, 0.5),
+    theme: (v) => (["nocturne", "paper", "system"].includes(v) ? v : "nocturne"),
+    repeat: (v) => (["off", "all", "one"].includes(v) ? v : "off"),
+    eqGains: (v) => Array.from({ length: 10 }, (_, i) => num(Array.isArray(v) ? v[i] : 0, -12, 12, 0)),
+    reducedMotion: (v) => (["system", "reduce", "allow"].includes(v) ? v : "system"),
+    muted: (v) => !!v, shuffle: (v) => !!v, autoplay: (v) => v !== false, licenceBadges: (v) => v !== false,
+  };
+
   const store = {
     persistent: false,
     async init() {
@@ -148,8 +163,24 @@
     async clearImports() { await clear("blobs"); await clear("tracksMeta"); NV.bus.emit("imports"); },
 
     /* render cache */
-    getRender(id) { return get("renders", id); },
-    putRender(id, rec) { return put("renders", id, rec); },
+    /* LRU index kept in the renders store itself (never in prefs, so it is not exported or imported) */
+    RENDER_CAP: 120 * 1024 * 1024,
+    async _renderIdx() { try { const i = await get("renders", "__index"); return Array.isArray(i) ? i : []; } catch (e) { return []; } },
+    async getRender(id) {
+      const rec = await get("renders", id);
+      if (rec) { const idx = await this._renderIdx(); const e = idx.find((x) => x.id === id); if (e) { e.at = Date.now(); idx.sort((a, b) => a.at - b.at); put("renders", "__index", idx); } }
+      return rec;
+    },
+    async putRender(id, rec) {
+      let idx = (await this._renderIdx()).filter((e) => e.id !== id);
+      idx.push({ id, size: rec && rec.blob ? rec.blob.size || 0 : 0, at: Date.now() });
+      let total = idx.reduce((t, e) => t + (e.size || 0), 0);
+      while (total > this.RENDER_CAP && idx.length > 1) { const old = idx.shift(); await del("renders", old.id); total -= old.size || 0; }
+      const ok = await put("renders", id, rec);
+      await put("renders", "__index", idx);
+      return ok;
+    },
+    async clearRenders() { await clear("renders"); },
 
     /* queue */
     queueState() { return mem.queue.get("state") || null; },
@@ -175,7 +206,7 @@
         if (!obj[k]) continue;
         await clear(k);
         for (const [key, v] of obj[k]) {
-          if (k === "prefs" && !(key in DEFAULT_PREFS)) continue;
+          if (k === "prefs") { if (!(key in DEFAULT_PREFS)) continue; await put(k, key, CLAMP[key] ? CLAMP[key](v) : v); continue; }
           await put(k, key, v);
         }
       }
