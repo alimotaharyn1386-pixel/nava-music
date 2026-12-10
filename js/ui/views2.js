@@ -121,6 +121,7 @@
     s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
     el.classList.add("has-ic"); el.appendChild(s); return el;
   }
+  NV.ui.tileIcon = tileIcon;
   function artFor(e) { return e.type === "track" ? NV.artFor(NV.track(e.id)) : e.type === "artist" ? NV.artUrl(D().A[e.id], "artist") : e.type === "album" ? NV.artUrl(D().AL[e.id], "album") : NV.artUrl(NV.store.playlist(e.id) || D().P[e.id], "playlist"); }
   function playEntity(e) {
     if (e.type === "track") P().playList([e.id], 0, { label: "Search" });
