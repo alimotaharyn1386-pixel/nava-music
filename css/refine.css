@@ -285,3 +285,13 @@ body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); }
   body.busy, body.busy * { cursor: var(--cur-wait) !important; }
   :disabled, [disabled], [aria-disabled="true"] { cursor: var(--cur-disabled) !important; }
 }
+
+/* Paper theme: browse tiles keep their colour but lose the near-black wash; moods get their own hues */
+:root[data-theme="paper"] .tile { background-image: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(0,0,0,0.22)) !important; color: #fff; box-shadow: 0 6px 18px -10px rgba(60,40,20,0.45); }
+:root[data-theme="paper"] .tile .tile-ic { color: rgba(255,255,255,0.78); }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Chill"] { background-color: #3f8f8a !important; }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Focus"] { background-color: #4b5fae !important; }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Melancholy"] { background-color: #6b6f8e !important; }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Energy"] { background-color: #d0602a !important; }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Romance"] { background-color: #c0466e !important; }
+:root[data-theme="paper"] a.tile[href^="#/drift?mood=Night"] { background-color: #3b3570 !important; }

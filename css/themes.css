@@ -396,8 +396,8 @@ body[data-section="stats"] {
 .nv-logo .nv-note { fill: var(--logo-ink); }
 .nv-word { display: block; flex: none; color: var(--text); overflow: visible; }
 .nv-word .nv-dot { fill: var(--accent); }
-:root[data-theme="paper"] body:not([data-section="focus"]) .nv-logo { --logo-a: var(--text); --logo-b: color-mix(in oklab, var(--text) 72%, var(--bg)); --logo-ink: var(--bg); }
-:root[data-theme="paper"] body:not([data-section="focus"]) .nv-word .nv-dot { fill: currentColor; }
+:root[data-theme="paper"] body:not([data-section="focus"]) .nv-logo { --logo-a: #FFC46B; --logo-b: #F08A24; --logo-ink: #1B1209; filter: drop-shadow(0 2px 6px rgba(200, 110, 20, 0.28)); }
+:root[data-theme="paper"] body:not([data-section="focus"]) .nv-word .nv-dot { fill: #F08A24; }
 @media (prefers-contrast: more) {
   .nv-logo { --logo-a: var(--text); --logo-b: var(--text); --logo-ink: var(--bg); }
   .nv-word .nv-dot { fill: currentColor; }
