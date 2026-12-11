@@ -34,6 +34,9 @@
   const NUMERIC = /^[\d\s.,:\/%+\-–×]+$/;
   function core(c, depth) {
     const fa = FA();
+    /* numbers already written in Persian (from toLocaleString) are read as 0–9 so the patterns still match */
+    const orig = c;
+    if (/[\u06f0-\u06f9]/.test(c)) c = c.replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/(\d)\u066b(\d)/g, "$1.$2");
     if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
     if (NUMERIC.test(c)) return c;
     if (depth <= 3) {
@@ -42,7 +45,7 @@
         if (m) return tpl.replace(/\{(\d)\}/g, (_, i) => { const v = m[+i]; return v == null ? "" : core(v, depth + 1); });
       }
     }
-    return LAT.test(c) ? KEEP_A + c + KEEP_B : c;
+    return LAT.test(orig) ? KEEP_A + orig + KEEP_B : orig;
   }
   const KEEP_RE = /\uE000[\s\S]*?\uE001/g;
   function digitsOutside(r) {
@@ -89,6 +92,15 @@
     if (n.nodeValue !== want) n.nodeValue = want;
     /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in
        Persian ("Lumen Atlas · آلبوم") stays right-to-left with the name isolated, so no word jumps to the far end */
+    /* an element holding nothing but an English name (a card title, a subtitle) runs left-to-right as a block, so a
+       wrapped or cut-off name breaks and ends where English does; it stays aligned to the right like the Persian around it */
+    if (!p.firstElementChild && !p.closest(ELLIPSIS)) {
+      const ltr = lang === "fa" && /[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(p.textContent);
+      if (p.hasAttribute("data-nv-ltr") !== ltr) {
+        if (ltr && getComputedStyle(p).textAlign === "center") p.setAttribute("data-nv-c", "");
+        p.toggleAttribute("data-nv-ltr", ltr);
+      }
+    }
     const row = p.closest(ELLIPSIS);
     if (row) { const t = row.textContent; const ltr = lang === "fa" && /[A-Za-z]/.test(t) && !/[\u0600-\u06ff]/.test(t); if (row.hasAttribute("data-nv-ltr") !== ltr) row.toggleAttribute("data-nv-ltr", ltr); }
   }
@@ -147,9 +159,35 @@
     const orig = proto[name];
     proto[name] = function (loc, opts) { return orig.call(this, (loc === undefined || (Array.isArray(loc) && !loc.length)) && lang === "fa" ? "fa-IR" : loc, opts); };
   };
-  wrapLoc(Date.prototype, "toLocaleDateString");
-  wrapLoc(Date.prototype, "toLocaleTimeString");
-  wrapLoc(Date.prototype, "toLocaleString");
+  /* Persian dates are put together in Persian order ("جمعه ۲۰ آذر ۱۴۰۵، ۰۷:۱۸") from their parts, since some browsers'
+     built-in Persian format comes out in English order with English commas */
+  const faDate = (d, opts, kind) => {
+    const o = Object.assign({}, opts || {});
+    const hasD = ["weekday", "year", "month", "day", "dateStyle"].some((k) => k in o), hasT = ["hour", "minute", "second", "timeStyle"].some((k) => k in o);
+    if (kind === "date" && !hasD) Object.assign(o, { year: "numeric", month: "numeric", day: "numeric" });
+    if (kind === "time" && !hasT) Object.assign(o, { hour: "2-digit", minute: "2-digit" });
+    if (kind === "both" && !hasD && !hasT) Object.assign(o, { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    if (o.dateStyle || o.timeStyle) return null;
+    let parts; try { parts = new Intl.DateTimeFormat("fa-IR", o).formatToParts(d); } catch (e) { return null; }
+    const g = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+    const date = o.month && !/^(numeric|2-digit)$/.test(o.month)
+      ? [g("weekday"), g("day"), g("month"), g("year")].filter(Boolean).join(" ")
+      : [g("year"), g("month"), g("day")].filter(Boolean).join("/") + (g("weekday") ? "" : "");
+    const dateFull = o.month && /^(numeric|2-digit)$/.test(o.month) && g("weekday") ? g("weekday") + " " + date : date;
+    const time = [g("hour"), g("minute"), g("second")].filter(Boolean).join(":");
+    return [kind === "time" ? "" : dateFull, kind === "date" ? "" : time].filter(Boolean).join("، ");
+  };
+  const wrapDate = (name, kind) => {
+    const orig = Date.prototype[name];
+    Date.prototype[name] = function (loc, opts) {
+      const auto = loc === undefined || (Array.isArray(loc) && !loc.length);
+      if (auto && lang === "fa" && !isNaN(this)) { const r = faDate(this, opts, kind); if (r) return r; }
+      return orig.call(this, auto && lang === "fa" ? "fa-IR" : loc, opts);
+    };
+  };
+  wrapDate("toLocaleDateString", "date");
+  wrapDate("toLocaleTimeString", "time");
+  wrapDate("toLocaleString", "both");
   wrapLoc(Number.prototype, "toLocaleString");
   /* the tab title is set in English by the app; show it in the current language */
   let titleOrig = document.title, titleShown = document.title;

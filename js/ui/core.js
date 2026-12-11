@@ -97,6 +97,23 @@
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   };
+  /* Section icons: each part of the app gets a drawing of its own (a house with a note for Home, a lens with a sound
+     wave for Search, records on a shelf for the Library…), two-tone: a soft filled body (.d) under the line work. */
+  Object.assign(IC, {
+    home: '<path class="d" d="M5 10.6 12 4.6l7 6V20H5z"/><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5 9.6V20h14V9.6"/><path d="M13.6 17.4v-5.8l3-1v1.7"/><circle class="f" cx="12" cy="17.5" r="1.7"/>',
+    search: '<circle class="d" cx="10.5" cy="10.5" r="7"/><circle cx="10.5" cy="10.5" r="7"/><path d="m20.5 20.5-4.8-4.8"/><path d="M7.6 9.6v1.8M10.5 7.6v5.8M13.4 9.6v1.8"/>',
+    drift: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3.4 13.2c2.2-2.6 4.3-2.6 6.4 0s4.3 2.6 6.4 0c1.4-1.6 2.8-2.1 4.4-1.4"/><path class="f" d="M15.6 5.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
+    library: '<rect class="d" x="3" y="4" width="4" height="16" rx="1"/><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8.6" y="6.5" width="3.4" height="13.5" rx="1"/><circle class="d" cx="17" cy="14.6" r="5.4"/><circle cx="17" cy="14.6" r="5.4"/><circle class="f" cx="17" cy="14.6" r="1.4"/>',
+    stats: '<rect class="d" x="3" y="12" width="4" height="8" rx="1.2"/><rect class="d" x="10" y="7" width="4" height="13" rx="1.2"/><rect class="d" x="17" y="10" width="4" height="10" rx="1.2"/><rect x="3" y="12" width="4" height="8" rx="1.2"/><rect x="10" y="7" width="4" height="13" rx="1.2"/><rect x="17" y="10" width="4" height="10" rx="1.2"/><path class="f" d="M5 3.6l.6 1.5 1.5.6-1.5.6L5 7.8l-.6-1.5-1.5-.6 1.5-.6z"/>',
+    clock: '<circle class="d" cx="12.5" cy="12" r="8"/><path d="M4.7 9.6A8 8 0 1 1 5.1 15.6"/><path d="M3.2 5.8v4.3h4.3"/><path d="M12.5 7.8v4.4l2.9 1.9"/>',
+    upload: '<path class="d" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 17.2v-6.4M9.4 13.4 12 10.8l2.6 2.6"/>',
+    gear: '<path class="d" d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><path d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><circle cx="12" cy="12" r="3"/>',
+    info: '<path class="d" d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15.5 3.5V7H19"/><path d="M12 11v5.5M12 8.2h.01"/>',
+    heart: '<path class="d" d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
+    sparkle: '<path d="M4 20 14.5 9.5"/><path d="m12.8 7.8 3.4 3.4"/><path class="f" d="M18 2.8l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="f" d="M8.6 3.8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="f" d="M19.6 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+    disc: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".6"/>',
+    note: '<circle class="d" cx="6.5" cy="18" r="3"/><circle class="d" cx="17.5" cy="16" r="3"/><path d="M9.5 18V5.5l11-2.2V16"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/><path d="M9.5 9l11-2.2"/>',
+  });
   const FILLED = { play: 1, pause: 1, next: 1, prev: 1 };
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -133,50 +150,117 @@
   const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
   const svgCache = new Map();
   function svgArt(s, seedStr) {
-    const key = JSON.stringify(s) + (seedStr || "");
+    /* Persian interface: the cover's word is written in Persian, upright, right-aligned */
+    const fa = document.documentElement.classList.contains("lang-fa") && NV.t;
+    const key = JSON.stringify(s) + (seedStr || "") + (fa ? "|fa" : "");
     if (svgCache.has(key)) return svgCache.get(key);
-    const c1 = s.c1, c2 = s.c2, t = escX(s.t || "");
+    const tw = fa && s.t ? NV.t(s.t).replace(/[\u2066-\u2069\ue000\ue001]/g, "") : s.t || "";
+    const isFa = /[\u0600-\u06ff]/.test(tw);
+    const FF = isFa ? "Vazirmatn,Tahoma,'Segoe UI',sans-serif" : "Georgia,serif", FS = isFa ? "normal" : "italic";
+    const c1 = s.c1, c2 = s.c2, t = escX(tw);
     const r = NV.hash(key);
     let body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b0a0e"/></linearGradient><radialGradient id="h" cx=".7" cy=".25" r=".6"><stop offset="0" stop-color="${c2}" stop-opacity=".35"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/>`;
+    /* richer generated covers: soft blurred colour fields, film grain and a motif drawn with light */
+    const fx = (id) => `<filter id="b${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter><filter id="n${id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>`;
+    const wrapS = (b) => { const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${b}</svg>`); svgCache.set(key, url); return url; };
+    if (s.k === "grad" || s.k === "aurora") {
+      const x1 = 60 + (r % 120), y1 = 40 + ((r >> 3) % 120), x2 = 230 + ((r >> 5) % 120), y2 = 220 + ((r >> 7) % 120);
+      let w = "";
+      for (let i = 0; i < 7; i++) { const yy = 150 + i * 22 + ((r >> i) % 14); w += `<path d="M-10 ${yy} C 110 ${yy - 60 - i * 4}, 250 ${yy + 70}, 410 ${yy - 20}" fill="none" stroke="#fff" stroke-opacity="${0.05 + i * 0.022}" stroke-width="${1 + (i % 3) * 0.6}"/>`; }
+      const big = t ? `<text x="${isFa ? 356 : 40}" y="${isFa ? 300 : 352}"${isFa ? ' text-anchor="end"' : ""} font-family="${isFa ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="150" fill="#fff" fill-opacity=".92" style="paint-order:stroke" stroke="#000" stroke-opacity=".12" stroke-width="6">${t}</text>` : "";
+      return wrapS(`<defs>${fx("a")}<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#09080c"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><g filter="url(#ba)"><circle cx="${x1}" cy="${y1}" r="150" fill="${c2}" opacity=".9"/><circle cx="${x2}" cy="${y2}" r="130" fill="${c1}" opacity=".9"/><circle cx="${x2 - 40}" cy="${y1 + 60}" r="90" fill="#ffffff" opacity=".16"/></g>${w}<rect width="400" height="400" filter="url(#na)" opacity=".9"/><rect x=".5" y=".5" width="399" height="399" fill="none" stroke="#fff" stroke-opacity=".08"/>${big}`);
+    }
+    if (s.k === "rings" && !t) {
+      /* an imported file: a vinyl record with a coloured label and a sheen */
+      let grooves = "";
+      for (let i = 0; i < 16; i++) grooves += `<circle cx="200" cy="200" r="${78 + i * 7}" fill="none" stroke="#fff" stroke-opacity="${0.03 + (i % 4) * 0.012}"/>`;
+      return wrapS(`<defs>${fx("v")}<radialGradient id="lab" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></radialGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="400" height="400" fill="${c1}"/><g filter="url(#bv)"><circle cx="90" cy="70" r="140" fill="${c2}" opacity=".45"/><circle cx="340" cy="360" r="140" fill="#000" opacity=".5"/></g><circle cx="200" cy="200" r="190" fill="#0c0b0f"/>${grooves}<circle cx="200" cy="200" r="190" fill="url(#sh)"/><circle cx="200" cy="200" r="64" fill="url(#lab)"/><circle cx="200" cy="200" r="64" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/><circle cx="200" cy="200" r="7" fill="#0c0b0f"/><rect width="400" height="400" filter="url(#nv)"/>`);
+    }
     if (s.k === "liked") {
-      body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1228"/><stop offset="1" stop-color="#140a10"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#f472b6" stop-opacity=".4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/><path d="M200 312C200 312 96 250 96 174C96 134 125 106 160 106C181 106 195 117 200 129C205 117 219 106 240 106C275 106 304 134 304 174C304 250 200 312 200 312Z" fill="url(#k)"/><path d="M146 150C152 138 162 132 174 131" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>`;
+      body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1228"/><stop offset="1" stop-color="#140a10"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#f472b6" stop-opacity=".4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/><path d="M200 312C200 312 96 250 96 174C96 134 125 106 160 106C181 106 195 117 200 129C205 117 219 106 240 106C275 106 304 134 304 174C304 250 200 312 200 312Z" fill="url(#k)"/><path d="M146 150C152 138 162 132 174 131" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/><g fill="#ffd1e8" opacity=".55"><circle cx="92" cy="96" r="3"/><circle cx="318" cy="84" r="2.5"/><circle cx="334" cy="300" r="3"/><circle cx="70" cy="290" r="2"/></g><g fill="none" stroke="#ffb3d6" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M318 140v-34l22-6v30"/><circle cx="312" cy="142" r="7" fill="#ffb3d6" fill-opacity=".5" stroke="none"/><circle cx="334" cy="132" r="7" fill="#ffb3d6" fill-opacity=".5" stroke="none"/><path d="M78 212v-26"/><circle cx="72" cy="214" r="6" fill="#ffb3d6" fill-opacity=".45" stroke="none"/></g><defs>${fx("l")}</defs><rect width="400" height="400" filter="url(#nl)"/>`;
       const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
       svgCache.set(key, url); return url;
     }
     for (let i = 0; i < 26; i++) { const x = (r * (i + 3) * 7919) % 400, y = (r * (i + 11) * 104729) % 260; body += `<circle cx="${x}" cy="${y}" r="${(i % 3) * 0.6 + 0.6}" fill="${c2}" opacity="${0.25 + (i % 4) * 0.1}"/>`; }
     if (s.k === "moon") { const ph = 30 + (r % 70); body += `<circle cx="250" cy="150" r="92" fill="${c2}"/><circle cx="${250 - ph}" cy="${140 - (r % 20)}" r="92" fill="${c1}"/><circle cx="250" cy="150" r="130" fill="none" stroke="${c2}" stroke-opacity=".2"/>`; }
-    if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="Georgia,serif" font-size="${t.length > 3 ? 72 : 120}" font-style="italic" fill="${c2}">${t}</text>`;
+    if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="${FF}" font-size="${isFa ? (t.length > 5 ? 64 : 84) : t.length > 3 ? 72 : 120}" font-weight="${isFa ? 700 : 400}" font-style="${FS}" fill="${c2}">${t}</text>`;
     if (s.k === "staff") { for (let i = 0; i < 5; i++) body += `<line x1="30" x2="370" y1="${150 + i * 18}" y2="${150 + i * 18}" stroke="${c2}" stroke-opacity=".55" stroke-width="1.5"/>`; for (let i = 0; i < 7; i++) body += `<ellipse cx="${70 + i * 45}" cy="${150 + ((r >> i) % 9) * 9}" rx="10" ry="7" fill="${c2}" transform="rotate(-20 ${70 + i * 45} ${150 + ((r >> i) % 9) * 9})"/>`; }
     if (s.k === "rings") for (let i = 0; i < 9; i++) body += `<circle cx="200" cy="190" r="${20 + i * 18}" fill="none" stroke="${c2}" stroke-opacity="${0.9 - i * 0.09}" stroke-width="${i % 3 ? 1 : 2.5}"/>`;
     if (s.k === "sun") { body += `<circle cx="200" cy="260" r="120" fill="${c2}"/>`; for (let i = 0; i < 6; i++) body += `<rect x="0" y="${270 + i * 16}" width="400" height="${4 + i}" fill="${c1}"/>`; }
-    if (s.k === "grad") body += `<circle cx="${100 + (r % 200)}" cy="${120 + (r % 120)}" r="160" fill="${c2}" opacity=".55"/><text x="32" y="360" font-family="Georgia,serif" font-size="140" fill="#fff" opacity=".9">${t}</text>`;
-    if (s.k !== "mono" && s.k !== "grad" && t) body += `<text x="28" y="372" font-family="Georgia,serif" font-size="30" font-style="italic" fill="${c2}" opacity=".95">${t}</text>`;
+    if (s.k === "grad") body += `<circle cx="${100 + (r % 200)}" cy="${120 + (r % 120)}" r="160" fill="${c2}" opacity=".55"/><text x="${isFa ? 368 : 32}" y="360"${isFa ? ' text-anchor="end"' : ""} font-family="${FF}" font-size="140" fill="#fff" opacity=".9">${t}</text>`;
+    if (s.k !== "mono" && s.k !== "grad" && t) body += `<text x="${isFa ? 372 : 28}" y="372"${isFa ? ' text-anchor="end"' : ""} font-family="${FF}" font-size="${isFa ? 34 : 30}" font-weight="${isFa ? 700 : 400}" font-style="${FS}" fill="${c2}" opacity=".95">${t}</text>`;
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
     svgCache.set(key, url);
     return url;
   }
   NV.svgArt = svgArt;
+  /* painted artwork for playlists that have no cover of their own (8 pieces, one per artwork choice) */
+  function playlistArt(i) { return NV.asset("art_a" + ((Math.abs(i | 0) % 8) + 1) + ".webp"); }
+  NV.playlistArt = playlistArt;
+  /* a playlist without its own cover wears the covers of its first tracks: a 2x2 grid of four different covers, or the first cover when there are fewer */
+  const mosaicCache = new Map(), mosaicBusy = new Set();
+  function mosaicFor(x) {
+    const urls = [];
+    for (const id of (x.tracks || [])) {
+      const t = NV.track(id); if (!t) continue;
+      const u = artUrl(t, "track"); if (u && !urls.includes(u)) urls.push(u);
+      if (urls.length === 4) break;
+    }
+    if (!urls.length) return null;
+    if (urls.length < 4) return urls[0];
+    const key = urls.join("|");
+    if (mosaicCache.has(key)) return mosaicCache.get(key);
+    const tag = "#mosaic-" + NV.hash(key).toString(36);
+    if (!mosaicBusy.has(key)) {
+      mosaicBusy.add(key);
+      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
+        let out = urls[0];
+        try {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 480; const g = cv.getContext("2d");
+          g.fillStyle = "#111"; g.fillRect(0, 0, 480, 480);
+          ims.forEach((im, i) => { if (im) g.drawImage(im, (i % 2) * 240, Math.floor(i / 2) * 240, 240, 240); });
+          out = cv.toDataURL("image/webp", 0.85);
+          if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/jpeg", 0.85);
+        } catch (e) { out = urls[0]; }
+        mosaicCache.set(key, out);
+        document.querySelectorAll("img").forEach((img) => { if (img.getAttribute("src") === urls[0] + tag) img.src = out; });
+      });
+    }
+    return urls[0] + tag;
+  }
   const PALETTES = [["#3a1c0a", "#f2a541"], ["#13241f", "#7fc4c0"], ["#24161c", "#e8a0b0"], ["#1a1f3a", "#9fb4ff"], ["#2a2a1a", "#d9d27a"], ["#2c1a2e", "#c49af2"], ["#1d2a24", "#8fd19e"], ["#30201a", "#ef7a6a"]];
   NV.PALETTES = PALETTES;
 
   function artUrl(x, type) {
     if (!x) return "";
-    if (type === "artist") return x.img || svgArt(x.art || { k: "mono", t: initials(x.name), c1: "#2d2932", c2: "#f2a541" });
+    if (type === "artist") return x.img || (x.art ? svgArt(x.art) : NV.asset(NV.hash(x.id || x.name || "a") % 2 ? "art_import2.webp" : "art_import1.webp"));
     if (type === "playlist") {
       if (x.cover) return x.cover;
       if (x.art) return svgArt(x.art);
-      const p = PALETTES[(x.palette != null ? x.palette : NV.hash(x.id)) % PALETTES.length];
-      return svgArt({ k: "grad", t: (x.title || "?").trim().charAt(0).toUpperCase(), c1: p[0], c2: p[1] });
+      if (x.smart) return NV.asset("art_smart.webp");
+      if (x.paletteSet) return playlistArt(x.palette || 0);
+      const mos = mosaicFor(x); if (mos) return mos;
+      return playlistArt(x.palette != null ? x.palette : NV.hash(x.id || x.title || "p"));
     }
     if (type === "album") return x.cover || svgArt(x.art);
     // track
-    if (x.kind === "import") return x.cover || svgArt({ k: "rings", t: "", c1: PALETTES[NV.hash(x.id) % 8][0], c2: PALETTES[NV.hash(x.id) % 8][1] });
+    if (x.kind === "import") return x.cover || NV.asset(NV.hash(x.id) % 2 ? "art_import2.webp" : "art_import1.webp");
     const al = D().AL[x.albumId];
     return al ? artUrl(al, "album") : "";
   }
   function initials(n) { return String(n || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 3); }
   NV.artUrl = artUrl;
   NV.artFor = (t) => artUrl(t, "track");
+  /* "Made for you" mixes: painted covers for the daily, discover and night mixes; a genre mix wears a cover from that genre */
+  NV.mixArt = function (m) {
+    const own = { daily: "mix_daily.webp", discover: "mix_discover.webp", night: "mix_night.webp" }[m.id];
+    if (own) return NV.asset(own);
+    if (m.id.startsWith("g-")) {
+      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic")));
+      if (al) return al.cover;
+    }
+    return playlistArt(NV.hash(m.id));
+  };
   NV.artEl = function (x, type, opts = {}) {
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
