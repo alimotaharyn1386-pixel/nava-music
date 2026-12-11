@@ -82,13 +82,20 @@
     // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
     const hist = NV.store.history(); const seen = new Set(), recent = [];
     for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
+    /* every tile works the same way: tap the tile to open it, tap the round play button to play it */
+    const tile = (href, artNode, title, playLabel, onPlay, extra, dataPlay) => h("div", { class: "cont nv-qt" },
+      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t", text: title })),
+      h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
     const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
-      return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
-        h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }) }, icon("play")),
-        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); });
+      const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
+      return tile(href, NV.artEl(t, "track", { size: 64 }), t.title, "Play " + t.title,
+        () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
+        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
     const mixList = NV.recommend.madeForYou();
-    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/playlist/" + p.id }, NV.artEl(p, "playlist", { size: 64 }), h("span", { class: "t", text: p.title }))); });
-    mixList.forEach((m) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/drift?mix=" + m.id }, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), h("span", { class: "t", text: m.title }))); });
+    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(tile("#/playlist/" + p.id, NV.artEl(p, "playlist", { size: 64 }), p.title, "Play " + p.title,
+      () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }), null, { "data-play-ctx": "#/playlist/" + p.id })); });
+    mixList.forEach((m) => { if (quick.length < 8) quick.push(tile("#/drift?mix=" + m.id, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), m.title, "Play " + m.title,
+      () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), null, { "data-play-ctx": "#/drift?mix=" + m.id })); });
     if (recent.length) v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } }, h("div", { class: "continue" }, quick)));
 
     const mixList2 = NV.recommend.madeForYou();
@@ -205,7 +212,7 @@
     const ids = NV.store.list("likes").map((x) => x.id).filter((id) => NV.track(id));
     const v = ui.view("Liked Songs", { spec: { c1: "#3a1c0a", c2: "#f2a541" } });
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: NV.svgArt({ k: "liked" }), alt: "", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: `${ids.length} song${ids.length === 1 ? "" : "s"}${ids.length ? " · " + totalDur(ids) : ""}` }))));
+      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: ((d) => `${ids.length} song${ids.length === 1 ? "" : "s"}${d ? " · " + d : ""}`)(ids.length ? totalDur(ids) : "") }))));
     if (!ids.length) { v.append(h("div", { class: "empty" }, icon("heart"), h("h2", { text: "Songs you like will appear here" }), h("p", { text: "Save songs by tapping the heart, or press L while something plays." }), h("a", { class: "btn btn-primary", href: "#/search", text: "Find songs" }))); return v; }
     v.append(h("div", { class: "actions-row" }, playFab("Play Liked Songs", () => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: false }), "#/liked"), shuffleBtn(() => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: true, random: true }))));
     v.append(NV.trackList(ids, { ctx: { label: "Liked Songs", href: "#/liked" }, menuCtx: (i) => ({ remove: () => ui.like(ids[i]), removeLabel: "Remove from Liked Songs" }) }));
