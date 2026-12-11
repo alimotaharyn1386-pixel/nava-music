@@ -93,7 +93,7 @@
   /* ---------- dialog ---------- */
   function dialog(existing) {
     const def = existing ? JSON.parse(JSON.stringify(existing.smart)) : { match: "all", rules: [defaultRule("genre")], sort: "plays", limit: 25 };
-    const name = h("input", { class: "input", id: "sp-name", maxlength: 100, value: existing ? existing.title : "Smart playlist #" + (smartLists().length + 1) });
+    const name = h("input", { class: "input", id: "sp-name", maxlength: 100, value: existing ? existing.title : (NV.t ? NV.t("Smart playlist #" + (smartLists().length + 1)) : "Smart playlist #" + (smartLists().length + 1)) });
     const match = h("select", { class: "select", id: "sp-match", "aria-label": "Match" }, [["all", "all rules"], ["any", "any rule"]].map(([k, l]) => h("option", { value: k, text: l, selected: def.match === k })));
     const rulesBox = h("div", { class: "x-rules", role: "list", "aria-label": "Rules" });
     const sort = h("select", { class: "select", id: "sp-sort" }, SORTS.map(([k, l]) => h("option", { value: k, text: l, selected: def.sort === k })));

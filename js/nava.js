@@ -533,7 +533,7 @@ try {
     "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages).": "حالت پیش‌نمایش: تغییرات پس از بارگذاری دوباره ذخیره نمی‌شوند؛ روی هاست (مثلاً GitHub Pages) کامل کار می‌کند.",
     "Back online": "دوباره آنلاین شدید",
     "You're offline — NAVA Classics need internet; sketches and imports still play.": "آفلاین هستید؛ کلاسیک‌های نوا اینترنت لازم دارند، ولی طرح‌ها و فایل‌های واردشده پخش می‌شوند.",
-    "Playing without EQ & visualiser for this recording (CORS).": "این اجرا بدون اکولایزر و نمایشگر پخش می‌شود (CORS).",
+    "Playing without EQ & visualiser for this recording (CORS).": "این اجرا بدون اکولایزر و نمایشگر پخش می‌شود، چون منبعش اجازه‌ی پردازش صدا را نمی‌دهد.",
     "Retry": "تلاش دوباره",
     "Undo": "واگرد",
     "Cancel": "انصراف",
@@ -614,7 +614,7 @@ try {
     "A–B loop logic & markers": "منطق و نشانگرهای حلقه‌ی A–B",
     "Ambience graph": "نمودار فضای صوتی",
     "Allow notifications": "اجازه‌ی اعلان",
-    "[00:12.00] First line…\nor plain lyrics": "[00:12.00] خط اول…\nیا متن ساده",
+    "[00:12.00] First line…\nor plain lyrics": "[00:12.00] خط اول…\nیا متن ساده‌ی ترانه",
     "EP": "EP",
     "Single": "تک‌آهنگ",
     "Collection": "مجموعه",
@@ -816,9 +816,124 @@ try {
     "Add your music": "افزودن موسیقی خودتان",
     "Free music in your browser: classical recordings, NAVA originals and your own files.": "موسیقی رایگان در مرورگر: اجراهای کلاسیک، آثار اختصاصی نوا و فایل‌های خودتان.",
     "Welcome": "خوش آمدید",
-    "Ctrl K": "Ctrl K"
+    "Ctrl K": "Ctrl K",
+    "Paused": "مکث‌شده",
+    "You might also like": "شاید این‌ها را هم بپسندید",
+    "Your own music": "موسیقی خودتان",
+    "Play mix": "پخش میکس",
+    "Nothing here yet": "هنوز چیزی اینجا نیست",
+    "Like songs, save albums, follow artists, create playlists or import your own files.": "آهنگ‌ها را بپسندید، آلبوم ذخیره کنید، هنرمندان را دنبال کنید، پلی‌لیست بسازید یا فایل‌های خودتان را وارد کنید.",
+    "Built from your likes, plays and skips, re-seeded every day.": "ساخته‌شده از پسندها، پخش‌ها و ردکردن‌های شما؛ هر روز از نو چیده می‌شود.",
+    "You have no listening history yet, so this mixes NAVA's catalogue evenly. It adapts as you play, like and skip.": "هنوز سابقه‌ی شنیدن ندارید، پس این میکس از همه‌ی آهنگ‌های نوا به یک اندازه انتخاب می‌کند. با پخش، پسندیدن و رد کردن شما تغییر می‌کند.",
+    "Only tracks with no plays or likes from you, ranked by how well they fit your genres and moods.": "فقط آهنگ‌هایی که هنوز پخش نکرده‌اید یا نپسندیده‌اید، به ترتیب هم‌خوانی با سبک‌ها و حال‌وهوای شما.",
+    "Tracks tagged Night, ranked with your taste signals.": "آهنگ‌های با برچسب شب، مرتب‌شده با نشانه‌های سلیقه‌ی شما.",
+    "Listen on two days in a row to start a streak.": "دو روز پشت سر هم گوش دهید تا رکورد روزهای پیاپی شروع شود.",
+    "Buffering…": "در حال بارگیری…",
+    "Failed to load because no supported source was found.": "منبع قابل پخشی پیدا نشد.",
+    "The element has no supported sources.": "منبع قابل پخشی پیدا نشد.",
+    "Ambience master volume": "صدای کلی صداهای محیطی",
+    "Ambience master": "صدای کلی",
+    "Ocean waves": "موج دریا",
+    "Cozy": "دنج",
+    "Seaside": "کنار دریا",
+    "Storm": "طوفان",
+    "Start": "شروع",
+    "Stop": "توقف",
+    "Silent. Pick a preset or raise a layer.": "بی‌صدا. یک حالت آماده انتخاب کنید یا صدای یکی از لایه‌ها را بالا ببرید.",
+    "Paused. Press Start, pick a preset or move a slider.": "مکث شده. «شروع» را بزنید، حالت آماده انتخاب کنید یا یک لغزنده را جابه‌جا کنید.",
+    "Playing — generated live on this device, independent of the music volume.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و به صدای موسیقی ربطی ندارد.",
+    "New smart playlist": "پلی‌لیست هوشمند جدید",
+    "Add rule": "افزودن قانون",
+    "Added in last": "افزوده‌شده در روزهای اخیر",
+    "Liked": "پسندیده",
+    "Source": "منبع",
+    "Play count ≥": "تعداد پخش ≥",
+    "Limit (0 = none)": "حداکثر (۰ یعنی بدون محدودیت)",
+    "Sort by": "مرتب‌سازی",
+    "Most played": "بیشترین پخش",
+    "Never played": "هرگز پخش‌نشده",
+    "Random": "تصادفی",
+    "all rules": "همه‌ی قانون‌ها",
+    "any rule": "دست‌کم یک قانون",
+    "Smart playlist options": "گزینه‌های پلی‌لیست هوشمند",
+    "Imported (no genre)": "واردشده (بدون سبک)",
+    "NAVA Sketch": "طرح نوا",
+    "Year": "سال",
+    "Unknown artist": "هنرمند ناشناس",
+    "Saved to Your Library": "در کتابخانه‌ی شما ذخیره شد",
+    "Removed from Your Library": "از کتابخانه‌ی شما حذف شد",
+    "You liked this track": "این آهنگ را پسندیده‌اید",
+    "Pause timer": "توقف زمان‌سنج",
+    "Remove from queue": "حذف از صف",
+    "Edit details & cover": "ویرایش جزئیات و جلد",
+    "Resume": "ادامه",
+    "Turn off": "خاموش کردن",
+    "Skip break": "رد کردن استراحت",
+    "Skip to break": "رفتن به استراحت",
+    "Tap to shrink": "برای کوچک شدن بزنید",
+    "Cover preview": "پیش‌نمایش جلد",
+    "Clear listening history?": "تاریخچه‌ی شنیدن پاک شود؟",
+    "This also resets Drift's play-count signals.": "این کار نشانه‌های تعداد پخش دریفت را هم صفر می‌کند.",
+    "Removes the file from this device.": "فایل از این دستگاه حذف می‌شود.",
+    "Restore failed": "بازیابی انجام نشد",
+    "Restore failed: not enough storage space.": "بازیابی انجام نشد: فضای ذخیره‌سازی کافی نیست.",
+    "A playlist in the backup is malformed.": "یکی از پلی‌لیست‌های فایل پشتیبان خراب است.",
+    "Not a NAVA backup file (version 1).": "این فایل، پشتیبان نوا (نسخه‌ی ۱) نیست.",
+    "Could not prepare audio.": "صدا آماده نشد.",
+    "B must be after A": "نقطه‌ی B باید بعد از A باشد",
+    "Web Audio is not available in this browser.": "این مرورگر پردازش صدا (Web Audio) ندارد.",
+    "Web Audio is not supported here.": "پردازش صدا (Web Audio) اینجا پشتیبانی نمی‌شود.",
+    "Web Audio unavailable, plain playback": "پردازش صدا در دسترس نیست؛ پخش ساده",
+    "1 hour": "یک ساعت",
+    "My playlist": "پلی‌لیست من",
+    "fiddle, harmonium": "ویولن محلی، هارمونیوم",
+    "bass": "باس",
+    "double bass": "کنترباس",
+    "piano, composition": "پیانو، آهنگسازی",
+    "vocals, guitar": "خوانندگی، گیتار",
+    "keys, production": "کیبورد، تهیه‌کنندگی",
+    "synthesisers, production": "سینتی‌سایزر، تهیه‌کنندگی",
+    "tenor saxophone, composition": "ساکسوفون تنور، آهنگسازی",
+    "guitars": "گیتار",
+    "keys": "کیبورد",
+    "tar (samples)": "تار (نمونه‌صدا)",
+    "vocals, synths, production": "خوانندگی، سینتی‌سایزر، تهیه‌کنندگی",
+    "drums": "درامز",
+    "percussion": "سازهای کوبه‌ای",
+    "modular, drum machines, production": "سینتی‌سایزر ماژولار، درام‌ماشین، تهیه‌کنندگی",
+    "Sleep timer: on": "زمان‌سنج خواب: روشن",
+    "Rendering sketch on your device…": "در حال ساخت طرح روی دستگاه شما…",
+    "Energy difference": "تفاوت انرژی",
+    "New release": "انتشار تازه",
+    "Played in the last day — giving it a rest": "در یک روز گذشته پخش شده؛ کمی استراحت می‌کند",
+    "Played recently": "به‌تازگی پخش شده",
+    "hydrophone recordings": "ضبط‌های زیرآبی (هیدروفون)",
+    "Ásta Jónsdóttir — hydrophone recordings": "Ásta Jónsdóttir — ضبط‌های زیرآبی (هیدروفون)"
     },
     patterns: [
+      [/^Shares the (.+) & (.+) mood$/, "حال‌وهوای {1} و {2} را دارد"],
+      [/^(.+) · You liked this track$/, "{1} · این آهنگ را پسندیده‌اید"],
+      [/^Following (.+)$/, "{1} را دنبال می‌کنید"],
+      [/^Unavailable — (.*)$/, "در دسترس نیست — {1}"],
+      [/^(.+) is your strongest genre signal \((\d+)% of your top genre weight\)\.$/, "{1} قوی‌ترین نشانه‌ی سبک شماست ({2}٪ از وزن سبک‌های برترتان)."],
+      [/^© (\d{4}) (.+)\. Artist and label are fictional\.$/, "© {1} {2}. هنرمند و ناشر خیالی‌اند."],
+      [/^· (\d+) min$/, "· {1} دقیقه"],
+      [/^([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)?) — ([a-z][a-z (),]*)$/, "{1} — {2}"],
+      [/^Playback failed: (.+)$/, "پخش ممکن نشد: {1}"],
+      [/^(.+) volume$/, "صدای {1}"],
+      [/^Speed: (.+)$/, "سرعت: {1}"],
+      [/^Remove rule (\d+)$/, "حذف قانون {1}"],
+      [/^Rule (\d+) condition$/, "شرط قانون {1}"],
+      [/^Rule (\d+) days$/, "تعداد روزهای قانون {1}"],
+      [/^Rule (\d+) minimum plays$/, "حداقل پخش در قانون {1}"],
+      [/^Loop A set at (.+) — now set B$/, "نقطه‌ی A روی {1} گذاشته شد؛ حالا B را بگذارید"],
+      [/^Loop A set at (.+)$/, "نقطه‌ی A روی {1} گذاشته شد"],
+      [/^Web Audio graph unavailable \((.+)\)\. Plain playback: EQ, visualiser and crossfade are off\.$/, "پردازش صدا در دسترس نیست ({1}). پخش ساده: اکولایزر، نمایشگر و محو متقاطع خاموش‌اند."],
+      [/^Added (\d+) tracks? to queue$/, "{1} آهنگ به صف اضافه شد"],
+      [/^Unfollowed (.+)$/, "دنبال کردن {1} لغو شد"],
+      [/^My playlist #(\d+)$/, "پلی‌لیست من #{1}"],
+      [/^Equaliser: (.+)$/, "اکولایزر: {1}"],
+      [/^History · (.+)$/, "تاریخچه · {1}"],
       [/^Because you listened to (.+)$/, "چون {1} گوش دادید"],
       [/^More by (.+)$/, "بیشتر از {1}"],
       [/^Smart · (\d+) tracks? · auto-updating$/, "هوشمند · {1} آهنگ · به‌روزرسانی خودکار"],
@@ -1030,6 +1145,7 @@ try {
       [/^(\d+(?:\.\d+)?)×$/, "{1}×"],
       [/^Preview mode \(memory only\) · (.+)$/, "حالت پیش‌نمایش (فقط حافظه) · {1}"],
       [/^(\d+(?:\.\d+)?)%$/, "{1}٪"],
+      [/^([^·]+) · ([^·]+)$/, "{1} · {2}"],
     ],
   };
 })();
@@ -3940,7 +4056,7 @@ try {
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
   ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Your Library" : "Removed from Your Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
   ui.newPlaylist = function (ids = []) {
-    const input = h("input", { class: "input", id: "np-name", maxlength: 100, value: "My playlist #" + (NV.store.playlists().length + 1) });
+    const input = h("input", { class: "input", id: "np-name", maxlength: 100, value: (NV.t ? NV.t("My playlist #" + (NV.store.playlists().length + 1)) : "My playlist #" + (NV.store.playlists().length + 1)) });
     const create = () => {
       const title = input.value.trim(); if (!title) { input.focus(); return false; }
       const p = NV.store.savePlaylist({ id: "pl-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), user: true, title, desc: "", tracks: ids.slice(), palette: Math.floor(Math.random() * NV.PALETTES.length), cover: null, visibility: "private", created: Date.now() });
@@ -4722,13 +4838,20 @@ try {
     // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
     const hist = NV.store.history(); const seen = new Set(), recent = [];
     for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
+    /* every tile works the same way: tap the tile to open it, tap the round play button to play it */
+    const tile = (href, artNode, title, playLabel, onPlay, extra, dataPlay) => h("div", { class: "cont nv-qt" },
+      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t", text: title })),
+      h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
     const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
-      return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
-        h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }) }, icon("play")),
-        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); });
+      const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
+      return tile(href, NV.artEl(t, "track", { size: 64 }), t.title, "Play " + t.title,
+        () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
+        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
     const mixList = NV.recommend.madeForYou();
-    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/playlist/" + p.id }, NV.artEl(p, "playlist", { size: 64 }), h("span", { class: "t", text: p.title }))); });
-    mixList.forEach((m) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/drift?mix=" + m.id }, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), h("span", { class: "t", text: m.title }))); });
+    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(tile("#/playlist/" + p.id, NV.artEl(p, "playlist", { size: 64 }), p.title, "Play " + p.title,
+      () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }), null, { "data-play-ctx": "#/playlist/" + p.id })); });
+    mixList.forEach((m) => { if (quick.length < 8) quick.push(tile("#/drift?mix=" + m.id, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), m.title, "Play " + m.title,
+      () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), null, { "data-play-ctx": "#/drift?mix=" + m.id })); });
     if (recent.length) v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } }, h("div", { class: "continue" }, quick)));
 
     const mixList2 = NV.recommend.madeForYou();
@@ -4845,7 +4968,7 @@ try {
     const ids = NV.store.list("likes").map((x) => x.id).filter((id) => NV.track(id));
     const v = ui.view("Liked Songs", { spec: { c1: "#3a1c0a", c2: "#f2a541" } });
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: NV.svgArt({ k: "liked" }), alt: "", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: `${ids.length} song${ids.length === 1 ? "" : "s"}${ids.length ? " · " + totalDur(ids) : ""}` }))));
+      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: ((d) => `${ids.length} song${ids.length === 1 ? "" : "s"}${d ? " · " + d : ""}`)(ids.length ? totalDur(ids) : "") }))));
     if (!ids.length) { v.append(h("div", { class: "empty" }, icon("heart"), h("h2", { text: "Songs you like will appear here" }), h("p", { text: "Save songs by tapping the heart, or press L while something plays." }), h("a", { class: "btn btn-primary", href: "#/search", text: "Find songs" }))); return v; }
     v.append(h("div", { class: "actions-row" }, playFab("Play Liked Songs", () => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: false }), "#/liked"), shuffleBtn(() => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: true, random: true }))));
     v.append(NV.trackList(ids, { ctx: { label: "Liked Songs", href: "#/liked" }, menuCtx: (i) => ({ remove: () => ui.like(ids[i]), removeLabel: "Remove from Liked Songs" }) }));
@@ -5555,7 +5678,7 @@ try {
   /* ---------- dialog ---------- */
   function dialog(existing) {
     const def = existing ? JSON.parse(JSON.stringify(existing.smart)) : { match: "all", rules: [defaultRule("genre")], sort: "plays", limit: 25 };
-    const name = h("input", { class: "input", id: "sp-name", maxlength: 100, value: existing ? existing.title : "Smart playlist #" + (smartLists().length + 1) });
+    const name = h("input", { class: "input", id: "sp-name", maxlength: 100, value: existing ? existing.title : (NV.t ? NV.t("Smart playlist #" + (smartLists().length + 1)) : "Smart playlist #" + (smartLists().length + 1)) });
     const match = h("select", { class: "select", id: "sp-match", "aria-label": "Match" }, [["all", "all rules"], ["any", "any rule"]].map(([k, l]) => h("option", { value: k, text: l, selected: def.match === k })));
     const rulesBox = h("div", { class: "x-rules", role: "list", "aria-label": "Rules" });
     const sort = h("select", { class: "select", id: "sp-sort" }, SORTS.map(([k, l]) => h("option", { value: k, text: l, selected: def.sort === k })));
