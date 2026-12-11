@@ -60,8 +60,8 @@
     const input = h("input", { class: "x-cmdk-in", type: "text", role: "combobox", "aria-expanded": "true", "aria-controls": "cmdk-list", "aria-autocomplete": "list", "aria-label": "Type a command or search", placeholder: "Type a command, page, track, artist…", autocomplete: "off", spellcheck: "false" });
     const list = h("ul", { class: "x-cmdk-list", id: "cmdk-list", role: "listbox", "aria-label": "Results" });
     const count = h("p", { class: "sr", role: "status", "aria-live": "polite" });
-    const box = h("div", { class: "x-cmdk", role: "dialog", "aria-modal": "true", "aria-label": "Command palette" },
-      h("div", { class: "x-cmdk-top" }, icon("search"), input, h("kbd", { text: "Esc" })), list, count,
+    const box = h("div", { class: "x-cmdk", role: "dialog", "aria-modal": "true", "aria-label": "Quick actions" },
+      h("div", { class: "x-cmdk-top" }, icon("search"), input, h("button", { type: "button", class: "icon-btn sm x-cmdk-x", "aria-label": "Close", title: "Close", onclick: () => close() }, icon("close"))), list, count,
       h("p", { class: "x-cmdk-foot", "aria-hidden": "true" }, h("kbd", { text: "↑" }), h("kbd", { text: "↓" }), " move · ", h("kbd", { text: "Enter" }), " run · ", h("kbd", { text: "Esc" }), " close"));
     const scrim = h("div", { class: "scrim x-cmdk-scrim" }, box);
     let items = [], active = 0;
@@ -101,11 +101,13 @@
     }
     input.addEventListener("input", () => { active = 0; render(); });
     scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) close(); });
+    scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
     document.addEventListener("keydown", key, true);
     document.body.appendChild(scrim);
     openEl = { input, close };
     render();
-    setTimeout(() => input.focus(), 10);
+    /* phones: no keyboard popping over the list until the search box is tapped */
+    if (matchMedia("(pointer: coarse)").matches) box.focus && (box.tabIndex = -1, box.focus()); else setTimeout(() => input.focus(), 10);
   }
 
   document.addEventListener("keydown", (e) => {
