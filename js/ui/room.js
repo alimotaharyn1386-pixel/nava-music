@@ -13,7 +13,7 @@
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       NV.artEl(t, "track", { size: 40 }),
-      h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
+      h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
         h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
@@ -32,8 +32,10 @@
   function queueView(limit = 60, dark) {
     const p = P(), frag = h("div", { role: "list", "aria-label": "Queue" });
     if (!p.cur) { frag.appendChild(h("div", { class: "empty" }, h("p", { text: "Your queue is empty." }), h("p", { class: "note", text: "Play something, or use “Add to queue” from any track's ⋯ menu." }))); return frag; }
-    frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Now playing" })));
-    frag.appendChild(qrow(p.cur, { cur: true, onPlay: () => p.toggle() }));
+    if (!dark) { /* the Listening Room already shows the current track above its tabs */
+      frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Now playing" })));
+      frag.appendChild(qrow(p.cur, { cur: true, onPlay: () => p.toggle() }));
+    }
     if (p.upNext.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next in queue" }), h("button", { class: "btn btn-sm", type: "button", text: "Clear", onclick: () => { const old = p.upNext.slice(); p.upNext = []; NV.bus.emit("queue"); p.persist(); NV.toast("Queue cleared", { undo: () => { p.upNext = old; NV.bus.emit("queue"); } }); } })));
       p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i),
@@ -102,7 +104,7 @@
   }));
 
   /* ---------- Listening Room ---------- */
-  let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {}, closeT = 0;
+  let roomOpen = false, roomTab = "next", raf = 0, prevFocus = null, els = {}, closeT = 0;
   ui.openRoom = function () {
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
@@ -175,7 +177,7 @@
       const ks = [...tabs.querySelectorAll("[role=tab]")].map((b) => b.dataset.k), i = ks.indexOf(roomTab);
       const j = e.key === "ArrowRight" ? (i + 1) % ks.length : e.key === "ArrowLeft" ? (i - 1 + ks.length) % ks.length : e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : -1;
       if (j >= 0) { e.preventDefault(); selectTab(ks[j], true); }
-    } }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+    } }, [["next", "Up next"], ["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["credits", "Credits"]].map(([k, l]) =>
       h("button", { type: "button", role: "tab", id: "room-tab-" + k, "data-k": k, "aria-controls": "room-tabpanel", "aria-selected": String(roomTab === k), tabindex: roomTab === k ? "0" : "-1", text: l, onclick: () => selectTab(k) })));
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
@@ -277,9 +279,24 @@
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Go to artist", onclick: () => ui.closeRoom(true) }),
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
     } else if (roomTab === "next") {
-      box.append(queueView(12, true));
-      const more = NV.recommend.autoplay(t.id, [t.id], 6);
-      box.append(h("div", { class: "qsec" }, h("h3", { text: "More like this" })), h("div", { role: "list" }, more.map((id) => qrow(id, { onPlay: () => P().playNext([id]) || P().next(), ops: [opB("plus", "Add to queue", () => { P().addToQueue([id]); NV.toast("Added to queue"); }), opB("info", "Why this?", () => ui.why(id, { like: t.id }))] }))));
+      /* a tidy mix of what comes next: the queue, similar tracks, more by this artist, and mixes */
+      const p = P(), head = (title, btn) => h("div", { class: "qsec rnx-h" }, h("h3", { text: title }), btn || null);
+      const upIds = p.upNext.slice(), up = p.upcoming();
+      const nextIds = upIds.concat(up).filter((id) => NV.track(id)).slice(0, 5);
+      if (nextIds.length) {
+        box.append(head("Next up", h("button", { class: "btn btn-sm", type: "button", text: "Full queue", onclick: () => { ui.closeRoom(); ui.togglePanel("queue"); } })),
+          h("div", { role: "list", "aria-label": "Next up" }, nextIds.map((id, i) => qrow(id, { onPlay: () => (i < upIds.length ? p.jumpUpNext(i) : p.jumpCtx(i - upIds.length)) }))));
+      }
+      const used = new Set([t.id].concat(nextIds));
+      const like = NV.recommend.autoplay(t.id, [...used], 5).filter((id) => !used.has(id)).slice(0, 4); like.forEach((id) => used.add(id));
+      if (like.length) box.append(head("More like this"), h("div", { role: "list", "aria-label": "More like this" }, like.map((id) => qrow(id, { onPlay: () => p.playNext([id]) || p.next(), ops: [opB("plus", "Add to queue", () => { p.addToQueue([id]); NV.toast("Added to queue"); })] }))));
+      const mini = (art, title, sub, onPlay, href) => h(href ? "a" : "button", Object.assign({ class: "rnx-card" }, href ? { href, onclick: () => ui.closeRoom() } : { type: "button", onclick: onPlay }),
+        h("img", { src: art, alt: "", width: 120, height: 120, loading: "lazy", decoding: "async", draggable: "false" }), h("span", { class: "t", text: title }), sub ? h("span", { class: "s", text: sub }) : null);
+      const byArtist = t.artistId ? NV.data.tracks.filter((x) => x.artistId === t.artistId && !used.has(x.id)).slice(0, 6) : [];
+      if (byArtist.length) box.append(head("More by " + NV.artistName(t), h("a", { class: "lnk", href: "#/artist/" + t.artistId, text: "Show all", onclick: () => ui.closeRoom() })),
+        h("div", { class: "rnx-row" }, byArtist.map((x) => mini(NV.artFor(x), x.title, null, () => { p.playNext([x.id]); p.next(); }))));
+      const mixes = NV.recommend.madeForYou().slice(0, 4);
+      if (mixes.length) box.append(head("Mixes for you"), h("div", { class: "rnx-row" }, mixes.map((m) => mini(NV.mixArt(m), m.title, m.sub, () => p.playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id })))));
     } else {
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },

@@ -112,6 +112,9 @@
       if (!el._w) return;
       const Wp = Math.round(el._w * dpr), Hp = Math.round(el._h * dpr);
       if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
+      const nB = Math.max(20, Math.floor(el._w / 3)), key = Wp + "x" + Hp + ":" + Math.floor(f * nB) + ":" + colEpoch + ":" + (peaks && peaks.length);
+      if (el._key === key && peaks === el._pk) return; /* only redraw when a bar changes colour: keeps playback light */
+      el._key = key; el._pk = peaks;
       const x = cv.getContext("2d"); if (!x) return;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
       const now = performance.now();
