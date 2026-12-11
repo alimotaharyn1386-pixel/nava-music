@@ -74,6 +74,21 @@ html.lang-fa .nv-word .nv-word-fa { display: inline; }
 /* cut-off one-line names (track, artist, queue rows, the mini player): when the whole row is an English name it runs
    left-to-right, so its ellipsis falls at its end; set by js/i18n.js (ELLIPSIS) */
 html.lang-fa [data-nv-ltr] { direction: ltr; text-align: right; }
+html.lang-fa [data-nv-ltr][data-nv-c] { text-align: center; }
 /* a slider with words at both ends keeps them at the ends the slider runs between (Familiar on the left, Discover on the right) */
 [dir="rtl"] .slider-row { direction: ltr; }
 [dir="rtl"] .slider-row > span { direction: rtl; }
+
+/* ---------- Persian type scale: one upright face, calmer sizes ----------
+   Persian has no italic; slanted Persian (a synthesised oblique) and the serif display sizes read too loud in Vazirmatn,
+   so in the Persian interface everything is upright and headings step down a size. Latin names inside keep their fonts. */
+html.lang-fa *, html.lang-fa *::before, html.lang-fa *::after { font-style: normal !important; font-synthesis: none; }
+html.lang-fa h1.display { font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; }
+html.lang-fa h1.title { font-size: clamp(26px, 3.6vw, 34px); font-weight: 700; }
+html.lang-fa .sec-head h2, html.lang-fa .empty h2, html.lang-fa .dialog h2, html.lang-fa .prose h2, html.lang-fa .top-result .t { font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; }
+html.lang-fa .hero p.lede, html.lang-fa body[data-section="about"] .prose { font-family: var(--sans); font-size: 16px; line-height: 1.85; }
+html.lang-fa .tile { font-family: var(--sans); font-size: 18px; font-weight: 700; }
+html.lang-fa .x-memory h3, html.lang-fa .x-chart figcaption h3 { font-family: var(--sans); font-size: 18px; font-weight: 700; }
+html.lang-fa .x-ago { font: 500 15px/1.7 var(--sans); color: var(--text-2); }
+html.lang-fa .room .meta h1 { font-size: clamp(22px, 3vw, 32px); }
+html.lang-fa .lyrics { font-size: clamp(19px, 2.2vw, 26px); line-height: 1.7; }
