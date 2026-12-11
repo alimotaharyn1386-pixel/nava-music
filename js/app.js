@@ -146,7 +146,8 @@
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
-    if (!location.hash) history.replaceState(null, "", "#/home");
+    /* a fresh visit always opens on Home; only links to a specific album, artist, playlist or search are kept */
+    if (!/^#\/(album|artist|playlist|search|liked|import)(\/|\?|$)/.test(location.hash || "")) history.replaceState(null, "", "#/home");
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
     backToTop();

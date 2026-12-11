@@ -518,6 +518,8 @@ try {
     "Sound: speed, sleep timer, EQ": "صدا: سرعت، زمان‌سنج خواب، اکولایزر",
     "Command palette": "پالت فرمان",
     "Command palette (Ctrl+K)": "پالت فرمان (Ctrl+K)",
+    "Quick actions": "دسترسی سریع",
+    "Quick actions (Ctrl+K)": "دسترسی سریع (Ctrl+K)",
     "Type a command or search": "فرمانی بنویسید یا جستجو کنید",
     "Type a command, page, track, artist…": "فرمان، صفحه، آهنگ، هنرمند…",
     "Page": "صفحه",
@@ -795,9 +797,30 @@ try {
     "AV": "ویوالدی",
     "ES": "ساتی",
     "Import files": "وارد کردن فایل",
-    "Cover artwork": "طرح جلد"
+    "Cover artwork": "طرح جلد",
+    "Next up": "بعدی‌ها در صف",
+    "Full queue": "کل صف",
+    "Mixes for you": "میکس‌های شما",
+    "Pick a mood": "یک حال‌وهوا انتخاب کنید",
+    "Mixes to start with, they learn from what you play": "میکس‌هایی برای شروع؛ با شنیدن شما بهتر می‌شوند",
+    "Built on this device from your listening": "روی همین دستگاه از شنیده‌های شما ساخته شده",
+    "Your playlists": "پلی‌لیست‌های شما",
+    "Playlists from NAVA": "پلی‌لیست‌های نوا",
+    "New from NAVA": "تازه‌های نوا",
+    "Original albums made by NAVA": "آلبوم‌های اختصاصی ساخت نوا",
+    "Artists to know": "هنرمندانی برای شناختن",
+    "Real public-domain recordings from Wikimedia Commons": "اجراهای واقعی با مالکیت عمومی از ویکی‌مدیا کامنز",
+    "Play your own music": "موسیقی خودتان را پخش کنید",
+    "Add files from your device. They stay on this device and are never uploaded.": "فایل‌ها را از دستگاهتان اضافه کنید. روی همین دستگاه می‌مانند و هیچ‌جا آپلود نمی‌شوند.",
+    "Add files": "افزودن فایل",
+    "Add your music": "افزودن موسیقی خودتان",
+    "Free music in your browser: classical recordings, NAVA originals and your own files.": "موسیقی رایگان در مرورگر: اجراهای کلاسیک، آثار اختصاصی نوا و فایل‌های خودتان.",
+    "Welcome": "خوش آمدید",
+    "Ctrl K": "Ctrl K"
     },
     patterns: [
+      [/^Because you listened to (.+)$/, "چون {1} گوش دادید"],
+      [/^More by (.+)$/, "بیشتر از {1}"],
       [/^Smart · (\d+) tracks? · auto-updating$/, "هوشمند · {1} آهنگ · به‌روزرسانی خودکار"],
       [/^Artwork (\d+)$/, "طرح {1}"],
       [/^You · (\d+) tracks? · about (\d+) min\+?$/, "شما · {1} آهنگ · حدود {2} دقیقه"],
@@ -3473,7 +3496,7 @@ try {
     list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+    gear: '<path d="M10.75 4.50L10.90 2.06L13.10 2.06L13.25 4.50A7.60 7.60 0 0 1 16.42 5.82L18.25 4.20L19.80 5.75L18.18 7.58A7.60 7.60 0 0 1 19.50 10.75L21.94 10.90L21.94 13.10L19.50 13.25A7.60 7.60 0 0 1 18.18 16.42L19.80 18.25L18.25 19.80L16.42 18.18A7.60 7.60 0 0 1 13.25 19.50L13.10 21.94L10.90 21.94L10.75 19.50A7.60 7.60 0 0 1 7.58 18.18L5.75 19.80L4.20 18.25L5.82 16.42A7.60 7.60 0 0 1 4.50 13.25L2.06 13.10L2.06 10.90L4.50 10.75A7.60 7.60 0 0 1 5.82 7.58L4.20 5.75L5.75 4.20L7.58 5.82A7.60 7.60 0 0 1 10.75 4.50Z"/><circle cx="12" cy="12" r="3.2"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
@@ -3495,6 +3518,10 @@ try {
     ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
+    bolt: '<path d="M13.2 2.5 4.8 13.6h6.4l-1.2 7.9 8.4-11.1H12z"/>',
+    qsearch: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    qmenu: '<path d="M4 6.5h16"/><path d="M4 12h10.5"/><path d="M4 17.5h16"/><circle class="f" cx="18.5" cy="12" r="1.6"/>',
+    apps: '<circle class="f" cx="5" cy="5" r="1.9"/><circle class="f" cx="12" cy="5" r="1.9"/><circle class="f" cx="19" cy="5" r="1.9"/><circle class="f" cx="5" cy="12" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="19" cy="12" r="1.9"/><circle class="f" cx="5" cy="19" r="1.9"/><circle class="f" cx="12" cy="19" r="1.9"/><circle class="f" cx="19" cy="19" r="1.9"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   };
   /* Section icons: each part of the app gets a drawing of its own (a house with a note for Home, a lens with a sound
@@ -3507,7 +3534,7 @@ try {
     stats: '<rect class="d" x="3" y="12" width="4" height="8" rx="1.2"/><rect class="d" x="10" y="7" width="4" height="13" rx="1.2"/><rect class="d" x="17" y="10" width="4" height="10" rx="1.2"/><rect x="3" y="12" width="4" height="8" rx="1.2"/><rect x="10" y="7" width="4" height="13" rx="1.2"/><rect x="17" y="10" width="4" height="10" rx="1.2"/><path class="f" d="M5 3.6l.6 1.5 1.5.6-1.5.6L5 7.8l-.6-1.5-1.5-.6 1.5-.6z"/>',
     clock: '<circle class="d" cx="12.5" cy="12" r="8"/><path d="M4.7 9.6A8 8 0 1 1 5.1 15.6"/><path d="M3.2 5.8v4.3h4.3"/><path d="M12.5 7.8v4.4l2.9 1.9"/>',
     upload: '<path class="d" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 17.2v-6.4M9.4 13.4 12 10.8l2.6 2.6"/>',
-    gear: '<path class="d" d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><path d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><circle cx="12" cy="12" r="3"/>',
+    gear: '<path class="d" d="M10.75 4.50L10.90 2.06L13.10 2.06L13.25 4.50A7.60 7.60 0 0 1 16.42 5.82L18.25 4.20L19.80 5.75L18.18 7.58A7.60 7.60 0 0 1 19.50 10.75L21.94 10.90L21.94 13.10L19.50 13.25A7.60 7.60 0 0 1 18.18 16.42L19.80 18.25L18.25 19.80L16.42 18.18A7.60 7.60 0 0 1 13.25 19.50L13.10 21.94L10.90 21.94L10.75 19.50A7.60 7.60 0 0 1 7.58 18.18L5.75 19.80L4.20 18.25L5.82 16.42A7.60 7.60 0 0 1 4.50 13.25L2.06 13.10L2.06 10.90L4.50 10.75A7.60 7.60 0 0 1 5.82 7.58L4.20 5.75L5.75 4.20L7.58 5.82A7.60 7.60 0 0 1 10.75 4.50Z"/><path d="M10.75 4.50L10.90 2.06L13.10 2.06L13.25 4.50A7.60 7.60 0 0 1 16.42 5.82L18.25 4.20L19.80 5.75L18.18 7.58A7.60 7.60 0 0 1 19.50 10.75L21.94 10.90L21.94 13.10L19.50 13.25A7.60 7.60 0 0 1 18.18 16.42L19.80 18.25L18.25 19.80L16.42 18.18A7.60 7.60 0 0 1 13.25 19.50L13.10 21.94L10.90 21.94L10.75 19.50A7.60 7.60 0 0 1 7.58 18.18L5.75 19.80L4.20 18.25L5.82 16.42A7.60 7.60 0 0 1 4.50 13.25L2.06 13.10L2.06 10.90L4.50 10.75A7.60 7.60 0 0 1 5.82 7.58L4.20 5.75L5.75 4.20L7.58 5.82A7.60 7.60 0 0 1 10.75 4.50Z"/><circle cx="12" cy="12" r="3.2"/>',
     info: '<path class="d" d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15.5 3.5V7H19"/><path d="M12 11v5.5M12 8.2h.01"/>',
     heart: '<path class="d" d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
     sparkle: '<path d="M4 20 14.5 9.5"/><path d="m12.8 7.8 3.4 3.4"/><path class="f" d="M18 2.8l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="f" d="M8.6 3.8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="f" d="M19.6 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
@@ -4009,6 +4036,9 @@ try {
       if (!el._w) return;
       const Wp = Math.round(el._w * dpr), Hp = Math.round(el._h * dpr);
       if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
+      const nB = Math.max(20, Math.floor(el._w / 3)), key = Wp + "x" + Hp + ":" + Math.floor(f * nB) + ":" + colEpoch + ":" + (peaks && peaks.length);
+      if (el._key === key && peaks === el._pk) return; /* only redraw when a bar changes colour: keeps playback light */
+      el._key = key; el._pk = peaks;
       const x = cv.getContext("2d"); if (!x) return;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, el._w, el._h);
       const now = performance.now();
@@ -4220,7 +4250,7 @@ try {
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       NV.artEl(t, "track", { size: 40 }),
-      h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
+      h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
         h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
@@ -4239,8 +4269,10 @@ try {
   function queueView(limit = 60, dark) {
     const p = P(), frag = h("div", { role: "list", "aria-label": "Queue" });
     if (!p.cur) { frag.appendChild(h("div", { class: "empty" }, h("p", { text: "Your queue is empty." }), h("p", { class: "note", text: "Play something, or use “Add to queue” from any track's ⋯ menu." }))); return frag; }
-    frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Now playing" })));
-    frag.appendChild(qrow(p.cur, { cur: true, onPlay: () => p.toggle() }));
+    if (!dark) { /* the Listening Room already shows the current track above its tabs */
+      frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Now playing" })));
+      frag.appendChild(qrow(p.cur, { cur: true, onPlay: () => p.toggle() }));
+    }
     if (p.upNext.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next in queue" }), h("button", { class: "btn btn-sm", type: "button", text: "Clear", onclick: () => { const old = p.upNext.slice(); p.upNext = []; NV.bus.emit("queue"); p.persist(); NV.toast("Queue cleared", { undo: () => { p.upNext = old; NV.bus.emit("queue"); } }); } })));
       p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i),
@@ -4309,7 +4341,7 @@ try {
   }));
 
   /* ---------- Listening Room ---------- */
-  let roomOpen = false, roomTab = "lyrics", raf = 0, prevFocus = null, els = {}, closeT = 0;
+  let roomOpen = false, roomTab = "next", raf = 0, prevFocus = null, els = {}, closeT = 0;
   ui.openRoom = function () {
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
@@ -4382,7 +4414,7 @@ try {
       const ks = [...tabs.querySelectorAll("[role=tab]")].map((b) => b.dataset.k), i = ks.indexOf(roomTab);
       const j = e.key === "ArrowRight" ? (i + 1) % ks.length : e.key === "ArrowLeft" ? (i - 1 + ks.length) % ks.length : e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : -1;
       if (j >= 0) { e.preventDefault(); selectTab(ks[j], true); }
-    } }, [["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["next", "Up next"], ["credits", "Credits"]].map(([k, l]) =>
+    } }, [["next", "Up next"], ["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["credits", "Credits"]].map(([k, l]) =>
       h("button", { type: "button", role: "tab", id: "room-tab-" + k, "data-k": k, "aria-controls": "room-tabpanel", "aria-selected": String(roomTab === k), tabindex: roomTab === k ? "0" : "-1", text: l, onclick: () => selectTab(k) })));
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
@@ -4484,9 +4516,24 @@ try {
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Go to artist", onclick: () => ui.closeRoom(true) }),
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
     } else if (roomTab === "next") {
-      box.append(queueView(12, true));
-      const more = NV.recommend.autoplay(t.id, [t.id], 6);
-      box.append(h("div", { class: "qsec" }, h("h3", { text: "More like this" })), h("div", { role: "list" }, more.map((id) => qrow(id, { onPlay: () => P().playNext([id]) || P().next(), ops: [opB("plus", "Add to queue", () => { P().addToQueue([id]); NV.toast("Added to queue"); }), opB("info", "Why this?", () => ui.why(id, { like: t.id }))] }))));
+      /* a tidy mix of what comes next: the queue, similar tracks, more by this artist, and mixes */
+      const p = P(), head = (title, btn) => h("div", { class: "qsec rnx-h" }, h("h3", { text: title }), btn || null);
+      const upIds = p.upNext.slice(), up = p.upcoming();
+      const nextIds = upIds.concat(up).filter((id) => NV.track(id)).slice(0, 5);
+      if (nextIds.length) {
+        box.append(head("Next up", h("button", { class: "btn btn-sm", type: "button", text: "Full queue", onclick: () => { ui.closeRoom(); ui.togglePanel("queue"); } })),
+          h("div", { role: "list", "aria-label": "Next up" }, nextIds.map((id, i) => qrow(id, { onPlay: () => (i < upIds.length ? p.jumpUpNext(i) : p.jumpCtx(i - upIds.length)) }))));
+      }
+      const used = new Set([t.id].concat(nextIds));
+      const like = NV.recommend.autoplay(t.id, [...used], 5).filter((id) => !used.has(id)).slice(0, 4); like.forEach((id) => used.add(id));
+      if (like.length) box.append(head("More like this"), h("div", { role: "list", "aria-label": "More like this" }, like.map((id) => qrow(id, { onPlay: () => p.playNext([id]) || p.next(), ops: [opB("plus", "Add to queue", () => { p.addToQueue([id]); NV.toast("Added to queue"); })] }))));
+      const mini = (art, title, sub, onPlay, href) => h(href ? "a" : "button", Object.assign({ class: "rnx-card" }, href ? { href, onclick: () => ui.closeRoom() } : { type: "button", onclick: onPlay }),
+        h("img", { src: art, alt: "", width: 120, height: 120, loading: "lazy", decoding: "async", draggable: "false" }), h("span", { class: "t", text: title }), sub ? h("span", { class: "s", text: sub }) : null);
+      const byArtist = t.artistId ? NV.data.tracks.filter((x) => x.artistId === t.artistId && !used.has(x.id)).slice(0, 6) : [];
+      if (byArtist.length) box.append(head("More by " + NV.artistName(t), h("a", { class: "lnk", href: "#/artist/" + t.artistId, text: "Show all", onclick: () => ui.closeRoom() })),
+        h("div", { class: "rnx-row" }, byArtist.map((x) => mini(NV.artFor(x), x.title, null, () => { p.playNext([x.id]); p.next(); }))));
+      const mixes = NV.recommend.madeForYou().slice(0, 4);
+      if (mixes.length) box.append(head("Mixes for you"), h("div", { class: "rnx-row" }, mixes.map((m) => mini(NV.mixArt(m), m.title, m.sub, () => p.playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id })))));
     } else {
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
@@ -4606,8 +4653,8 @@ try {
       NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
       NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
       opts.tools || null,
-      NV.iconBtn("command", "Command palette (Ctrl+K)", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn" }),
-      h("a", { class: "icon-btn only-m", href: "#/settings", "aria-label": "Settings" }, icon("gear")));
+      NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
+      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));
     const v = h("div", { class: "view" }, bar);
     v.topbar = bar;
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
@@ -4672,61 +4719,63 @@ try {
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
       h("h1", { class: "display", text: greet })));
 
-    // continue listening
+    // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
     const hist = NV.store.history(); const seen = new Set(), recent = [];
     for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
-    if (recent.length) {
-      v.append(h("section", { class: "sec", "aria-label": "Continue listening", style: { marginTop: "4px" } },
-        h("div", { class: "continue" }, recent.slice(0, 6).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
-          return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
-            h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }) }, icon("play")),
-            pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); }))));
-    } else {
-      v.append(h("section", { class: "sec", style: { marginTop: "4px" }, "aria-label": "Start here" }, h("div", { class: "continue" }, D().playlists.slice(0, 4).map((p) =>
-        h("a", { class: "cont", href: "#/playlist/" + p.id }, NV.artEl(p, "playlist", { size: 64 }), h("span", { class: "t", text: p.title }), h("span", { class: "icon-btn sm", "aria-hidden": "true" }, icon("right")))))));
+    const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
+      return h("div", { class: "cont", "data-id": t.id }, NV.artEl(t, "track", { size: 64 }), h("span", { class: "t", text: t.title }),
+        h("button", { class: "icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }) }, icon("play")),
+        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null); });
+    const mixList = NV.recommend.madeForYou();
+    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/playlist/" + p.id }, NV.artEl(p, "playlist", { size: 64 }), h("span", { class: "t", text: p.title }))); });
+    mixList.forEach((m) => { if (quick.length < 8) quick.push(h("a", { class: "cont", href: "#/drift?mix=" + m.id }, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), h("span", { class: "t", text: m.title }))); });
+    if (recent.length) v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } }, h("div", { class: "continue" }, quick)));
+
+    const mixList2 = NV.recommend.madeForYou();
+    const newRel = albums.slice().sort((a, b) => b.year.localeCompare(a.year));
+    const first = !recent.length;
+    /* Home follows the order the big music apps share: pick up where you left off, then mixes made for you, then new music, then browsing.
+       A first visit gets one clear line about NAVA and one obvious way to start. Fixed order, clear titles, "Show all" where there is more. */
+    if (first) {
+      v.append(h("section", { class: "sec nv-intro", "aria-label": "Welcome" },
+        h("p", { class: "lede", text: "Free music in your browser: classical recordings, NAVA originals and your own files." }),
+        h("div", { class: "actions" },
+          h("button", { class: "btn btn-primary nv-start", type: "button", "data-play-src": "drift", onclick: () => {
+            const ids = NV.recommend.mix({ discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
+            P().drift = { mood: null, discover: NV.store.pref("discover") }; if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
+            P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"),
+          h("a", { class: "btn", href: "#/import", text: "Add your music" }))));
     }
 
-    // editorial hero
-    v.append(h("section", { class: "sec hero", "aria-label": "Featured release" },
-      h("div", null, h("p", { class: "eyebrow", text: "Featured · " + feat.type + " · " + new Date(feat.year).getFullYear() }),
-        h("h2", { class: "display", style: { marginTop: "10px" }, text: feat.title }),
-        h("p", { class: "lede" }, h("a", { href: "#/artist/" + fa.id, style: { color: "var(--text)", fontWeight: 600 }, text: fa.name }), " — " + fa.bio.split(". ").slice(0, 2).join(". ").replace(/\.*$/, ".")),
-        h("div", { class: "actions" }, playFab("Play " + feat.title, () => P().playList(feat.tracks, 0, { label: feat.title, href: "#/album/" + feat.id }), "#/album/" + feat.id),
-          h("a", { class: "btn", href: "#/album/" + feat.id, text: "Open album" }), h("span", { class: "badge gen", text: "Generative sketch" }))),
-      h("div", { class: "art" }, h("img", { src: feat.cover, alt: feat.title + " cover", width: 340, height: 340 }))));
-    const heroEl = v.lastChild; NV.tint(heroEl, feat.cover);
-
-    // moods
-    v.append(h("section", { class: "sec", "aria-label": "Moods" }, h("div", { class: "sec-head" }, h("h2", { text: "Set the mood" })),
+    // 2. moods: one tap starts Drift in that mood
+    v.append(h("section", { class: "sec moods-sec", "aria-label": "Moods" }, h("div", { class: "sec-head" }, h("h2", { text: "Pick a mood" })),
       h("div", { class: "moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m })))));
 
-    // made for you
-    const mixes = NV.recommend.madeForYou();
-    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
-      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: "Drift mixes built on this device from your listening" }));
+    // 3. made for you
+    v.append(ui.shelf("Made for you", mixList2.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
+      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" }));
 
-    if (recent.length > 2) v.append(ui.shelf("Recently played", recent.map((e, i) => trackCard(NV.track(e.id), recent.map((x) => x.id), i)), { more: "#/history" }));
-    v.append(ui.shelf("New releases", albums.slice().sort((a, b) => b.year.localeCompare(a.year)).map(albumCard)));
+    // 4. your playlists (returning) or NAVA's playlists (first visit)
+    const mine = NV.store.playlists();
+    if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
+    else v.append(ui.shelf("Playlists from NAVA", D().playlists.map(plCard)));
 
-    // popular + recommended artists (split)
-    const st = NV.store.stats();
-    const pop = Object.keys(st).filter((id) => NV.track(id) && st[id].plays).sort((a, b) => st[b].plays - st[a].plays || st[b].done - st[a].done).slice(0, 5);
-    const honest = pop.length >= 3;
-    const PICKS = ["paper-moons-1", "saffron-hours-1", "c04", "tidal-glass-2", "northbound-static-1"];
-    if (!honest) { const miss = PICKS.filter((id) => !NV.track(id)); if (miss.length && !NV._picksWarned) { NV._picksWarned = 1; console.warn("[NAVA] Editor's picks: unknown track ids", miss); } }
-    const popIds = honest ? pop : PICKS.filter((id) => NV.track(id));
-    const sim = NV.recommend.similarArtists().slice(0, 4);
-    v.append(h("div", { class: "sec split" },
-      h("section", { "aria-label": "Popular" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: honest ? "Popular on this device" : "Editor's picks" }),
-        h("p", { class: "sec-sub", text: honest ? "Ranked by your local play counts" : "No play counts yet on this device — these are NAVA's picks" }))),
-        NV.trackList(popIds, { header: false, album: false, ctx: { label: honest ? "Popular on this device" : "Editor's picks" } })),
-      h("section", { "aria-label": "Recommended artists" }, h("div", { class: "sec-head" }, h("h2", { text: "Artists for you" })),
-        h("div", { class: "cardgrid", style: { gridTemplateColumns: "repeat(2, minmax(0,1fr))" } }, sim.map((s) => artistCard(D().A[s.id], s.because ? "Because you play " + D().A[s.because].name : "Artist"))))));
+    // 5. new NAVA originals, with the featured one first
+    v.append(ui.shelf("New from NAVA", newRel.map(albumCard), { sub: "Original albums made by NAVA" }));
 
-    v.append(ui.shelf("Editorial playlists", D().playlists.map(plCard)));
-    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic").map(albumCard), { sub: "Real public-domain & Creative Commons recordings from Wikimedia Commons" }));
-    v.append(h("section", { class: "sec", "aria-label": "Genres" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse by genre" })),
-      h("div", { class: "tiles" }, D().GENRES.map((g) => { const el = h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }); return NV.ui.tileIcon ? NV.ui.tileIcon(el, g.id) : el; }))));
+    // 6. because you listened (returning) / artists to know (first visit)
+    const sim = NV.recommend.similarArtists().slice(0, 8);
+    const because = sim.find((x) => x.because);
+    v.append(ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => artistCard(D().A[x.id], "Artist"))));
+
+    // 7. classics
+    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
+
+
+    // bring your own music: a quiet card at the end
+    v.append(h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
+      h("div", null, h("h2", { text: "Play your own music" }), h("p", { class: "sec-sub", text: "Add files from your device. They stay on this device and are never uploaded." })),
+      h("a", { class: "btn", href: "#/import", text: "Add files" })));
     return v;
   };
 
@@ -5115,7 +5164,7 @@ try {
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
           return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
-            h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
+            h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) + (top ? " · " + top.label : "") })),
             h("div", { style: { display: "flex" } }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
@@ -5161,7 +5210,7 @@ try {
       v.append(h("section", { class: "sec", "aria-label": label }, h("div", { class: "sec-head" }, h("h2", { text: label })),
         h("div", { role: "list", style: { display: "grid", gap: "2px", maxWidth: "860px" } }, list.map((e, i) => { const t = NV.track(e.id);
           return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.artEl(t, "track", { size: 40 }),
-            h("button", { type: "button", style: { textAlign: "left", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+            h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
             h("span", { class: "tag", text: e.done ? "Finished" : e.skip ? "Skipped · " + NV.fmt(e.secs) : "Listened " + NV.fmt(e.secs) })); }))));
     });
     return v;
@@ -6133,8 +6182,8 @@ try {
     const input = h("input", { class: "x-cmdk-in", type: "text", role: "combobox", "aria-expanded": "true", "aria-controls": "cmdk-list", "aria-autocomplete": "list", "aria-label": "Type a command or search", placeholder: "Type a command, page, track, artist…", autocomplete: "off", spellcheck: "false" });
     const list = h("ul", { class: "x-cmdk-list", id: "cmdk-list", role: "listbox", "aria-label": "Results" });
     const count = h("p", { class: "sr", role: "status", "aria-live": "polite" });
-    const box = h("div", { class: "x-cmdk", role: "dialog", "aria-modal": "true", "aria-label": "Command palette" },
-      h("div", { class: "x-cmdk-top" }, icon("search"), input, h("kbd", { text: "Esc" })), list, count,
+    const box = h("div", { class: "x-cmdk", role: "dialog", "aria-modal": "true", "aria-label": "Quick actions" },
+      h("div", { class: "x-cmdk-top" }, icon("search"), input, h("button", { type: "button", class: "icon-btn sm x-cmdk-x", "aria-label": "Close", title: "Close", onclick: () => close() }, icon("close"))), list, count,
       h("p", { class: "x-cmdk-foot", "aria-hidden": "true" }, h("kbd", { text: "↑" }), h("kbd", { text: "↓" }), " move · ", h("kbd", { text: "Enter" }), " run · ", h("kbd", { text: "Esc" }), " close"));
     const scrim = h("div", { class: "scrim x-cmdk-scrim" }, box);
     let items = [], active = 0;
@@ -6174,11 +6223,13 @@ try {
     }
     input.addEventListener("input", () => { active = 0; render(); });
     scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) close(); });
+    scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
     document.addEventListener("keydown", key, true);
     document.body.appendChild(scrim);
     openEl = { input, close };
     render();
-    setTimeout(() => input.focus(), 10);
+    /* phones: no keyboard popping over the list until the search box is tapped */
+    if (matchMedia("(pointer: coarse)").matches) box.focus && (box.tabIndex = -1, box.focus()); else setTimeout(() => input.focus(), 10);
   }
 
   document.addEventListener("keydown", (e) => {
@@ -7106,7 +7157,8 @@ try {
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
-    if (!location.hash) history.replaceState(null, "", "#/home");
+    /* a fresh visit always opens on Home; only links to a specific album, artist, playlist or search are kept */
+    if (!/^#\/(album|artist|playlist|search|liked|import)(\/|\?|$)/.test(location.hash || "")) history.replaceState(null, "", "#/home");
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
     backToTop();
