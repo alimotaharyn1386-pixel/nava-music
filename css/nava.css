@@ -423,7 +423,7 @@ h1.title { font: 600 var(--fs-40)/1.1 var(--serif); }
 /* overlays */
 .menu { position: fixed; z-index: 150; min-width: 220px; max-width: 300px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 4px; box-shadow: var(--e3); animation: pop var(--t1) var(--ease); }
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
-.menu button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 4px; text-align: left; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 4px; text-align: start; }
 .menu button:hover, .menu button:focus { background: var(--surface-3); outline: none; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .menu .sub-ind { margin-left: auto; color: var(--text-3); }
@@ -1595,6 +1595,71 @@ svg.i .f { fill: currentColor; stroke: none; }
 .empty > svg.i:first-child { width: 52px; height: 52px; padding: 22px; box-sizing: content-box; border-radius: 50%; color: var(--accent);
   stroke-width: 1.5; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 70%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); margin-bottom: 6px; }
+
+/* ---- Home, tidy: 2-column quick picks, chip row, compact featured card; clearer settings + quick-actions buttons ---- */
+.quick .continue { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.quick .cont .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+.moods-sec .moods .chip { white-space: nowrap; }
+.x-cmdk-x { flex: none; }
+.nv-set-btn svg, .x-cmdk-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
+@media (max-width: 699px) {
+  .greet { padding: 2px 0 10px; }
+  .greet .eyebrow { font-size: 12px; }
+  .greet .display { font-size: 30px; margin-top: 2px; }
+  .quick .continue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .quick .cont { min-height: 56px; gap: 8px; padding-right: 6px; border-radius: 8px; }
+  .quick .cont .art { width: 56px; height: 56px; flex: none; }
+  .quick .cont .t { font-size: 13px; font-weight: 700; }
+  .quick .cont > .icon-btn { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: inherit; background: transparent; opacity: 0; } /* the whole tile plays */
+  .moods-sec .sec-head { display: none; }
+  .moods-sec .moods { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * clamp(16px, 3vw, 36px)); padding: 0 clamp(16px, 3vw, 36px) 2px; }
+  .moods-sec .moods::-webkit-scrollbar { display: none; }
+  body[data-section="home"] .hero { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; }
+  body[data-section="home"] .hero .art { order: -1; max-width: 104px; width: 104px; transform: none; justify-self: start; border-radius: 10px; }
+  body[data-section="home"] .hero h2.display { font-size: 22px; margin-top: 4px !important; }
+  body[data-section="home"] .hero p.lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; margin-top: 4px; }
+  body[data-section="home"] .hero .actions { margin-top: 10px; gap: 8px; }
+  body[data-section="home"] .hero .actions .badge { display: none; }
+  body[data-section="home"] .hero .play-fab { width: 44px; height: 44px; }
+  .nv-set-btn, .topbar .x-cmdk-btn { background: color-mix(in srgb, var(--surface-3) 70%, transparent); border-radius: 50%; }
+}
+.toast button { white-space: nowrap; flex: none; }
+/* Listening Room · Up next: short sections, mini cards in a sideways row */
+.room-tab .rnx-h { margin-top: 22px; }
+.room-tab .rnx-h:first-child { margin-top: 6px; }
+.rnx-row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.rnx-row::-webkit-scrollbar { display: none; }
+.rnx-card { flex: 0 0 120px; display: grid; gap: 4px; text-align: start; color: inherit; background: none; border: 0; padding: 0; scroll-snap-align: start; min-width: 0; }
+.rnx-card img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; box-shadow: var(--e2, 0 6px 18px rgba(0,0,0,.35)); }
+.rnx-card .t { font-weight: 600; font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rnx-card .s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Quick actions: a labelled pill (Lucide "search" + text + Ctrl K), the pattern VS Code, GitHub and Linear use */
+.topbar .nv-qa-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.topbar .nv-qa-pill:hover { background: rgba(255,255,255,.12); }
+.topbar .nv-qa-pill svg { width: 18px; height: 18px; flex: none; }
+.topbar .nv-qa-pill kbd { font: 600 11px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--text-2); direction: ltr; }
+@media (max-width: 720px) { .topbar .nv-qa-pill kbd { display: none; } .topbar .nv-qa-pill { height: 36px; padding: 0 12px; font-size: 13px; } }
+/* Home: first-visit intro and the "your own music" card */
+.nv-intro { padding: 4px 0 18px; }
+.nv-intro .lede { max-width: 46ch; color: var(--text-2); margin: 0 0 14px; }
+.nv-intro .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.nv-intro .btn-primary { display: inline-flex; align-items: center; gap: 8px; }
+.nv-byo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); margin-top: 28px; }
+.nv-byo h2 { font-size: 18px; margin: 0 0 4px; }
+.nv-byo .btn { flex: none; }
+.greet + .nv-intro { margin-top: -10px; }
+@media (max-width: 720px) { .nv-byo { flex-direction: column; align-items: stretch; } .nv-byo .btn { align-self: flex-start; } }
+/* Quick actions icon: three stacked lines, the middle one shorter with an accent dot (menu + "action") */
+.topbar .nv-qa-pill svg { stroke-width: 2; stroke-linecap: round; }
+.topbar .nv-qa-pill svg .f { fill: var(--accent); stroke: none; }
+[dir="rtl"] .topbar .nv-qa-pill svg { transform: scaleX(-1); }
+.topbar .nv-qa-pill:active { transform: scale(.97); }
+.topbar .nv-qa-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .topbar .nv-qa-pill:active { transform: none; } }
+/* Quick actions: icon only (three lines), same round button as Settings */
+.topbar .nv-qa svg .f { fill: var(--accent); stroke: none; }
+.topbar .nv-qa svg { stroke-width: 2; stroke-linecap: round; }
+[dir="rtl"] .topbar .nv-qa svg { transform: scaleX(-1); }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.

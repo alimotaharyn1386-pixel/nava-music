@@ -94,7 +94,7 @@
 /* overlays */
 .menu { position: fixed; z-index: 150; min-width: 220px; max-width: 300px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 4px; box-shadow: var(--e3); animation: pop var(--t1) var(--ease); }
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
-.menu button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 4px; text-align: left; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 4px; text-align: start; }
 .menu button:hover, .menu button:focus { background: var(--surface-3); outline: none; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .menu .sub-ind { margin-left: auto; color: var(--text-3); }
