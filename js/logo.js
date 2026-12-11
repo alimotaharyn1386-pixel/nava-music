@@ -60,10 +60,15 @@
   /* The wordmark as an SVG element; letters take currentColor, the A dots take the mark's accent. */
   function word(height, opts = {}) {
     const w = GEOM.word, hh = height || 18, s = el("svg", { viewBox: `0 0 ${w.w} ${w.h}`, width: String(Math.round((hh * w.w) / w.h)), height: String(hh), class: "nv-word" + (opts.cls ? " " + opts.cls : ""), "aria-hidden": "true", focusable: "false" });
-    const g = el("g", { fill: "none", stroke: "currentColor", "stroke-width": String(w.sw), "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const g = el("g", { class: "nv-word-en", fill: "none", stroke: "currentColor", "stroke-width": String(w.sw), "stroke-linecap": "round", "stroke-linejoin": "round" });
     w.strokes.forEach((d) => g.appendChild(el("path", { d })));
     s.appendChild(g);
-    w.dots.forEach(([cx, cy]) => s.appendChild(el("circle", { class: "nv-dot", cx: String(cx), cy: String(cy), r: String(w.dotR), fill: AMBER.a })));
+    w.dots.forEach(([cx, cy]) => g.appendChild(el("circle", { class: "nv-dot", cx: String(cx), cy: String(cy), r: String(w.dotR), fill: AMBER.a, stroke: "none" })));
+    /* Persian wordmark «نوا»: shown instead of the strokes when the interface is in Persian (css/rtl.css);
+       it sits against the mark, which is on its right in right-to-left layouts */
+    const fa = el("text", { class: "nv-word-fa", x: String(w.w), y: "17", "font-size": "22", "text-anchor": "start", direction: "rtl", fill: "currentColor" });
+    fa.textContent = "نوا";
+    s.appendChild(fa);
     return s;
   }
 
@@ -101,6 +106,11 @@
   /* Draws the wordmark with its top-left at (X, Y), height px tall. Returns the drawn width. */
   function drawWord(x, X, Y, height, color, dotColor) {
     const w = GEOM.word, k = height / w.h;
+    if (NV.isFa && NV.isFa()) {
+      x.save(); x.fillStyle = color; x.font = `800 ${Math.round(height * 1.15)}px Vazirmatn, sans-serif`; x.textBaseline = "alphabetic"; x.direction = "rtl"; x.textAlign = "left";
+      const tw = x.measureText("نوا").width; x.fillText("نوا", X, Y + height * 0.88); x.restore();
+      return tw;
+    }
     x.save(); x.translate(X, Y); x.scale(k, k);
     x.strokeStyle = color; x.lineWidth = w.sw; x.lineCap = "round"; x.lineJoin = "round";
     w.strokes.forEach((d) => { const p = p2d(d); if (p) x.stroke(p); });

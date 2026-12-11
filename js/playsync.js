@@ -15,7 +15,8 @@
   let pending = null; /* { key, at } — the collection button just pressed, consumed by the next playList */
 
   const keyOf = (b) => {
-    if (!b.dataset.pkey) b.dataset.pkey = b.dataset.playSrc || b.getAttribute("aria-label") || b.textContent.trim();
+    /* keyed on the English label even when the page shows Persian (NV.origAttr returns the untranslated value) */
+    if (!b.dataset.pkey) b.dataset.pkey = b.dataset.playSrc || (NV.origAttr ? NV.origAttr(b, "aria-label") : b.getAttribute("aria-label")) || (NV.origText ? NV.origText(b) : b.textContent).trim();
     return b.dataset.pkey;
   };
   const trackOf = (b) => b.dataset.playTrack || (b.classList.contains("pb") && b.closest("[data-id]") ? b.closest("[data-id]").dataset.id : "");

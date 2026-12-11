@@ -1,7 +1,11 @@
 /* NAVA — diacritic-insensitive fuzzy search over tracks, artists, albums, playlists and imports. */
 (function () {
   const NV = (window.NV = window.NV || {});
-  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  /* same folding as NV.norm (Persian letters, ZWNJ, diacritics, digits), then punctuation to spaces */
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0653-\u0655]/g, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[\u200c\u200d\u200e\u200f]/g, "")
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;

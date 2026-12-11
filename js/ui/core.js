@@ -33,7 +33,9 @@
   /* Right-to-left text (Persian, Arabic, Hebrew) in titles, playlist names, tags and the player bar: the element holding it gets dir="auto",
      so it aligns and orders correctly, while English text is left alone. Covers text set later through textContent as well. */
   const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
-  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) el.setAttribute("dir", "auto"); };
+  /* Not in the Persian interface: there the whole page is right-to-left already, and dir="auto" would turn a Persian
+     sentence that opens with an English name into a left-to-right line. NV.setLang clears these marks on switching. */
+  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && !document.documentElement.classList.contains("lang-fa") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) { el.setAttribute("dir", "auto"); el.setAttribute("data-nv-ad", ""); } };
   const dirScan = (n) => { if (n.nodeType === 3) return dirFix(n); if (n.nodeType !== 1) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) dirFix(t); };
   NV.autoDir = dirScan;
   new MutationObserver((ms) => { for (const m of ms) { if (m.type === "characterData") dirFix(m.target); else m.addedNodes.forEach(dirScan); } })
@@ -99,7 +101,7 @@
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
-    s.setAttribute("class", "i" + (FILLED[name] ? " fill" : "") + (cls ? " " + cls : ""));
+    s.setAttribute("class", "i" + (FILLED[name] ? " fill" : "") + (cls ? " " + cls : "")); s.setAttribute("data-icon", name);
     s.innerHTML = IC[name] || IC.note; // static, trusted markup
     return s;
   }
@@ -121,7 +123,11 @@
   /* ---------- formatting ---------- */
   NV.fmt = (s) => { if (!isFinite(s) || s < 0) return "–:––"; s = Math.floor(s); const m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
   NV.fmtLong = (s) => { s = Math.round(s); const hh = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return hh ? `${hh} hr ${m} min` : `${m} min ${s % 60} sec`; };
-  NV.norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  /* search key: accents off, lower case; Persian: Arabic ي/ك as ی/ک, ة as ه, no ZWNJ or diacritics (so آ matches ا),
+     Persian and Arabic-Indic digits as 0–9 */
+  NV.norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0653-\u0655]/g, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[\u200c\u200d\u200e\u200f]/g, "")
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).toLowerCase();
 
   /* ---------- artwork ---------- */
   const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));

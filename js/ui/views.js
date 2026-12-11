@@ -25,12 +25,12 @@
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
     let nav = null;
     if (!opts.grid) {
-      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; row.scrollBy({ left: d * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
       let raf = 0;
-      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max; };
+      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */ prev.disabled = sl <= 2; next.disabled = sl >= max; };
       const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
       row.addEventListener("scroll", q, { passive: true });
       if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
