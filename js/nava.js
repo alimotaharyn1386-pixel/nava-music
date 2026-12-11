@@ -1,3 +1,1028 @@
+/* ---- js/i18n-fa.js ---- */
+try {
+/* Persian (فارسی) interface strings for NAVA. Generated from nm-tools/i18n_fa_src.py: exact strings, then patterns ({n} = capture, translated in turn). */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  NV.i18nFa = {
+    dict: {
+    "Home": "خانه",
+    "Search": "جستجو",
+    "Library": "کتابخانه",
+    "Your Library": "کتابخانه‌ی شما",
+    "Drift": "دریفت",
+    "Your Sound": "صدای شما",
+    "Stats": "آمار",
+    "Settings": "تنظیمات",
+    "About": "درباره",
+    "About NAVA": "درباره‌ی نوا",
+    "About & self-test": "درباره و خودآزمایی",
+    "History": "تاریخچه",
+    "Liked Songs": "آهنگ‌های پسندیده",
+    "Import": "وارد کردن",
+    "Import music": "وارد کردن موسیقی",
+    "Imported music": "موسیقی واردشده",
+    "Imported": "واردشده",
+    "NAVA": "نوا",
+    "Search NAVA": "جستجو در نوا",
+    "Skip to content": "رفتن به محتوا",
+    "Primary": "اصلی",
+    "Not found": "پیدا نشد",
+    "Go back": "برگشت",
+    "Go forward": "جلو",
+    "Go home": "رفتن به خانه",
+    "Expand library": "باز کردن کتابخانه",
+    "Browse": "مرور",
+    "Browse all": "مرور همه",
+    "Browse by genre": "مرور بر اساس سبک",
+    "Browse music": "مرور موسیقی",
+    "Something went wrong": "مشکلی پیش آمد",
+    "Nothing here": "اینجا چیزی نیست",
+    "This page doesn't exist — or it lived on another device.": "این صفحه وجود ندارد، یا روی دستگاه دیگری بوده است.",
+    "Good morning": "صبح بخیر",
+    "Good afternoon": "عصر بخیر",
+    "Good evening": "شب بخیر",
+    "Good night": "شب خوش",
+    "Loading NAVA": "در حال بارگذاری نوا",
+    "Play": "پخش",
+    "Pause": "توقف",
+    "Play / pause": "پخش / توقف",
+    "Next": "بعدی",
+    "Previous": "قبلی",
+    "Next track": "آهنگ بعدی",
+    "Previous / next track": "آهنگ قبلی / بعدی",
+    "Shuffle": "پخش تصادفی",
+    "Shuffle on": "پخش تصادفی روشن",
+    "Shuffle off": "پخش تصادفی خاموش",
+    "Turn shuffle on": "روشن کردن پخش تصادفی",
+    "Turn shuffle off": "خاموش کردن پخش تصادفی",
+    "Shuffle play": "پخش تصادفی",
+    "Repeat mode": "حالت تکرار",
+    "Repeat: off": "تکرار: خاموش",
+    "Repeat: all": "تکرار: همه",
+    "Repeat: one": "تکرار: یک آهنگ",
+    "Repeat:": "تکرار:",
+    "Mute": "بی‌صدا",
+    "Unmute": "صدادار",
+    "Volume": "صدا",
+    "Seek": "جابه‌جایی در آهنگ",
+    "Seek 5 seconds": "۵ ثانیه جلو/عقب",
+    "Now playing": "در حال پخش",
+    "Nothing playing": "چیزی پخش نمی‌شود",
+    "Nothing playing yet.": "هنوز چیزی پخش نشده.",
+    "Player": "پخش‌کننده",
+    "Playing": "در حال پخش",
+    "Queue": "صف پخش",
+    "Open queue": "باز کردن صف",
+    "Queue panel": "پنل صف",
+    "Queue and now playing": "صف و آهنگ در حال پخش",
+    "Close panel": "بستن پنل",
+    "Panel view": "نمای پنل",
+    "Up next": "بعدی‌ها",
+    "Next in queue": "بعدی در صف",
+    "End of queue": "پایان صف",
+    "Clear queue": "پاک کردن صف",
+    "Queue cleared": "صف پاک شد",
+    "Cleared upcoming tracks": "آهنگ‌های بعدی پاک شدند",
+    "Your queue is empty.": "صف شما خالی است.",
+    "Play next": "پخش بعد از این",
+    "Add to queue": "افزودن به صف",
+    "Added to queue": "به صف اضافه شد",
+    "Play something first": "اول چیزی پخش کنید",
+    "Pick something to play first": "اول آهنگی برای پخش انتخاب کنید",
+    "Pick something in NAVA": "چیزی در نوا انتخاب کنید",
+    "Play something, or use “Add to queue” from any track's ⋯ menu.": "چیزی پخش کنید، یا از منوی ⋯ هر آهنگ «افزودن به صف» را بزنید.",
+    "Nothing queued — starting will play Drift · Focus.": "چیزی در صف نیست؛ با شروع، دریفت · تمرکز پخش می‌شود.",
+    "Playback": "پخش",
+    "Playback speed": "سرعت پخش",
+    "Speed": "سرعت",
+    "Pitch is preserved": "زیر و بمی صدا حفظ می‌شود",
+    "Crossfade": "محو متقاطع",
+    "Crossfade seconds": "ثانیه‌های محو متقاطع",
+    "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.": "آهنگ‌ها تا ۸ ثانیه در هم محو می‌شوند (پیش‌فرض خاموش). فایل‌های واردشده بدون محو پخش می‌شوند.",
+    "Autoplay": "پخش خودکار",
+    "Autoplay recommendations": "پخش خودکار پیشنهادها",
+    "Keep playing similar music when your queue ends": "وقتی صف تمام شد، موسیقی مشابه پخش شود",
+    "When your queue ends, Drift keeps playing similar tracks.": "وقتی صف تمام شود، دریفت آهنگ‌های مشابه را پخش می‌کند.",
+    "Off — playback stops when the queue ends.": "خاموش: پخش با پایان صف متوقف می‌شود.",
+    "Off": "خاموش",
+    "On": "روشن",
+    "Sleep timer": "زمان‌سنج خواب",
+    "Sleep timer off": "زمان‌سنج خواب خاموش",
+    "End of track": "پایان آهنگ",
+    "Fades out, then pauses": "آرام کم می‌شود، بعد متوقف می‌شود",
+    "Sleep timer: paused. Sleep well.": "زمان‌سنج خواب: پخش متوقف شد. خوب بخوابید.",
+    "Sleep timer: stopped at end of track": "زمان‌سنج خواب: در پایان آهنگ متوقف شد",
+    "Pop out player": "پخش‌کننده‌ی شناور",
+    "Pop-out player (Document PiP)": "پخش‌کننده‌ی شناور (Document PiP)",
+    "NAVA mini-player": "پخش‌کننده‌ی کوچک نوا",
+    "Listening Room": "اتاق شنیدن",
+    "Open Listening Room": "باز کردن اتاق شنیدن",
+    "Close Listening Room": "بستن اتاق شنیدن",
+    "Listening Room (lyrics & visualiser)": "اتاق شنیدن (متن و نمایشگر صدا)",
+    "Lyrics": "متن آهنگ",
+    "Notes": "نت‌ها",
+    "EQ": "اکولایزر",
+    "Equaliser": "اکولایزر",
+    "EQ preset": "پیش‌تنظیم اکولایزر",
+    "Presets": "پیش‌تنظیم‌ها",
+    "Artist": "هنرمند",
+    "Credits": "اعتبارات",
+    "Credits & licence": "اعتبارات و مجوز",
+    "Credits & provenance": "اعتبارات و منبع",
+    "Like": "پسندیدن",
+    "Like current track": "پسندیدن آهنگ فعلی",
+    "Save to Liked Songs": "ذخیره در آهنگ‌های پسندیده",
+    "Remove from Liked Songs": "حذف از آهنگ‌های پسندیده",
+    "Saved to Liked Songs": "در آهنگ‌های پسندیده ذخیره شد",
+    "Removed from Liked Songs": "از آهنگ‌های پسندیده حذف شد",
+    "Set loop point A": "تعیین نقطه‌ی A حلقه",
+    "Set loop point B": "تعیین نقطه‌ی B حلقه",
+    "Clear A–B loop": "پاک کردن حلقه‌ی A–B",
+    "A–B loop": "حلقه‌ی A–B",
+    "Set loop A / B": "تعیین حلقه‌ی A / B",
+    "Set loop start A ([)": "شروع حلقه A ([)",
+    "Set loop end B (])": "پایان حلقه B (])",
+    "Clear loop (\\)": "پاک کردن حلقه (\\)",
+    "Loop cleared": "حلقه پاک شد",
+    "Download": "دانلود",
+    "Share": "اشتراک‌گذاری",
+    "Share card": "کارت اشتراک",
+    "Share card…": "کارت اشتراک…",
+    "Share card for the current track": "کارت اشتراک برای آهنگ فعلی",
+    "Download PNG": "دانلود PNG",
+    "Poster": "پوستر",
+    "Minimal": "مینیمال",
+    "Card style": "سبک کارت",
+    "Drawing…": "در حال کشیدن…",
+    "Drawn in your browser from the artwork, title, licence and waveform. Nothing is uploaded.": "در مرورگر شما از روی جلد، عنوان، مجوز و موج صدا کشیده می‌شود. چیزی آپلود نمی‌شود.",
+    "More": "بیشتر",
+    "More options": "گزینه‌های بیشتر",
+    "Why this?": "چرا این؟",
+    "Why?": "چرا؟",
+    "Got it": "فهمیدم",
+    "Tap to enlarge": "برای بزرگ‌نمایی بزنید",
+    "Tap play to start the sound": "برای شروع صدا پخش را بزنید",
+    "The audio engine starts on your first play.": "موتور صدا با اولین پخش شروع می‌شود.",
+    "No lyrics for this track.": "این آهنگ متن ندارد.",
+    "A real recording with no words, so there are no lyrics to show.": "یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد.",
+    "Paste time-synced LRC or plain lyrics. They're stored on this device only.": "متن زمان‌بندی‌شده (LRC) یا متن ساده را بچسبانید. فقط روی همین دستگاه ذخیره می‌شود.",
+    "Save lyrics": "ذخیره‌ی متن",
+    "Remove my lyrics": "حذف متن من",
+    "Lyrics saved on this device": "متن روی این دستگاه ذخیره شد",
+    "Generative sketch": "طرح تولیدی",
+    "Sketch": "طرح",
+    "Instrumental": "بی‌کلام",
+    "Vocal": "باکلام",
+    "Local": "محلی",
+    "PD": "PD",
+    "NAVA interpretation": "برداشت نوا",
+    "Open album": "باز کردن آلبوم",
+    "Go to album": "رفتن به آلبوم",
+    "Go to artist": "رفتن به هنرمند",
+    "Artist page": "صفحه‌ی هنرمند",
+    "About the artist": "درباره‌ی هنرمند",
+    "Imported track — no artist profile.": "آهنگ واردشده؛ صفحه‌ی هنرمند ندارد.",
+    "Source on Wikimedia Commons": "منبع در ویکی‌مدیا کامنز",
+    "Source file on Wikimedia Commons": "فایل منبع در ویکی‌مدیا کامنز",
+    "Open on Wikimedia Commons": "باز کردن در ویکی‌مدیا کامنز",
+    "Wikimedia Commons file page": "صفحه‌ی فایل در ویکی‌مدیا کامنز",
+    "Commons file page": "صفحه‌ی فایل در کامنز",
+    "Commons": "کامنز",
+    "Wikimedia Commons": "ویکی‌مدیا کامنز",
+    "Licence": "مجوز",
+    "Licence:": "مجوز:",
+    "Performer": "اجراکننده",
+    "Performer:": "اجراکننده:",
+    "Title": "عنوان",
+    "Title:": "عنوان:",
+    "Artist:": "هنرمند:",
+    "Album:": "آلبوم:",
+    "Label:": "ناشر:",
+    "Audio:": "صدا:",
+    "Source:": "منبع:",
+    "Genre:": "سبک:",
+    "Moods:": "حال‌وهوا:",
+    "Audio: original sketch rendered deterministically in your browser by NAVA's synth engine.": "صدا: طرح اصلی که موتور سینث نوا در مرورگر شما می‌سازد.",
+    "NAVA generative sketch — original audio rendered on your device": "طرح تولیدی نوا؛ صدای اصلی ساخته‌شده روی دستگاه شما",
+    "NAVA generative sketch — original audio rendered on your device. Artwork supplied.": "طرح تولیدی نوا؛ صدای اصلی ساخته‌شده روی دستگاه شما. جلد همراه برنامه است.",
+    "Imported file · stays on this device": "فایل واردشده · روی همین دستگاه می‌ماند",
+    "Imported file — stays on this device": "فایل واردشده؛ روی همین دستگاه می‌ماند",
+    "Your file": "فایل شما",
+    "Unknown performer (Wikimedia Commons) · Public domain": "اجراکننده‌ی ناشناس (ویکی‌مدیا کامنز) · مالکیت عمومی",
+    "Public domain": "مالکیت عمومی",
+    "No results for “": "نتیجه‌ای پیدا نشد برای “",
+    "Unknown performer": "اجراکننده‌ی ناشناس",
+    "Playlist": "پلی‌لیست",
+    "Song": "آهنگ",
+    "Track": "آهنگ",
+    "Playlists": "پلی‌لیست‌ها",
+    "Albums": "آلبوم‌ها",
+    "Album": "آلبوم",
+    "Artists": "هنرمندان",
+    "Songs": "آهنگ‌ها",
+    "Tracks": "آهنگ‌ها",
+    "All": "همه",
+    "Smart": "هوشمند",
+    "Smart playlist": "پلی‌لیست هوشمند",
+    "Create smart playlist": "ساخت پلی‌لیست هوشمند",
+    "Smart playlist rules": "قوانین پلی‌لیست هوشمند",
+    "New playlist": "پلی‌لیست جدید",
+    "New playlist…": "پلی‌لیست جدید…",
+    "Create playlist": "ساخت پلی‌لیست",
+    "Create": "ساختن",
+    "Name": "نام",
+    "Add to playlist": "افزودن به پلی‌لیست",
+    "Add songs": "افزودن آهنگ",
+    "Find songs": "پیدا کردن آهنگ",
+    "Search for songs to add": "جستجوی آهنگ برای افزودن",
+    "Search songs to add": "جستجوی آهنگ برای افزودن",
+    "Let's find something for your playlist": "بیایید چیزی برای پلی‌لیستتان پیدا کنیم",
+    "Search below, or use “Add to playlist” in any track's ⋯ menu.": "پایین جستجو کنید، یا از منوی ⋯ هر آهنگ «افزودن به پلی‌لیست» را بزنید.",
+    "Edit details": "ویرایش جزئیات",
+    "Edit details…": "ویرایش جزئیات…",
+    "Details saved": "جزئیات ذخیره شد",
+    "Edit rules": "ویرایش قوانین",
+    "Duplicate": "تکثیر",
+    "Delete playlist": "حذف پلی‌لیست",
+    "Delete smart playlist": "حذف پلی‌لیست هوشمند",
+    "Playlist updated": "پلی‌لیست به‌روز شد",
+    "Playlist options": "گزینه‌های پلی‌لیست",
+    "Playlist · local only": "پلی‌لیست · فقط محلی",
+    "Change cover": "تغییر جلد",
+    "Upload image": "آپلود تصویر",
+    "Remove image": "حذف تصویر",
+    "Cover colour": "رنگ جلد",
+    "Images up to 2 MB. Everything stays on this device.": "تصویر تا ۲ مگابایت. همه‌چیز روی همین دستگاه می‌ماند.",
+    "Image is larger than 2 MB.": "تصویر بزرگ‌تر از ۲ مگابایت است.",
+    "Not a PNG, JPEG or WebP image.": "تصویر PNG، JPEG یا WebP نیست.",
+    "That file isn't a PNG, JPEG, WebP or GIF image.": "این فایل تصویر PNG، JPEG، WebP یا GIF نیست.",
+    "NAVA has no server: visibility is stored on this device only": "نوا سرور ندارد: حالت نمایش فقط روی همین دستگاه ذخیره می‌شود",
+    "Save a copy to Your Library": "ذخیره‌ی یک نسخه در کتابخانه",
+    "Save to Your Library": "ذخیره در کتابخانه",
+    "Remove from Your Library": "حذف از کتابخانه",
+    "Save a snapshot as a playlist": "ذخیره‌ی وضعیت فعلی به‌صورت پلی‌لیست",
+    "Move up": "بالا بردن",
+    "Move down": "پایین بردن",
+    "Move a track in your playlist": "جابه‌جایی آهنگ در پلی‌لیست",
+    "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder.": "برای تغییر ترتیب، ردیف‌ها را بکشید، دکمه‌ی ↑ را بزنید یا روی ردیف Alt+↑/↓ را بزنید.",
+    "Drag to reorder (or Alt+↑/↓)": "برای جابه‌جایی بکشید (یا Alt+↑/↓)",
+    "Remove": "حذف",
+    "Delete": "حذف",
+    "Deleted": "حذف شد",
+    "Songs you like will appear here": "آهنگ‌هایی که می‌پسندید اینجا نمایش داده می‌شوند",
+    "Save songs by tapping the heart, or press L while something plays.": "با زدن قلب آهنگ‌ها را ذخیره کنید، یا هنگام پخش کلید L را بزنید.",
+    "Filter": "فیلتر",
+    "Filter library": "فیلتر کتابخانه",
+    "Filter results": "فیلتر نتایج",
+    "Search in Library": "جستجو در کتابخانه",
+    "Search in Your Library": "جستجو در کتابخانه‌ی شما",
+    "Nothing in your library matches.": "چیزی در کتابخانه‌ی شما پیدا نشد.",
+    "Sort": "مرتب‌سازی",
+    "Recently added": "تازه افزوده",
+    "Alphabetical": "الفبایی",
+    "Grid / list": "شبکه‌ای / فهرستی",
+    "Toggle grid / list": "تغییر نمای شبکه‌ای / فهرستی",
+    "Switch to grid view": "نمای شبکه‌ای",
+    "Switch to list view": "نمای فهرستی",
+    "Follow": "دنبال کردن",
+    "Following": "دنبال می‌کنید",
+    "Unfollow": "لغو دنبال کردن",
+    "Rules": "قوانین",
+    "Rule": "قانون",
+    "Match": "تطابق",
+    "Include tracks that match": "آهنگ‌هایی که مطابق‌اند",
+    "Add at least one rule.": "دست‌کم یک قانون اضافه کنید.",
+    "Give it a name.": "یک نام برایش بگذارید.",
+    "Nothing matches these rules yet": "هنوز چیزی با این قوانین جور نیست",
+    "Listen, like or import more — or loosen a rule.": "بیشتر گوش کنید، بپسندید یا وارد کنید، یا قانونی را ساده‌تر کنید.",
+    "“Added” means imported, or liked, on this device. Smart playlists update by themselves as you listen.": "«افزوده» یعنی روی این دستگاه وارد یا پسندیده شده. پلی‌لیست‌های هوشمند با گوش دادن شما خودشان به‌روز می‌شوند.",
+    "is": "هست",
+    "is not": "نیست",
+    "Any mood": "هر حال‌وهوایی",
+    "Genre": "سبک",
+    "Mood": "حال‌وهوا",
+    "Type": "نوع",
+    "Limit": "حداکثر",
+    "Made for you": "ساخته‌شده برای شما",
+    "Continue listening": "ادامه‌ی شنیدن",
+    "New releases": "تازه‌ها",
+    "New for you": "تازه برای شما",
+    "New to you": "برای شما تازه است",
+    "Editorial playlists": "پلی‌لیست‌های منتخب",
+    "Editor's picks": "انتخاب سردبیر",
+    "Featured release": "اثر ویژه",
+    "Recommended artists": "هنرمندان پیشنهادی",
+    "Artists for you": "هنرمندان برای شما",
+    "Discover more": "کشف بیشتر",
+    "Discover More": "کشف بیشتر",
+    "Discover": "کشف",
+    "Familiar": "آشنا",
+    "Familiar to Discover": "از آشنا تا کشف",
+    "Similar artists": "هنرمندان مشابه",
+    "Fans also like": "طرفداران این را هم دوست دارند",
+    "Discography": "آثار",
+    "Popular": "محبوب",
+    "More like this": "مشابه این",
+    "Trending on this device": "پرطرفدار روی این دستگاه",
+    "Today's blend": "ترکیب امروز",
+    "Daily Mix": "میکس روزانه",
+    "Daily Drift": "دریفت روزانه",
+    "Play Daily Mix": "پخش میکس روزانه",
+    "Your endless mix": "میکس بی‌پایان شما",
+    "Start a Drift": "شروع یک دریفت",
+    "Start Drift": "شروع دریفت",
+    "Start here": "از اینجا شروع کنید",
+    "Set the mood": "حال‌وهوا را انتخاب کنید",
+    "Genres": "سبک‌ها",
+    "Genres and moods": "سبک‌ها و حال‌وهواها",
+    "Moods": "حال‌وهواها",
+    "Top result": "بهترین نتیجه",
+    "Results": "نتایج",
+    "Suggestions": "پیشنهادها",
+    "Recent searches": "جستجوهای اخیر",
+    "What do you want to hear?": "چه می‌خواهید بشنوید؟",
+    "No matches — try fewer letters.": "چیزی پیدا نشد؛ حروف کمتری امتحان کنید.",
+    "Check the spelling, try fewer words, or browse a genre below.": "املا را بررسی کنید، کلمه‌های کمتری بنویسید یا یکی از سبک‌های پایین را مرور کنید.",
+    "Nothing here has been played or liked by you yet": "هنوز چیزی از اینجا را پخش نکرده‌اید یا نپسندیده‌اید",
+    "Tracks you haven't played yet": "آهنگ‌هایی که هنوز پخش نکرده‌اید",
+    "Not played on this device yet": "هنوز روی این دستگاه پخش نشده",
+    "No plays yet": "هنوز پخشی نیست",
+    "no play in history": "در تاریخچه پخشی نیست",
+    "No local plays yet — shown in catalogue order": "هنوز پخش محلی نیست؛ به ترتیب فهرست نمایش داده می‌شود",
+    "No play counts yet on this device — these are NAVA's picks": "هنوز روی این دستگاه پخشی شمرده نشده؛ این‌ها انتخاب نوا هستند",
+    "NAVA Classics": "کلاسیک‌های نوا",
+    "Classics from Wikimedia Commons, threaded with NAVA's original sketches.": "کلاسیک‌هایی از ویکی‌مدیا کامنز، در کنار طرح‌های اصلی نوا.",
+    "Real public-domain & Creative Commons recordings from Wikimedia Commons": "اجراهای واقعی با مالکیت عمومی و کریتیو کامنز از ویکی‌مدیا کامنز",
+    "Editorial playlist · NAVA": "پلی‌لیست منتخب · نوا",
+    "Playlist · NAVA": "پلی‌لیست · نوا",
+    "Collection · NAVA Classics": "مجموعه · کلاسیک‌های نوا",
+    "Composer · NAVA Classics": "آهنگساز · کلاسیک‌های نوا",
+    "· NAVA Classics": "· کلاسیک‌های نوا",
+    "Back to top": "بازگشت به بالا",
+    "Sections": "بخش‌ها",
+    "Low lights, long thoughts. Nocturnes old and new for the small hours.": "نور کم، فکرهای بلند. شبانه‌های قدیم و جدید برای ساعت‌های آخر شب.",
+    "Steady, wordless music that keeps the mind in one place.": "موسیقی آرام و بی‌کلام که ذهن را یک‌جا نگه می‌دارد.",
+    "Warm grooves for the last light of the day.": "ریتم‌های گرم برای آخرین نور روز.",
+    "Streaked glass, a warm drink, and nowhere to be.": "شیشه‌ی باران‌خورده، یک نوشیدنی گرم و جایی برای رفتن نیست.",
+    "Music for the late hours.": "موسیقی برای ساعت‌های دیروقت.",
+    "Moody, late, unhurried": "دل‌گرفته، دیروقت، بی‌شتاب",
+    "Classical": "کلاسیک",
+    "Ambient": "امبینت",
+    "Dream pop": "دریم پاپ",
+    "Indie rock": "ایندی راک",
+    "Neo-soul": "نئوسول",
+    "Afro-jazz": "آفروجاز",
+    "Folk": "فولک",
+    "Techno": "تکنو",
+    "Modern classical": "کلاسیک مدرن",
+    "Chill": "آرام",
+    "Focus": "تمرکز",
+    "Melancholy": "غمگین",
+    "Energy": "پرانرژی",
+    "Romance": "عاشقانه",
+    "Night": "شب",
+    "Drift · Focus": "دریفت · تمرکز",
+    "Drift controls": "کنترل‌های دریفت",
+    "Up next in your Drift": "بعدی‌ها در دریفت شما",
+    "Your taste, as Drift sees it": "سلیقه‌ی شما از نگاه دریفت",
+    "How Drift recommends": "دریفت چطور پیشنهاد می‌دهد",
+    "Computed on this device": "روی همین دستگاه محاسبه می‌شود",
+    "Drift learns from what you like, finish and skip — on this device only. Start anywhere; it adapts as you listen.": "دریفت از چیزهایی که می‌پسندید، تا آخر گوش می‌دهید یا رد می‌کنید یاد می‌گیرد؛ فقط روی همین دستگاه. از هر جا شروع کنید، با شنیدن شما خودش را تنظیم می‌کند.",
+    "Plays endlessly: when the queue runs low, Drift adds more with the same settings.": "بی‌پایان پخش می‌کند: وقتی صف کم شود، دریفت با همین تنظیمات آهنگ اضافه می‌کند.",
+    "Each pick shows its strongest real signal — tap “Why?” for the full breakdown.": "هر انتخاب قوی‌ترین دلیل واقعی‌اش را نشان می‌دهد؛ برای جزئیات کامل «چرا؟» را بزنید.",
+    "No taste signals yet. Play, like or skip a few tracks and this fills in.": "هنوز نشانه‌ای از سلیقه‌تان نیست. چند آهنگ پخش کنید، بپسندید یا رد کنید تا اینجا پر شود.",
+    "Signals: likes, plays & completion, early skips, follows, genre and mood affinity, recency and your Familiar↔Discover setting. Nothing leaves your device.": "نشانه‌ها: پسندها، پخش‌ها و تا آخر شنیدن، رد کردن‌های زودهنگام، دنبال کردن‌ها، علاقه به سبک و حال‌وهوا، تازگی و تنظیم آشنا↔کشف شما. چیزی از دستگاهتان خارج نمی‌شود.",
+    "Drift mixes built on this device from your listening": "میکس‌های دریفت که روی همین دستگاه از شنیدن شما ساخته می‌شوند",
+    "Your Sound — Stats": "صدای شما · آمار",
+    "Totals": "مجموع",
+    "Top tracks": "آهنگ‌های برتر",
+    "Top artists": "هنرمندان برتر",
+    "Top tracks and artists": "آهنگ‌ها و هنرمندان برتر",
+    "Listening rhythm": "ریتم شنیدن",
+    "When you listen": "زمان شنیدن شما",
+    "Streak and memory": "پیوستگی و خاطره",
+    "Longest streak": "طولانی‌ترین پیوستگی",
+    "Time range": "بازه‌ی زمانی",
+    "Show all time": "نمایش همه‌ی زمان‌ها",
+    "Your most-played genre": "سبک پرپخش شما",
+    "Your most-played tracks this week": "پرپخش‌ترین آهنگ‌های این هفته‌ی شما",
+    "Stats from history": "آمار از تاریخچه",
+    "Your story starts with one song": "داستان شما با یک آهنگ شروع می‌شود",
+    "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser.": "هر چیزی پخش کنید؛ دقیقه‌ها، محبوب‌ها، پیوستگی و ریتم شنیدن شما اینجا ساخته می‌شود. چیزی از این مرورگر خارج نمی‌شود.",
+    "Listening heatmap by day and hour.": "نقشه‌ی شنیدن بر اساس روز و ساعت.",
+    "minute listened": "دقیقه شنیده‌شده",
+    "minutes listened": "دقیقه شنیده‌شده",
+    "plays": "پخش",
+    "play": "پخش",
+    "active days": "روز فعال",
+    "active day": "روز فعال",
+    "Last 7 days": "۷ روز گذشته",
+    "Last 30 days": "۳۰ روز گذشته",
+    "All time": "همه‌ی زمان‌ها",
+    "7 days": "۷ روز",
+    "30 days": "۳۰ روز",
+    "week": "هفته",
+    "month": "ماه",
+    "Quiet week": "هفته‌ی آرام",
+    "Quiet month": "ماه آرام",
+    "Monday": "دوشنبه",
+    "Tuesday": "سه‌شنبه",
+    "Wednesday": "چهارشنبه",
+    "Thursday": "پنجشنبه",
+    "Friday": "جمعه",
+    "Saturday": "شنبه",
+    "Sunday": "یکشنبه",
+    "Mon": "دوشنبه",
+    "Tue": "سه‌شنبه",
+    "Wed": "چهارشنبه",
+    "Thu": "پنجشنبه",
+    "Fri": "جمعه",
+    "Sat": "شنبه",
+    "Sun": "یکشنبه",
+    "Today": "امروز",
+    "Yesterday": "دیروز",
+    "Clear history": "پاک کردن تاریخچه",
+    "History cleared": "تاریخچه پاک شد",
+    "Everything you listen to will appear here, grouped by day.": "هر چه گوش می‌دهید اینجا، به تفکیک روز، نمایش داده می‌شود.",
+    "Choose files": "انتخاب فایل",
+    "Drop audio files anywhere, or choose them": "فایل‌های صوتی را هر جا رها کنید، یا انتخابشان کنید",
+    "Drop audio files to import": "فایل‌های صوتی را برای وارد کردن رها کنید",
+    "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device.": "فایل‌های MP3، M4A/AAC، OGG/Opus، WAV، FLAC یا WebM را از دستگاهتان وارد کنید.",
+    "MP3, M4A/AAC, OGG/Opus, WAV, FLAC, WebM · up to 200 MB each. Files are checked by their signature bytes, de-duplicated by SHA-256 and tags (ID3v2, FLAC Vorbis comments, cover art) are read on your device.": "MP3، M4A/AAC، OGG/Opus، WAV، FLAC، WebM · هر کدام تا ۲۰۰ مگابایت. فایل‌ها با بایت‌های امضا بررسی و با SHA-256 تکراری‌زدایی می‌شوند و برچسب‌ها (ID3v2، توضیحات Vorbis در FLAC، جلد) روی دستگاه شما خوانده می‌شوند.",
+    "Imports stay on this device — they're never uploaded or synced.": "فایل‌های واردشده روی همین دستگاه می‌مانند؛ هیچ‌وقت آپلود یا همگام نمی‌شوند.",
+    "Imports don't sync between devices; clearing site data removes them.": "فایل‌های واردشده بین دستگاه‌ها همگام نمی‌شوند؛ پاک کردن داده‌های سایت آن‌ها را حذف می‌کند.",
+    "No imported files": "فایل واردشده‌ای نیست",
+    "No imports this session.": "در این نشست چیزی وارد نشده.",
+    "Play imported music": "پخش موسیقی واردشده",
+    "Your files": "فایل‌های شما",
+    "Delete file": "حذف فایل",
+    "Import deleted": "فایل واردشده حذف شد",
+    "Imports cleared": "فایل‌های واردشده پاک شدند",
+    "Clear imports": "پاک کردن فایل‌های واردشده",
+    "Delete all": "حذف همه",
+    "Stays on this device · not synced": "روی همین دستگاه می‌ماند · همگام نمی‌شود",
+    "On this device": "روی این دستگاه",
+    "Clear all": "پاک کردن همه",
+    "Appearance": "ظاهر",
+    "Theme": "پوسته",
+    "System": "سیستم",
+    "Nocturne": "شبانه",
+    "Paper": "کاغذی",
+    "Nocturne (dark), Paper (light) or follow your system": "شبانه (تیره)، کاغذی (روشن) یا مطابق سیستم",
+    "Switch to light theme (Paper)": "رفتن به پوسته‌ی روشن (کاغذی)",
+    "Switch to dark theme (Nocturne)": "رفتن به پوسته‌ی تیره (شبانه)",
+    "Motion": "حرکت",
+    "Reduced motion": "حرکت کمتر",
+    "Reduce": "کمتر",
+    "Calmer visualiser, no animated transitions": "نمایشگر آرام‌تر، بدون انیمیشن جابه‌جایی",
+    "Atmosphere intensity": "شدت فضاسازی رنگ",
+    "How strongly pages are tinted by their artwork": "چقدر رنگ صفحه‌ها از جلدشان گرفته شود",
+    "Licence badges": "نشان‌های مجوز",
+    "Show PD / CC / Sketch / Local badges on tracks": "نمایش نشان‌های PD / CC / طرح / محلی روی آهنگ‌ها",
+    "Equaliser · 10 bands, ±12 dB · applies to everything you play": "اکولایزر · ۱۰ باند، ±۱۲ دسی‌بل · روی همه‌ی پخش‌ها اعمال می‌شود",
+    "10 bands, 32 Hz – 16 kHz, ±12 dB": "۱۰ باند، ۳۲ هرتز تا ۱۶ کیلوهرتز، ±۱۲ دسی‌بل",
+    "10-band equaliser": "اکولایزر ۱۰ باند",
+    "Flat": "صاف",
+    "Bass": "بم",
+    "Warm": "گرم",
+    "Balanced": "متعادل",
+    "Vocal boost": "تقویت صدای خواننده",
+    "Treble": "زیر",
+    "Loud": "پرصدا",
+    "Night mode": "حالت شب",
+    "Custom EQ & crossfade…": "اکولایزر سفارشی و محو متقاطع…",
+    "Reset": "بازنشانی",
+    "Data": "داده‌ها",
+    "Your data": "داده‌های شما",
+    "Storage": "فضای ذخیره‌سازی",
+    "Export": "خروجی گرفتن",
+    "Export backup": "خروجی پشتیبان",
+    "Restore backup": "بازیابی پشتیبان",
+    "Choose backup…": "انتخاب پشتیبان…",
+    "Backup downloaded": "پشتیبان دانلود شد",
+    "Backup restored": "پشتیبان بازیابی شد",
+    "Validated before anything is replaced": "پیش از جایگزینی هر چیزی بررسی می‌شود",
+    "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)": "پسندها، دنبال‌شده‌ها، آلبوم‌های ذخیره‌شده، پلی‌لیست‌ها، تاریخچه و ترجیحات به‌صورت JSON (بدون صدای واردشده)",
+    "Reset taste data": "بازنشانی داده‌های سلیقه",
+    "Taste data reset": "داده‌های سلیقه بازنشانی شد",
+    "Clears likes, follows and history used by Drift": "پسندها، دنبال‌شده‌ها و تاریخچه‌ای را که دریفت استفاده می‌کند پاک می‌کند",
+    "Rendered audio": "صدای ساخته‌شده",
+    "Rendered audio cleared": "صدای ساخته‌شده پاک شد",
+    "Generated tracks are cached on this device (up to 120 MB) so they start instantly": "آهنگ‌های تولیدی روی همین دستگاه نگه داشته می‌شوند (تا ۱۲۰ مگابایت) تا فوری شروع شوند",
+    "Ask the browser to keep this data": "از مرورگر بخواه این داده‌ها را نگه دارد",
+    "Allow": "اجازه",
+    "Clear": "پاک کردن",
+    "Keyboard shortcuts": "میان‌برهای صفحه‌کلید",
+    "Show shortcuts (?)": "نمایش میان‌برها (?)",
+    "This dialog": "همین پنجره",
+    "Sound: speed, sleep timer, EQ": "صدا: سرعت، زمان‌سنج خواب، اکولایزر",
+    "Command palette": "پالت فرمان",
+    "Command palette (Ctrl+K)": "پالت فرمان (Ctrl+K)",
+    "Type a command or search": "فرمانی بنویسید یا جستجو کنید",
+    "Type a command, page, track, artist…": "فرمان، صفحه، آهنگ، هنرمند…",
+    "Page": "صفحه",
+    "Action": "کار",
+    "Language": "زبان",
+    "Language / زبان": "زبان / Language",
+    "Automatic (browser)": "خودکار (مرورگر)",
+    "English": "English",
+    "فارسی": "فارسی",
+    "Interface language. Track and artist names stay as they are.": "زبان رابط کاربری. نام آهنگ‌ها و هنرمندان همان‌طور که هست می‌ماند.",
+    "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages).": "حالت پیش‌نمایش: تغییرات پس از بارگذاری دوباره ذخیره نمی‌شوند؛ روی هاست (مثلاً GitHub Pages) کامل کار می‌کند.",
+    "Back online": "دوباره آنلاین شدید",
+    "You're offline — NAVA Classics need internet; sketches and imports still play.": "آفلاین هستید؛ کلاسیک‌های نوا اینترنت لازم دارند، ولی طرح‌ها و فایل‌های واردشده پخش می‌شوند.",
+    "Playing without EQ & visualiser for this recording (CORS).": "این اجرا بدون اکولایزر و نمایشگر پخش می‌شود (CORS).",
+    "Retry": "تلاش دوباره",
+    "Undo": "واگرد",
+    "Cancel": "انصراف",
+    "Close": "بستن",
+    "close": "بستن",
+    "Save": "ذخیره",
+    "Saved": "ذخیره شد",
+    "Done": "انجام شد",
+    "Open": "باز کردن",
+    "Show": "نمایش",
+    "Show all": "نمایش همه",
+    "Dismiss": "رد کردن",
+    "Yes": "بله",
+    "No": "نه",
+    "Ready": "آماده",
+    "View": "نما",
+    "Design": "طراحی",
+    "Progress": "پیشرفت",
+    "Quiet": "آرام",
+    "Enter": "Enter",
+    "Esc": "Esc",
+    "Space": "Space",
+    "Self-test": "خودآزمایی",
+    "Run self-test": "اجرای خودآزمایی",
+    "Architecture": "معماری",
+    "Limitations": "محدودیت‌ها",
+    "Research brief": "خلاصه‌ی پژوهش",
+    "Licences & attribution": "مجوزها و انتساب",
+    "Verified from public articles": "بررسی‌شده از مقاله‌های عمومی",
+    "NAVA is a static, serverless music app: real public-domain recordings, original sketches rendered on your device, your own files, and a recommender that explains itself.": "نوا یک برنامه‌ی موسیقی ایستا و بدون سرور است: اجراهای واقعی با مالکیت عمومی، طرح‌های اصلی ساخته‌شده روی دستگاه شما، فایل‌های خودتان و پیشنهاددهنده‌ای که دلیلش را توضیح می‌دهد.",
+    "No server and no accounts: you're a local guest, and everything lives in this browser.": "بدون سرور و بدون حساب کاربری: شما مهمان محلی هستید و همه‌چیز در همین مرورگر است.",
+    "Some browsers block storage in embedded previews; NAVA then runs in memory and says so.": "بعضی مرورگرها در پیش‌نمایش‌های جاسازی‌شده ذخیره‌سازی را می‌بندند؛ آن وقت نوا در حافظه اجرا می‌شود و این را اعلام می‌کند.",
+    "NAVA Classics stream from Wikimedia Commons: they need internet and Wikimedia may rate-limit (NAVA shows an error, skips, and lets you retry).": "کلاسیک‌های نوا از ویکی‌مدیا کامنز پخش می‌شوند: اینترنت لازم دارند و ممکن است ویکی‌مدیا محدودیت بگذارد (نوا خطا را نشان می‌دهد، رد می‌شود و امکان تلاش دوباره می‌دهد).",
+    "MP3 transcodes are used so Safari can play every Classic.": "نسخه‌های MP3 استفاده می‌شوند تا سافاری بتواند همه‌ی کلاسیک‌ها را پخش کند.",
+    "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit.": "نسخه‌ی MP3 هر فایل از ویکی‌مدیا کامنز پخش می‌شود. اینترنت لازم است و ممکن است ویکی‌مدیا محدودیت بگذارد.",
+    "Honest provenance: licence, performer and source link on every real recording; generative audio labelled as such.": "منبع شفاف: مجوز، اجراکننده و پیوند منبع روی هر اجرای واقعی؛ صدای تولیدی هم همین‌طور برچسب می‌خورد.",
+    "Catalogue B artists, labels and bios are fictional; their audio is original and generated in your browser. Artwork for them is supplied with the app. Creative Commons recordings are used under their stated licences (attribution and share-alike apply to the recordings, not to NAVA's code).": "هنرمندان، ناشران و زندگی‌نامه‌های فهرست B خیالی‌اند؛ صدایشان اصلی است و در مرورگر شما ساخته می‌شود. جلدهایشان همراه برنامه است. اجراهای کریتیو کامنز با مجوزهای اعلام‌شده‌شان استفاده می‌شوند (انتساب و اشتراک یکسان مربوط به اجراهاست، نه کد نوا).",
+    "One page, hash router (#/home, #/album/:id …). Back and forward work; the player persists across views.": "یک صفحه با مسیریاب هش (#/home، #/album/:id …). دکمه‌های عقب و جلو کار می‌کنند و پخش‌کننده بین صفحه‌ها می‌ماند.",
+    "Single AudioController: two media elements (for crossfade) → MediaElementSource → 10-band EQ → gain → analyser → output. Falls back to plain playback if Web Audio or CORS fails.": "یک AudioController: دو عنصر رسانه (برای محو متقاطع) ← MediaElementSource ← اکولایزر ۱۰ باند ← gain ← analyser ← خروجی. اگر Web Audio یا CORS کار نکند، پخش ساده جایگزین می‌شود.",
+    "Generative sketches are rendered with OfflineAudioContext (oscillators, filtered noise, Karplus–Strong plucks, drums, chord progressions), seeded by track id, encoded to WAV and cached in IndexedDB.": "طرح‌های تولیدی با OfflineAudioContext ساخته می‌شوند (نوسان‌سازها، نویز فیلترشده، زخمه‌های Karplus–Strong، درام و توالی آکورد)، با شناسه‌ی آهنگ بذرگذاری، به WAV تبدیل و در IndexedDB نگه داشته می‌شوند.",
+    "IndexedDB stores: tracksMeta, blobs, playlists, likes, follows, savedAlbums, history, prefs, queue, renders — with an in-memory fallback when storage is blocked.": "انبارهای IndexedDB: tracksMeta، blobs، playlists، likes، follows، savedAlbums، history، prefs، queue، renders؛ اگر ذخیره‌سازی بسته باشد، از حافظه استفاده می‌شود.",
+    "No innerHTML with user text; files validated by magic bytes; backups validated before restore; a Content-Security-Policy limits media to this site, blobs and upload.wikimedia.org.": "بدون innerHTML برای متن کاربر؛ فایل‌ها با بایت‌های جادویی بررسی می‌شوند؛ پشتیبان‌ها پیش از بازیابی بررسی می‌شوند؛ سیاست امنیت محتوا رسانه را به همین سایت، blobها و upload.wikimedia.org محدود می‌کند.",
+    "Runs real checks against this browser and this build — store CRUD, playlist operations, shuffle and repeat logic, search, the recommender, file signatures, IndexedDB and audio availability, and a CORS fetch of one Classic.": "بررسی‌های واقعی روی همین مرورگر و همین نسخه اجرا می‌شود: عملیات ذخیره، پلی‌لیست‌ها، منطق پخش تصادفی و تکرار، جستجو، پیشنهاددهنده، امضای فایل‌ها، IndexedDB و دسترسی صدا، و دریافت CORS یک اثر کلاسیک.",
+    "Each track's score is a sum of named signals: likes; plays weighted by completion; early skips (under 30 s) as negatives; follows; artist, genre and mood affinity learned from your history; a recency rest for tracks played in the last day; and a novelty term set by the Familiar↔Discover slider. A small date-seeded jitter keeps mixes fresh, and results are spread so one artist can't dominate. “Why this?” shows the top terms with their weights. All of it runs locally.": "امتیاز هر آهنگ جمع چند نشانه‌ی مشخص است: پسندها؛ پخش‌ها با وزن تا آخر شنیدن؛ رد کردن‌های زودهنگام (زیر ۳۰ ثانیه) به‌صورت منفی؛ دنبال کردن‌ها؛ علاقه به هنرمند، سبک و حال‌وهوا که از تاریخچه‌ی شما یاد گرفته می‌شود؛ استراحت برای آهنگ‌هایی که در روز گذشته پخش شده‌اند؛ و عامل تازگی که با لغزنده‌ی آشنا↔کشف تنظیم می‌شود. کمی تصادف بر اساس تاریخ میکس‌ها را تازه نگه می‌دارد و نتایج پخش می‌شوند تا یک هنرمند غالب نشود. «چرا این؟» مهم‌ترین عامل‌ها را با وزنشان نشان می‌دهد. همه‌ی این‌ها محلی اجرا می‌شود.",
+    "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals.": "دریفت: میکس بی‌پایانی شبیه Flow با فیلتر حال‌وهوا، لغزنده‌ی آشنا↔کشف و توضیح «چرا این؟» از نشانه‌های واقعی.",
+    "Listening Room: immersive now-playing with a real FFT visualiser and blurred, synced lyrics.": "اتاق شنیدن: نمای غوطه‌ورکننده‌ی در حال پخش با نمایشگر FFT واقعی و متن همگام.",
+    "Atmosphere: every page is tinted by colours sampled from its artwork on a canvas.": "فضاسازی رنگ: رنگ هر صفحه از جلدش روی کانواس نمونه‌برداری می‌شود.",
+    "“Nocturne Editorial”: deep warm ink, ivory text and one saffron accent, with a cool mist teal used sparingly. Serif display type for titles, system sans for controls, tabular numerals for time. A 4 px spacing grid, three radii, restrained motion that switches off with reduced-motion, and a faint grain so surfaces feel printed rather than flat.": "«شبانه‌ی ادیتوریال»: جوهری گرم و عمیق، متن عاجی و یک رنگ تأکید زعفرانی، با کمی سبز‌آبی مه‌آلود. حروف سریف برای عنوان‌ها، حروف سیستم برای کنترل‌ها و اعداد هم‌عرض برای زمان. شبکه‌ی فاصله‌ی ۴ پیکسلی، سه شعاع گوشه، حرکت ملایم که با «حرکت کمتر» خاموش می‌شود و دانه‌ای کم‌رنگ تا سطح‌ها چاپی به نظر برسند.",
+    "Ambience": "فضای صوتی",
+    "Ambience mixer": "میکسر فضای صوتی",
+    "Open Ambience mixer": "باز کردن میکسر فضای صوتی",
+    "Ambience graph (offline)": "نمودار فضای صوتی (آفلاین)",
+    "Rain, fire, waves and night air, synthesised in your browser. Mix them under any track.": "باران، آتش، موج و هوای شب، ساخته‌شده در مرورگر شما. زیر هر آهنگی ترکیبشان کنید.",
+    "Rain": "باران",
+    "Fire": "آتش",
+    "Waves": "موج",
+    "Night air": "هوای شب",
+    "Wind": "باد",
+    "Birds": "پرندگان",
+    "Focus timer": "زمان‌سنج تمرکز",
+    "Focus timer phases & chime": "مراحل و زنگ زمان‌سنج تمرکز",
+    "Start focus": "شروع تمرکز",
+    "Start focus (Pomodoro)": "شروع تمرکز (پومودورو)",
+    "Stop focus timer": "توقف زمان‌سنج تمرکز",
+    "Open focus view": "باز کردن نمای تمرکز",
+    "Focus session complete": "جلسه‌ی تمرکز تمام شد",
+    "Work (min)": "کار (دقیقه)",
+    "Break (min)": "استراحت (دقیقه)",
+    "Rounds": "دورها",
+    "At break": "هنگام استراحت",
+    "Fade music low": "کم کردن صدای موسیقی",
+    "Pause music": "توقف موسیقی",
+    "Break": "استراحت",
+    "Work": "کار",
+    "Work in rounds with music, then take a real break. A soft chime marks every change.": "در دورهای کاری با موسیقی کار کنید، بعد واقعاً استراحت کنید. یک زنگ ملایم هر تغییر را اعلام می‌کند.",
+    "Share card render (PNG)": "ساخت کارت اشتراک (PNG)",
+    "Command palette fuzzy match": "جستجوی تقریبی پالت فرمان",
+    "A–B loop logic & markers": "منطق و نشانگرهای حلقه‌ی A–B",
+    "Ambience graph": "نمودار فضای صوتی",
+    "Allow notifications": "اجازه‌ی اعلان",
+    "[00:12.00] First line…\nor plain lyrics": "[00:12.00] خط اول…\nیا متن ساده",
+    "EP": "EP",
+    "Single": "تک‌آهنگ",
+    "Collection": "مجموعه",
+    "Composer": "آهنگساز",
+    "Still up?": "هنوز بیدارید؟",
+    "First played": "اولین پخش",
+    "First play this week": "اولین پخش این هفته",
+    "First play this month": "اولین پخش این ماه",
+    "Nava (": "",
+    ") is Persian for melody, or voice. The mark is an N drawn as one continuous sound wave, with a single note floating over its curve — the dot of ن.": " در فارسی یعنی ملودی یا آوا. نشان نوا یک N است که با یک موج صوتی پیوسته کشیده شده و یک نت روی منحنی‌اش شناور است؛ همان نقطه‌ی «ن».",
+    "Spotify, 2023 desktop redesign": "اسپاتیفای، بازطراحی دسکتاپ ۲۰۲۳",
+    "Spotify, May 2025": "اسپاتیفای، مه ۲۰۲۵",
+    "9to5Mac on Apple Music, iOS 27": "9to5Mac درباره‌ی Apple Music، iOS 27",
+    "YouTube Music help": "راهنمای YouTube Music",
+    "Deezer Flow": "Deezer Flow",
+    ": an endless personal mix that learns from listening, with moods.": ": میکس شخصی بی‌پایان که از شنیدن یاد می‌گیرد، با حال‌وهوا.",
+    ": artwork-led colour and design changes in key areas, building on time-synced lyrics.": ": تغییر رنگ و طراحی بر اساس جلد در بخش‌های اصلی، بر پایه‌ی متن همگام.",
+    ": mood and genre chips to steer what you hear.": ": دکمه‌های حال‌وهوا و سبک برای هدایت آنچه می‌شنوید.",
+    ": more queue and discovery controls, including sleep timer, autoplay and smarter shuffle.": ": کنترل‌های بیشتر برای صف و کشف، از جمله زمان‌سنج خواب، پخش خودکار و پخش تصادفی هوشمندتر.",
+    ": persistent Your Library sidebar with filters, search and list/grid; a right-hand Now Playing view.": ": نوار کناری ثابت کتابخانه با فیلتر، جستجو و نمای فهرستی/شبکه‌ای؛ نمای «در حال پخش» در سمت راست.",
+    "Night, Romance, Chill": "شب، عاشقانه، آرام",
+    "Bach, Vivaldi": "Bach, Vivaldi",
+    "NAVA needs JavaScript to play music.": "نوا برای پخش موسیقی به جاوااسکریپت نیاز دارد.",
+    "move ·": "جابه‌جایی ·",
+    "run ·": "اجرا ·",
+    "Alt + ↑ / ↓": "Alt + ↑ / ↓",
+    "Shift + ← / →": "Shift + ← / →",
+    "Sleep timer:": "زمان‌سنج خواب:",
+    "Loading…": "در حال بارگذاری…",
+    "Rendering…": "در حال ساخت…",
+    "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.": "آهنگساز و پیانیست آلمانی (۱۷۷۰–۱۸۲۷)، پلی میان دوره‌های کلاسیک و رمانتیک. کلاسیک‌های نوا اجراهایی با مالکیت عمومی و کریتیو کامنز از آثار پیانوی او را از ویکی‌مدیا کامنز دارد.",
+    "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.": "آهنگساز فرانسوی (۱۸۶۲–۱۹۱۸) که رنگ هارمونی‌اش امپرسیونیسم موسیقی را شکل داد. Clair de lune موومان سوم Suite bergamasque است.",
+    "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.": "آهنگساز و پیانیست چیره‌دست لهستانی (۱۸۱۰–۱۸۴۹). ۲۱ نوکتورن او قطعه‌ی شبانه را به یکی از قالب‌های شاخص رمانتیک تبدیل کرد.",
+    "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.": "آهنگساز باروک آلمانی (۱۶۸۵–۱۷۵۰). «آریا» از سوئیت ارکستری شماره‌ی ۳ با نام «آریا روی سیم سل» مشهور شد.",
+    "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.": "آهنگساز اتریشی (۱۷۵۶–۱۷۹۱). Eine kleine Nachtmusik, K. 525، «یک موسیقی شبانه‌ی کوچک»، سرنادی برای سازهای زهی از سال ۱۷۸۷ است.",
+    "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.": "آهنگساز و ویولونیست باروک ونیزی (۱۶۷۸–۱۷۴۱). «چهار فصل» چهار کنسرتو ویولن است که هر کدام با یک غزل همراه است.",
+    "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.": "آهنگساز فرانسوی (۱۸۶۶–۱۹۲۵) با موسیقی پیانوی ساده و بی‌شتاب. سه ژیمنوپدی (۱۸۸۸) یک قرن پیش از موسیقی امبینت، آن را پیش‌بینی کردند.",
+    "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.": "تهیه‌کننده‌ای از ریکیاویک با دنیاهای سینث آرام و شیشه‌مانند. Lumen Atlas شب‌ها صدای بندر را با میکروفون زیرآبی ضبط می‌کند و از آن پدهایی می‌سازد که مثل هوا روی بازالت حرکت می‌کنند. Tidal Glass آلبوم دومی است درباره‌ی نوری که درون آب سرد زندگی می‌کند.",
+    "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.": "ترانه‌سرای دریم‌پاپ که آهنگ‌هایش را با سینث‌های نوارخورده، گیتار کُروس و هارمونی‌های نجواگونه می‌سازد. Paper Moons در زمستانی از قطارهای دیروقت و نامه‌های تاشده نوشته شد.",
+    "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.": "گروه ایندی راک چهارنفره که در جاده، بین سالن‌های شهرهای کوچک، آهنگ می‌نویسد. Northbound Static یک تور زمستانی را با فیدبک، رادیوی AM و امیدی سرسخت روایت می‌کند.",
+    "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.": "تهیه‌کننده‌ی نئوسول و لوفای که دستگاه‌های ایرانی را در ریتم‌های گرم و غبارآلود می‌پیچد. Saffron Hours از نوارهای کاست مادربزرگش و غروب‌های طلایی و طولانی شیراز وام گرفته است.",
+    "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.": "رهبر گروه و نوازنده‌ی ساکسوفون که چندریتمی آفروبیت را با جاز معنوی می‌آمیزد. Copper Rain در یک بعدازظهر، هم‌زمان با گذر طوفان از شهر، زنده ضبط شد.",
+    "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.": "گروه دونفره‌ی فولک که در انبار سیبِ بازسازی‌شده ضبط می‌کند. Kindling آلبوم آتش‌های کوچک است؛ آهنگ‌هایی برای ساعتی که خانه ساکت می‌شود.",
+    "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.": "پروژه‌ی تکنوی نزدیک به برلین که با سکوئنس‌های ماژولار و صداهای ضبط‌شده از پل‌های هوایی و پارکینگ‌ها کار می‌کند. Concrete Bloom گیاهانی را تصور می‌کند که از دل شهری خالی سر برمی‌آورند.",
+    "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.": "پیانیست کلاسیک مدرن که روی پیانوی دیواریِ نمدپوش و با میکروفون نزدیک ضبط می‌کند تا صدای چکش‌ها و اتاق شنیده شود. Quiet Rooms سوئیتی از فضاهای کوچک خانگی است.",
+    "estimate unavailable": "برآورد در دسترس نیست",
+    "Backup is larger than 20 MB.": "پشتیبان بزرگ‌تر از ۲۰ مگابایت است."
+    },
+    patterns: [
+      [/^(\d+) (?:tracks?|songs?)$/, "{1} آهنگ"],
+      [/^· (\d+) (?:tracks?|songs?)$/, "· {1} آهنگ"],
+      [/^— (.+); performed by (.+)\. (.+)\.$/, "— {1}؛ اجرا: {2}. {3}."],
+      [/^— (.+); (.+)\. (.+)\.$/, "— {1}؛ {2}. {3}."],
+      [/^ — (.+); performed by (.+)\. (.+)\. $/, " — {1}؛ اجرا: {2}. {3}. "],
+      [/^(.+) — NAVA$/, "{1} — نوا"],
+      [/^(.+) · (.+) — NAVA$/, "{1} · {2} — نوا"],
+      [/^Play (.+) by (.+)$/, "پخش {1} از {2}"],
+      [/^Play (.+)$/, "پخش {1}"],
+      [/^Pause (.+)$/, "توقف {1}"],
+      [/^Start (.+)$/, "شروع {1}"],
+      [/^Like (.+)$/, "پسندیدن {1}"],
+      [/^Unlike (.+)$/, "نپسندیدن {1}"],
+      [/^More options for (.+)$/, "گزینه‌های بیشتر برای {1}"],
+      [/^Share card for (.+) by (.+)$/, "کارت اشتراک {1} از {2}"],
+      [/^Share card for (.+)$/, "کارت اشتراک {1}"],
+      [/^Scroll (.+) left$/, "موارد قبلی {1}"],
+      [/^Scroll (.+) right$/, "موارد بعدی {1}"],
+      [/^(.+) by (.+)$/, "{1} از {2}"],
+      [/^(.+) cover$/, "جلد {1}"],
+      [/^(.+) artwork$/, "تصویر {1}"],
+      [/^(.+) tracks$/, "آهنگ‌های {1}"],
+      [/^(\d+) tracks?$/, "{1} آهنگ"],
+      [/^· (\d+) tracks?$/, "· {1} آهنگ"],
+      [/^(\d+) songs?$/, "{1} آهنگ"],
+      [/^(\d+) results?$/, "{1} نتیجه"],
+      [/^(\d+) imported files?$/, "{1} فایل واردشده"],
+      [/^(\d+) files? · this device$/, "{1} فایل · این دستگاه"],
+      [/^(Songs|Albums|Artists|Playlists) \((\d+)\)$/, "{1} ({2})"],
+      [/^(Album|EP|Single|Collection|Track|Playlist|Composer) · (.+)$/, "{1} · {2}"],
+      [/^Playlist · (\d+) (?:songs?|tracks?)$/, "پلی‌لیست · {1} آهنگ"],
+      [/^Playlist · (\d+) tracks · local only$/, "پلی‌لیست · {1} آهنگ · فقط محلی"],
+      [/^(Public|Private) playlist · local only$/, "پلی‌لیست {1} · فقط محلی"],
+      [/^Public$/, "عمومی"],
+      [/^Private$/, "خصوصی"],
+      [/^NAVA artist · (.+)$/, "هنرمند نوا · {1}"],
+      [/^NAVA Editors · (\d+) tracks · about (\d+) min\+?$/, "سردبیران نوا · {1} آهنگ · حدود {2} دقیقه"],
+      [/^(.+) · New to you$/, "{1} · برای شما تازه است"],
+      [/^Featured · (Album|EP|Single) · (\d+)$/, "ویژه · {1} · {2}"],
+      [/^This is (.+)$/, "بهترین‌های {1}"],
+      [/^The essential (.+), in one place\.$/, "گزیده‌ی آثار {1}، یک‌جا."],
+      [/^More by (.+)$/, "آثار دیگر {1}"],
+      [/^Go to (.+)$/, "رفتن به {1}"],
+      [/^Jump to (.+)$/, "پرش به {1}"],
+      [/^A fresh blend for (.+)$/, "ترکیبی تازه برای {1}"],
+      [/^Daily Mix · (.+)$/, "میکس روزانه · {1}"],
+      [/^History · (.+)$/, "تاریخچه · {1}"],
+      [/^Autoplay · (.+)$/, "پخش خودکار · {1}"],
+      [/^Next from: (.+)$/, "بعدی از: {1}"],
+      [/^Playing from (.+)$/, "در حال پخش از {1}"],
+      [/^Playing next: (.+)$/, "پخش بعدی: {1}"],
+      [/^Playing (.+)$/, "در حال پخش {1}"],
+      [/^Added (\d+) tracks to queue$/, "{1} آهنگ به صف اضافه شد"],
+      [/^Added to (.+)$/, "به {1} اضافه شد"],
+      [/^Already in (.+)$/, "از قبل در {1} هست"],
+      [/^Removed from (.+)$/, "از {1} حذف شد"],
+      [/^Deleted (.+)$/, "{1} حذف شد"],
+      [/^Unfollowed (.+)$/, "دنبال کردن {1} لغو شد"],
+      [/^Followed (.+)$/, "{1} را دنبال می‌کنید"],
+      [/^Saved “(.+)”$/, "«{1}» ذخیره شد"],
+      [/^Saved (.+)$/, "{1} ذخیره شد"],
+      [/^Why “(.+)”\?$/, "چرا «{1}»؟"],
+      [/^“(.+)” will be removed from this device\.$/, "«{1}» از این دستگاه حذف می‌شود."],
+      [/^“(.+)” and its rules will be removed\. Your tracks stay where they are\.$/, "«{1}» و قوانینش حذف می‌شوند. آهنگ‌هایتان سر جایشان می‌مانند."],
+      [/^Couldn't play “(.+)”: (.+)$/, "پخش «{1}» ممکن نشد: {2}"],
+      [/^This source is unavailable or blocked\.$/, "این منبع در دسترس نیست یا مسدود است."],
+      [/^Couldn't restore: (.+)$/, "بازیابی ممکن نشد: {1}"],
+      [/^Couldn't draw this card: (.+)$/, "کشیدن این کارت ممکن نشد: {1}"],
+      [/^Couldn't pop out the player: (.+)$/, "باز کردن پخش‌کننده‌ی شناور ممکن نشد: {1}"],
+      [/^Share failed: (.+)$/, "اشتراک‌گذاری ناموفق بود: {1}"],
+      [/^Search: (.+)$/, "جستجو: {1}"],
+      [/^No results for “(.+)”$/, "نتیجه‌ای برای «{1}» نیست"],
+      [/^Remove (.+) from recent searches$/, "حذف {1} از جستجوهای اخیر"],
+      [/^Remove (.+)$/, "حذف {1}"],
+      [/^Speed (.+)×$/, "سرعت {1}×"],
+      [/^Volume (\d+)%$/, "صدا {1}٪"],
+      [/^Sleep timer: (\d+) minutes$/, "زمان‌سنج خواب: {1} دقیقه"],
+      [/^Sleep timer: (.+)$/, "زمان‌سنج خواب: {1}"],
+      [/^Sleep (.+)$/, "خواب {1}"],
+      [/^Sleep: end of track$/, "خواب: پایان آهنگ"],
+      [/^Pauses at (.+)$/, "توقف در {1}"],
+      [/^(\d+) min$/, "{1} دقیقه"],
+      [/^(\d+) minutes$/, "{1} دقیقه"],
+      [/^(\d+) hr (\d+) min$/, "{1} ساعت و {2} دقیقه"],
+      [/^(\d+) min (\d+) sec$/, "{1} دقیقه و {2} ثانیه"],
+      [/^Equaliser: (.+)$/, "اکولایزر: {1}"],
+      [/^EQ: (.+) \(inactive: Web Audio unavailable\)$/, "اکولایزر: {1} (غیرفعال: Web Audio در دسترس نیست)"],
+      [/^EQ: (.+)$/, "اکولایزر: {1}"],
+      [/^(\d+(?:\.\d+)?) (k?Hz) gain$/, "بهره‌ی {1} {2}"],
+      [/^Hz$/, "هرتز"],
+      [/^kHz$/, "کیلوهرتز"],
+      [/^([+-]?\d+(?:\.\d+)?) dB$/, "{1} دسی‌بل"],
+      [/^(\d+:\d+) of (\d+:\d+)$/, "{1} از {2}"],
+      [/^Loop A set at (.+) — now set B$/, "نقطه‌ی A در {1} تعیین شد؛ حالا B را تعیین کنید"],
+      [/^Loop A set at (.+)$/, "نقطه‌ی A در {1} تعیین شد"],
+      [/^Loop: (.+) \(A is (.+)\)$/, "حلقه: {1} (A در {2} است)"],
+      [/^Loop A–B: (.+)$/, "حلقه‌ی A–B: {1}"],
+      [/^Smart playlist #(\d+)$/, "پلی‌لیست هوشمند #{1}"],
+      [/^Rule (\d+) field$/, "فیلد قانون {1}"],
+      [/^Rule (\d+) condition$/, "شرط قانون {1}"],
+      [/^Rule (\d+) value$/, "مقدار قانون {1}"],
+      [/^(\d+) tracks? match$/, "{1} آهنگ جور است"],
+      [/^added in the last (\d+) days$/, "افزوده‌شده در {1} روز گذشته"],
+      [/^Colour (\d+)$/, "رنگ {1}"],
+      [/^No (.+)s match\.$/, "هیچ {1} پیدا نشد."],
+      [/^Instrumental · (.+) · (\d+) BPM$/, "بی‌کلام · {1} · {2} BPM"],
+      [/^(.+) \(fictional\)$/, "{1} (خیالی)"],
+      [/^Saved in IndexedDB\. Using (.+) of about (.+) available to this site\.$/, "در IndexedDB ذخیره می‌شود. {1} از حدود {2} فضای این سایت استفاده شده."],
+      [/^Using (.+) of about (.+) available to this site\.$/, "{1} از حدود {2} فضای این سایت استفاده شده."],
+      [/^IndexedDB · (.+) used$/, "IndexedDB · {1} استفاده‌شده"],
+      [/^(\d+(?:\.\d+)?) MB$/, "{1} مگابایت"],
+      [/^(\d+) × (\d+) min focus, (\d+) min breaks$/, "{1} × {2} دقیقه تمرکز، {3} دقیقه استراحت"],
+      [/^(\d+) rounds? complete$/, "{1} دور کامل شد"],
+      [/^Focus session complete: (\d+) rounds?\. Nice work\.$/, "جلسه‌ی تمرکز تمام شد: {1} دور. آفرین."],
+      [/^Focus started: (\d+) minutes, round 1 of (\d+)\.$/, "تمرکز شروع شد: {1} دقیقه، دور ۱ از {2}."],
+      [/^Back to focus: round (\d+) of (\d+), (\d+) minutes\.$/, "برگشت به تمرکز: دور {1} از {2}، {3} دقیقه."],
+      [/^Focus timer paused with (.+) left\.$/, "زمان‌سنج تمرکز با {1} باقی‌مانده متوقف شد."],
+      [/^(Focus|Break)( \(paused\))?: (.+) left, round (\d+) of (\d+)\. Open focus view$/, "{1}{2}: {3} مانده، دور {4} از {5}. باز کردن نمای تمرکز"],
+      [/^ \(paused\)$/, " (متوقف)"],
+      [/^Already imported as “(.+)”\.$/, "قبلاً با نام «{1}» وارد شده."],
+      [/^This browser can't play (.+) files\.$/, "این مرورگر نمی‌تواند فایل‌های {1} را پخش کند."],
+      [/^Backup section “(.+)” is malformed\.$/, "بخش «{1}» پشتیبان خراب است."],
+      [/^(.+) is related to (.+)$/, "{1} با {2} مرتبط است"],
+      [/^(.+) is your strongest genre signal \((\d+)% of your top genre weight\)\.$/, "{1} قوی‌ترین نشانه‌ی سبک شماست ({2}٪ از وزن سبک‌های برترتان)."],
+      [/^Fits the mood: (.+)$/, "با حال‌وهوا جور است: {1}"],
+      [/^Off-mood for (.+)$/, "با حال‌وهوای {1} جور نیست"],
+      [/^Matches your taste for (.+)$/, "با علاقه‌ی شما به {1} جور است"],
+      [/^Same artist as “(.+)”$/, "همان هنرمندِ «{1}»"],
+      [/^Same genre as “(.+)”$/, "هم‌سبکِ «{1}»"],
+      [/^Shares the (.+) mood$/, "حال‌وهوای {1} را دارد"],
+      [/^Skipped in under 30s (\d+)×$/, "{1} بار زیر ۳۰ ثانیه رد شده"],
+      [/^You follow (.+)$/, "{1} را دنبال می‌کنید"],
+      [/^You often play (.+)$/, "اغلب {1} را پخش می‌کنید"],
+      [/^You liked (.+)$/, "{1} را پسندیده‌اید"],
+      [/^Drift scored “(.+)” from these signals on this device:$/, "دریفت به «{1}» با این نشانه‌ها روی همین دستگاه امتیاز داده:"],
+      [/^(Poster|Minimal) card ready · 1080 × 1350 PNG$/, "کارت {1} آماده است · ۱۰۸۰ × ۱۳۵۰ PNG"],
+      [/^(\d+) tracks, re-seeded each day from the date and your taste\.$/, "{1} آهنگ، هر روز از روی تاریخ و سلیقه‌ی شما تازه می‌شود."],
+      [/^Learning from (\d+) signals on this device — likes, plays, completions, early skips and follows\.$/, "یادگیری از {1} نشانه روی همین دستگاه: پسندها، پخش‌ها، تا آخر شنیدن‌ها، رد کردن‌های زودهنگام و دنبال کردن‌ها."],
+      [/^(\d+) plays? on this device$/, "{1} پخش روی این دستگاه"],
+      [/^(\d+) days in a row, ending (.+)$/, "{1} روز پشت سر هم، تا {2}"],
+      [/^That was (\d+) days ago\.$/, "یعنی {1} روز پیش."],
+      [/^No plays in the last (.+)\.$/, "در {1} گذشته پخشی نبوده."],
+      [/^No (.+) data in this range\.$/, "در این بازه داده‌ای برای {1} نیست."],
+      [/^Current streak: (\d+) days?(.*)$/, "پیوستگی فعلی: {1} روز{2}"],
+      [/^\. ?$/, "."],
+      [/^ — listen today to keep it going\.$/, "؛ امروز هم گوش دهید تا ادامه پیدا کند."],
+      [/^Busiest slot: (.+) around (.+) \((.+)\)\. (\d+)% of your listening happens (.+)\.$/, "شلوغ‌ترین زمان: {1} حدود {2} ({3}). {4}٪ از شنیدن شما {5} است."],
+      [/^In (all your history|the last (?:.+)) you listened for (.+) across (\d+) days?\.(.*)$/, "در {1} {2} در {3} روز گوش داده‌اید.{4}"],
+      [/^all your history$/, "همه‌ی تاریخچه‌تان"],
+      [/^the last (.+)$/, "{1} گذشته"],
+      [/^(\d+) days$/, "{1} روز"],
+      [/^(\d+) day$/, "{1} روز"],
+      [/^Quiet (week|month)$/, "{1} آرام"],
+      [/^([^ ]+) mood$/, "حال‌وهوای {1}"],
+      [/^HTTP (\d+), (.+), first (\d+) bytes readable$/, "HTTP {1}، {2}، {3} بایت اول خواندنی"],
+      [/^Public domain \(US Government work\)$/, "مالکیت عمومی (اثر دولت آمریکا)"],
+      [/^(.+) \(Wikimedia Commons\)$/, "{1} (ویکی‌مدیا کامنز)"],
+      [/^Unknown performer$/, "اجراکننده‌ی ناشناس"],
+      [/^· (.+) · (\d+)$/, "· {1} · {2}"],
+      [/^(\d+)% match$/, "{1}٪ تطابق"],
+      [/^— (.+)$/, "— {1}"],
+      [/^(\d+)m$/, "{1} دقیقه"],
+      [/^(\d+) s$/, "{1} ثانیه"],
+      [/^(\d+) seconds?$/, "{1} ثانیه"],
+      [/^(\d+(?:\.\d+)?)×$/, "{1}×"],
+      [/^Preview mode \(memory only\) · (.+)$/, "حالت پیش‌نمایش (فقط حافظه) · {1}"],
+      [/^(\d+(?:\.\d+)?)%$/, "{1}٪"],
+    ],
+  };
+})();
+
+} catch (e) { console.error('[NAVA] i18n-fa', e); (window.__navaFailed = window.__navaFailed || []).push('i18n-fa'); }
+/* ---- js/i18n.js ---- */
+try {
+/* NAVA — two languages: English and Persian (فارسی).
+   The interface is written in English; in Persian every piece of interface text is swapped for its Persian
+   version as it reaches the page (text, aria-label, title, placeholder, alt), so views need no changes.
+   - What is translated comes from js/i18n-fa.js (exact strings, then patterns for text with names or numbers).
+   - User content is left alone: track, album, artist and playlist names, lyrics, imported tags, anything inside
+     [translate="no"], inputs and textareas.
+   - Persian also gets lang="fa", dir="rtl", Persian digits and the Solar Hijri calendar for dates.
+   - Switching language needs no reload: originals are kept, so text flips back and forth in place. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const KEY = "nava.lang";
+  const read = () => { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } };
+  const browserFa = () => { try { return (navigator.languages || [navigator.language || ""]).some((l) => /^fa\b/i.test(l)); } catch (e) { return false; } };
+  let choice = read();
+  const resolve = (c) => (c === "fa" || c === "en" ? c : browserFa() ? "fa" : "en");
+  let lang = resolve(choice);
+
+  NV.lang = () => lang;
+  NV.langChoice = () => choice;
+  NV.isFa = () => lang === "fa";
+  NV.locale = () => (lang === "fa" ? "fa-IR" : undefined);
+
+  /* ---------- translation ---------- */
+  const FA = () => NV.i18nFa || { dict: {}, patterns: [] };
+  const LAT = /[A-Za-z]/;
+  const DIG = "۰۱۲۳۴۵۶۷۸۹";
+  /* Persian digits, but not inside Latin tokens such as MP3, ID3v2 or SHA-256 */
+  const faDigits = (s) => s.replace(/(^|[^A-Za-z0-9\-_.\/])(\d+(?:[.,:]\d+)*)(?![A-Za-z0-9_])/g, (m, pre, num) => pre + num.replace(/\d/g, (d) => DIG[d]).replace(/\./g, "٫"));
+  /* exact match first, then the first pattern that fits; a pattern's captures are translated in turn,
+     so "Play This is Chopin" becomes "پخش بهترین‌های Chopin" while names stay as they are.
+     Text with no translation (a track, artist or playlist name) is marked with U+E000…U+E001 so its digits
+     stay as written ("Harbour at 4 A.M.", "Suite No. 3"); bare numbers are not names and do become Persian. */
+  const KEEP_A = "\uE000", KEEP_B = "\uE001";
+  const NUMERIC = /^[\d\s.,:\/%+\-–×]+$/;
+  function core(c, depth) {
+    const fa = FA();
+    if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
+    if (NUMERIC.test(c)) return c;
+    if (depth <= 3) {
+      for (const [re, tpl] of fa.patterns) {
+        const m = re.exec(c);
+        if (m) return tpl.replace(/\{(\d)\}/g, (_, i) => { const v = m[+i]; return v == null ? "" : core(v, depth + 1); });
+      }
+    }
+    return LAT.test(c) ? KEEP_A + c + KEEP_B : c;
+  }
+  const KEEP_RE = /\uE000[\s\S]*?\uE001/g;
+  function digitsOutside(r) {
+    let out = "", last = 0, m;
+    KEEP_RE.lastIndex = 0;
+    while ((m = KEEP_RE.exec(r))) { out += faDigits(r.slice(last, m.index)) + "\u2068" + m[0].slice(1, -1) + "\u2069"; /* name isolated inside the Persian sentence */ last = m.index + m[0].length; }
+    return out + faDigits(r.slice(last));
+  }
+  function tr(s) {
+    if (lang !== "fa" || !s) return s;
+    if (!LAT.test(s)) return faDigits(s);
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    const r = core(m[2], 0);
+    if (r === KEEP_A + m[2] + KEEP_B) return s; /* nothing to translate: leave it exactly as it is */
+    return m[1] + digitsOutside(r) + m[3];
+  }
+  NV.t = (s) => tr(String(s == null ? "" : s));
+
+  /* ---------- live DOM translation ---------- */
+  const ATTRS = ["aria-label", "title", "placeholder", "alt", "aria-valuetext", "aria-roledescription", "data-tip"];
+  const textOrig = new WeakMap(); /* text node -> { o: English, t: shown } */
+  const attrOrig = new WeakMap(); /* element -> { attr: { o, t } } */
+  const SKIP_TAGS = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE|NOSCRIPT|TITLE|svg|SVG)$/; /* the tab title has its own sync below */;
+  function skip(el) {
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      if (SKIP_TAGS.test(e.tagName)) return true;
+      if (e.getAttribute("translate") === "no") return true;
+    }
+    return false;
+  }
+  /* one-line, cut-off names: these take their direction from their own text in CSS (css/rtl.css), so a long English
+     title keeps its beginning and loses its end; they are not isolated here */
+  const ELLIPSIS = ".lib-item .t, .lib-item .s, .topbar .ttl, .cont .t, .trow .tt .s > a, .trow .tt .s > span:not(.badge), .trow .tt .t, .trow .tt .s, .trow .alb, .now .s, .now .t, .qrow .t, .qrow .s, .mini .t, .mini .s, .x-tt .t, .x-tt .s, .x-hb-l, .x-cmdk-t, .x-cmdk-s, .x-pip-t, .x-pip-s";
+  function doText(n) {
+    const p = n.parentElement; if (!p) return;
+    let rec = textOrig.get(n);
+    if (!rec || (n.nodeValue !== rec.t)) { rec = { o: n.nodeValue, t: null }; textOrig.set(n, rec); }
+    if (skip(p)) return;
+    let want = lang === "fa" ? tr(rec.o) : rec.o;
+    /* an English name left as it is (a track, artist, album) is isolated left-to-right, so in the right-to-left
+       layout "Harbour at 4 A.M." keeps its full stop and brackets where they belong */
+    if (lang === "fa" && want === rec.o && /^[^\u0590-\u08ff]*[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(want) && want.trim()) want = "\u2066" + want + "\u2069";
+    rec.t = want;
+    if (n.nodeValue !== want) n.nodeValue = want;
+    /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in
+       Persian ("Lumen Atlas · آلبوم") stays right-to-left with the name isolated, so no word jumps to the far end */
+    const row = p.closest(ELLIPSIS);
+    if (row) { const t = row.textContent; const ltr = lang === "fa" && /[A-Za-z]/.test(t) && !/[\u0600-\u06ff]/.test(t); if (row.hasAttribute("data-nv-ltr") !== ltr) row.toggleAttribute("data-nv-ltr", ltr); }
+  }
+  function doAttr(el, a) {
+    if (!el.hasAttribute(a)) return;
+    const v = el.getAttribute(a);
+    let all = attrOrig.get(el); if (!all) attrOrig.set(el, (all = {}));
+    let rec = all[a];
+    if (!rec || v !== rec.t) rec = all[a] = { o: v, t: null };
+    if (el.closest('[translate="no"]')) { rec.t = v; return; }
+    let want = lang === "fa" ? tr(rec.o) : rec.o;
+    rec.t = want;
+    if (v !== want) el.setAttribute(a, want);
+  }
+  /* original (English) value of an attribute, for code that keys on labels (playsync) */
+  NV.origAttr = (el, a) => { const all = attrOrig.get(el); const v = el.getAttribute(a); return all && all[a] && all[a].t === v ? all[a].o : v; };
+  NV.origText = (el) => { let s = ""; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const r = textOrig.get(n); s += r && r.t === n.nodeValue ? r.o : n.nodeValue; } return s; };
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) return doText(root);
+    if (root.nodeType !== 1) return;
+    for (const a of ATTRS) if (root.hasAttribute(a)) doAttr(root, a);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) doText(n);
+      else for (const a of ATTRS) if (n.hasAttribute(a)) doAttr(n, a);
+    }
+  }
+  let busy = false;
+  const mo = new MutationObserver((list) => {
+    if (busy) return;
+    busy = true;
+    try {
+      for (const m of list) {
+        if (m.type === "characterData") doText(m.target);
+        else if (m.type === "attributes") doAttr(m.target, m.attributeName);
+        else m.addedNodes.forEach(walk);
+      }
+    } finally { mo.takeRecords(); busy = false; }
+  });
+  function observe() {
+    mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+
+  /* ---------- document direction, title, dates ---------- */
+  function applyDoc() {
+    const h = document.documentElement;
+    h.lang = lang === "fa" ? "fa" : "en";
+    h.dir = lang === "fa" ? "rtl" : "ltr";
+    h.classList.toggle("lang-fa", lang === "fa");
+  }
+  /* dates and numbers follow the language when the caller did not name a locale */
+  const wrapLoc = (proto, name) => {
+    const orig = proto[name];
+    proto[name] = function (loc, opts) { return orig.call(this, (loc === undefined || (Array.isArray(loc) && !loc.length)) && lang === "fa" ? "fa-IR" : loc, opts); };
+  };
+  wrapLoc(Date.prototype, "toLocaleDateString");
+  wrapLoc(Date.prototype, "toLocaleTimeString");
+  wrapLoc(Date.prototype, "toLocaleString");
+  wrapLoc(Number.prototype, "toLocaleString");
+  /* the tab title is set in English by the app; show it in the current language */
+  let titleOrig = document.title, titleShown = document.title;
+  const titleMade = new Map(); /* Persian titles this layer wrote -> their English source, so they are never taken as a new source */
+  const titleSync = () => {
+    const cur = document.title;
+    if (cur !== titleShown) titleOrig = titleMade.has(cur) ? titleMade.get(cur) : cur;
+    const want = lang === "fa" ? tr(titleOrig) : titleOrig;
+    if (want !== titleOrig) { if (titleMade.size > 200) titleMade.clear(); titleMade.set(want, titleOrig); }
+    titleShown = want; if (document.title !== want) document.title = want;
+  };
+  const tEl = document.querySelector("title");
+  if (tEl) new MutationObserver(titleSync).observe(tEl, { childList: true, characterData: true, subtree: true });
+
+  NV.setLang = function (c) {
+    choice = c === "fa" || c === "en" ? c : "auto";
+    try { localStorage.setItem(KEY, choice); } catch (e) {}
+    const next = resolve(choice);
+    if (next === lang) return;
+    lang = next;
+    applyDoc();
+    busy = true; try { walk(document.body); titleSync(); } finally { mo.takeRecords(); busy = false; }
+    /* dir="auto" marks (js/ui/core.js) only belong to the English interface */
+    if (lang === "fa") document.querySelectorAll("[data-nv-ad]").forEach((e) => { e.removeAttribute("dir"); e.removeAttribute("data-nv-ad"); });
+    else if (NV.autoDir) NV.autoDir(document.body);
+    if (NV.logo && NV.logo.remount) NV.logo.remount();
+    if (NV.bus && NV.bus.emit) NV.bus.emit("lang", lang);
+  };
+
+  applyDoc();
+  const start = () => { busy = true; try { walk(document.body); titleSync(); } finally { busy = false; } observe(); };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+
+} catch (e) { console.error('[NAVA] i18n', e); (window.__navaFailed = window.__navaFailed || []).push('i18n'); }
 /* ---- js/data.js ---- */
 try {
 /* NAVA — catalog. Classic scripts share window.NV (the site is folded into one file on publish). */
@@ -533,10 +1558,15 @@ try {
   /* The wordmark as an SVG element; letters take currentColor, the A dots take the mark's accent. */
   function word(height, opts = {}) {
     const w = GEOM.word, hh = height || 18, s = el("svg", { viewBox: `0 0 ${w.w} ${w.h}`, width: String(Math.round((hh * w.w) / w.h)), height: String(hh), class: "nv-word" + (opts.cls ? " " + opts.cls : ""), "aria-hidden": "true", focusable: "false" });
-    const g = el("g", { fill: "none", stroke: "currentColor", "stroke-width": String(w.sw), "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const g = el("g", { class: "nv-word-en", fill: "none", stroke: "currentColor", "stroke-width": String(w.sw), "stroke-linecap": "round", "stroke-linejoin": "round" });
     w.strokes.forEach((d) => g.appendChild(el("path", { d })));
     s.appendChild(g);
-    w.dots.forEach(([cx, cy]) => s.appendChild(el("circle", { class: "nv-dot", cx: String(cx), cy: String(cy), r: String(w.dotR), fill: AMBER.a })));
+    w.dots.forEach(([cx, cy]) => g.appendChild(el("circle", { class: "nv-dot", cx: String(cx), cy: String(cy), r: String(w.dotR), fill: AMBER.a, stroke: "none" })));
+    /* Persian wordmark «نوا»: shown instead of the strokes when the interface is in Persian (css/rtl.css);
+       it sits against the mark, which is on its right in right-to-left layouts */
+    const fa = el("text", { class: "nv-word-fa", x: String(w.w), y: "17", "font-size": "22", "text-anchor": "start", direction: "rtl", fill: "currentColor" });
+    fa.textContent = "نوا";
+    s.appendChild(fa);
     return s;
   }
 
@@ -574,6 +1604,11 @@ try {
   /* Draws the wordmark with its top-left at (X, Y), height px tall. Returns the drawn width. */
   function drawWord(x, X, Y, height, color, dotColor) {
     const w = GEOM.word, k = height / w.h;
+    if (NV.isFa && NV.isFa()) {
+      x.save(); x.fillStyle = color; x.font = `800 ${Math.round(height * 1.15)}px Vazirmatn, sans-serif`; x.textBaseline = "alphabetic"; x.direction = "rtl"; x.textAlign = "left";
+      const tw = x.measureText("نوا").width; x.fillText("نوا", X, Y + height * 0.88); x.restore();
+      return tw;
+    }
     x.save(); x.translate(X, Y); x.scale(k, k);
     x.strokeStyle = color; x.lineWidth = w.sw; x.lineCap = "round"; x.lineJoin = "round";
     w.strokes.forEach((d) => { const p = p2d(d); if (p) x.stroke(p); });
@@ -1851,7 +2886,11 @@ try {
 /* NAVA — diacritic-insensitive fuzzy search over tracks, artists, albums, playlists and imports. */
 (function () {
   const NV = (window.NV = window.NV || {});
-  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  /* same folding as NV.norm (Persian letters, ZWNJ, diacritics, digits), then punctuation to spaces */
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0653-\u0655]/g, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[\u200c\u200d\u200e\u200f]/g, "")
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -2174,7 +3213,9 @@ try {
   /* Right-to-left text (Persian, Arabic, Hebrew) in titles, playlist names, tags and the player bar: the element holding it gets dir="auto",
      so it aligns and orders correctly, while English text is left alone. Covers text set later through textContent as well. */
   const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
-  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) el.setAttribute("dir", "auto"); };
+  /* Not in the Persian interface: there the whole page is right-to-left already, and dir="auto" would turn a Persian
+     sentence that opens with an English name into a left-to-right line. NV.setLang clears these marks on switching. */
+  const dirFix = (t) => { const el = t.parentElement; if (el && !el.hasAttribute("dir") && !document.documentElement.classList.contains("lang-fa") && RTL.test(t.nodeValue) && !/^(script|style|title|svg|text)$/i.test(el.tagName)) { el.setAttribute("dir", "auto"); el.setAttribute("data-nv-ad", ""); } };
   const dirScan = (n) => { if (n.nodeType === 3) return dirFix(n); if (n.nodeType !== 1) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) dirFix(t); };
   NV.autoDir = dirScan;
   new MutationObserver((ms) => { for (const m of ms) { if (m.type === "characterData") dirFix(m.target); else m.addedNodes.forEach(dirScan); } })
@@ -2240,7 +3281,7 @@ try {
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
-    s.setAttribute("class", "i" + (FILLED[name] ? " fill" : "") + (cls ? " " + cls : ""));
+    s.setAttribute("class", "i" + (FILLED[name] ? " fill" : "") + (cls ? " " + cls : "")); s.setAttribute("data-icon", name);
     s.innerHTML = IC[name] || IC.note; // static, trusted markup
     return s;
   }
@@ -2262,7 +3303,11 @@ try {
   /* ---------- formatting ---------- */
   NV.fmt = (s) => { if (!isFinite(s) || s < 0) return "–:––"; s = Math.floor(s); const m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
   NV.fmtLong = (s) => { s = Math.round(s); const hh = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return hh ? `${hh} hr ${m} min` : `${m} min ${s % 60} sec`; };
-  NV.norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  /* search key: accents off, lower case; Persian: Arabic ي/ك as ی/ک, ة as ه, no ZWNJ or diacritics (so آ matches ا),
+     Persian and Arabic-Indic digits as 0–9 */
+  NV.norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0653-\u0655]/g, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[\u200c\u200d\u200e\u200f]/g, "")
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).toLowerCase();
 
   /* ---------- artwork ---------- */
   const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
@@ -3269,12 +4314,12 @@ try {
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
     let nav = null;
     if (!opts.grid) {
-      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; row.scrollBy({ left: d * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
       let raf = 0;
-      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max; };
+      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */ prev.disabled = sl <= 2; next.disabled = sl >= max; };
       const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
       row.addEventListener("scroll", q, { passive: true });
       if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
@@ -3911,6 +4956,7 @@ try {
       catch (e) { NV.toast("Couldn't restore: " + e.message, { err: true }); }
     });
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
+      row("Language / زبان", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
       row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
@@ -5536,7 +6582,8 @@ try {
   let pending = null; /* { key, at } — the collection button just pressed, consumed by the next playList */
 
   const keyOf = (b) => {
-    if (!b.dataset.pkey) b.dataset.pkey = b.dataset.playSrc || b.getAttribute("aria-label") || b.textContent.trim();
+    /* keyed on the English label even when the page shows Persian (NV.origAttr returns the untranslated value) */
+    if (!b.dataset.pkey) b.dataset.pkey = b.dataset.playSrc || (NV.origAttr ? NV.origAttr(b, "aria-label") : b.getAttribute("aria-label")) || (NV.origText ? NV.origText(b) : b.textContent).trim();
     return b.dataset.pkey;
   };
   const trackOf = (b) => b.dataset.playTrack || (b.classList.contains("pb") && b.closest("[data-id]") ? b.closest("[data-id]").dataset.id : "");
@@ -5652,7 +6699,7 @@ try {
     catch (e) { console.error(e); view = h("div", { class: "view" }, h("div", { class: "empty" }, h("h1", { class: "title", text: "Something went wrong" }), h("p", { text: String(e.message || e) }), h("a", { class: "btn", href: "#/home", text: "Go home" }))); }
     const prevTop = sc.scrollTop;
     let fk = null; const ae = document.activeElement; /* in-place re-render: remember what had focus */
-    if (keepScroll && ae && ae !== document.body && sc.contains(ae) && ae.matches("button,a,input,select,textarea,[tabindex]")) fk = { tag: ae.tagName, label: (ae.getAttribute("aria-label") || ae.textContent || "").trim(), idx: [...sc.querySelectorAll(ae.tagName)].indexOf(ae) };
+    if (keepScroll && ae && ae !== document.body && sc.contains(ae) && ae.matches("button,a,input,select,textarea,[tabindex]")) fk = { tag: ae.tagName, label: ((NV.origAttr ? NV.origAttr(ae, "aria-label") : ae.getAttribute("aria-label")) || (NV.origText ? NV.origText(ae) : ae.textContent) || "").trim(), idx: [...sc.querySelectorAll(ae.tagName)].indexOf(ae) };
     NV.clear(sc);
     if (!NV.store.persistent && !bannerHidden) {
       sc.appendChild(h("div", { style: { padding: "0 clamp(16px,3vw,36px)" } }, h("div", { class: "banner", role: "note" },
@@ -5665,7 +6712,7 @@ try {
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
-    if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => (e.getAttribute("aria-label") || e.textContent || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
+    if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
