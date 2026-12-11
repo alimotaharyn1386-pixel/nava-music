@@ -1,0 +1,79 @@
+/* NAVA — Persian (فارسی): font and right-to-left layout.
+   Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
+   and English mode never downloads it unless a Persian title appears.
+   In RTL the layout mirrors (flex and grid follow dir), but media controls do not: transport buttons, the seek
+   bar, waveform, A–B markers, EQ and range sliders keep their left-to-right direction, like a tape. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+2E80-2E80, U+FB50-FDFF, U+FE70-FEFF;
+}
+:root {
+  --sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Vazirmatn", serif;
+}
+
+/* Persian script must not be letter-spaced or uppercased (it breaks the joins) and reads better a little taller */
+html.lang-fa body { line-height: 1.7; }
+html.lang-fa *, html.lang-fa *::before, html.lang-fa *::after { letter-spacing: normal !important; text-transform: none !important; }
+html.lang-fa .display, html.lang-fa .title, html.lang-fa h1, html.lang-fa h2, html.lang-fa h3 { line-height: 1.35; }
+html.lang-fa .serif, html.lang-fa .display { font-family: "Vazirmatn", var(--serif); }
+html.lang-fa .display, html.lang-fa h1.title { font-weight: 800; }
+
+/* ---------- media controls stay left-to-right ---------- */
+[dir="rtl"] .ctrls, [dir="rtl"] .seek, [dir="rtl"] .progress, [dir="rtl"] .x-pip-prog, [dir="rtl"] .mprog,
+[dir="rtl"] .eqbox, [dir="rtl"] input[type="range"], [dir="rtl"] .cont .prog, [dir="rtl"] .trow > .rprog { direction: ltr; }
+[dir="rtl"] .mono, [dir="rtl"] time { unicode-bidi: isolate; }
+
+/* ---------- mirrored positions ---------- */
+[dir="rtl"] .skip { left: auto; right: 12px; }
+[dir="rtl"] .switch::after { left: auto; right: 3px; }
+[dir="rtl"] .switch[aria-checked="true"]::after { transform: translateX(-18px); }
+[dir="rtl"] .card .hover-play { right: auto; left: 8px; }
+[dir="rtl"] .cont { padding-right: 0; padding-left: 10px; }
+[dir="rtl"] .tile::after { right: auto; left: 6%; }
+[dir="rtl"] .tile .tile-ic { right: auto; left: 7%; transform: rotate(-14deg); }
+[dir="rtl"] .trow .d { text-align: left; }
+[dir="rtl"] .banner .x { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .sleep-ind { margin-right: 0; margin-left: 4px; }
+[dir="rtl"] .room-tab { padding-right: 0; padding-left: 6px; }
+[dir="rtl"] .lyrics p { transform-origin: right; }
+[dir="rtl"] .lyrics { padding-right: 0; padding-left: 8%; }
+[dir="rtl"] .menu button { text-align: right; }
+[dir="rtl"] .menu .sub-ind { margin-left: 0; margin-right: auto; transform: scaleX(-1); }
+[dir="rtl"] .menu { transform-origin: top right; }
+[dir="rtl"] .sbox .input { padding-left: 16px; padding-right: 42px; }
+[dir="rtl"] .sbox > svg { left: auto; right: 14px; }
+[dir="rtl"] .top-result .play-fab { right: auto; left: 20px; }
+[dir="rtl"] .recent .chip { padding-right: 12px; padding-left: 4px; }
+[dir="rtl"] .prose ul { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .badge.x-smart-badge { margin-right: 0; margin-left: 6px; }
+[dir="rtl"] .x-hb-t i { transform-origin: right; }
+[dir="rtl"] .to-top { right: auto; left: 22px; }
+@media (max-width: 699px) { [dir="rtl"] .to-top { right: auto; left: 14px; } }
+[dir="rtl"] .nav-item[aria-current="page"]::before { left: auto; right: 0; }
+[dir="rtl"] .nv-mbrand { margin-left: 0; margin-right: -6px; }
+[dir="rtl"] .nv-pip-brand { left: auto; right: 12px; }
+@media (min-width: 700px) and (max-width: 1099px) {
+  [dir="rtl"] .panel { right: auto; left: 0; }
+  [dir="rtl"] .main { margin-right: 0; margin-left: 8px; }
+}
+/* arrows that mean "back / forward / scroll" point the other way */
+[dir="rtl"] .nv-flip, [dir="rtl"] svg[data-icon="left"], [dir="rtl"] svg[data-icon="right"], [dir="rtl"] svg[data-icon="back"],
+[dir="rtl"] svg[data-icon="forward"], [dir="rtl"] svg[data-icon="chev"], [dir="rtl"] svg[data-icon="chevron"] { transform: scaleX(-1); }
+
+/* the Persian wordmark */
+.nv-word-fa { font-family: "Vazirmatn", var(--sans); font-weight: 800; line-height: 1; display: inline-block; letter-spacing: 0; }
+.nv-word .nv-word-fa { display: none; font-family: "Vazirmatn", var(--sans); font-weight: 800; }
+html.lang-fa .nv-word .nv-word-en { display: none; }
+html.lang-fa .nv-word .nv-word-fa { display: inline; }
+
+/* cut-off one-line names (track, artist, queue rows, the mini player): when the whole row is an English name it runs
+   left-to-right, so its ellipsis falls at its end; set by js/i18n.js (ELLIPSIS) */
+html.lang-fa [data-nv-ltr] { direction: ltr; text-align: right; }
+/* a slider with words at both ends keeps them at the ends the slider runs between (Familiar on the left, Discover on the right) */
+[dir="rtl"] .slider-row { direction: ltr; }
+[dir="rtl"] .slider-row > span { direction: rtl; }
