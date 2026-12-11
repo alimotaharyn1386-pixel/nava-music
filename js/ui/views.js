@@ -109,7 +109,7 @@
 
     // made for you
     const mixes = NV.recommend.madeForYou();
-    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.svgArt({ k: m.id === "night" ? "moon" : m.id === "discover" ? "staff" : "rings", t: m.title.split(" ")[0], c1: ["#3a1c0a", "#13241f", "#24161c", "#0f1630"][NV.hash(m.id) % 4], c2: ["#f2a541", "#7fc4c0", "#e8a0b0", "#9fb4ff"][NV.hash(m.id) % 4] }),
+    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
       onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: "Drift mixes built on this device from your listening" }));
 
     if (recent.length > 2) v.append(ui.shelf("Recently played", recent.map((e, i) => trackCard(NV.track(e.id), recent.map((x) => x.id), i)), { more: "#/history" }));
@@ -193,7 +193,7 @@
       h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
         h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
-        NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.svgArt(thisIs.art), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
+        NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.artUrl(a, "artist"), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
     v.append(ui.shelf("Fans also like", (a.related || []).map((r) => D().A[r]).filter(Boolean).map((r) => artistCard(r))));
     return v;
   };
@@ -232,7 +232,7 @@
     v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false }), ctx.href) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
       NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
-    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "Let's find something for your playlist" }), h("p", { text: "Search below, or use “Add to playlist” in any track's ⋯ menu." })));
+    if (!ids.length) v.append(h("div", { class: "empty" }, icon("note"), h("h2", { text: "Let's find something for your playlist" }), h("p", { text: "Search below, or use “Add to playlist” in any track's ⋯ menu." })));
     else if (user) {
       const move = (from, to, kb) => { if (to < 0 || to >= p.tracks.length) return; const [x] = p.tracks.splice(from, 1); p.tracks.splice(to, 0, x); NV.store.savePlaylist(p); NV.rerender(); if (kb) setTimeout(() => { const r = document.querySelector(`.trow[data-i="${to}"]`); r && r.focus(); }, 30); };
       v.append(h("p", { class: "note", style: { marginBottom: "8px" }, text: "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder." }));
@@ -267,12 +267,12 @@
   };
   ui.editPlaylist = function (id) {
     const p = NV.store.playlist(id); if (!p) return;
-    let cover = p.cover, palette = p.palette || 0;
+    let cover = p.cover, palette = p.palette || 0, paletteSet = !!p.paletteSet;
     const name = h("input", { class: "input", id: "ep-name", maxlength: 100, value: p.title });
     const desc = h("textarea", { class: "textarea", id: "ep-desc", maxlength: 300 }); desc.value = p.desc || "";
     const prev = h("img", { src: NV.artUrl(p, "playlist"), alt: "Cover preview", width: 96, height: 96, style: { width: "96px", height: "96px", borderRadius: "8px", objectFit: "cover" } });
-    const refresh = () => (prev.src = NV.artUrl({ ...p, title: name.value || p.title, cover, palette }, "playlist"));
-    const pal = h("div", { class: "palette", role: "group", "aria-label": "Cover colour" }, NV.PALETTES.map((c, i) => h("button", { type: "button", "aria-label": "Colour " + (i + 1), "aria-pressed": String(!cover && palette === i), style: { background: `linear-gradient(135deg, ${c[0]}, ${c[1]})` }, onclick: (e) => { cover = null; palette = i; pal.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); refresh(); } })));
+    const refresh = () => (prev.src = NV.artUrl({ ...p, title: name.value || p.title, cover, palette, paletteSet }, "playlist"));
+    const pal = h("div", { class: "palette", role: "group", "aria-label": "Cover artwork" }, NV.PALETTES.map((c, i) => h("button", { type: "button", "aria-label": "Artwork " + (i + 1), "aria-pressed": String(!cover && paletteSet && palette === i), style: { background: `center / cover no-repeat url("${NV.playlistArt(i)}"), linear-gradient(135deg, ${c[0]}, ${c[1]})` }, onclick: (e) => { cover = null; palette = i; paletteSet = true; pal.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); refresh(); } })));
     const err = h("p", { class: "note", role: "alert", style: { color: "var(--danger)" } });
     const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", id: "ep-file", class: "sr" });
     file.addEventListener("change", async () => {
@@ -290,12 +290,12 @@
           h("button", { class: "btn btn-sm", type: "button", text: "Remove image", onclick: () => { cover = null; refresh(); } })))),
       err, h("label", { class: "f", for: "ep-name" }, "Name", name), h("label", { class: "f", for: "ep-desc" }, "Description", desc),
       h("p", { class: "note", text: "Images up to 2 MB. Everything stays on this device." }));
-    NV.dialog({ title: "Edit details", body, actions: [{ label: "Cancel" }, { label: "Save", primary: true, onClick: () => { if (!name.value.trim()) { name.focus(); return false; } p.title = name.value.trim(); p.desc = desc.value.trim(); p.cover = cover; p.palette = palette; NV.store.savePlaylist(p); NV.rerender(); NV.toast("Playlist updated"); } }] });
+    NV.dialog({ title: "Edit details", body, actions: [{ label: "Cancel" }, { label: "Save", primary: true, onClick: () => { if (!name.value.trim()) { name.focus(); return false; } p.title = name.value.trim(); p.desc = desc.value.trim(); p.cover = cover; p.palette = palette; p.paletteSet = paletteSet; NV.store.savePlaylist(p); NV.rerender(); NV.toast("Playlist updated"); } }] });
   };
 
   V.notfound = function () {
     const v = ui.view("Not found");
-    v.append(h("div", { class: "empty" }, h("h1", { class: "title", text: "Nothing here" }), h("p", { text: "This page doesn't exist — or it lived on another device." }), h("a", { class: "btn btn-primary", href: "#/home", text: "Go home" })));
+    v.append(h("div", { class: "empty" }, icon("disc"), h("h1", { class: "title", text: "Nothing here" }), h("p", { text: "This page doesn't exist — or it lived on another device." }), h("a", { class: "btn btn-primary", href: "#/home", text: "Go home" })));
     return v;
   };
 })();

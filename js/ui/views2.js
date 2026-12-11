@@ -51,7 +51,7 @@
       const chips = h("div", { class: "moods s-chips", role: "group", "aria-label": "Filter results" }, [["all", "All"], ["track", "Songs"], ["artist", "Artists"], ["album", "Albums"], ["playlist", "Playlists"]].map(([k, l]) =>
         h("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), text: l + (k !== "all" ? ` (${r[k].length})` : ""), onclick: () => { filter = k; run(); } })));
       results.append(chips);
-      if (!r.all.length) { results.append(h("div", { class: "empty" }, h("h2", null, "No results for “", q, "”"), h("p", { text: "Check the spelling, try fewer words, or browse a genre below." })), browse(true)); return; }
+      if (!r.all.length) { results.append(h("div", { class: "empty" }, icon("search"), h("h2", null, "No results for “", q, "”"), h("p", { text: "Check the spelling, try fewer words, or browse a genre below." })), browse(true)); return; }
       const click = () => addRecent(q);
       if (filter === "all") {
         const top = r.top;
@@ -143,7 +143,7 @@
   /* ---------- LIBRARY ---------- */
   V.library = function (params) {
     if (params[0] === "imports") return importsView();
-    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), "Smart playlist"), h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.ui.newPlaylist() }, icon("plus"), "New playlist")] });
+    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", "aria-label": "Smart playlist", title: "Smart playlist", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), h("span", { class: "lbl", text: "Smart playlist" })), h("button", { class: "btn btn-sm", type: "button", "aria-label": "New playlist", title: "New playlist", onclick: () => NV.ui.newPlaylist() }, icon("plus"), h("span", { class: "lbl", text: "New playlist" }))] });
     let filter = "all", sort = "recent", q = "";
     const out = h("div");
     const seg = h("div", { class: "seg", role: "group", "aria-label": "Filter" });
@@ -175,7 +175,7 @@
     const ids = NV.store.imports().map((t) => t.id);
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Stays on this device · not synced" }), h("h1", { class: "display", text: "Imported music" })),
       h("div", { class: "actions-row" }, ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play imported music", "data-play-ctx": "#/library/imports", onclick: () => P().playList(ids, 0, { label: "Imported music", href: "#/library/imports" }) }, icon("play")) : null, h("a", { class: "btn", href: "#/import" }, icon("upload"), "Import files")));
-    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "No imported files" }), h("p", { text: "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device." })));
+    if (!ids.length) v.append(h("div", { class: "empty" }, icon("upload"), h("h2", { text: "No imported files" }), h("p", { text: "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device." })));
     else v.append(NV.trackList(ids, { ctx: { label: "Imported music", href: "#/library/imports" }, menuCtx: (i) => ({ remove: async () => { if (await NV.confirm("Delete import?", "The file will be removed from this device.", "Delete")) { await NV.store.deleteImport(ids[i]); NV.rerender(); NV.toast("Import deleted"); } }, removeLabel: "Delete from this device" }) }));
     return v;
   }

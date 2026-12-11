@@ -152,7 +152,7 @@
     const s = compute(all, range, Date.now());
     const rl = RANGES.find((r) => r[0] === range)[1].toLowerCase();
     if (!s.plays) {
-      v.append(h("div", { class: "empty" }, h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
+      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
