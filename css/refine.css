@@ -328,7 +328,7 @@ svg.i .f { fill: currentColor; stroke: none; }
   .quick .cont { min-height: 56px; gap: 8px; padding-right: 6px; border-radius: 8px; }
   .quick .cont .art { width: 56px; height: 56px; flex: none; }
   .quick .cont .t { font-size: 13px; font-weight: 700; }
-  .quick .cont > .icon-btn { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: inherit; background: transparent; opacity: 0; } /* the whole tile plays */
+  .quick .cont:not(.nv-qt) > .icon-btn { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; border-radius: inherit; background: transparent; opacity: 0; }
   .moods-sec .sec-head { display: none; }
   .moods-sec .moods { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * clamp(16px, 3vw, 36px)); padding: 0 clamp(16px, 3vw, 36px) 2px; }
   .moods-sec .moods::-webkit-scrollbar { display: none; }
@@ -378,3 +378,132 @@ svg.i .f { fill: currentColor; stroke: none; }
 .topbar .nv-qa svg .f { fill: var(--accent); stroke: none; }
 .topbar .nv-qa svg { stroke-width: 2; stroke-linecap: round; }
 [dir="rtl"] .topbar .nv-qa svg { transform: scaleX(-1); }
+/* Home quick tiles: one link (open) + one round play button, same for every tile */
+.nv-qt { padding: 0; gap: 0; padding-inline-end: 8px; }
+.nv-qt .nv-qt-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: inherit; text-decoration: none; min-height: 64px; }
+.nv-qt .nv-qt-open .t { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.35; font-size: 13.5px; }
+.nv-qt .nv-qt-play { flex: none; width: 32px; height: 32px; min-width: 32px; min-height: 32px; display: grid !important; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #1a1208); opacity: 1 !important; visibility: visible !important; }
+.nv-qt .nv-qt-play svg { width: 16px; height: 16px; }
+.nv-qt .nv-qt-play.is-playing, .nv-qt .nv-qt-play[aria-pressed="true"] { background: var(--text); }
+/* tab changes: only the page area animates; the bottom tabs, mini player and player bar stay perfectly still */
+::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+.tabbar { view-transition-name: nv-tabbar; }
+#mini { view-transition-name: nv-mini; }
+#bar { view-transition-name: nv-bar; }
+::view-transition-group(nv-tabbar), ::view-transition-group(nv-mini), ::view-transition-group(nv-bar),
+::view-transition-old(nv-tabbar), ::view-transition-new(nv-tabbar), ::view-transition-old(nv-mini), ::view-transition-new(nv-mini), ::view-transition-old(nv-bar), ::view-transition-new(nv-bar) { animation: none !important; }
+::view-transition-old(nv-tabbar), ::view-transition-old(nv-mini), ::view-transition-old(nv-bar) { display: none; }
+/* Library and other pages with tool buttons keep the NAVA logo too */
+@media (max-width: 699px) { .topbar:has(.btn) .nv-mbrand { display: inline-grid; } }
+@media (max-width: 699px) {
+  .quick .nv-qt { padding: 0; padding-inline-end: 6px; }
+  .quick .nv-qt .nv-qt-open { min-height: 56px; gap: 8px; }
+  .quick .nv-qt .nv-qt-play { position: static; width: 30px; height: 30px; min-width: 30px; min-height: 30px; opacity: 1; background: var(--accent); }
+}
+/* quieter play buttons: a soft circle, amber only on hover or while playing */
+.nv-qt .nv-qt-play, .quick .nv-qt .nv-qt-play { background: rgba(255,255,255,.1); color: var(--text); width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+.nv-qt .nv-qt-play svg { width: 13px; height: 13px; }
+.nv-qt:hover .nv-qt-play, .nv-qt .nv-qt-play:focus-visible, .nv-qt .nv-qt-play.is-on, .nv-qt .nv-qt-play[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #1a1208); }
+
+/* ===== 2026-12-11 light & colour pass ===================================
+   1) Header light: one coherent light from the title's corner + a softer
+      counter-light, no mid-page blob; long eased fade so it never ends in a
+      visible edge; mirrored in RTL so the light sits behind the title.
+   2) Contrast (APCA): body text ~Lc 96–99, secondary ≥ Lc 68 (dark) / 81 (paper),
+      muted ≥ Lc 44 / 73. Accents in Paper re-picked in OKLCH at max in-gamut
+      chroma with ~5.2:1 against their page and 5.6:1+ with white labels.  */
+.view::before {
+  inset: 0 0 auto; height: 560px;
+  background:
+    radial-gradient(82% 96% at var(--gx1, 8%) -12%, rgba(var(--a1), calc(var(--mesh-a) * var(--k))) 0%, rgba(var(--a1), calc(var(--mesh-a) * var(--k) * 0.72)) 26%, rgba(var(--a1), calc(var(--mesh-a) * var(--k) * 0.4)) 48%, rgba(var(--a1), calc(var(--mesh-a) * var(--k) * 0.14)) 69%, rgba(var(--a1), 0) 88%),
+    radial-gradient(62% 82% at var(--gx2, 94%) -16%, rgba(var(--a2), calc(var(--mesh-b) * var(--k))) 0%, rgba(var(--a2), calc(var(--mesh-b) * var(--k) * 0.72)) 27%, rgba(var(--a2), calc(var(--mesh-b) * var(--k) * 0.4)) 50%, rgba(var(--a2), calc(var(--mesh-b) * var(--k) * 0.14)) 70%, rgba(var(--a2), 0) 90%),
+    radial-gradient(50% 56% at var(--gx3, 40%) 4%, rgba(var(--a3), calc(var(--mesh-c) * var(--k))) 0%, rgba(var(--a3), calc(var(--mesh-c) * var(--k) * 0.72)) 28%, rgba(var(--a3), calc(var(--mesh-c) * var(--k) * 0.4)) 51%, rgba(var(--a3), calc(var(--mesh-c) * var(--k) * 0.14)) 72%, rgba(var(--a3), 0) 92%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.92) 22%, rgba(0,0,0,.7) 42%, rgba(0,0,0,.42) 60%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.05) 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.92) 22%, rgba(0,0,0,.7) 42%, rgba(0,0,0,.42) 60%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.05) 90%, transparent 100%);
+}
+.view::after { height: 560px; }
+[dir="rtl"] .view::before { --gx1: 92%; --gx2: 6%; --gx3: 60%; }
+/* album / playlist / liked / classics wash: blur edge pushed outside the clip
+   (the old -24px inset left a dark rim along the top and sides) */
+body[data-section="album"] .view::before, body[data-section="playlist"] .view::before, body[data-section="liked"] .view::before, body[data-section="classics"] .view::before {
+  inset: -72px -72px auto; height: 640px;
+  background:
+    radial-gradient(70% 90% at var(--wx1, 18%) 10%, rgba(var(--a1), calc(0.55 * var(--k))), transparent 70%),
+    radial-gradient(60% 80% at var(--wx2, 85%) 0%, rgba(var(--a2), calc(0.38 * var(--k))), transparent 72%),
+    linear-gradient(180deg, rgba(var(--a1), calc(0.28 * var(--k))) 0%, transparent 100%);
+}
+[dir="rtl"] body[data-section="album"] .view::before, [dir="rtl"] body[data-section="playlist"] .view::before, [dir="rtl"] body[data-section="liked"] .view::before, [dir="rtl"] body[data-section="classics"] .view::before { --wx1: 82%; --wx2: 15%; }
+/* Drift aurora keeps its own shape; widen it so the drift never shows an edge */
+body[data-section="drift"] .view::before { inset: -90px -16% auto; height: 680px; }
+/* shell light and cards follow the reading direction too */
+[dir="rtl"] body {
+  background:
+    radial-gradient(900px 640px at 100% 0%, rgba(var(--a1), calc(0.1 * var(--k))), transparent 62%),
+    radial-gradient(760px 560px at 0% 100%, rgba(var(--a2), calc(0.08 * var(--k))), transparent 62%),
+    var(--bg);
+}
+[dir="rtl"] .hero {
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(var(--tint), calc(0.42 * var(--k))), transparent 70%),
+    radial-gradient(60% 100% at 0% 100%, rgba(var(--tint-2), calc(0.28 * var(--k))), transparent 70%),
+    color-mix(in srgb, var(--surface) 88%, transparent);
+}
+[dir="rtl"] .top-result { background: radial-gradient(80% 120% at 100% 0%, rgba(var(--a1), 0.16), transparent 70%), var(--surface); }
+[dir="rtl"] .top-result:hover { background: radial-gradient(80% 120% at 100% 0%, rgba(var(--a1), 0.24), transparent 70%), var(--surface-2); }
+
+/* ---- Dark: clearer secondary text, same calm surfaces ---- */
+:root:not([data-theme="paper"]) { --text-2: #c7bfb4; --text-3: #9b9388; }
+
+/* ---- Paper: as lively as dark, still easy on the eyes ---- */
+:root[data-theme="paper"] { --text: #1b1510; --text-2: #4d443b; --text-3: #625850; }
+:root[data-theme="paper"] body {
+  --mesh-a: 0.5; --mesh-b: 0.38; --mesh-c: 0.22;
+  --hair: rgba(40, 28, 16, 0.11);
+  --surface: color-mix(in oklab, rgb(var(--a1)) 4%, color-mix(in oklab, #fff 58%, var(--bg)));
+  --surface-2: color-mix(in oklab, rgb(var(--a1)) 9%, color-mix(in oklab, #000 3%, var(--bg)));
+  --surface-3: color-mix(in oklab, rgb(var(--a1)) 13%, color-mix(in oklab, #000 7%, var(--bg)));
+  --accent-soft: rgba(var(--a1), 0.18);
+  --glow: 0 10px 26px -8px rgba(var(--a1), 0.55);
+  --e1: 0 1px 2px rgba(60, 40, 20, 0.14);
+  --e2: 0 10px 26px rgba(60, 40, 20, 0.14), 0 1px 3px rgba(60, 40, 20, 0.12);
+  --e3: 0 26px 64px rgba(60, 40, 20, 0.22), 0 2px 6px rgba(60, 40, 20, 0.12);
+}
+/* light on paper deepens colour instead of greying it */
+:root[data-theme="paper"] .view::before { mix-blend-mode: multiply; }
+:root[data-theme="paper"] .view::after { opacity: 0.035; }
+/* Paper accents (OKLCH max chroma, ~5.2:1 on their page) */
+:root[data-theme="paper"] body, :root[data-theme="paper"] body[data-section="home"] { --bg: #fcf4e8; --bg-2: #f7eadb; --accent: #a2500e; --accent-2: #c2410c; }
+:root[data-theme="paper"] body[data-section="search"] { --bg: #f6f4ff; --bg-2: #ebe8fd; --accent: #5d47f9; --accent-2: #0e7490; }
+:root[data-theme="paper"] body[data-section="drift"] { --bg: #effaf7; --bg-2: #e2f4f0; --accent: #10746c; --accent-2: #6d28d9; }
+:root[data-theme="paper"] body[data-section="library"], :root[data-theme="paper"] body[data-section="liked"] { --bg: #fdf1f6; --bg-2: #f9e3ee; --accent: #c31472; --accent-2: #be3455; }
+:root[data-theme="paper"] body[data-section="classics"] { --bg: #fbf6e8; --bg-2: #f5ecd5; --accent: #826211; }
+:root[data-theme="paper"] body[data-section="history"] { --bg: #fcf3ea; --bg-2: #f6e7d9; --accent: #a44e0e; }
+:root[data-theme="paper"] body[data-section="settings"], :root[data-theme="paper"] body[data-section="import"] { --bg: #f0f8f4; --bg-2: #e3f1ea; --accent: #107555; }
+:root[data-theme="paper"] body[data-section="about"] { --accent: #b7370f; }
+:root[data-theme="paper"] body[data-section="album"], :root[data-theme="paper"] body[data-section="artist"], :root[data-theme="paper"] body[data-section="playlist"] { --accent: #9a510f; }
+:root[data-theme="paper"] body[data-section="stats"] { --mesh-a: 0.5; }
+/* crisper type on light: no faux-bold smear, real weight instead */
+:root[data-theme="paper"] h1, :root[data-theme="paper"] h2 { letter-spacing: -0.01em; }
+:root[data-theme="paper"] .card .art, :root[data-theme="paper"] .phead .art { box-shadow: var(--e2); }
+/* Paper: artwork pages keep the artwork's hue at full colour instead of mixing it with black (which turned it olive/brown) */
+:root[data-theme="paper"] body[data-section="playlist"] .view, :root[data-theme="paper"] body[data-section="album"] .view, :root[data-theme="paper"] body[data-section="artist"] .view {
+  --accent: color-mix(in srgb, rgb(var(--tint)) 50%, #000);
+  --accent: oklch(from rgb(var(--tint)) 0.5 clamp(0.09, calc(c * 1.15), 0.2) h);
+}
+/* Dark: accents re-checked with the same OKLCH/APCA rule — same hue, lifted lightness
+   until small accent text reaches ~Lc 56 on its page and dark labels on the accent stay readable */
+:root:not([data-theme="paper"]) body[data-section="search"] { --accent: #a8a1ff; }
+:root:not([data-theme="paper"]) body[data-section="drift"] { --accent: #33bfad; }
+:root:not([data-theme="paper"]) body[data-section="library"], :root:not([data-theme="paper"]) body[data-section="liked"] { --accent: #ff81b9; }
+:root:not([data-theme="paper"]) body[data-section="history"] { --accent: #da9f6e; }
+:root:not([data-theme="paper"]) body[data-section="about"] { --accent: #ff8c6d; }
+:root:not([data-theme="paper"]) body[data-section="stats"] { --accent: #ff84a0; }
+/* Your Sound (stats) — Neon Dusk, made coherent: pink light + violet counter-light on a violet night.
+   The old amber second colour muddied the header into brown and turned the logo orange. */
+body[data-section="stats"] {
+  --bg: #0e0a1c; --bg-2: #140f27;
+  --accent-2: #b48cff;
+  --a1: 255, 94, 138; --a2: 150, 100, 255; --a3: 90, 56, 220;
+}
+:root:not([data-theme="paper"]) body[data-section="stats"] { --accent: #ff84a0; }
+:root[data-theme="paper"] body[data-section="stats"] { --bg: #fcf3f8; --bg-2: #f6e6f1; --accent: #b8174f; --accent-2: #6d3fd6; }
