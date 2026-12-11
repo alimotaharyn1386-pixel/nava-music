@@ -401,7 +401,7 @@ try {
     "Listening rhythm": "ریتم شنیدن",
     "When you listen": "زمان شنیدن شما",
     "Streak and memory": "پیوستگی و خاطره",
-    "Longest streak": "طولانی‌ترین پیوستگی",
+    "Longest streak": "بیشترین روزهای پیاپی",
     "Time range": "بازه‌ی زمانی",
     "Show all time": "نمایش همه‌ی زمان‌ها",
     "Your most-played genre": "سبک پرپخش شما",
@@ -410,8 +410,8 @@ try {
     "Your story starts with one song": "داستان شما با یک آهنگ شروع می‌شود",
     "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser.": "هر چیزی پخش کنید؛ دقیقه‌ها، محبوب‌ها، پیوستگی و ریتم شنیدن شما اینجا ساخته می‌شود. چیزی از این مرورگر خارج نمی‌شود.",
     "Listening heatmap by day and hour.": "نقشه‌ی شنیدن بر اساس روز و ساعت.",
-    "minute listened": "دقیقه شنیده‌شده",
-    "minutes listened": "دقیقه شنیده‌شده",
+    "minute listened": "دقیقه شنیدن",
+    "minutes listened": "دقیقه شنیدن",
     "plays": "پخش",
     "play": "پخش",
     "active days": "روز فعال",
@@ -553,7 +553,7 @@ try {
     "Quiet": "آرام",
     "Enter": "Enter",
     "Esc": "Esc",
-    "Space": "Space",
+    "Space": "فاصله",
     "Self-test": "خودآزمایی",
     "Run self-test": "اجرای خودآزمایی",
     "Architecture": "معماری",
@@ -576,7 +576,7 @@ try {
     "No innerHTML with user text; files validated by magic bytes; backups validated before restore; a Content-Security-Policy limits media to this site, blobs and upload.wikimedia.org.": "بدون innerHTML برای متن کاربر؛ فایل‌ها با بایت‌های جادویی بررسی می‌شوند؛ پشتیبان‌ها پیش از بازیابی بررسی می‌شوند؛ سیاست امنیت محتوا رسانه را به همین سایت، blobها و upload.wikimedia.org محدود می‌کند.",
     "Runs real checks against this browser and this build — store CRUD, playlist operations, shuffle and repeat logic, search, the recommender, file signatures, IndexedDB and audio availability, and a CORS fetch of one Classic.": "بررسی‌های واقعی روی همین مرورگر و همین نسخه اجرا می‌شود: عملیات ذخیره، پلی‌لیست‌ها، منطق پخش تصادفی و تکرار، جستجو، پیشنهاددهنده، امضای فایل‌ها، IndexedDB و دسترسی صدا، و دریافت CORS یک اثر کلاسیک.",
     "Each track's score is a sum of named signals: likes; plays weighted by completion; early skips (under 30 s) as negatives; follows; artist, genre and mood affinity learned from your history; a recency rest for tracks played in the last day; and a novelty term set by the Familiar↔Discover slider. A small date-seeded jitter keeps mixes fresh, and results are spread so one artist can't dominate. “Why this?” shows the top terms with their weights. All of it runs locally.": "امتیاز هر آهنگ جمع چند نشانه‌ی مشخص است: پسندها؛ پخش‌ها با وزن تا آخر شنیدن؛ رد کردن‌های زودهنگام (زیر ۳۰ ثانیه) به‌صورت منفی؛ دنبال کردن‌ها؛ علاقه به هنرمند، سبک و حال‌وهوا که از تاریخچه‌ی شما یاد گرفته می‌شود؛ استراحت برای آهنگ‌هایی که در روز گذشته پخش شده‌اند؛ و عامل تازگی که با لغزنده‌ی آشنا↔کشف تنظیم می‌شود. کمی تصادف بر اساس تاریخ میکس‌ها را تازه نگه می‌دارد و نتایج پخش می‌شوند تا یک هنرمند غالب نشود. «چرا این؟» مهم‌ترین عامل‌ها را با وزنشان نشان می‌دهد. همه‌ی این‌ها محلی اجرا می‌شود.",
-    "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals.": "دریفت: میکس بی‌پایانی شبیه Flow با فیلتر حال‌وهوا، لغزنده‌ی آشنا↔کشف و توضیح «چرا این؟» از نشانه‌های واقعی.",
+    "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals.": "دریفت: میکسی بی‌پایان با فیلتر حال‌وهوا، لغزنده‌ی آشنا↔کشف و توضیح «چرا این؟» بر اساس نشانه‌های واقعی.",
     "Listening Room: immersive now-playing with a real FFT visualiser and blurred, synced lyrics.": "اتاق شنیدن: نمای غوطه‌ورکننده‌ی در حال پخش با نمایشگر FFT واقعی و متن همگام.",
     "Atmosphere: every page is tinted by colours sampled from its artwork on a canvas.": "فضاسازی رنگ: رنگ هر صفحه از جلدش روی کانواس نمونه‌برداری می‌شود.",
     "“Nocturne Editorial”: deep warm ink, ivory text and one saffron accent, with a cool mist teal used sparingly. Serif display type for titles, system sans for controls, tabular numerals for time. A 4 px spacing grid, three radii, restrained motion that switches off with reduced-motion, and a faint grain so surfaces feel printed rather than flat.": "«شبانه‌ی ادیتوریال»: جوهری گرم و عمیق، متن عاجی و یک رنگ تأکید زعفرانی، با کمی سبز‌آبی مه‌آلود. حروف سریف برای عنوان‌ها، حروف سیستم برای کنترل‌ها و اعداد هم‌عرض برای زمان. شبکه‌ی فاصله‌ی ۴ پیکسلی، سه شعاع گوشه، حرکت ملایم که با «حرکت کمتر» خاموش می‌شود و دانه‌ای کم‌رنگ تا سطح‌ها چاپی به نظر برسند.",
@@ -634,7 +634,7 @@ try {
     ": more queue and discovery controls, including sleep timer, autoplay and smarter shuffle.": ": کنترل‌های بیشتر برای صف و کشف، از جمله زمان‌سنج خواب، پخش خودکار و پخش تصادفی هوشمندتر.",
     ": persistent Your Library sidebar with filters, search and list/grid; a right-hand Now Playing view.": ": نوار کناری ثابت کتابخانه با فیلتر، جستجو و نمای فهرستی/شبکه‌ای؛ نمای «در حال پخش» در سمت راست.",
     "Night, Romance, Chill": "شب، عاشقانه، آرام",
-    "Bach, Vivaldi": "Bach, Vivaldi",
+    "Bach, Vivaldi": "باخ، ویوالدی",
     "NAVA needs JavaScript to play music.": "نوا برای پخش موسیقی به جاوااسکریپت نیاز دارد.",
     "move ·": "جابه‌جایی ·",
     "run ·": "اجرا ·",
@@ -643,25 +643,203 @@ try {
     "Sleep timer:": "زمان‌سنج خواب:",
     "Loading…": "در حال بارگذاری…",
     "Rendering…": "در حال ساخت…",
-    "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.": "آهنگساز و پیانیست آلمانی (۱۷۷۰–۱۸۲۷)، پلی میان دوره‌های کلاسیک و رمانتیک. کلاسیک‌های نوا اجراهایی با مالکیت عمومی و کریتیو کامنز از آثار پیانوی او را از ویکی‌مدیا کامنز دارد.",
-    "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.": "آهنگساز فرانسوی (۱۸۶۲–۱۹۱۸) که رنگ هارمونی‌اش امپرسیونیسم موسیقی را شکل داد. Clair de lune موومان سوم Suite bergamasque است.",
-    "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.": "آهنگساز و پیانیست چیره‌دست لهستانی (۱۸۱۰–۱۸۴۹). ۲۱ نوکتورن او قطعه‌ی شبانه را به یکی از قالب‌های شاخص رمانتیک تبدیل کرد.",
-    "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.": "آهنگساز باروک آلمانی (۱۶۸۵–۱۷۵۰). «آریا» از سوئیت ارکستری شماره‌ی ۳ با نام «آریا روی سیم سل» مشهور شد.",
-    "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.": "آهنگساز اتریشی (۱۷۵۶–۱۷۹۱). Eine kleine Nachtmusik, K. 525، «یک موسیقی شبانه‌ی کوچک»، سرنادی برای سازهای زهی از سال ۱۷۸۷ است.",
-    "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.": "آهنگساز و ویولونیست باروک ونیزی (۱۶۷۸–۱۷۴۱). «چهار فصل» چهار کنسرتو ویولن است که هر کدام با یک غزل همراه است.",
-    "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.": "آهنگساز فرانسوی (۱۸۶۶–۱۹۲۵) با موسیقی پیانوی ساده و بی‌شتاب. سه ژیمنوپدی (۱۸۸۸) یک قرن پیش از موسیقی امبینت، آن را پیش‌بینی کردند.",
-    "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.": "تهیه‌کننده‌ای از ریکیاویک با دنیاهای سینث آرام و شیشه‌مانند. Lumen Atlas شب‌ها صدای بندر را با میکروفون زیرآبی ضبط می‌کند و از آن پدهایی می‌سازد که مثل هوا روی بازالت حرکت می‌کنند. Tidal Glass آلبوم دومی است درباره‌ی نوری که درون آب سرد زندگی می‌کند.",
-    "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.": "ترانه‌سرای دریم‌پاپ که آهنگ‌هایش را با سینث‌های نوارخورده، گیتار کُروس و هارمونی‌های نجواگونه می‌سازد. Paper Moons در زمستانی از قطارهای دیروقت و نامه‌های تاشده نوشته شد.",
-    "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.": "گروه ایندی راک چهارنفره که در جاده، بین سالن‌های شهرهای کوچک، آهنگ می‌نویسد. Northbound Static یک تور زمستانی را با فیدبک، رادیوی AM و امیدی سرسخت روایت می‌کند.",
-    "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.": "تهیه‌کننده‌ی نئوسول و لوفای که دستگاه‌های ایرانی را در ریتم‌های گرم و غبارآلود می‌پیچد. Saffron Hours از نوارهای کاست مادربزرگش و غروب‌های طلایی و طولانی شیراز وام گرفته است.",
-    "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.": "رهبر گروه و نوازنده‌ی ساکسوفون که چندریتمی آفروبیت را با جاز معنوی می‌آمیزد. Copper Rain در یک بعدازظهر، هم‌زمان با گذر طوفان از شهر، زنده ضبط شد.",
-    "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.": "گروه دونفره‌ی فولک که در انبار سیبِ بازسازی‌شده ضبط می‌کند. Kindling آلبوم آتش‌های کوچک است؛ آهنگ‌هایی برای ساعتی که خانه ساکت می‌شود.",
-    "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.": "پروژه‌ی تکنوی نزدیک به برلین که با سکوئنس‌های ماژولار و صداهای ضبط‌شده از پل‌های هوایی و پارکینگ‌ها کار می‌کند. Concrete Bloom گیاهانی را تصور می‌کند که از دل شهری خالی سر برمی‌آورند.",
-    "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.": "پیانیست کلاسیک مدرن که روی پیانوی دیواریِ نمدپوش و با میکروفون نزدیک ضبط می‌کند تا صدای چکش‌ها و اتاق شنیده شود. Quiet Rooms سوئیتی از فضاهای کوچک خانگی است.",
+    "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.": "آهنگساز و پیانیست آلمانی (۱۷۷۰–۱۸۲۷) و پلی میان دوره‌ی کلاسیک و رمانتیک. کلاسیک‌های نوا ضبط‌های آزاد (مالکیت عمومی و کریتیو کامنز) آثار پیانوی او را از ویکی‌مدیا کامنز می‌آورد.",
+    "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.": "آهنگساز فرانسوی (۱۸۶۲–۱۹۱۸) که رنگ‌آمیزی هارمونیک او امپرسیونیسم موسیقی را شکل داد. «مهتاب» موومان سوم سوئیت برگاماسک است.",
+    "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.": "آهنگساز و پیانیست چیره‌دست لهستانی (۱۸۱۰–۱۸۴۹). ۲۱ نوکتورن او «قطعه‌ی شبانه» را به یکی از قالب‌های اصلی دوره‌ی رمانتیک تبدیل کرد.",
+    "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.": "آهنگساز آلمانی دوره‌ی باروک (۱۶۸۵–۱۷۵۰). آریای سوئیت ارکسترال شماره‌ی ۳ با نام «آریا روی سیم سل» مشهور شد.",
+    "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.": "آهنگساز اتریشی (۱۷۵۶–۱۷۹۱). «یک شب‌نوازی کوچک» (K. 525) سرنادی برای ارکستر زهی از سال ۱۷۸۷ است.",
+    "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.": "آهنگساز و ویولنیست ونیزی دوره‌ی باروک (۱۶۷۸–۱۷۴۱). «چهار فصل» چهار کنسرتو برای ویولن است که هر کدام با یک غزلواره همراه است.",
+    "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.": "آهنگساز فرانسوی (۱۸۶۶–۱۹۲۵) با موسیقی پیانوی ساده و بی‌شتاب. سه «ژیمنوپدی» او (۱۸۸۸) یک قرن پیش از موسیقی امبینت، حال‌وهوای آن را داشتند.",
+    "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.": "تهیه‌کننده‌ای از ریکیاویک با دنیاهای آرام و شیشه‌ای سینتی‌سایزر. لومن اطلس شب‌ها صدای زیر آب بندر را ضبط می‌کند و از آن لایه‌هایی می‌سازد که مثل هوا روی بازالت جابه‌جا می‌شوند. «شیشه‌ی موج» آلبوم دوم او درباره‌ی نوری است که در آب سرد زندگی می‌کند.",
+    "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.": "ترانه‌سرای دریم‌پاپ که آهنگ‌هایش را با سینتی‌سایزرهای نواری، گیتار کُروس و هارمونی‌های نجواگونه می‌سازد. «ماه‌های کاغذی» در زمستانی پر از قطارهای دیروقت و نامه‌های تاشده نوشته شد.",
+    "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.": "گروه چهارنفره‌ی ایندی راک که در جاده‌ی میان سالن‌های شهرهای کوچک آهنگ می‌نویسد. «پارازیت رو به شمال» یک تور زمستانی را با فیدبک، رادیوی AM و امیدی سرسخت روایت می‌کند.",
+    "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.": "تهیه‌کننده‌ی نئوسول و لوفای که دستگاه‌های ایرانی را در ریتم‌های گرم و خاک‌خورده می‌بافد. «ساعت‌های زعفرانی» از نوارهای کاست مادربزرگش و غروب‌های طلایی و طولانی شیراز الهام گرفته است.",
+    "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.": "رهبر گروه و نوازنده‌ی ساکسوفون که چندریتمی افروبیت را با جز معنوی درمی‌آمیزد. «باران مسی» در یک بعدازظهر و به‌صورت زنده ضبط شد، وقتی طوفانی از شهر می‌گذشت.",
+    "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.": "گروه دونفره‌ی فولک که در انباری قدیمی سیب ضبط می‌کند. «آتش‌گیره» آلبومی از آتش‌های کوچک است؛ آهنگ‌هایی برای ساعتی که خانه آرام می‌شود.",
+    "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.": "پروژه‌ی تکنو از حوالی برلین که با سکوئنس‌های ماژولار و صداهای ضبط‌شده از پل‌های روگذر و پارکینگ‌ها کار می‌کند. «شکوفه‌ی بتنی» گیاهانی را تصور می‌کند که از دل شهری خالی سر برمی‌آورند.",
+    "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.": "پیانیست کلاسیک مدرن که روی پیانوی دیواریِ نمدی ضبط می‌کند، با میکروفون نزدیک تا صدای چکش‌ها و اتاق شنیده شود. «اتاق‌های آرام» سوئیتی از فضاهای کوچک خانگی است.",
     "estimate unavailable": "برآورد در دسترس نیست",
-    "Backup is larger than 20 MB.": "پشتیبان بزرگ‌تر از ۲۰ مگابایت است."
+    "Backup is larger than 20 MB.": "پشتیبان بزرگ‌تر از ۲۰ مگابایت است.",
+    "Recently played": "اخیراً پخش‌شده",
+    "Recent favourites": "محبوب‌های اخیر",
+    "Popular on this device": "محبوب روی این دستگاه",
+    "Ranked by your local play counts": "بر اساس تعداد پخش شما روی همین دستگاه",
+    "By plays on this device": "بر اساس تعداد پخش روی این دستگاه",
+    "Classical Mix": "میکس کلاسیک",
+    "Night Drift": "دریفت شب",
+    "Finished": "کامل شنیده شد",
+    "Less": "کمتر",
+    "longest streak": "روزهای پیاپی",
+    "different tracks": "آهنگ متفاوت",
+    "Fits moods you play": "با حال‌وهوای موردعلاقه‌ی شما جور است",
+    "Familiar: you've played it before": "آشنا: قبلاً پخشش کرده‌اید",
+    "Play it again": "دوباره پخش کن",
+    "That was today.": "همین امروز بود.",
+    "That was yesterday.": "دیروز بود.",
+    "Mondays": "دوشنبه‌ها",
+    "Tuesdays": "سه‌شنبه‌ها",
+    "Wednesdays": "چهارشنبه‌ها",
+    "Thursdays": "پنجشنبه‌ها",
+    "Fridays": "جمعه‌ها",
+    "Saturdays": "شنبه‌ها",
+    "Sundays": "یکشنبه‌ها",
+    "mornings (6–12)": "صبح‌ها (۶ تا ۱۲)",
+    "afternoons (12–18)": "بعدازظهرها (۱۲ تا ۱۸)",
+    "evenings (18–24)": "عصرها و شب‌ها (۱۸ تا ۲۴)",
+    "nights (0–6)": "نیمه‌شب‌ها (۰ تا ۶)",
+    "all your history": "کل تاریخچه‌ی شما",
+    "No current streak — play something today to start one.": "فعلاً روزهای پیاپی ندارید؛ امروز چیزی پخش کنید تا شروع شود.",
+    "Ludwig van Beethoven": "لودویگ ون بتهوون",
+    "Beethoven": "بتهوون",
+    "Claude Debussy": "کلود دبوسی",
+    "Debussy": "دبوسی",
+    "Frédéric Chopin": "فردریک شوپن",
+    "Chopin": "شوپن",
+    "Johann Sebastian Bach": "یوهان سباستیان باخ",
+    "Bach": "باخ",
+    "Wolfgang Amadeus Mozart": "ولفگانگ آمادئوس موتسارت",
+    "Mozart": "موتسارت",
+    "Antonio Vivaldi": "آنتونیو ویوالدی",
+    "Vivaldi": "ویوالدی",
+    "Erik Satie": "اریک ساتی",
+    "Satie": "ساتی",
+    "Lumen Atlas": "لومن اطلس",
+    "Sora Vale": "سورا ویل",
+    "The Night Cartographers": "نقشه‌نگاران شب",
+    "Kian Rahe": "کیان راهه",
+    "Marisol Okafor": "ماریسول اوکافور",
+    "Hollow Orchard": "باغ متروک",
+    "VELD": "ولد",
+    "Ines Morrow": "اینس مورو",
+    "Debussy, Chopin, Satie, Beethoven": "دبوسی، شوپن، ساتی، بتهوون",
+    "Unknown performer (Wikimedia Commons)": "نوازنده‌ی ناشناس (ویکی‌مدیا کامنز)",
+    "John Harrison (violin)": "جان هریسون (ویولن)",
+    "JMC Han": "جی‌ام‌سی هان",
+    "Michael Laucke": "مایکل لاوکه",
+    "Air Force Strings, United States Air Force Band": "گروه زهی نیروی هوایی، ارکستر نیروی هوایی ایالات متحده",
+    "Public domain (US Government work)": "مالکیت عمومی (اثر دولت آمریکا)",
+    "Moonlight Sonata": "سونات مهتاب",
+    "Moonlight Sonata: I. Adagio sostenuto": "سونات مهتاب: موومان اول، آداجیو سوستنوتو",
+    "Moonlight Sonata: II. Allegretto": "سونات مهتاب: موومان دوم، آلگرتو",
+    "Moonlight Sonata: III. Presto agitato": "سونات مهتاب: موومان سوم، پرستو آجیتاتو",
+    "Clair de lune (Suite bergamasque)": "مهتاب (سوئیت برگاماسک)",
+    "Clair de lune": "مهتاب",
+    "Nocturne in E-flat major, Op. 9 No. 2": "نوکتورن در می‌بمل ماژور، اپوس ۹ شماره‌ی ۲",
+    "Air (Orchestral Suite No. 3, “Air on the G String”)": "آریا (سوئیت ارکسترال شماره‌ی ۳، «آریا روی سیم سل»)",
+    "Air": "آریا",
+    "Eine kleine Nachtmusik, K. 525: Romanze": "یک شب‌نوازی کوچک، K. 525: رومانس",
+    "Eine kleine Nachtmusik: I. Allegro": "یک شب‌نوازی کوچک: موومان اول، آلگرو",
+    "The Four Seasons, Spring: I. Allegro": "چهار فصل، بهار: موومان اول، آلگرو",
+    "The Four Seasons, Spring: II. Largo": "چهار فصل، بهار: موومان دوم، لارگو",
+    "Für Elise": "برای الیزه",
+    "Gymnopédie No. 2": "ژیمنوپدی شماره‌ی ۲",
+    "Nocturnes & Moonlight": "نوکتورن‌ها و مهتاب",
+    "Baroque Light": "نور باروک",
+    "Night Serenades": "سرنادهای شب",
+    "Tidal Glass": "شیشه‌ی موج",
+    "Basalt Light": "نور بازالت",
+    "Hafgufa": "هافگوفا",
+    "Slow Aurora": "شفق آرام",
+    "Salt on the Lens": "نمک روی لنز",
+    "Harbour at 4 A.M.": "بندر، ساعت ۴ صبح",
+    "Paper Moons": "ماه‌های کاغذی",
+    "Fold Me Softly": "آرام تایم کن",
+    "Neon Origami": "اوریگامی نئونی",
+    "Static Valentine": "ولنتاین پارازیتی",
+    "Lantern Weather": "هوای فانوسی",
+    "Northbound Static": "پارازیت رو به شمال",
+    "Mile Marker Hymn": "سرود تابلوی جاده",
+    "Radio Ghosts": "ارواح رادیو",
+    "Compass Rose": "گل‌باد",
+    "Overpass Lights": "چراغ‌های روگذر",
+    "Saffron Hours": "ساعت‌های زعفرانی",
+    "Tea at Dusk": "چای غروب",
+    "Shiraz Tape": "نوار شیراز",
+    "Rosewater Loop": "حلقه‌ی گلاب",
+    "Golden Balcony": "بالکن طلایی",
+    "Copper Rain": "باران مسی",
+    "Lagos Drizzle": "نم‌نم لاگوس",
+    "Brass Umbrella": "چتر برنجی",
+    "Market Light": "نور بازار",
+    "Ochre": "اُخرایی",
+    "Kindling": "آتش‌گیره",
+    "Orchard Gate": "دروازه‌ی باغ",
+    "Woodsmoke Letter": "نامه‌ی دود هیزم",
+    "Low Field Hymn": "سرود دشت",
+    "Concrete Bloom": "شکوفه‌ی بتنی",
+    "Rebar Garden": "باغ میلگرد",
+    "Sodium": "سدیم",
+    "Underpass 130": "زیرگذر ۱۳۰",
+    "Pollen Siren": "آژیر گرده",
+    "Quiet Rooms": "اتاق‌های آرام",
+    "The Second Window": "پنجره‌ی دوم",
+    "Felt Hammers": "چکش‌های نمدی",
+    "Dust in Morning": "غبار صبحگاه",
+    "Hallway Light": "نور راهرو",
+    "After Midnight": "بعد از نیمه‌شب",
+    "Deep Focus": "تمرکز عمیق",
+    "Golden Hour": "ساعت طلایی",
+    "Rainy Window": "پنجره‌ی بارانی",
+    "Old Masters, New Night": "استادان کهن، شب نو",
+    "Nocturnes": "نوکتورن",
+    "Baroque": "باروک",
+    "Elise": "الیزه",
+    "AM": "نیمه‌شب",
+    "Gold": "طلایی",
+    "OM": "استادان",
+    "LvB": "بتهوون",
+    "CD": "دبوسی",
+    "FC": "شوپن",
+    "JSB": "باخ",
+    "WAM": "موتسارت",
+    "AV": "ویوالدی",
+    "ES": "ساتی",
+    "Import files": "وارد کردن فایل",
+    "Cover artwork": "طرح جلد"
     },
     patterns: [
+      [/^Smart · (\d+) tracks? · auto-updating$/, "هوشمند · {1} آهنگ · به‌روزرسانی خودکار"],
+      [/^Artwork (\d+)$/, "طرح {1}"],
+      [/^You · (\d+) tracks? · about (\d+) min\+?$/, "شما · {1} آهنگ · حدود {2} دقیقه"],
+      [/^You · (\d+) tracks? · (\d+) hr (\d+) min\+?$/, "شما · {1} آهنگ · {2} ساعت و {3} دقیقه"],
+      [/^You · (\d+) tracks?$/, "شما · {1} آهنگ"],
+      [/^NAVA Editors · (\d+) tracks?$/, "سردبیران نوا · {1} آهنگ"],
+      [/^Playlist · (\d+) tracks? · local only$/, "پلی‌لیست · {1} آهنگ · فقط محلی"],
+      [/^Private \(local only\)$/, "خصوصی (فقط محلی)"],
+      [/^Public \(local only\)$/, "عمومی (فقط محلی)"],
+      [/^(.+) · (.+) — NAVA$/, "{1} · {2} — نوا"],
+      [/^(.+?) · (.+), ([\d۰-۹]{1,2}:[\d۰-۹]{2}(?: ?[AP]M)?)$/, "{1} · {2}، {3}"],
+      [/^Preview mode: imports last until reload\. Using (.+) of about (.+) available to this site\.$/, "حالت پیش‌نمایش: فایل‌های واردشده تا بارگذاری دوباره می‌مانند. {1} از حدود {2} فضای این سایت استفاده شده."],
+      [/^(\d+) plays?$/, "{1} پخش"],
+      [/^(\d+) plays? on this device$/, "{1} پخش روی این دستگاه"],
+      [/^(\d+)× · (.+)$/, "{1} بار · {2}"],
+      [/^(.+) min · (\d+)%$/, "{1} دقیقه · {2}٪"],
+      [/^(<?\d+) min$/, "{1} دقیقه"],
+      [/^(\d+) hr (\d+) min$/, "{1} ساعت و {2} دقیقه"],
+      [/^(\d+) days?$/, "{1} روز"],
+      [/^Listened (\d+:\d+)$/, "شنیده‌شده: {1}"],
+      [/^Because you play (.+)$/, "چون {1} گوش می‌دهید"],
+      [/^Related to (.+)$/, "مرتبط با {1}"],
+      [/^You often play (.+)$/, "زیاد {1} گوش می‌دهید"],
+      [/^Matches your taste for (.+)$/, "مطابق سلیقه‌ی شما در {1}"],
+      [/^(.+) · (Fits moods you play|Matches your taste for .+|You often play .+)$/, "{1} · {2}"],
+      [/^Played (\d+)× · finished (\d+)%$/, "{1} بار پخش‌شده · {2}٪ کامل"],
+      [/^That was (\d+) days ago\.$/, "{1} روز پیش بود."],
+      [/^Mostly (.+) \((\d+)%\), then (.+) \((\d+)%\) and (.+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)، بعد {3} ({4}٪) و {5} ({6}٪)."],
+      [/^Mostly (.+) \((\d+)%\), then (.+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)، بعد {3} ({4}٪)."],
+      [/^Mostly ([^(]+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)."],
+      [/^Busiest slot: (.+) around (\d\d:\d\d) \((.+)\)\. (\d+)% of your listening happens in the (.+)\.$/, "شلوغ‌ترین زمان: {1} حدود ساعت {2} ({3}). {4}٪ از شنیدن شما در {5} است."],
+      [/^Listening heatmap by day and hour\. (.+)$/, "نقشه‌ی شنیدن بر اساس روز و ساعت. {1}"],
+      [/^In (.+) you listened for (.+) across (\d+) days?, and you're on a (\d+)-day streak\.$/, "در {1}، {2} موسیقی گوش دادید، در {3} روز؛ و {4} روز پیاپی شنیده‌اید."],
+      [/^In (.+) you listened for (.+) across (\d+) days?\.$/, "در {1}، {2} موسیقی گوش دادید، در {3} روز."],
+      [/^the last (.+)$/, "{1} گذشته"],
+      [/^(\d+) days in a row, ending (.+)\.$/, "{1} روز پشت سر هم، تا {2}."],
+      [/^Current streak: (\d+) days?\.$/, "روزهای پیاپی فعلی: {1} روز."],
+      [/^Current streak: (\d+) days? — listen today to keep it going\.$/, "روزهای پیاپی فعلی: {1} روز. امروز هم گوش بدهید تا ادامه پیدا کند."],
+      [/^Learning from (\d+) signals on this device — likes, plays, completions, early skips and follows\.$/, "یادگیری از {1} نشانه روی همین دستگاه: پسندها، پخش‌ها، کامل‌شنیدن‌ها، ردکردن‌های زود و دنبال‌کردن‌ها."],
+      [/^(\d+) tracks, re-seeded each day from the date and your taste\.$/, "{1} آهنگ، که هر روز از روی تاریخ و سلیقه‌ی شما تازه می‌شود."],
+      [/^Saved in IndexedDB\. Using (.+) of about (.+) available to this site\.$/, "در IndexedDB ذخیره می‌شود. {1} از حدود {2} فضای این سایت استفاده شده."],
+      [/^(.+) MB$/, "{1} مگابایت"],
       [/^(\d+) (?:tracks?|songs?)$/, "{1} آهنگ"],
       [/^· (\d+) (?:tracks?|songs?)$/, "· {1} آهنگ"],
       [/^— (.+); performed by (.+)\. (.+)\.$/, "— {1}؛ اجرا: {2}. {3}."],
@@ -872,6 +1050,9 @@ try {
   const NUMERIC = /^[\d\s.,:\/%+\-–×]+$/;
   function core(c, depth) {
     const fa = FA();
+    /* numbers already written in Persian (from toLocaleString) are read as 0–9 so the patterns still match */
+    const orig = c;
+    if (/[\u06f0-\u06f9]/.test(c)) c = c.replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/(\d)\u066b(\d)/g, "$1.$2");
     if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
     if (NUMERIC.test(c)) return c;
     if (depth <= 3) {
@@ -880,7 +1061,7 @@ try {
         if (m) return tpl.replace(/\{(\d)\}/g, (_, i) => { const v = m[+i]; return v == null ? "" : core(v, depth + 1); });
       }
     }
-    return LAT.test(c) ? KEEP_A + c + KEEP_B : c;
+    return LAT.test(orig) ? KEEP_A + orig + KEEP_B : orig;
   }
   const KEEP_RE = /\uE000[\s\S]*?\uE001/g;
   function digitsOutside(r) {
@@ -927,6 +1108,15 @@ try {
     if (n.nodeValue !== want) n.nodeValue = want;
     /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in
        Persian ("Lumen Atlas · آلبوم") stays right-to-left with the name isolated, so no word jumps to the far end */
+    /* an element holding nothing but an English name (a card title, a subtitle) runs left-to-right as a block, so a
+       wrapped or cut-off name breaks and ends where English does; it stays aligned to the right like the Persian around it */
+    if (!p.firstElementChild && !p.closest(ELLIPSIS)) {
+      const ltr = lang === "fa" && /[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(p.textContent);
+      if (p.hasAttribute("data-nv-ltr") !== ltr) {
+        if (ltr && getComputedStyle(p).textAlign === "center") p.setAttribute("data-nv-c", "");
+        p.toggleAttribute("data-nv-ltr", ltr);
+      }
+    }
     const row = p.closest(ELLIPSIS);
     if (row) { const t = row.textContent; const ltr = lang === "fa" && /[A-Za-z]/.test(t) && !/[\u0600-\u06ff]/.test(t); if (row.hasAttribute("data-nv-ltr") !== ltr) row.toggleAttribute("data-nv-ltr", ltr); }
   }
@@ -985,9 +1175,35 @@ try {
     const orig = proto[name];
     proto[name] = function (loc, opts) { return orig.call(this, (loc === undefined || (Array.isArray(loc) && !loc.length)) && lang === "fa" ? "fa-IR" : loc, opts); };
   };
-  wrapLoc(Date.prototype, "toLocaleDateString");
-  wrapLoc(Date.prototype, "toLocaleTimeString");
-  wrapLoc(Date.prototype, "toLocaleString");
+  /* Persian dates are put together in Persian order ("جمعه ۲۰ آذر ۱۴۰۵، ۰۷:۱۸") from their parts, since some browsers'
+     built-in Persian format comes out in English order with English commas */
+  const faDate = (d, opts, kind) => {
+    const o = Object.assign({}, opts || {});
+    const hasD = ["weekday", "year", "month", "day", "dateStyle"].some((k) => k in o), hasT = ["hour", "minute", "second", "timeStyle"].some((k) => k in o);
+    if (kind === "date" && !hasD) Object.assign(o, { year: "numeric", month: "numeric", day: "numeric" });
+    if (kind === "time" && !hasT) Object.assign(o, { hour: "2-digit", minute: "2-digit" });
+    if (kind === "both" && !hasD && !hasT) Object.assign(o, { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    if (o.dateStyle || o.timeStyle) return null;
+    let parts; try { parts = new Intl.DateTimeFormat("fa-IR", o).formatToParts(d); } catch (e) { return null; }
+    const g = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+    const date = o.month && !/^(numeric|2-digit)$/.test(o.month)
+      ? [g("weekday"), g("day"), g("month"), g("year")].filter(Boolean).join(" ")
+      : [g("year"), g("month"), g("day")].filter(Boolean).join("/") + (g("weekday") ? "" : "");
+    const dateFull = o.month && /^(numeric|2-digit)$/.test(o.month) && g("weekday") ? g("weekday") + " " + date : date;
+    const time = [g("hour"), g("minute"), g("second")].filter(Boolean).join(":");
+    return [kind === "time" ? "" : dateFull, kind === "date" ? "" : time].filter(Boolean).join("، ");
+  };
+  const wrapDate = (name, kind) => {
+    const orig = Date.prototype[name];
+    Date.prototype[name] = function (loc, opts) {
+      const auto = loc === undefined || (Array.isArray(loc) && !loc.length);
+      if (auto && lang === "fa" && !isNaN(this)) { const r = faDate(this, opts, kind); if (r) return r; }
+      return orig.call(this, auto && lang === "fa" ? "fa-IR" : loc, opts);
+    };
+  };
+  wrapDate("toLocaleDateString", "date");
+  wrapDate("toLocaleTimeString", "time");
+  wrapDate("toLocaleString", "both");
   wrapLoc(Number.prototype, "toLocaleString");
   /* the tab title is set in English by the app; show it in the current language */
   let titleOrig = document.title, titleShown = document.title;
@@ -1046,13 +1262,13 @@ try {
 
   /* ---------- Artists ---------- */
   const artists = [
-    { id: "beethoven", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
-    { id: "debussy", name: "Claude Debussy", short: "Debussy", kind: "classic", genres: ["classical"], art: { k: "moon", t: "CD", c1: "#16283a", c2: "#cfe0ea" }, bio: "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.", related: ["satie", "chopin", "ines-morrow"] },
-    { id: "chopin", name: "Frédéric Chopin", short: "Chopin", kind: "classic", genres: ["classical"], art: { k: "staff", t: "FC", c1: "#3a1f2a", c2: "#e8c3a0" }, bio: "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.", related: ["debussy", "beethoven", "satie"] },
-    { id: "bach", name: "Johann Sebastian Bach", short: "Bach", kind: "classic", genres: ["classical"], art: { k: "rings", t: "JSB", c1: "#2b2418", c2: "#e2b45a" }, bio: "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.", related: ["vivaldi", "mozart"] },
-    { id: "mozart", name: "Wolfgang Amadeus Mozart", short: "Mozart", kind: "classic", genres: ["classical"], art: { k: "mono", t: "WAM", c1: "#1f2f2a", c2: "#d9c48a" }, bio: "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.", related: ["bach", "beethoven"] },
-    { id: "vivaldi", name: "Antonio Vivaldi", short: "Vivaldi", kind: "classic", genres: ["classical"], art: { k: "staff", t: "AV", c1: "#1d2c1c", c2: "#b9d98a" }, bio: "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.", related: ["bach", "mozart"] },
-    { id: "satie", name: "Erik Satie", short: "Satie", kind: "classic", genres: ["classical"], art: { k: "moon", t: "ES", c1: "#232327", c2: "#e9e4d8" }, bio: "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.", related: ["debussy", "ines-morrow", "lumen-atlas"] },
+    { id: "beethoven", img: "artist_beethoven.webp", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
+    { id: "debussy", img: "artist_debussy.webp", name: "Claude Debussy", short: "Debussy", kind: "classic", genres: ["classical"], art: { k: "moon", t: "CD", c1: "#16283a", c2: "#cfe0ea" }, bio: "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.", related: ["satie", "chopin", "ines-morrow"] },
+    { id: "chopin", img: "artist_chopin.webp", name: "Frédéric Chopin", short: "Chopin", kind: "classic", genres: ["classical"], art: { k: "staff", t: "FC", c1: "#3a1f2a", c2: "#e8c3a0" }, bio: "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.", related: ["debussy", "beethoven", "satie"] },
+    { id: "bach", img: "artist_bach.webp", name: "Johann Sebastian Bach", short: "Bach", kind: "classic", genres: ["classical"], art: { k: "rings", t: "JSB", c1: "#2b2418", c2: "#e2b45a" }, bio: "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.", related: ["vivaldi", "mozart"] },
+    { id: "mozart", img: "artist_mozart.webp", name: "Wolfgang Amadeus Mozart", short: "Mozart", kind: "classic", genres: ["classical"], art: { k: "mono", t: "WAM", c1: "#1f2f2a", c2: "#d9c48a" }, bio: "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.", related: ["bach", "beethoven"] },
+    { id: "vivaldi", img: "artist_vivaldi.webp", name: "Antonio Vivaldi", short: "Vivaldi", kind: "classic", genres: ["classical"], art: { k: "staff", t: "AV", c1: "#1d2c1c", c2: "#b9d98a" }, bio: "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.", related: ["bach", "mozart"] },
+    { id: "satie", img: "artist_satie.webp", name: "Erik Satie", short: "Satie", kind: "classic", genres: ["classical"], art: { k: "moon", t: "ES", c1: "#232327", c2: "#e9e4d8" }, bio: "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.", related: ["debussy", "ines-morrow", "lumen-atlas"] },
     { id: "lumen-atlas", name: "Lumen Atlas", kind: "gen", genres: ["ambient"], img: "artist_lumen_atlas.webp", bio: "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.", related: ["ines-morrow", "sora-vale", "satie"] },
     { id: "sora-vale", name: "Sora Vale", kind: "gen", genres: ["dreampop"], img: "artist_sora_vale.webp", bio: "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.", related: ["lumen-atlas", "kian-rahe", "night-cartographers"] },
     { id: "night-cartographers", name: "The Night Cartographers", kind: "gen", genres: ["indierock"], bio: "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.", related: ["sora-vale", "hollow-orchard", "veld"] },
@@ -1085,11 +1301,11 @@ try {
   ];
 
   const albums = [
-    { id: "moonlight", title: "Moonlight Sonata", artistId: "beethoven", kind: "classic", type: "Collection", year: "Op. 27 No. 2 · 1801", art: { k: "moon", t: "Op. 27", c1: "#141a2c", c2: "#d8dcef" }, tracks: ["c01", "c02", "c03"] },
-    { id: "nocturnes", title: "Nocturnes & Moonlight", artistId: null, byline: "Debussy, Chopin, Satie, Beethoven", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "moon", t: "Nocturnes", c1: "#1c1430", c2: "#f2c98a" }, tracks: ["c04", "c05", "c13", "c01"] },
-    { id: "baroque", title: "Baroque Light", artistId: null, byline: "Bach, Vivaldi", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "rings", t: "Baroque", c1: "#2a2213", c2: "#f2c35a" }, tracks: ["c06", "c07", "c10", "c11"] },
-    { id: "serenades", title: "Night Serenades", artistId: "mozart", kind: "classic", type: "Collection", year: "K. 525 · 1787", art: { k: "staff", t: "K. 525", c1: "#18262a", c2: "#9fd6cf" }, tracks: ["c08", "c09"] },
-    { id: "elise", title: "Für Elise", artistId: "beethoven", kind: "classic", type: "Single", year: "WoO 59 · 1810", art: { k: "mono", t: "Elise", c1: "#2c1a22", c2: "#f0b7a4" }, tracks: ["c12"] },
+    { id: "moonlight", cover: "cover_moonlight.webp", title: "Moonlight Sonata", artistId: "beethoven", kind: "classic", type: "Collection", year: "Op. 27 No. 2 · 1801", art: { k: "moon", t: "Op. 27", c1: "#141a2c", c2: "#d8dcef" }, tracks: ["c01", "c02", "c03"] },
+    { id: "nocturnes", cover: "cover_nocturnes.webp", title: "Nocturnes & Moonlight", artistId: null, byline: "Debussy, Chopin, Satie, Beethoven", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "moon", t: "Nocturnes", c1: "#1c1430", c2: "#f2c98a" }, tracks: ["c04", "c05", "c13", "c01"] },
+    { id: "baroque", cover: "cover_baroque.webp", title: "Baroque Light", artistId: null, byline: "Bach, Vivaldi", kind: "classic", type: "Collection", year: "NAVA Classics", art: { k: "rings", t: "Baroque", c1: "#2a2213", c2: "#f2c35a" }, tracks: ["c06", "c07", "c10", "c11"] },
+    { id: "serenades", cover: "cover_serenades.webp", title: "Night Serenades", artistId: "mozart", kind: "classic", type: "Collection", year: "K. 525 · 1787", art: { k: "staff", t: "K. 525", c1: "#18262a", c2: "#9fd6cf" }, tracks: ["c08", "c09"] },
+    { id: "elise", cover: "cover_elise.webp", title: "Für Elise", artistId: "beethoven", kind: "classic", type: "Single", year: "WoO 59 · 1810", art: { k: "mono", t: "Elise", c1: "#2c1a22", c2: "#f0b7a4" }, tracks: ["c12"] },
   ];
 
   /* ---------- Generative catalog ---------- */
@@ -1180,11 +1396,11 @@ try {
   });
 
   const playlists = [
-    { id: "after-midnight", title: "After Midnight", desc: "Low lights, long thoughts. Nocturnes old and new for the small hours.", art: { k: "moon", t: "AM", c1: "#0f1630", c2: "#9fb4ff" }, tracks: ["c04", "tidal-glass-6", "c05", "paper-moons-1", "concrete-bloom-3", "c13", "quiet-rooms-2", "saffron-hours-3", "c01"] },
-    { id: "deep-focus", title: "Deep Focus", desc: "Steady, wordless music that keeps the mind in one place.", art: { k: "rings", t: "Focus", c1: "#13241f", c2: "#7fc4c0" }, tracks: ["tidal-glass-1", "c06", "quiet-rooms-3", "concrete-bloom-2", "c11", "tidal-glass-4", "saffron-hours-4", "quiet-rooms-5", "c13"] },
-    { id: "golden-hour", title: "Golden Hour", desc: "Warm grooves for the last light of the day.", art: { k: "sun", t: "Gold", c1: "#3a1c0a", c2: "#f2a541" }, tracks: ["saffron-hours-1", "copper-rain-4", "kindling-2", "c08", "saffron-hours-5", "copper-rain-1", "paper-moons-5", "c07"] },
-    { id: "rainy-window", title: "Rainy Window", desc: "Streaked glass, a warm drink, and nowhere to be.", art: { k: "staff", t: "Rain", c1: "#1a232c", c2: "#b9c7d6" }, tracks: ["copper-rain-2", "quiet-rooms-1", "kindling-3", "c11", "paper-moons-2", "tidal-glass-5", "c12", "kindling-1"] },
-    { id: "old-masters", title: "Old Masters, New Night", desc: "Classics from Wikimedia Commons, threaded with NAVA's original sketches.", art: { k: "mono", t: "OM", c1: "#24161c", c2: "#e8c08a" }, tracks: ["c01", "quiet-rooms-4", "c06", "tidal-glass-2", "c10", "northbound-static-3", "c09", "c03"] },
+    { id: "after-midnight", cover: "cover_after_midnight.webp", title: "After Midnight", desc: "Low lights, long thoughts. Nocturnes old and new for the small hours.", art: { k: "moon", t: "AM", c1: "#0f1630", c2: "#9fb4ff" }, tracks: ["c04", "tidal-glass-6", "c05", "paper-moons-1", "concrete-bloom-3", "c13", "quiet-rooms-2", "saffron-hours-3", "c01"] },
+    { id: "deep-focus", cover: "cover_deep_focus.webp", title: "Deep Focus", desc: "Steady, wordless music that keeps the mind in one place.", art: { k: "rings", t: "Focus", c1: "#13241f", c2: "#7fc4c0" }, tracks: ["tidal-glass-1", "c06", "quiet-rooms-3", "concrete-bloom-2", "c11", "tidal-glass-4", "saffron-hours-4", "quiet-rooms-5", "c13"] },
+    { id: "golden-hour", cover: "cover_golden_hour.webp", title: "Golden Hour", desc: "Warm grooves for the last light of the day.", art: { k: "sun", t: "Gold", c1: "#3a1c0a", c2: "#f2a541" }, tracks: ["saffron-hours-1", "copper-rain-4", "kindling-2", "c08", "saffron-hours-5", "copper-rain-1", "paper-moons-5", "c07"] },
+    { id: "rainy-window", cover: "cover_rainy_window.webp", title: "Rainy Window", desc: "Streaked glass, a warm drink, and nowhere to be.", art: { k: "staff", t: "Rain", c1: "#1a232c", c2: "#b9c7d6" }, tracks: ["copper-rain-2", "quiet-rooms-1", "kindling-3", "c11", "paper-moons-2", "tidal-glass-5", "c12", "kindling-1"] },
+    { id: "old-masters", cover: "cover_old_masters.webp", title: "Old Masters, New Night", desc: "Classics from Wikimedia Commons, threaded with NAVA's original sketches.", art: { k: "mono", t: "OM", c1: "#24161c", c2: "#e8c08a" }, tracks: ["c01", "quiet-rooms-4", "c06", "tidal-glass-2", "c10", "northbound-static-3", "c09", "c03"] },
   ];
 
   /* Images are declared statically in index.html (#assets) so they survive single-file publishing; read their resolved src here. */
@@ -1192,6 +1408,7 @@ try {
   NV.asset = asset;
   artists.forEach((a) => { if (a.img) a.img = asset(a.img); });
   albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
+  playlists.forEach((p) => { if (p.cover) p.cover = asset(p.cover); });
 
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
   NV.data = {
@@ -2937,6 +3154,9 @@ try {
 
   function index() {
     const D = NV.data, out = [];
+    /* in the Persian interface a name is also found by its Persian form ("بتهوون", "سونات مهتاب") */
+    const norm0 = NV.norm;
+    const norm = (x) => { const n = norm0(x); if (!NV.t || !x) return n; const f = NV.t(String(x)).replace(/[\u2066-\u2069\ue000\ue001]/g, ""); return f && f !== x ? n + " " + norm0(f) : n; };
     D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "")), pop: 0 }));
     NV.store.imports().forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: t.artist || "Imported", n: norm(t.title), n2: norm((t.artist || "") + " " + (t.album || "")), imp: 1 }));
     D.artists.forEach((a) => out.push({ type: "artist", id: a.id, title: a.name, sub: "Artist", n: norm(a.name), n2: norm((a.short || "") + " " + a.genres.map((g) => D.G[g].name).join(" ")) }));
@@ -3277,6 +3497,23 @@ try {
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   };
+  /* Section icons: each part of the app gets a drawing of its own (a house with a note for Home, a lens with a sound
+     wave for Search, records on a shelf for the Library…), two-tone: a soft filled body (.d) under the line work. */
+  Object.assign(IC, {
+    home: '<path class="d" d="M5 10.6 12 4.6l7 6V20H5z"/><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5 9.6V20h14V9.6"/><path d="M13.6 17.4v-5.8l3-1v1.7"/><circle class="f" cx="12" cy="17.5" r="1.7"/>',
+    search: '<circle class="d" cx="10.5" cy="10.5" r="7"/><circle cx="10.5" cy="10.5" r="7"/><path d="m20.5 20.5-4.8-4.8"/><path d="M7.6 9.6v1.8M10.5 7.6v5.8M13.4 9.6v1.8"/>',
+    drift: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3.4 13.2c2.2-2.6 4.3-2.6 6.4 0s4.3 2.6 6.4 0c1.4-1.6 2.8-2.1 4.4-1.4"/><path class="f" d="M15.6 5.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
+    library: '<rect class="d" x="3" y="4" width="4" height="16" rx="1"/><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="8.6" y="6.5" width="3.4" height="13.5" rx="1"/><circle class="d" cx="17" cy="14.6" r="5.4"/><circle cx="17" cy="14.6" r="5.4"/><circle class="f" cx="17" cy="14.6" r="1.4"/>',
+    stats: '<rect class="d" x="3" y="12" width="4" height="8" rx="1.2"/><rect class="d" x="10" y="7" width="4" height="13" rx="1.2"/><rect class="d" x="17" y="10" width="4" height="10" rx="1.2"/><rect x="3" y="12" width="4" height="8" rx="1.2"/><rect x="10" y="7" width="4" height="13" rx="1.2"/><rect x="17" y="10" width="4" height="10" rx="1.2"/><path class="f" d="M5 3.6l.6 1.5 1.5.6-1.5.6L5 7.8l-.6-1.5-1.5-.6 1.5-.6z"/>',
+    clock: '<circle class="d" cx="12.5" cy="12" r="8"/><path d="M4.7 9.6A8 8 0 1 1 5.1 15.6"/><path d="M3.2 5.8v4.3h4.3"/><path d="M12.5 7.8v4.4l2.9 1.9"/>',
+    upload: '<path class="d" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 17.2v-6.4M9.4 13.4 12 10.8l2.6 2.6"/>',
+    gear: '<path class="d" d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><path d="M12 3.5l1.6 1.9 2.5-.4.9 2.4 2.4.9-.4 2.5 1.9 1.6-1.9 1.6.4 2.5-2.4.9-.9 2.4-2.5-.4L12 20.5l-1.6-1.9-2.5.4-.9-2.4-2.4-.9.4-2.5L3.1 12l1.9-1.6-.4-2.5 2.4-.9.9-2.4 2.5.4z"/><circle cx="12" cy="12" r="3"/>',
+    info: '<path class="d" d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15.5 3.5V7H19"/><path d="M12 11v5.5M12 8.2h.01"/>',
+    heart: '<path class="d" d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
+    sparkle: '<path d="M4 20 14.5 9.5"/><path d="m12.8 7.8 3.4 3.4"/><path class="f" d="M18 2.8l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="f" d="M8.6 3.8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="f" d="M19.6 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+    disc: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".6"/>',
+    note: '<circle class="d" cx="6.5" cy="18" r="3"/><circle class="d" cx="17.5" cy="16" r="3"/><path d="M9.5 18V5.5l11-2.2V16"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/><path d="M9.5 9l11-2.2"/>',
+  });
   const FILLED = { play: 1, pause: 1, next: 1, prev: 1 };
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -3313,50 +3550,117 @@ try {
   const escX = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
   const svgCache = new Map();
   function svgArt(s, seedStr) {
-    const key = JSON.stringify(s) + (seedStr || "");
+    /* Persian interface: the cover's word is written in Persian, upright, right-aligned */
+    const fa = document.documentElement.classList.contains("lang-fa") && NV.t;
+    const key = JSON.stringify(s) + (seedStr || "") + (fa ? "|fa" : "");
     if (svgCache.has(key)) return svgCache.get(key);
-    const c1 = s.c1, c2 = s.c2, t = escX(s.t || "");
+    const tw = fa && s.t ? NV.t(s.t).replace(/[\u2066-\u2069\ue000\ue001]/g, "") : s.t || "";
+    const isFa = /[\u0600-\u06ff]/.test(tw);
+    const FF = isFa ? "Vazirmatn,Tahoma,'Segoe UI',sans-serif" : "Georgia,serif", FS = isFa ? "normal" : "italic";
+    const c1 = s.c1, c2 = s.c2, t = escX(tw);
     const r = NV.hash(key);
     let body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#0b0a0e"/></linearGradient><radialGradient id="h" cx=".7" cy=".25" r=".6"><stop offset="0" stop-color="${c2}" stop-opacity=".35"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/>`;
+    /* richer generated covers: soft blurred colour fields, film grain and a motif drawn with light */
+    const fx = (id) => `<filter id="b${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter><filter id="n${id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>`;
+    const wrapS = (b) => { const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${b}</svg>`); svgCache.set(key, url); return url; };
+    if (s.k === "grad" || s.k === "aurora") {
+      const x1 = 60 + (r % 120), y1 = 40 + ((r >> 3) % 120), x2 = 230 + ((r >> 5) % 120), y2 = 220 + ((r >> 7) % 120);
+      let w = "";
+      for (let i = 0; i < 7; i++) { const yy = 150 + i * 22 + ((r >> i) % 14); w += `<path d="M-10 ${yy} C 110 ${yy - 60 - i * 4}, 250 ${yy + 70}, 410 ${yy - 20}" fill="none" stroke="#fff" stroke-opacity="${0.05 + i * 0.022}" stroke-width="${1 + (i % 3) * 0.6}"/>`; }
+      const big = t ? `<text x="${isFa ? 356 : 40}" y="${isFa ? 300 : 352}"${isFa ? ' text-anchor="end"' : ""} font-family="${isFa ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="150" fill="#fff" fill-opacity=".92" style="paint-order:stroke" stroke="#000" stroke-opacity=".12" stroke-width="6">${t}</text>` : "";
+      return wrapS(`<defs>${fx("a")}<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#09080c"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><g filter="url(#ba)"><circle cx="${x1}" cy="${y1}" r="150" fill="${c2}" opacity=".9"/><circle cx="${x2}" cy="${y2}" r="130" fill="${c1}" opacity=".9"/><circle cx="${x2 - 40}" cy="${y1 + 60}" r="90" fill="#ffffff" opacity=".16"/></g>${w}<rect width="400" height="400" filter="url(#na)" opacity=".9"/><rect x=".5" y=".5" width="399" height="399" fill="none" stroke="#fff" stroke-opacity=".08"/>${big}`);
+    }
+    if (s.k === "rings" && !t) {
+      /* an imported file: a vinyl record with a coloured label and a sheen */
+      let grooves = "";
+      for (let i = 0; i < 16; i++) grooves += `<circle cx="200" cy="200" r="${78 + i * 7}" fill="none" stroke="#fff" stroke-opacity="${0.03 + (i % 4) * 0.012}"/>`;
+      return wrapS(`<defs>${fx("v")}<radialGradient id="lab" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></radialGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="400" height="400" fill="${c1}"/><g filter="url(#bv)"><circle cx="90" cy="70" r="140" fill="${c2}" opacity=".45"/><circle cx="340" cy="360" r="140" fill="#000" opacity=".5"/></g><circle cx="200" cy="200" r="190" fill="#0c0b0f"/>${grooves}<circle cx="200" cy="200" r="190" fill="url(#sh)"/><circle cx="200" cy="200" r="64" fill="url(#lab)"/><circle cx="200" cy="200" r="64" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/><circle cx="200" cy="200" r="7" fill="#0c0b0f"/><rect width="400" height="400" filter="url(#nv)"/>`);
+    }
     if (s.k === "liked") {
-      body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1228"/><stop offset="1" stop-color="#140a10"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#f472b6" stop-opacity=".4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/><path d="M200 312C200 312 96 250 96 174C96 134 125 106 160 106C181 106 195 117 200 129C205 117 219 106 240 106C275 106 304 134 304 174C304 250 200 312 200 312Z" fill="url(#k)"/><path d="M146 150C152 138 162 132 174 131" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>`;
+      body = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1228"/><stop offset="1" stop-color="#140a10"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#f472b6" stop-opacity=".4"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect width="400" height="400" fill="url(#h)"/><path d="M200 312C200 312 96 250 96 174C96 134 125 106 160 106C181 106 195 117 200 129C205 117 219 106 240 106C275 106 304 134 304 174C304 250 200 312 200 312Z" fill="url(#k)"/><path d="M146 150C152 138 162 132 174 131" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/><g fill="#ffd1e8" opacity=".55"><circle cx="92" cy="96" r="3"/><circle cx="318" cy="84" r="2.5"/><circle cx="334" cy="300" r="3"/><circle cx="70" cy="290" r="2"/></g><g fill="none" stroke="#ffb3d6" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><path d="M318 140v-34l22-6v30"/><circle cx="312" cy="142" r="7" fill="#ffb3d6" fill-opacity=".5" stroke="none"/><circle cx="334" cy="132" r="7" fill="#ffb3d6" fill-opacity=".5" stroke="none"/><path d="M78 212v-26"/><circle cx="72" cy="214" r="6" fill="#ffb3d6" fill-opacity=".45" stroke="none"/></g><defs>${fx("l")}</defs><rect width="400" height="400" filter="url(#nl)"/>`;
       const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
       svgCache.set(key, url); return url;
     }
     for (let i = 0; i < 26; i++) { const x = (r * (i + 3) * 7919) % 400, y = (r * (i + 11) * 104729) % 260; body += `<circle cx="${x}" cy="${y}" r="${(i % 3) * 0.6 + 0.6}" fill="${c2}" opacity="${0.25 + (i % 4) * 0.1}"/>`; }
     if (s.k === "moon") { const ph = 30 + (r % 70); body += `<circle cx="250" cy="150" r="92" fill="${c2}"/><circle cx="${250 - ph}" cy="${140 - (r % 20)}" r="92" fill="${c1}"/><circle cx="250" cy="150" r="130" fill="none" stroke="${c2}" stroke-opacity=".2"/>`; }
-    if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="Georgia,serif" font-size="${t.length > 3 ? 72 : 120}" font-style="italic" fill="${c2}">${t}</text>`;
+    if (s.k === "mono") body += `<rect x="24" y="24" width="352" height="352" fill="none" stroke="${c2}" stroke-opacity=".5"/><text x="200" y="230" text-anchor="middle" font-family="${FF}" font-size="${isFa ? (t.length > 5 ? 64 : 84) : t.length > 3 ? 72 : 120}" font-weight="${isFa ? 700 : 400}" font-style="${FS}" fill="${c2}">${t}</text>`;
     if (s.k === "staff") { for (let i = 0; i < 5; i++) body += `<line x1="30" x2="370" y1="${150 + i * 18}" y2="${150 + i * 18}" stroke="${c2}" stroke-opacity=".55" stroke-width="1.5"/>`; for (let i = 0; i < 7; i++) body += `<ellipse cx="${70 + i * 45}" cy="${150 + ((r >> i) % 9) * 9}" rx="10" ry="7" fill="${c2}" transform="rotate(-20 ${70 + i * 45} ${150 + ((r >> i) % 9) * 9})"/>`; }
     if (s.k === "rings") for (let i = 0; i < 9; i++) body += `<circle cx="200" cy="190" r="${20 + i * 18}" fill="none" stroke="${c2}" stroke-opacity="${0.9 - i * 0.09}" stroke-width="${i % 3 ? 1 : 2.5}"/>`;
     if (s.k === "sun") { body += `<circle cx="200" cy="260" r="120" fill="${c2}"/>`; for (let i = 0; i < 6; i++) body += `<rect x="0" y="${270 + i * 16}" width="400" height="${4 + i}" fill="${c1}"/>`; }
-    if (s.k === "grad") body += `<circle cx="${100 + (r % 200)}" cy="${120 + (r % 120)}" r="160" fill="${c2}" opacity=".55"/><text x="32" y="360" font-family="Georgia,serif" font-size="140" fill="#fff" opacity=".9">${t}</text>`;
-    if (s.k !== "mono" && s.k !== "grad" && t) body += `<text x="28" y="372" font-family="Georgia,serif" font-size="30" font-style="italic" fill="${c2}" opacity=".95">${t}</text>`;
+    if (s.k === "grad") body += `<circle cx="${100 + (r % 200)}" cy="${120 + (r % 120)}" r="160" fill="${c2}" opacity=".55"/><text x="${isFa ? 368 : 32}" y="360"${isFa ? ' text-anchor="end"' : ""} font-family="${FF}" font-size="140" fill="#fff" opacity=".9">${t}</text>`;
+    if (s.k !== "mono" && s.k !== "grad" && t) body += `<text x="${isFa ? 372 : 28}" y="372"${isFa ? ' text-anchor="end"' : ""} font-family="${FF}" font-size="${isFa ? 34 : 30}" font-weight="${isFa ? 700 : 400}" font-style="${FS}" fill="${c2}" opacity=".95">${t}</text>`;
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${body}</svg>`);
     svgCache.set(key, url);
     return url;
   }
   NV.svgArt = svgArt;
+  /* painted artwork for playlists that have no cover of their own (8 pieces, one per artwork choice) */
+  function playlistArt(i) { return NV.asset("art_a" + ((Math.abs(i | 0) % 8) + 1) + ".webp"); }
+  NV.playlistArt = playlistArt;
+  /* a playlist without its own cover wears the covers of its first tracks: a 2x2 grid of four different covers, or the first cover when there are fewer */
+  const mosaicCache = new Map(), mosaicBusy = new Set();
+  function mosaicFor(x) {
+    const urls = [];
+    for (const id of (x.tracks || [])) {
+      const t = NV.track(id); if (!t) continue;
+      const u = artUrl(t, "track"); if (u && !urls.includes(u)) urls.push(u);
+      if (urls.length === 4) break;
+    }
+    if (!urls.length) return null;
+    if (urls.length < 4) return urls[0];
+    const key = urls.join("|");
+    if (mosaicCache.has(key)) return mosaicCache.get(key);
+    const tag = "#mosaic-" + NV.hash(key).toString(36);
+    if (!mosaicBusy.has(key)) {
+      mosaicBusy.add(key);
+      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
+        let out = urls[0];
+        try {
+          const cv = document.createElement("canvas"); cv.width = cv.height = 480; const g = cv.getContext("2d");
+          g.fillStyle = "#111"; g.fillRect(0, 0, 480, 480);
+          ims.forEach((im, i) => { if (im) g.drawImage(im, (i % 2) * 240, Math.floor(i / 2) * 240, 240, 240); });
+          out = cv.toDataURL("image/webp", 0.85);
+          if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/jpeg", 0.85);
+        } catch (e) { out = urls[0]; }
+        mosaicCache.set(key, out);
+        document.querySelectorAll("img").forEach((img) => { if (img.getAttribute("src") === urls[0] + tag) img.src = out; });
+      });
+    }
+    return urls[0] + tag;
+  }
   const PALETTES = [["#3a1c0a", "#f2a541"], ["#13241f", "#7fc4c0"], ["#24161c", "#e8a0b0"], ["#1a1f3a", "#9fb4ff"], ["#2a2a1a", "#d9d27a"], ["#2c1a2e", "#c49af2"], ["#1d2a24", "#8fd19e"], ["#30201a", "#ef7a6a"]];
   NV.PALETTES = PALETTES;
 
   function artUrl(x, type) {
     if (!x) return "";
-    if (type === "artist") return x.img || svgArt(x.art || { k: "mono", t: initials(x.name), c1: "#2d2932", c2: "#f2a541" });
+    if (type === "artist") return x.img || (x.art ? svgArt(x.art) : NV.asset(NV.hash(x.id || x.name || "a") % 2 ? "art_import2.webp" : "art_import1.webp"));
     if (type === "playlist") {
       if (x.cover) return x.cover;
       if (x.art) return svgArt(x.art);
-      const p = PALETTES[(x.palette != null ? x.palette : NV.hash(x.id)) % PALETTES.length];
-      return svgArt({ k: "grad", t: (x.title || "?").trim().charAt(0).toUpperCase(), c1: p[0], c2: p[1] });
+      if (x.smart) return NV.asset("art_smart.webp");
+      if (x.paletteSet) return playlistArt(x.palette || 0);
+      const mos = mosaicFor(x); if (mos) return mos;
+      return playlistArt(x.palette != null ? x.palette : NV.hash(x.id || x.title || "p"));
     }
     if (type === "album") return x.cover || svgArt(x.art);
     // track
-    if (x.kind === "import") return x.cover || svgArt({ k: "rings", t: "", c1: PALETTES[NV.hash(x.id) % 8][0], c2: PALETTES[NV.hash(x.id) % 8][1] });
+    if (x.kind === "import") return x.cover || NV.asset(NV.hash(x.id) % 2 ? "art_import2.webp" : "art_import1.webp");
     const al = D().AL[x.albumId];
     return al ? artUrl(al, "album") : "";
   }
   function initials(n) { return String(n || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 3); }
   NV.artUrl = artUrl;
   NV.artFor = (t) => artUrl(t, "track");
+  /* "Made for you" mixes: painted covers for the daily, discover and night mixes; a genre mix wears a cover from that genre */
+  NV.mixArt = function (m) {
+    const own = { daily: "mix_daily.webp", discover: "mix_discover.webp", night: "mix_night.webp" }[m.id];
+    if (own) return NV.asset(own);
+    if (m.id.startsWith("g-")) {
+      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic")));
+      if (al) return al.cover;
+    }
+    return playlistArt(NV.hash(m.id));
+  };
   NV.artEl = function (x, type, opts = {}) {
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
@@ -4398,7 +4702,7 @@ try {
 
     // made for you
     const mixes = NV.recommend.madeForYou();
-    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.svgArt({ k: m.id === "night" ? "moon" : m.id === "discover" ? "staff" : "rings", t: m.title.split(" ")[0], c1: ["#3a1c0a", "#13241f", "#24161c", "#0f1630"][NV.hash(m.id) % 4], c2: ["#f2a541", "#7fc4c0", "#e8a0b0", "#9fb4ff"][NV.hash(m.id) % 4] }),
+    v.append(ui.shelf("Made for you", mixes.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
       onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: "Drift mixes built on this device from your listening" }));
 
     if (recent.length > 2) v.append(ui.shelf("Recently played", recent.map((e, i) => trackCard(NV.track(e.id), recent.map((x) => x.id), i)), { more: "#/history" }));
@@ -4482,7 +4786,7 @@ try {
       h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
         h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
-        NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.svgArt(thisIs.art), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
+        NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.artUrl(a, "artist"), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
     v.append(ui.shelf("Fans also like", (a.related || []).map((r) => D().A[r]).filter(Boolean).map((r) => artistCard(r))));
     return v;
   };
@@ -4521,7 +4825,7 @@ try {
     v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false }), ctx.href) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
       NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
-    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "Let's find something for your playlist" }), h("p", { text: "Search below, or use “Add to playlist” in any track's ⋯ menu." })));
+    if (!ids.length) v.append(h("div", { class: "empty" }, icon("note"), h("h2", { text: "Let's find something for your playlist" }), h("p", { text: "Search below, or use “Add to playlist” in any track's ⋯ menu." })));
     else if (user) {
       const move = (from, to, kb) => { if (to < 0 || to >= p.tracks.length) return; const [x] = p.tracks.splice(from, 1); p.tracks.splice(to, 0, x); NV.store.savePlaylist(p); NV.rerender(); if (kb) setTimeout(() => { const r = document.querySelector(`.trow[data-i="${to}"]`); r && r.focus(); }, 30); };
       v.append(h("p", { class: "note", style: { marginBottom: "8px" }, text: "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder." }));
@@ -4556,12 +4860,12 @@ try {
   };
   ui.editPlaylist = function (id) {
     const p = NV.store.playlist(id); if (!p) return;
-    let cover = p.cover, palette = p.palette || 0;
+    let cover = p.cover, palette = p.palette || 0, paletteSet = !!p.paletteSet;
     const name = h("input", { class: "input", id: "ep-name", maxlength: 100, value: p.title });
     const desc = h("textarea", { class: "textarea", id: "ep-desc", maxlength: 300 }); desc.value = p.desc || "";
     const prev = h("img", { src: NV.artUrl(p, "playlist"), alt: "Cover preview", width: 96, height: 96, style: { width: "96px", height: "96px", borderRadius: "8px", objectFit: "cover" } });
-    const refresh = () => (prev.src = NV.artUrl({ ...p, title: name.value || p.title, cover, palette }, "playlist"));
-    const pal = h("div", { class: "palette", role: "group", "aria-label": "Cover colour" }, NV.PALETTES.map((c, i) => h("button", { type: "button", "aria-label": "Colour " + (i + 1), "aria-pressed": String(!cover && palette === i), style: { background: `linear-gradient(135deg, ${c[0]}, ${c[1]})` }, onclick: (e) => { cover = null; palette = i; pal.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); refresh(); } })));
+    const refresh = () => (prev.src = NV.artUrl({ ...p, title: name.value || p.title, cover, palette, paletteSet }, "playlist"));
+    const pal = h("div", { class: "palette", role: "group", "aria-label": "Cover artwork" }, NV.PALETTES.map((c, i) => h("button", { type: "button", "aria-label": "Artwork " + (i + 1), "aria-pressed": String(!cover && paletteSet && palette === i), style: { background: `center / cover no-repeat url("${NV.playlistArt(i)}"), linear-gradient(135deg, ${c[0]}, ${c[1]})` }, onclick: (e) => { cover = null; palette = i; paletteSet = true; pal.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); refresh(); } })));
     const err = h("p", { class: "note", role: "alert", style: { color: "var(--danger)" } });
     const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", id: "ep-file", class: "sr" });
     file.addEventListener("change", async () => {
@@ -4579,12 +4883,12 @@ try {
           h("button", { class: "btn btn-sm", type: "button", text: "Remove image", onclick: () => { cover = null; refresh(); } })))),
       err, h("label", { class: "f", for: "ep-name" }, "Name", name), h("label", { class: "f", for: "ep-desc" }, "Description", desc),
       h("p", { class: "note", text: "Images up to 2 MB. Everything stays on this device." }));
-    NV.dialog({ title: "Edit details", body, actions: [{ label: "Cancel" }, { label: "Save", primary: true, onClick: () => { if (!name.value.trim()) { name.focus(); return false; } p.title = name.value.trim(); p.desc = desc.value.trim(); p.cover = cover; p.palette = palette; NV.store.savePlaylist(p); NV.rerender(); NV.toast("Playlist updated"); } }] });
+    NV.dialog({ title: "Edit details", body, actions: [{ label: "Cancel" }, { label: "Save", primary: true, onClick: () => { if (!name.value.trim()) { name.focus(); return false; } p.title = name.value.trim(); p.desc = desc.value.trim(); p.cover = cover; p.palette = palette; p.paletteSet = paletteSet; NV.store.savePlaylist(p); NV.rerender(); NV.toast("Playlist updated"); } }] });
   };
 
   V.notfound = function () {
     const v = ui.view("Not found");
-    v.append(h("div", { class: "empty" }, h("h1", { class: "title", text: "Nothing here" }), h("p", { text: "This page doesn't exist — or it lived on another device." }), h("a", { class: "btn btn-primary", href: "#/home", text: "Go home" })));
+    v.append(h("div", { class: "empty" }, icon("disc"), h("h1", { class: "title", text: "Nothing here" }), h("p", { text: "This page doesn't exist — or it lived on another device." }), h("a", { class: "btn btn-primary", href: "#/home", text: "Go home" })));
     return v;
   };
 })();
@@ -4645,7 +4949,7 @@ try {
       const chips = h("div", { class: "moods s-chips", role: "group", "aria-label": "Filter results" }, [["all", "All"], ["track", "Songs"], ["artist", "Artists"], ["album", "Albums"], ["playlist", "Playlists"]].map(([k, l]) =>
         h("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), text: l + (k !== "all" ? ` (${r[k].length})` : ""), onclick: () => { filter = k; run(); } })));
       results.append(chips);
-      if (!r.all.length) { results.append(h("div", { class: "empty" }, h("h2", null, "No results for “", q, "”"), h("p", { text: "Check the spelling, try fewer words, or browse a genre below." })), browse(true)); return; }
+      if (!r.all.length) { results.append(h("div", { class: "empty" }, icon("search"), h("h2", null, "No results for “", q, "”"), h("p", { text: "Check the spelling, try fewer words, or browse a genre below." })), browse(true)); return; }
       const click = () => addRecent(q);
       if (filter === "all") {
         const top = r.top;
@@ -4737,7 +5041,7 @@ try {
   /* ---------- LIBRARY ---------- */
   V.library = function (params) {
     if (params[0] === "imports") return importsView();
-    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), "Smart playlist"), h("button", { class: "btn btn-sm", type: "button", onclick: () => NV.ui.newPlaylist() }, icon("plus"), "New playlist")] });
+    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", "aria-label": "Smart playlist", title: "Smart playlist", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), h("span", { class: "lbl", text: "Smart playlist" })), h("button", { class: "btn btn-sm", type: "button", "aria-label": "New playlist", title: "New playlist", onclick: () => NV.ui.newPlaylist() }, icon("plus"), h("span", { class: "lbl", text: "New playlist" }))] });
     let filter = "all", sort = "recent", q = "";
     const out = h("div");
     const seg = h("div", { class: "seg", role: "group", "aria-label": "Filter" });
@@ -4769,7 +5073,7 @@ try {
     const ids = NV.store.imports().map((t) => t.id);
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Stays on this device · not synced" }), h("h1", { class: "display", text: "Imported music" })),
       h("div", { class: "actions-row" }, ids.length ? h("button", { class: "play-fab", type: "button", "aria-label": "Play imported music", "data-play-ctx": "#/library/imports", onclick: () => P().playList(ids, 0, { label: "Imported music", href: "#/library/imports" }) }, icon("play")) : null, h("a", { class: "btn", href: "#/import" }, icon("upload"), "Import files")));
-    if (!ids.length) v.append(h("div", { class: "empty" }, h("h2", { text: "No imported files" }), h("p", { text: "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device." })));
+    if (!ids.length) v.append(h("div", { class: "empty" }, icon("upload"), h("h2", { text: "No imported files" }), h("p", { text: "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device." })));
     else v.append(NV.trackList(ids, { ctx: { label: "Imported music", href: "#/library/imports" }, menuCtx: (i) => ({ remove: async () => { if (await NV.confirm("Delete import?", "The file will be removed from this device.", "Delete")) { await NV.store.deleteImport(ids[i]); NV.rerender(); NV.toast("Import deleted"); } }, removeLabel: "Delete from this device" }) }));
     return v;
   }
@@ -5710,7 +6014,7 @@ try {
     const s = compute(all, range, Date.now());
     const rl = RANGES.find((r) => r[0] === range)[1].toLowerCase();
     if (!s.plays) {
-      v.append(h("div", { class: "empty" }, h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
+      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
