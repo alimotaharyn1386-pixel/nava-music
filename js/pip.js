@@ -80,7 +80,7 @@
       w.document.body.appendChild(build(w.document));
       w.addEventListener("pagehide", cleanup, { once: true });
       NV.bus.emit("pip", true);
-    } catch (e) { win = null; NV.toast("Couldn't pop out the player: " + (e.message || e), { err: true }); }
+    } catch (e) { win = null; NV.toast("Couldn't pop out the player. This browser blocked the window.", { err: true }); }
   }
   function close() { if (win && !win.closed) win.close(); }
   window.addEventListener("pagehide", close);

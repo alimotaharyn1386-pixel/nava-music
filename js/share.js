@@ -150,7 +150,7 @@
         blob = b; dl.disabled = false; status.textContent = `${style === "poster" ? "Poster" : "Minimal"} card ready · 1080 × 1350 PNG`;
         let can = false; try { can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([b], fname(), { type: "image/png" })] })); } catch (e) {}
         sh.hidden = !can;
-      } catch (e) { if (my === busy) status.textContent = "Couldn't draw this card: " + (e.message || e); }
+      } catch (e) { if (my === busy) status.textContent = "Couldn't draw this card. Try again."; }
     }
     function download() {
       if (!blob) return;
@@ -162,7 +162,7 @@
       if (!blob) return;
       const file = new File([blob], fname(), { type: "image/png" });
       try { await navigator.share({ files: [file], title: t.title, text: `${t.title} — ${NV.artistName(t)} · on NAVA` }); }
-      catch (e) { if (e && e.name !== "AbortError") NV.toast("Share failed: " + (e.message || e), { err: true }); }
+      catch (e) { if (e && e.name !== "AbortError") NV.toast("Sharing didn't work on this device. Try saving the image instead.", { err: true }); }
     }
     NV.dialog({ title: "Share card", label: "Share card for " + t.title,
       body: h("div", { class: "x-share" }, h("div", { class: "x-share-pv" }, canvas), h("div", { class: "x-share-side" }, seg, status, h("div", { class: "x-share-btns" }, dl, sh),

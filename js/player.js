@@ -315,7 +315,22 @@
     });
   };
 
+  /* 2026-12-12: raw browser error text ("Failed to fetch", "The element has no supported sources.") becomes one of NAVA's own
+     plain sentences, so every error reads clearly and in the chosen language */
+  const KNOWN_ERR = /^(The imported file is missing from this device\.|Unknown track|Could not prepare audio\.|Playback aborted\.|Network error — .*|The audio could not be decoded\.|This source is unavailable or blocked\.|Audio error\.|The browser couldn't play this audio\.|The connection was interrupted\.|Playback was interrupted\. Press play again\.|Tap play to start the sound\.|OfflineAudioContext is not available in this browser\.|Couldn't save .*)$/;
+  function niceErr(m) {
+    m = String(m || "").replace(/^Playback failed: /, "").trim();
+    if (KNOWN_ERR.test(m)) return m;
+    if (/fetch|network|NetworkError|Load failed|ERR_|offline|connection/i.test(m)) return navigator.onLine === false ? "The connection was interrupted." : "Network error — check your connection (Wikimedia may also be rate-limiting).";
+    if (/interrupted|abort/i.test(m)) return "Playback was interrupted. Press play again.";
+    if (/NotAllowed|user didn't interact|gesture/i.test(m)) return "Tap play to start the sound.";
+    if (/decode|EncodingError/i.test(m)) return "The audio could not be decoded.";
+    if (/supported source|no supported|NotSupported|MEDIA_ERR_SRC|format/i.test(m)) return "This source is unavailable or blocked.";
+    return "The browser couldn't play this audio.";
+  }
+  NV.niceErr = niceErr;
   P.fail = function (id, msg) {
+    msg = niceErr(msg);
     const t = NV.track(id);
     // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
     if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
