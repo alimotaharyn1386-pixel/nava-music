@@ -532,6 +532,16 @@ try {
     "Interface language. Track and artist names stay as they are.": "زبان رابط کاربری. نام آهنگ‌ها و هنرمندان همان‌طور که هست می‌ماند.",
     "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages).": "حالت پیش‌نمایش: تغییرات پس از بارگذاری دوباره ذخیره نمی‌شوند؛ روی هاست (مثلاً GitHub Pages) کامل کار می‌کند.",
     "Back online": "دوباره آنلاین شدید",
+    "Offline": "آفلاین",
+    "Picked for you now": "انتخاب‌شده برای همین حالا",
+    "From what you play lately and at this time of day": "از آنچه این روزها و در همین ساعت گوش می‌دهید",
+    "You usually play music like this around now": "معمولاً همین ساعت چنین موسیقی‌ای گوش می‌دهید",
+    "Download song": "دانلود آهنگ",
+    "Preparing download…": "در حال آماده‌سازی دانلود…",
+    "Download started": "دانلود شروع شد",
+    "Opened the audio file in a new tab": "فایل صوتی در زبانه‌ی تازه باز شد",
+    "Couldn't download this track": "دانلود این آهنگ ممکن نشد",
+    "Offline · sketches and imports still play": "آفلاین · طرح‌ها و فایل‌های واردشده پخش می‌شوند",
     "You're offline — NAVA Classics need internet; sketches and imports still play.": "آفلاین هستید؛ کلاسیک‌های نوا اینترنت لازم دارند، ولی طرح‌ها و فایل‌های واردشده پخش می‌شوند.",
     "Playing without EQ & visualiser for this recording (CORS).": "این اجرا بدون اکولایزر و نمایشگر پخش می‌شود، چون منبعش اجازه‌ی پردازش صدا را نمی‌دهد.",
     "Retry": "تلاش دوباره",
@@ -1173,7 +1183,7 @@ try {
   NV.lang = () => lang;
   NV.langChoice = () => choice;
   NV.isFa = () => lang === "fa";
-  NV.locale = () => (lang === "fa" ? "fa-IR" : undefined);
+  NV.locale = () => (lang === "fa" ? "fa-IR" : "en-US");
 
   /* ---------- translation ---------- */
   const FA = () => NV.i18nFa || { dict: {}, patterns: [] };
@@ -1312,7 +1322,7 @@ try {
   /* dates and numbers follow the language when the caller did not name a locale */
   const wrapLoc = (proto, name) => {
     const orig = proto[name];
-    proto[name] = function (loc, opts) { return orig.call(this, (loc === undefined || (Array.isArray(loc) && !loc.length)) && lang === "fa" ? "fa-IR" : loc, opts); };
+    proto[name] = function (loc, opts) { const auto = loc === undefined || (Array.isArray(loc) && !loc.length); return orig.call(this, auto ? (lang === "fa" ? "fa-IR" : "en-US") : loc, opts); };
   };
   /* Persian dates are put together in Persian order ("جمعه ۲۰ آذر ۱۴۰۵، ۰۷:۱۸") from their parts, since some browsers'
      built-in Persian format comes out in English order with English commas */
@@ -1337,20 +1347,24 @@ try {
     Date.prototype[name] = function (loc, opts) {
       const auto = loc === undefined || (Array.isArray(loc) && !loc.length);
       if (auto && lang === "fa" && !isNaN(this)) { const r = faDate(this, opts, kind); if (r) return r; }
-      return orig.call(this, auto && lang === "fa" ? "fa-IR" : loc, opts);
+      /* English always reads as Gregorian with Latin digits, whatever the phone's own region (a Persian phone would
+         otherwise give a Solar Hijri date in the English interface) */
+      return orig.call(this, auto ? (lang === "fa" ? "fa-IR" : "en-US") : loc, Object.assign(lang === "fa" ? {} : { calendar: "gregory", numberingSystem: "latn" }, opts || {}));
     };
   };
   wrapDate("toLocaleDateString", "date");
   wrapDate("toLocaleTimeString", "time");
   wrapDate("toLocaleString", "both");
   wrapLoc(Number.prototype, "toLocaleString");
+  /* the tab title is always the app's name, both scripts side by side: never a page or the song playing */
+  NV.setSiteTitle = () => { const t = lang === "fa" ? "نوا · NAVA" : "NAVA · نوا"; if (document.title !== t) document.title = t; };
   /* the tab title is set in English by the app; show it in the current language */
   let titleOrig = document.title, titleShown = document.title;
   const titleMade = new Map(); /* Persian titles this layer wrote -> their English source, so they are never taken as a new source */
   const titleSync = () => {
     const cur = document.title;
     if (cur !== titleShown) titleOrig = titleMade.has(cur) ? titleMade.get(cur) : cur;
-    const want = lang === "fa" ? tr(titleOrig) : titleOrig;
+    const want = /^(NAVA · نوا|نوا · NAVA)$/.test(titleOrig) ? (lang === "fa" ? "نوا · NAVA" : "NAVA · نوا") : lang === "fa" ? tr(titleOrig) : titleOrig;
     if (want !== titleOrig) { if (titleMade.size > 200) titleMade.clear(); titleMade.set(want, titleOrig); }
     titleShown = want; if (document.title !== want) document.title = want;
   };
@@ -1401,21 +1415,21 @@ try {
 
   /* ---------- Artists ---------- */
   const artists = [
-    { id: "beethoven", img: "artist_beethoven.webp", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
-    { id: "debussy", img: "artist_debussy.webp", name: "Claude Debussy", short: "Debussy", kind: "classic", genres: ["classical"], art: { k: "moon", t: "CD", c1: "#16283a", c2: "#cfe0ea" }, bio: "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.", related: ["satie", "chopin", "ines-morrow"] },
-    { id: "chopin", img: "artist_chopin.webp", name: "Frédéric Chopin", short: "Chopin", kind: "classic", genres: ["classical"], art: { k: "staff", t: "FC", c1: "#3a1f2a", c2: "#e8c3a0" }, bio: "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.", related: ["debussy", "beethoven", "satie"] },
-    { id: "bach", img: "artist_bach.webp", name: "Johann Sebastian Bach", short: "Bach", kind: "classic", genres: ["classical"], art: { k: "rings", t: "JSB", c1: "#2b2418", c2: "#e2b45a" }, bio: "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.", related: ["vivaldi", "mozart"] },
-    { id: "mozart", img: "artist_mozart.webp", name: "Wolfgang Amadeus Mozart", short: "Mozart", kind: "classic", genres: ["classical"], art: { k: "mono", t: "WAM", c1: "#1f2f2a", c2: "#d9c48a" }, bio: "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.", related: ["bach", "beethoven"] },
-    { id: "vivaldi", img: "artist_vivaldi.webp", name: "Antonio Vivaldi", short: "Vivaldi", kind: "classic", genres: ["classical"], art: { k: "staff", t: "AV", c1: "#1d2c1c", c2: "#b9d98a" }, bio: "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.", related: ["bach", "mozart"] },
-    { id: "satie", img: "artist_satie.webp", name: "Erik Satie", short: "Satie", kind: "classic", genres: ["classical"], art: { k: "moon", t: "ES", c1: "#232327", c2: "#e9e4d8" }, bio: "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.", related: ["debussy", "ines-morrow", "lumen-atlas"] },
+    { id: "beethoven", img: "portrait_beethoven.webp", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
+    { id: "debussy", img: "portrait_debussy.webp", name: "Claude Debussy", short: "Debussy", kind: "classic", genres: ["classical"], art: { k: "moon", t: "CD", c1: "#16283a", c2: "#cfe0ea" }, bio: "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.", related: ["satie", "chopin", "ines-morrow"] },
+    { id: "chopin", img: "portrait_chopin.webp", name: "Frédéric Chopin", short: "Chopin", kind: "classic", genres: ["classical"], art: { k: "staff", t: "FC", c1: "#3a1f2a", c2: "#e8c3a0" }, bio: "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.", related: ["debussy", "beethoven", "satie"] },
+    { id: "bach", img: "portrait_bach.webp", name: "Johann Sebastian Bach", short: "Bach", kind: "classic", genres: ["classical"], art: { k: "rings", t: "JSB", c1: "#2b2418", c2: "#e2b45a" }, bio: "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.", related: ["vivaldi", "mozart"] },
+    { id: "mozart", img: "portrait_mozart.webp", name: "Wolfgang Amadeus Mozart", short: "Mozart", kind: "classic", genres: ["classical"], art: { k: "mono", t: "WAM", c1: "#1f2f2a", c2: "#d9c48a" }, bio: "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.", related: ["bach", "beethoven"] },
+    { id: "vivaldi", img: "portrait_vivaldi.webp", name: "Antonio Vivaldi", short: "Vivaldi", kind: "classic", genres: ["classical"], art: { k: "staff", t: "AV", c1: "#1d2c1c", c2: "#b9d98a" }, bio: "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.", related: ["bach", "mozart"] },
+    { id: "satie", img: "portrait_satie.webp", name: "Erik Satie", short: "Satie", kind: "classic", genres: ["classical"], art: { k: "moon", t: "ES", c1: "#232327", c2: "#e9e4d8" }, bio: "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.", related: ["debussy", "ines-morrow", "lumen-atlas"] },
     { id: "lumen-atlas", name: "Lumen Atlas", kind: "gen", genres: ["ambient"], img: "artist_lumen_atlas.webp", bio: "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.", related: ["ines-morrow", "sora-vale", "satie"] },
     { id: "sora-vale", name: "Sora Vale", kind: "gen", genres: ["dreampop"], img: "artist_sora_vale.webp", bio: "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.", related: ["lumen-atlas", "kian-rahe", "night-cartographers"] },
-    { id: "night-cartographers", name: "The Night Cartographers", kind: "gen", genres: ["indierock"], bio: "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.", related: ["sora-vale", "hollow-orchard", "veld"] },
+    { id: "night-cartographers", img: "artist_night_cartographers.webp", name: "The Night Cartographers", kind: "gen", genres: ["indierock"], bio: "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.", related: ["sora-vale", "hollow-orchard", "veld"] },
     { id: "kian-rahe", name: "Kian Rahe", kind: "gen", genres: ["neosoul"], img: "artist_kian_rahe.webp", bio: "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.", related: ["marisol-okafor", "sora-vale", "lumen-atlas"] },
     { id: "marisol-okafor", name: "Marisol Okafor", kind: "gen", genres: ["afrojazz"], img: "artist_marisol_okafor.webp", bio: "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.", related: ["kian-rahe", "veld"] },
-    { id: "hollow-orchard", name: "Hollow Orchard", kind: "gen", genres: ["folk"], bio: "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.", related: ["night-cartographers", "ines-morrow"] },
-    { id: "veld", name: "VELD", kind: "gen", genres: ["techno"], bio: "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.", related: ["marisol-okafor", "night-cartographers", "lumen-atlas"] },
-    { id: "ines-morrow", name: "Ines Morrow", kind: "gen", genres: ["piano"], bio: "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.", related: ["satie", "debussy", "lumen-atlas"] },
+    { id: "hollow-orchard", img: "artist_hollow_orchard.webp", name: "Hollow Orchard", kind: "gen", genres: ["folk"], bio: "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.", related: ["night-cartographers", "ines-morrow"] },
+    { id: "veld", img: "artist_veld.webp", name: "VELD", kind: "gen", genres: ["techno"], bio: "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.", related: ["marisol-okafor", "night-cartographers", "lumen-atlas"] },
+    { id: "ines-morrow", img: "artist_ines_morrow.webp", name: "Ines Morrow", kind: "gen", genres: ["piano"], bio: "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.", related: ["satie", "debussy", "lumen-atlas"] },
   ];
 
   /* ---------- Classics tracks ---------- */
@@ -3126,9 +3140,20 @@ try {
     likes.forEach((id) => bump(NV.track(id), 2));
     follows.forEach((a) => (artist[a] = (artist[a] || 0) + 2.5));
     saved.forEach((al) => { const A = NV.data.AL[al]; if (A) A.tracks.forEach((id) => bump(NV.track(id), 0.4)); });
+    /* what you play lately counts more than what you played months ago, and what you play at this hour of the day
+       (± 2 h) shapes a separate "around now" taste: calm at night, energy in the morning, whatever your own habit is */
+    const nowH = new Date().getHours(), hourG = {}, hourM = {};
+    NV.store.history().slice(0, 400).forEach((e) => {
+      const t = NV.track(e.id); if (!t) return;
+      const age = (Date.now() - e.at) / DAY, w = (e.done ? 1 : 0.5) * Math.exp(-age / 21);
+      bump(t, 0.6 * w);
+      const dh = Math.abs(new Date(e.at).getHours() - nowH), near = Math.min(dh, 24 - dh) <= 2;
+      if (near) { hourG[t.genre] = (hourG[t.genre] || 0) + w; (t.moods || []).forEach((m) => (hourM[m] = (hourM[m] || 0) + w)); }
+    });
     const normalize = (o) => { const mx = Math.max(0.001, ...Object.values(o).map(Math.abs)); for (const k in o) o[k] /= mx; return o; };
     const signals = Object.keys(st).length + likes.size + follows.size + saved.size;
-    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), signals };
+    const hourN = Object.values(hourG).reduce((a, b) => a + b, 0);
+    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), hourG: hourN >= 1.5 ? normalize(hourG) : {}, hourM: hourN >= 1.5 ? normalize(hourM) : {}, signals };
   }
 
   function score(t, P, o = {}) {
@@ -3152,6 +3177,8 @@ try {
     if (P.genre[t.genre]) add(P.genre[t.genre] * 2, `Matches your taste for ${gn}`);
     const mAff = (t.moods || []).reduce((a, m) => a + (P.mood[m] || 0), 0);
     if (mAff) add(mAff * 0.8, "Fits moods you play");
+    const hAff = (P.hourG && P.hourG[t.genre] || 0) + (t.moods || []).reduce((a, m) => a + ((P.hourM && P.hourM[m]) || 0), 0) * 0.5;
+    if (hAff > 0.15) add(Math.min(1.6, hAff * 1.1), "You usually play music like this around now");
     if (o.mood) { if ((t.moods || []).includes(o.mood)) add(2.6, `Fits the mood: ${o.mood}`); else add(-3, `Off-mood for ${o.mood}`); }
     if (o.like) {
       const ref = NV.track(o.like);
@@ -3203,6 +3230,7 @@ try {
       return res.map((r) => r.id);
     },
     why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
+    forNow() { const P = profile(); if (!P.signals) return []; return diversify(rank({ P, discover: 0.35, seed: "now" + today() + new Date().getHours() }), 10, 1); },
     dailyMix() { return this.mix({ discover: 0.45, seed: "daily" + today(), n: 18 }); },
     recentFavs() {
       const P = profile();
@@ -3631,6 +3659,7 @@ try {
     note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     speed: '<path d="M12 13l4-4"/><path d="M3.5 17a9 9 0 1 1 17 0"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    share: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
@@ -3868,7 +3897,7 @@ try {
   /* Remove an overlay (.scrim) after a short exit animation; at once under reduced motion. */
   NV.dismiss = function (el) {
     if (!el || !el.parentNode || el.classList.contains("closing")) return;
-    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = document.documentElement.getAttribute("data-motion") === "reduce";
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
@@ -3906,8 +3935,11 @@ try {
   });
 
   /* ---------- context menu ---------- */
-  let menuEl = null, menuPrev = null;
-  NV.closeMenu = function () { if (menuEl) { menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus(); } };
+  let menuEl = null, menuPrev = null, menuAnchor = null, shutBy = null, shutAt = 0;
+  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
+  /* a menu is pinned to the button that opened it: when the page (or the Listening Room) scrolls, it closes
+     instead of floating over the content as a fixed sheet */
+  document.addEventListener("scroll", (e) => { if (menuEl && !(e.target instanceof Node && menuEl.contains(e.target))) NV.closeMenu(true); }, { capture: true, passive: true });
   function menuKey(e) {
     if (!menuEl) return;
     const items = [...menuEl.querySelectorAll("button")];
@@ -3917,7 +3949,7 @@ try {
     else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
     else if (e.key === "Tab") { NV.closeMenu(); }
   }
-  NV.menu = function (items, x, y) {
+  NV.menu = function (items, x, y, anchor) {
     const keepPrev = menuEl ? menuPrev : document.activeElement;
     NV.closeMenu(); menuPrev = keepPrev;
     menuEl = h("div", { class: "menu", role: "menu" });
@@ -3929,13 +3961,28 @@ try {
     document.body.appendChild(menuEl);
     const r = menuEl.getBoundingClientRect();
     menuEl.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px";
-    menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+    /* opened from a button: drop below it, or flip above it when there is no room, so the menu never covers
+       the button (a second tap on it then closes the menu); when neither side fits, the menu scrolls inside */
+    if (anchor) {
+      const below = innerHeight - anchor.bottom - 12, above = anchor.top - 12;
+      if (r.height <= below || below >= above) { menuEl.style.maxHeight = Math.max(160, below) + "px"; menuEl.style.top = anchor.bottom + 4 + "px"; }
+      else { const hgt = Math.min(r.height, above); menuEl.style.maxHeight = above + "px"; menuEl.style.top = anchor.top - 4 - hgt + "px"; }
+    } else menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
     document.addEventListener("keydown", menuKey, true);
     const f = menuEl.querySelector("button:not([disabled])"); if (f) f.focus();
   };
-  document.addEventListener("mousedown", (e) => { if (menuEl && !menuEl.contains(e.target)) NV.closeMenu(); });
-  window.addEventListener("resize", () => NV.closeMenu());
-  NV.menuAt = (btn, items) => { const r = btn.getBoundingClientRect(); NV.menu(items, r.left, r.bottom + 4); };
+  /* a second tap on the button that opened a menu closes it (instead of closing and opening it again) */
+  const outside = (e) => { if (!menuEl || menuEl.contains(e.target)) return;
+    if (menuAnchor && menuAnchor.contains(e.target)) { shutBy = menuAnchor; shutAt = Date.now(); }
+    NV.closeMenu(); };
+  document.addEventListener(window.PointerEvent ? "pointerdown" : "mousedown", outside, true);
+  window.addEventListener("resize", () => { if (!menuEl) return; if (Math.abs(innerWidth - (NV._menuW || innerWidth)) > 2) NV.closeMenu(); });
+  NV.menuAt = (btn, items) => {
+    if (shutBy === btn && Date.now() - shutAt < 700) { shutBy = null; return; }
+    if (menuEl && menuAnchor === btn) { NV.closeMenu(); return; }
+    const r = btn.getBoundingClientRect(); NV.menu(items, r.left, r.bottom + 4, r); menuAnchor = btn; NV._menuW = innerWidth;
+    btn.setAttribute("aria-expanded", "true");
+  };
 
   /* playlist picker submenu */
   NV.addToPlaylistItems = function (ids) {
@@ -3946,6 +3993,29 @@ try {
       ...pls.map((p) => ({ label: p.title, icon: "list", fn: () => NV.ui.addToPlaylist(p.id, ids) })),
     ].filter(Boolean);
   };
+  /* download the song itself (not just its artwork): classics from Wikimedia, NAVA sketches as the WAV rendered on
+     this device, imports as the original file */
+  NV.downloadTrack = async function (id) {
+    const t = NV.track(id); if (!t) return;
+    const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
+    NV.toast("Preparing download…", { key: "dl" });
+    try {
+      const src = await NV.player.sourceFor(t);
+      const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      if (src.obj) URL.revokeObjectURL(src.url);
+      let ext = t.kind === "gen" ? "wav" : t.kind === "import" ? ((t.fileName || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1] : ((src.url.split("?")[0].match(/\.([a-z0-9]{2,5})$/i) || [])[1]);
+      if (!ext) ext = (blob.type.split("/")[1] || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
+      const u = URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      NV.toast("Download started", { key: "dl" });
+    } catch (e) {
+      if (t.kind === "classic" && t.src) { window.open(t.src, "_blank", "noopener"); NV.toast("Opened the audio file in a new tab", { key: "dl" }); }
+      else NV.toast("Couldn't download this track", { key: "dl", err: true });
+    }
+  };
   NV.trackMenu = function (id, ctx = {}) {
     const t = NV.track(id); if (!t) return [];
     const liked = NV.store.has("likes", id);
@@ -3954,6 +4024,7 @@ try {
       { label: "Add to queue", icon: "queue", fn: () => { NV.player.addToQueue([id]); NV.toast("Added to queue"); } },
       { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems([id]) },
       { label: liked ? "Remove from Liked Songs" : "Save to Liked Songs", icon: "heart", fn: () => NV.ui.like(id) },
+      { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
       "-",
     ];
     if (t.artistId) items.push({ label: "Go to artist", icon: "user", fn: () => NV.go("#/artist/" + t.artistId) });
@@ -4246,7 +4317,7 @@ try {
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
     mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
 
-    const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); };
+    const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); btn.setAttribute("aria-busy", busy ? "true" : "false"); };
     function onTrack() {
       const t = NV.track(P().cur);
       if (!t) return;
@@ -4260,7 +4331,7 @@ try {
       seek.setPeaks(ui.wavePeaks);
       onLike(); onState(); ui.markPlaying();
       NV.tint(mini, NV.artFor(t), (NV.data.AL[t.albumId] || {}).art);
-      document.title = `${t.title} · ${NV.artistName(t)} — NAVA`;
+      NV.setSiteTitle();
     }
     function onState() {
       const s = P().state, playing = P().isPlaying(), busy = s === "loading" || s === "rendering" || s === "buffering";
@@ -4495,6 +4566,7 @@ try {
     const ppOn = () => { const s = P().state; return P().isPlaying() || s === "loading" || s === "rendering"; };
     const pp = h("button", { class: "pp", type: "button", "aria-label": ppOn() ? "Pause" : "Play", onclick: () => P().toggle() }, NV.ppIcon());
     if (ppOn()) pp.classList.add("is-playing");
+    if (["loading", "rendering", "buffering"].includes(P().state)) pp.classList.add("busy");
     els.pp = pp;
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
@@ -4515,6 +4587,7 @@ try {
           (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
           (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
+          NV.iconBtn("download", "Download song", () => NV.downloadTrack(t.id)),
           NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
           NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
@@ -4627,7 +4700,7 @@ try {
       const a = NV.data.A[t.artistId];
       if (!a) box.appendChild(h("p", { class: "note", text: "Imported track — no artist profile." }));
       else box.append(h("div", { style: { display: "grid", gap: "14px" } },
-        a.img ? h("img", { src: a.img, alt: a.name, width: 600, height: 400, style: { borderRadius: "12px", width: "100%", maxHeight: "260px", objectFit: "cover" } }) : null,
+        a.img ? h("img", { src: a.img, alt: a.name, width: 600, height: 400, style: { borderRadius: "12px", width: "100%", maxHeight: "260px", objectFit: "cover", objectPosition: "50% 22%" } }) : null,
         h("h2", { class: "serif", style: { fontSize: "28px" }, text: a.name }), h("p", { class: "note", text: a.bio }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Go to artist", onclick: () => ui.closeRoom(true) }),
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
@@ -4734,10 +4807,13 @@ try {
     if (!roomOpen) return;
     const a = document.activeElement, room = $("room");
     const key = a && room.contains(a) ? (a.id ? "#" + CSS.escape(a.id) : a.getAttribute("aria-label") ? `[aria-label="${CSS.escape(a.getAttribute("aria-label"))}"]` : null) : null;
+    /* keep the reader where they were: same tab (roomTab) and the same scroll position, not back to the top */
+    const sc = room.querySelector(".room-in"), keepY = sc ? sc.scrollTop : 0;
     lastActive = -1; buildRoom();
+    const sc2 = room.querySelector(".room-in"); if (sc2 && keepY) sc2.scrollTop = keepY;
     if (key) { const n = room.querySelector(key) || room.querySelector(".pp"); if (n) n.focus({ preventScroll: true }); }
   });
-  NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); } });
+  NV.bus.on("state", () => { if (roomOpen && els.pp) { const s = P().state, on = P().isPlaying() || s === "loading" || s === "rendering"; NV.ppSet(els.pp, on); els.pp.setAttribute("aria-label", on ? "Pause" : "Play"); els.pp.classList.toggle("busy", s === "loading" || s === "rendering" || s === "buffering"); } });
   NV.bus.on("time", (t) => { if (roomOpen && els.seek) { els.seek.update(t); els.tCur.textContent = NV.fmt(t); els.tDur.textContent = NV.fmt(P().duration()); } });
   NV.bus.on("wave", (id) => { if (roomOpen && els.seek && id === P().cur) els.seek.setPeaks(ui.wavePeaks); });
   document.addEventListener("keydown", (e) => {
@@ -4781,7 +4857,7 @@ try {
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
     let nav = null;
     if (!opts.grid) {
-      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce"; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
@@ -4812,7 +4888,7 @@ try {
   const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
-  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
+  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, track: t.id, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
   ui.albumCard = albumCard; ui.plCard = plCard; ui.artistCard = artistCard; ui.trackCard = trackCard;
   function artistTracks(aid) { return D().tracks.filter((t) => t.artistId === aid).map((t) => t.id); }
   function playArtist(aid, shuffle) { const a = D().A[aid]; P().playList(artistTracks(aid), 0, { label: a.name, href: "#/artist/" + aid }, shuffle ? { shuffle: true, random: true } : {}); }
@@ -4878,6 +4954,13 @@ try {
     v.append(ui.shelf("Made for you", mixList2.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
       onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" }));
 
+    // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
+    if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
+      if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
+        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t),
+          onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
+          why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
+
     // 4. your playlists (returning) or NAVA's playlists (first visit)
     const mine = NV.store.playlists();
     if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
@@ -4919,7 +5002,7 @@ try {
     v.append(h("div", { class: "actions-row" }, playFab("Play " + a.title, () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: false }), "#/album/" + a.id),
       shuffleBtn(() => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: true, random: true })), saveB,
       NV.iconBtn("more", "More options", (e) => NV.menuAt(e.currentTarget, [{ label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(a.tracks); NV.toast("Added " + a.tracks.length + " tracks to queue"); } }, { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems(a.tracks) }]))));
-    v.append(NV.trackList(a.tracks, { album: false, art: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
+    v.append(NV.trackList(a.tracks, { album: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
     const cred = h("section", { class: "sec", "aria-label": "Credits" }, h("div", { class: "sec-head" }, h("h2", { text: "Credits & provenance" })));
     if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
       h("p", { class: "footnote", text: "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit." }));
@@ -5286,10 +5369,10 @@ try {
         m ? h("button", { class: "btn btn-primary btn-sm", type: "button", "data-play-ctx": "#/drift?mix=" + m.id, onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }, icon("play"), "Play mix") : null),
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
-          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
-            h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
-              h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) + (top ? " · " + top.label : "") })),
-            h("div", { style: { display: "flex" } }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
+          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
+            h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
+              h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) }), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
+            h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
     }
     drawList();
@@ -5432,7 +5515,7 @@ try {
       catch (e) { NV.toast("Couldn't restore: " + e.message, { err: true }); }
     });
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
-      row("Language / زبان", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
+      row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
       row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
@@ -6556,9 +6639,9 @@ try {
   }
 
   /* ---------- entry points ---------- */
-  (NV.trackMenuExtras = NV.trackMenuExtras || []).push((id) => ({ label: "Share card…", icon: "download", fn: () => open(id) }));
-  (NV.roomControls = NV.roomControls || []).push((t) => NV.iconBtn("download", "Share card", () => open(t.id)));
-  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => [{ id: "share", label: "Share card for the current track", icon: "download", kw: "share card image png poster export instagram story", run: () => open() }]);
+  (NV.trackMenuExtras = NV.trackMenuExtras || []).push((id) => ({ label: "Share card…", icon: "share", fn: () => open(id) }));
+  (NV.roomControls = NV.roomControls || []).push((t) => NV.iconBtn("share", "Share card", () => open(t.id)));
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => [{ id: "share", label: "Share card for the current track", icon: "share", kw: "share card image png poster export instagram story", run: () => open() }]);
 
   NV.share = { open, render };
 
@@ -7142,6 +7225,8 @@ try {
 
   /* ---------- theme ---------- */
   const mqLight = matchMedia("(prefers-color-scheme: light)");
+  const mqStill = matchMedia("(prefers-reduced-motion: reduce)");
+  mqStill.addEventListener && mqStill.addEventListener("change", () => NV.applyTheme());
   NV.applyTheme = function () {
     const t = NV.store.pref("theme");
     const paper = t === "paper" || (t === "system" && mqLight.matches);
@@ -7149,7 +7234,10 @@ try {
     if (paper) document.documentElement.setAttribute("data-theme", "paper");
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
     const rm = NV.store.pref("reducedMotion");
-    if (rm === "reduce") document.documentElement.setAttribute("data-motion", "reduce"); else document.documentElement.removeAttribute("data-motion");
+    /* one switch for all motion: "reduce" (or the phone's own Reduce Motion under "system") stills everything,
+       "allow" keeps the animations even when the phone asks for less */
+    const still = rm === "reduce" || (rm !== "allow" && mqStill.matches);
+    document.documentElement.setAttribute("data-motion", still ? "reduce" : "allow");
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
   mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
@@ -7195,14 +7283,28 @@ try {
     document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
-    if (!P().cur || !document.title.includes("·")) document.title = (h1 ? h1.textContent + " — " : "") + "NAVA";
+    NV.setSiteTitle();
     if (!keepScroll && !same && NV._booted && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     NV.bus.emit("route", r);
   }
   NV.rerender = () => render(true);
-  window.addEventListener("hashchange", () => { NV.closeMenu(); const go = () => render(false);
-    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || still || NV._vt) { go(); return; }
+  /* direction of a route change, for the swap animation: tabs slide toward the tab you picked (mirrored in Persian),
+     opening a page (album, artist, settings…) rises in, going back to a tab settles down */
+  const TABS = ["home", "search", "drift", "library", "stats"];
+  let lastRoute = parse().name;
+  const navDir = (from, to) => {
+    const a = TABS.indexOf(from), b = TABS.indexOf(to);
+    if (a >= 0 && b >= 0) return a === b ? "same" : b > a ? "fwd" : "back";
+    if (b < 0 && from !== to) return "in";
+    if (b >= 0 && a < 0) return "out";
+    return "same";
+  };
+  window.addEventListener("hashchange", () => { NV.closeMenu();
+    const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
+    document.documentElement.dataset.nav = dir;
+    const go = () => { render(false); if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+    const still = document.documentElement.getAttribute("data-motion") === "reduce";
+    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); return; } }
     try { const t = document.startViewTransition(go); NV._vt = t;
       const done = () => { if (NV._vt === t) NV._vt = null; };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
@@ -7252,7 +7354,7 @@ try {
   /* ---------- back to top: appears after scrolling down a page, glides back up ---------- */
   function backToTop() {
     const sc = $("scroller"), main = $("main"); if (!sc || !main) return;
-    const reduce = () => document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = () => document.documentElement.dataset.motion === "reduce";
     const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
       onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
     main.appendChild(b);
@@ -7292,8 +7394,19 @@ try {
     NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
     NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
     NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
-    window.addEventListener("online", () => NV.toast("Back online"));
-    window.addEventListener("offline", () => NV.toast("You're offline — NAVA Classics need internet; sketches and imports still play.", { err: true }));
+    /* offline: the page calms to a muted version of the section colour, the logo gets a grey dot and a slim pill
+       says what still plays; everything eases back when the connection returns */
+    let netPill = null;
+    const setNet = (first) => {
+      const off = navigator.onLine === false;
+      document.documentElement.setAttribute("data-net", off ? "off" : "on");
+      if (off && !netPill) { netPill = h("div", { class: "nv-netpill", role: "status", title: NV.t("Offline · sketches and imports still play") }, h("i", { "aria-hidden": "true" }), h("span", { text: "Offline" })); document.body.appendChild(netPill); }
+      if (netPill) netPill.classList.toggle("on", off);
+      if (!first && !off) NV.toast("Back online");
+    };
+    setNet(true);
+    window.addEventListener("online", () => setNet(false));
+    window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

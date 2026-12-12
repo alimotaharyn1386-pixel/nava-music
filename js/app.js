@@ -8,6 +8,8 @@
 
   /* ---------- theme ---------- */
   const mqLight = matchMedia("(prefers-color-scheme: light)");
+  const mqStill = matchMedia("(prefers-reduced-motion: reduce)");
+  mqStill.addEventListener && mqStill.addEventListener("change", () => NV.applyTheme());
   NV.applyTheme = function () {
     const t = NV.store.pref("theme");
     const paper = t === "paper" || (t === "system" && mqLight.matches);
@@ -15,7 +17,10 @@
     if (paper) document.documentElement.setAttribute("data-theme", "paper");
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
     const rm = NV.store.pref("reducedMotion");
-    if (rm === "reduce") document.documentElement.setAttribute("data-motion", "reduce"); else document.documentElement.removeAttribute("data-motion");
+    /* one switch for all motion: "reduce" (or the phone's own Reduce Motion under "system") stills everything,
+       "allow" keeps the animations even when the phone asks for less */
+    const still = rm === "reduce" || (rm !== "allow" && mqStill.matches);
+    document.documentElement.setAttribute("data-motion", still ? "reduce" : "allow");
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
   mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
@@ -61,14 +66,28 @@
     document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
-    if (!P().cur || !document.title.includes("·")) document.title = (h1 ? h1.textContent + " — " : "") + "NAVA";
+    NV.setSiteTitle();
     if (!keepScroll && !same && NV._booted && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
     NV.bus.emit("route", r);
   }
   NV.rerender = () => render(true);
-  window.addEventListener("hashchange", () => { NV.closeMenu(); const go = () => render(false);
-    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || still || NV._vt) { go(); return; }
+  /* direction of a route change, for the swap animation: tabs slide toward the tab you picked (mirrored in Persian),
+     opening a page (album, artist, settings…) rises in, going back to a tab settles down */
+  const TABS = ["home", "search", "drift", "library", "stats"];
+  let lastRoute = parse().name;
+  const navDir = (from, to) => {
+    const a = TABS.indexOf(from), b = TABS.indexOf(to);
+    if (a >= 0 && b >= 0) return a === b ? "same" : b > a ? "fwd" : "back";
+    if (b < 0 && from !== to) return "in";
+    if (b >= 0 && a < 0) return "out";
+    return "same";
+  };
+  window.addEventListener("hashchange", () => { NV.closeMenu();
+    const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
+    document.documentElement.dataset.nav = dir;
+    const go = () => { render(false); if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+    const still = document.documentElement.getAttribute("data-motion") === "reduce";
+    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); return; } }
     try { const t = document.startViewTransition(go); NV._vt = t;
       const done = () => { if (NV._vt === t) NV._vt = null; };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
@@ -118,7 +137,7 @@
   /* ---------- back to top: appears after scrolling down a page, glides back up ---------- */
   function backToTop() {
     const sc = $("scroller"), main = $("main"); if (!sc || !main) return;
-    const reduce = () => document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = () => document.documentElement.dataset.motion === "reduce";
     const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
       onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
     main.appendChild(b);
@@ -158,8 +177,19 @@
     NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
     NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
     NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
-    window.addEventListener("online", () => NV.toast("Back online"));
-    window.addEventListener("offline", () => NV.toast("You're offline — NAVA Classics need internet; sketches and imports still play.", { err: true }));
+    /* offline: the page calms to a muted version of the section colour, the logo gets a grey dot and a slim pill
+       says what still plays; everything eases back when the connection returns */
+    let netPill = null;
+    const setNet = (first) => {
+      const off = navigator.onLine === false;
+      document.documentElement.setAttribute("data-net", off ? "off" : "on");
+      if (off && !netPill) { netPill = h("div", { class: "nv-netpill", role: "status", title: NV.t("Offline · sketches and imports still play") }, h("i", { "aria-hidden": "true" }), h("span", { text: "Offline" })); document.body.appendChild(netPill); }
+      if (netPill) netPill.classList.toggle("on", off);
+      if (!first && !off) NV.toast("Back online");
+    };
+    setNet(true);
+    window.addEventListener("online", () => setNet(false));
+    window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
