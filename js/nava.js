@@ -4280,7 +4280,7 @@ try {
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
-      why ? h("button", { class: "why-btn", type: "button", text: "Why this?", onclick: why }) : null);
+      why ? h("button", { class: "why-btn", type: "button", onclick: why }, h("span", { text: "Why this?" })) : null);
   };
 })();
 
