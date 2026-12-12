@@ -113,7 +113,7 @@ try {
     "Sleep timer: paused. Sleep well.": "زمان‌سنج خواب: پخش متوقف شد. خوب بخوابید.",
     "Sleep timer: stopped at end of track": "زمان‌سنج خواب: در پایان آهنگ متوقف شد",
     "Pop out player": "پخش‌کننده‌ی شناور",
-    "Pop-out player (Document PiP)": "پخش‌کننده‌ی شناور (Document PiP)",
+    "Pop-out player (Document PiP)": "پخش‌کننده‌ی شناور",
     "NAVA mini-player": "پخش‌کننده‌ی کوچک نوا",
     "Listening Room": "اتاق شنیدن",
     "Open Listening Room": "باز کردن اتاق شنیدن",
@@ -161,7 +161,7 @@ try {
     "Why?": "چرا؟",
     "Got it": "فهمیدم",
     "Tap to enlarge": "برای بزرگ‌نمایی بزنید",
-    "Tap play to start the sound": "برای شروع صدا پخش را بزنید",
+    "Tap play to start the sound": "برای شروع صدا، دکمه‌ی پخش را بزنید",
     "The audio engine starts on your first play.": "موتور صدا با اولین پخش شروع می‌شود.",
     "No lyrics for this track.": "این آهنگ متن ندارد.",
     "A real recording with no words, so there are no lyrics to show.": "یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد.",
@@ -225,7 +225,7 @@ try {
     "Smart": "هوشمند",
     "Smart playlist": "پلی‌لیست هوشمند",
     "Create smart playlist": "ساخت پلی‌لیست هوشمند",
-    "Smart playlist rules": "قوانین پلی‌لیست هوشمند",
+    "Smart playlist rules": "قانون‌های پلی‌لیست هوشمند",
     "New playlist": "پلی‌لیست جدید",
     "New playlist…": "پلی‌لیست جدید…",
     "Create playlist": "ساخت پلی‌لیست",
@@ -406,7 +406,7 @@ try {
     "Show all time": "نمایش همه‌ی زمان‌ها",
     "Your most-played genre": "سبک پرپخش شما",
     "Your most-played tracks this week": "پرپخش‌ترین آهنگ‌های این هفته‌ی شما",
-    "Stats from history": "آمار از تاریخچه",
+    "Stats from history": "آمار از روی تاریخچه",
     "Your story starts with one song": "داستان شما با یک آهنگ شروع می‌شود",
     "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser.": "هر چیزی پخش کنید؛ دقیقه‌ها، محبوب‌ها، پیوستگی و ریتم شنیدن شما اینجا ساخته می‌شود. چیزی از این مرورگر خارج نمی‌شود.",
     "Listening heatmap by day and hour.": "نقشه‌ی شنیدن بر اساس روز و ساعت.",
@@ -595,7 +595,7 @@ try {
     "Ambience": "فضای صوتی",
     "Ambience mixer": "میکسر فضای صوتی",
     "Open Ambience mixer": "باز کردن میکسر فضای صوتی",
-    "Ambience graph (offline)": "نمودار فضای صوتی (آفلاین)",
+    "Ambience graph (offline)": "میکسر صدای محیط (آفلاین)",
     "Rain, fire, waves and night air, synthesised in your browser. Mix them under any track.": "باران، آتش، موج و هوای شب، ساخته‌شده در مرورگر شما. زیر هر آهنگی ترکیبشان کنید.",
     "Rain": "باران",
     "Fire": "آتش",
@@ -604,7 +604,7 @@ try {
     "Wind": "باد",
     "Birds": "پرندگان",
     "Focus timer": "زمان‌سنج تمرکز",
-    "Focus timer phases & chime": "مراحل و زنگ زمان‌سنج تمرکز",
+    "Focus timer phases & chime": "مراحل تایمر تمرکز و زنگ",
     "Start focus": "شروع تمرکز",
     "Start focus (Pomodoro)": "شروع تمرکز (پومودورو)",
     "Stop focus timer": "توقف زمان‌سنج تمرکز",
@@ -621,7 +621,7 @@ try {
     "Work in rounds with music, then take a real break. A soft chime marks every change.": "در دورهای کاری با موسیقی کار کنید، بعد واقعاً استراحت کنید. یک زنگ ملایم هر تغییر را اعلام می‌کند.",
     "Share card render (PNG)": "ساخت کارت اشتراک (PNG)",
     "Command palette fuzzy match": "جستجوی تقریبی پالت فرمان",
-    "A–B loop logic & markers": "منطق و نشانگرهای حلقه‌ی A–B",
+    "A–B loop logic & markers": "منطق تکرار A–B و نشانگرها",
     "Ambience graph": "نمودار فضای صوتی",
     "Allow notifications": "اجازه‌ی اعلان",
     "[00:12.00] First line…\nor plain lyrics": "[00:12.00] خط اول…\nیا متن ساده‌ی ترانه",
@@ -671,7 +671,7 @@ try {
     "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.": "پروژه‌ی تکنو از حوالی برلین که با سکوئنس‌های ماژولار و صداهای ضبط‌شده از پل‌های روگذر و پارکینگ‌ها کار می‌کند. «شکوفه‌ی بتنی» گیاهانی را تصور می‌کند که از دل شهری خالی سر برمی‌آورند.",
     "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.": "پیانیست کلاسیک مدرن که روی پیانوی دیواریِ نمدی ضبط می‌کند، با میکروفون نزدیک تا صدای چکش‌ها و اتاق شنیده شود. «اتاق‌های آرام» سوئیتی از فضاهای کوچک خانگی است.",
     "estimate unavailable": "برآورد در دسترس نیست",
-    "Backup is larger than 20 MB.": "پشتیبان بزرگ‌تر از ۲۰ مگابایت است.",
+    "Backup is larger than 20 MB.": "فایل پشتیبان بیشتر از ۲۰ مگابایت است.",
     "Recently played": "اخیراً پخش‌شده",
     "Recent favourites": "محبوب‌های اخیر",
     "Popular on this device": "محبوب روی این دستگاه",
@@ -888,8 +888,8 @@ try {
     "Restore failed": "بازیابی انجام نشد",
     "Restore failed: not enough storage space.": "بازیابی انجام نشد: فضای ذخیره‌سازی کافی نیست.",
     "A playlist in the backup is malformed.": "یکی از پلی‌لیست‌های فایل پشتیبان خراب است.",
-    "Not a NAVA backup file (version 1).": "این فایل، پشتیبان نوا (نسخه‌ی ۱) نیست.",
-    "Could not prepare audio.": "صدا آماده نشد.",
+    "Not a NAVA backup file (version 1).": "این فایل پشتیبان نوا (نسخه‌ی ۱) نیست.",
+    "Could not prepare audio.": "آماده‌سازی صدا ممکن نشد.",
     "B must be after A": "نقطه‌ی B باید بعد از A باشد",
     "Web Audio is not available in this browser.": "این مرورگر پردازش صدا (Web Audio) ندارد.",
     "Web Audio is not supported here.": "پردازش صدا (Web Audio) اینجا پشتیبانی نمی‌شود.",
@@ -918,9 +918,171 @@ try {
     "Played in the last day — giving it a rest": "در یک روز گذشته پخش شده؛ کمی استراحت می‌کند",
     "Played recently": "به‌تازگی پخش شده",
     "hydrophone recordings": "ضبط‌های زیرآبی (هیدروفون)",
-    "Ásta Jónsdóttir — hydrophone recordings": "Ásta Jónsdóttir — ضبط‌های زیرآبی (هیدروفون)"
+    "Ásta Jónsdóttir — hydrophone recordings": "Ásta Jónsdóttir — ضبط‌های زیرآبی (هیدروفون)",
+    "Muted": "بی‌صدا شد",
+    "Unmuted": "صدا برگشت",
+    "Focus timer stopped.": "تایمر تمرکز متوقف شد.",
+    "Focus timer resumed.": "تایمر تمرکز ادامه پیدا کرد.",
+    "Focus timer: on": "تایمر تمرکز: روشن",
+    "Could not read file": "فایل خوانده نشد",
+    "Timed out while checking the audio.": "بررسی صدا بیش از حد طول کشید.",
+    "The file looks like audio but couldn't be decoded.": "فایل شبیه فایل صوتی است، اما باز نشد.",
+    "Queued": "در صف",
+    "Larger than 200 MB.": "حجم فایل بیشتر از ۲۰۰ مگابایت است.",
+    "File is too small to be audio.": "فایل کوچک‌تر از آن است که فایل صوتی باشد.",
+    "Not a supported audio file (unrecognised file signature).": "این فایل صوتیِ پشتیبانی‌شده نیست (قالب فایل شناخته نشد).",
+    "Hashing…": "در حال بررسی یکتایی فایل…",
+    "Reading tags…": "در حال خواندن مشخصات…",
+    "Checking playback…": "در حال بررسی پخش…",
+    "Drawing waveform…": "در حال رسم موج صدا…",
+    "Saving to this device…": "در حال ذخیره روی این دستگاه…",
+    "Your file — stays on this device": "فایل خودتان؛ فقط روی همین دستگاه می‌ماند",
+    "Your file — stays on this device, not synced": "فایل خودتان؛ فقط روی همین دستگاه می‌ماند و همگام نمی‌شود",
+    "Close pop-out player": "بستن پخش‌کننده‌ی شناور",
+    "The imported file is missing from this device.": "فایل واردشده دیگر روی این دستگاه نیست.",
+    "Unknown track": "آهنگ ناشناخته",
+    "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.": "این اجرا بدون پردازش صدا پخش می‌شود (سرور اجازه‌ی دسترسی نداد)، برای همین اکولایزر و نمایشگر برای آن خاموش‌اند.",
+    "Playback aborted.": "پخش متوقف شد.",
+    "Network error — check your connection (Wikimedia may also be rate-limiting).": "خطای شبکه؛ اتصال اینترنت را بررسی کنید یا کمی بعد دوباره امتحان کنید.",
+    "The audio could not be decoded.": "فایل صوتی باز نشد.",
+    "This source is unavailable or blocked.": "این منبع در دسترس نیست یا مسدود است.",
+    "Audio error.": "خطای صدا.",
+    "The browser couldn't play this audio.": "مرورگر نتوانست این صدا را پخش کند.",
+    "The connection was interrupted.": "اتصال قطع شد.",
+    "Playback was interrupted. Press play again.": "پخش قطع شد. دوباره پخش را بزنید.",
+    "Tap play to start the sound.": "برای شروع صدا، دکمه‌ی پخش را بزنید.",
+    "Custom": "سفارشی",
+    "Your playlist": "پلی‌لیست شما",
+    "NAVA sketch · original audio": "طرح نوا · صدای اصلی",
+    "Local file": "فایل محلی",
+    "No track": "آهنگی نیست",
+    "Listening on NAVA": "در حال شنیدن در نوا",
+    "Export failed": "ساخت تصویر ناموفق بود",
+    "is liked": "پسندیده شده",
+    "is not liked": "پسندیده نشده",
+    "Every track": "همه‌ی آهنگ‌ها",
+    "Rules updated": "قانون‌ها به‌روز شد",
+    "Edit smart playlist": "ویرایش پلی‌لیست هوشمند",
+    "Save rules": "ذخیره‌ی قانون‌ها",
+    "Delete smart playlist?": "پلی‌لیست هوشمند حذف شود؟",
+    "Auto-updating · local only": "به‌روزرسانی خودکار · فقط روی همین دستگاه",
+    "Couldn't save the file: this browser has no storage space left for it.": "فایل ذخیره نشد: این مرورگر فضای خالی برای آن ندارد.",
+    "Couldn't save the file's details on this device.": "مشخصات فایل روی این دستگاه ذخیره نشد.",
+    "OfflineAudioContext is not available in this browser.": "این مرورگر امکان ساخت صدا را ندارد.",
+    "Render skipped (track changed).": "ساخت صدا رد شد (آهنگ عوض شد).",
+    "Audio": "صدا",
+    "Collapse library": "جمع کردن کتابخانه",
+    "Confirm": "تأیید",
+    "No results": "نتیجه‌ای نیست",
+    "Recommendations appear as the queue ends.": "پیشنهادها وقتی صف تمام شود ظاهر می‌شوند.",
+    "Storage marked persistent": "ذخیره‌سازی ماندگار شد",
+    "The browser declined persistent storage (it may still keep it)": "مرورگر ذخیره‌سازی ماندگار را نپذیرفت (شاید باز هم داده‌ها را نگه دارد)",
+    "Delete import?": "فایل واردشده حذف شود؟",
+    "Reset taste data?": "داده‌های سلیقه بازنشانی شود؟",
+    "Likes, follows and listening history will be cleared.": "پسندها، دنبال‌شده‌ها و تاریخچه‌ی شنیدن پاک می‌شوند.",
+    "Clear history?": "تاریخچه پاک شود؟",
+    "All listening history on this device will be removed.": "همه‌ی تاریخچه‌ی شنیدن روی این دستگاه حذف می‌شود.",
+    "Delete all imports?": "همه‌ی فایل‌های واردشده حذف شوند؟",
+    "Every imported file will be removed from this device.": "همه‌ی فایل‌های واردشده از این دستگاه حذف می‌شوند.",
+    "All imports deleted": "همه‌ی فایل‌های واردشده حذف شدند",
+    "Delete playlist?": "پلی‌لیست حذف شود؟",
+    "Description": "توضیحات",
+    "Add": "افزودن",
+    "Added": "اضافه شد",
+    "Artwork": "تصویر",
+    "No matches": "موردی پیدا نشد",
+    "Try another search.": "جستجوی دیگری امتحان کنید.",
+    "The file will be removed from this device.": "فایل از این دستگاه حذف می‌شود.",
+    "Mostly familiar": "بیشتر آشنا",
+    "Mostly discovery": "بیشتر کشف",
+    "Clears likes, follows and listening history on this device. Playlists and imports stay.": "پسندها، دنبال‌شده‌ها و تاریخچه‌ی شنیدن روی این دستگاه پاک می‌شوند. پلی‌لیست‌ها و فایل‌های واردشده می‌مانند.",
+    "Delete from this device": "حذف از این دستگاه",
+    "Recommended for this playlist": "پیشنهاد برای این پلی‌لیست",
+    "Other": "سایر",
+    "No listening in this range.": "در این بازه چیزی گوش نداده‌اید.",
+    "You're offline": "اتصال اینترنت قطع است",
+    "You're offline. NAVA sketches and imported files still play.": "اتصال اینترنت قطع است. طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند.",
+    "No connection": "اتصال برقرار نیست",
+    "Check your connection": "اتصال اینترنت را بررسی کنید",
+    "PASS": "موفق",
+    "FAIL": "ناموفق",
+    "Running…": "در حال اجرا…",
+    "Passed": "موفق",
+    "Failed": "ناموفق",
+    "All checks passed": "همه‌ی بررسی‌ها موفق بود",
+    "Store CRUD": "ذخیره، خواندن و حذف داده",
+    "write → read from IndexedDB → delete": "نوشتن ← خواندن از پایگاه داده‌ی مرورگر ← حذف",
+    "memory store (IndexedDB unavailable)": "ذخیره در حافظه (پایگاه داده‌ی مرورگر در دسترس نیست)",
+    "Playlist operations": "کار با پلی‌لیست‌ها",
+    "create, add, reorder, remove, delete": "ساختن، افزودن، جابه‌جایی، برداشتن، حذف",
+    "Shuffle & repeat logic": "منطق پخش تصادفی و تکرار",
+    "Recommender": "پیشنهاددهنده",
+    "8 picks, all Night, each with reasons": "۸ پیشنهاد، همه با حال‌وهوای شب، هر کدام با دلیل",
+    "File signatures": "تشخیص قالب فایل",
+    "IndexedDB": "پایگاه داده‌ی مرورگر",
+    "available and open": "در دسترس و باز",
+    "present but blocked here (preview mode)": "وجود دارد اما اینجا مسدود است (حالت پیش‌نمایش)",
+    "Web Audio": "پردازش صدای مرورگر",
+    "AudioContext + offline render OK": "پردازش صدا و ساخت آفلاین سالم است",
+    "CORS fetch (Wikimedia)": "دریافت از ویکی‌مدیا",
+    "search ranking": "رتبه‌بندی جستجو",
+    "exact, diacritics, typo": "دقیق، اعراب، غلط تایپی",
+    "IndexedDB round-trip failed": "نوشتن و خواندن پایگاه داده ناموفق بود",
+    "AudioContext missing": "پردازش صدا در دسترس نیست",
+    "offline render silent": "ساخت آفلاین صدایی نداشت",
+    "phase order, countdown, Web Audio chime, view, palette": "ترتیب مراحل، شمارش معکوس، زنگ، نما، فرمان‌ها",
+    "segment rules, clamping, jump check, markers, palette": "قانون بازه، محدودسازی، پرش، نشانگرها، فرمان‌ها",
+    "Document Picture-in-Picture not supported here — button hidden, as intended": "پخش‌کننده‌ی شناور اینجا پشتیبانی نمی‌شود؛ دکمه طبق انتظار پنهان است",
+    "supported and open right now": "پشتیبانی می‌شود و الان باز است",
+    "supported: entries shown, styles copied, controls built (open it from the ⋯ menu)": "پشتیبانی می‌شود: گزینه‌ها، ظاهر و کنترل‌ها آماده‌اند (از منوی ⋯ بازش کنید)",
+    "OfflineAudioContext missing": "ساخت آفلاین صدا در دسترس نیست",
+    "expected 4 layers": "۴ لایه انتظار می‌رفت",
+    "Couldn't pop out the player. This browser blocked the window.": "پخش‌کننده‌ی شناور باز نشد؛ این مرورگر پنجره را مسدود کرد.",
+    "Couldn't draw this card. Try again.": "کارت ساخته نشد. دوباره امتحان کنید.",
+    "Sharing didn't work on this device. Try saving the image instead.": "اشتراک‌گذاری روی این دستگاه انجام نشد. به‌جایش تصویر را ذخیره کنید.",
+    "Couldn't restore: this file isn't a NAVA backup.": "بازیابی انجام نشد: این فایل، فایل پشتیبان نوا نیست.",
+    "Fisher–Yates keeps current; repeat one/all; queue first": "آهنگ فعلی در پخش تصادفی می‌ماند؛ تکرار یکی/همه؛ اولویت صف",
+    "ID3, FFFB, fLaC, OggS, RIFF/WAVE, ftyp, EBML; SHA-256": "MP3، FLAC، Ogg، WAV، M4A و WebM؛ بررسی یکتایی فایل",
+    "Failed to fetch": "دریافت ناموفق بود (اتصال یا اجازه‌ی دسترسی)",
+    "all/any, genre, mood, source, liked, plays ≥ n, never, added N days, sort, limit": "همه/هر کدام، سبک، حال‌وهوا، منبع، پسند، تعداد پخش، پخش‌نشده، تاریخ افزودن، ترتیب، سقف",
+    "duration format (<1 min / nearest minute)": "قالب مدت (کمتر از ۱ دقیقه / گرد به نزدیک‌ترین دقیقه)",
+    "routes, actions, typos, tracks and artists": "صفحه‌ها، فرمان‌ها، غلط تایپی، آهنگ‌ها و هنرمندان",
+    "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند."
     },
     patterns: [
+      [/^✕ (.+)$/, "✕ {1}"],
+      [/^✓ (.+)$/, "✓ {1}"],
+      [/^poster (\d+) KB, minimal (\d+) KB; menu \+ palette$/, "پوستر {1} کیلوبایت، ساده {2} کیلوبایت؛ منو و فرمان‌ها"],
+      [/^Backup section “(.+)” is malformed\.$/, "بخش «{1}» در فایل پشتیبان خراب است."],
+      [/^Couldn't restore: (.+)$/, "بازیابی انجام نشد: {1}"],
+      [/^Break: (\d+) minutes\. Music paused\.$/, "استراحت: {1} دقیقه. موسیقی متوقف شد."],
+      [/^Break: (\d+) minutes\. Music turned down\.$/, "استراحت: {1} دقیقه. صدای موسیقی کم شد."],
+      [/^Round (\d+) of (\d+)$/, "دور {1} از {2}"],
+      [/^Music: (.+) — (.+)$/, "موسیقی: {1} — {2}"],
+      [/^Imported (\d+) files?$/, "{1} فایل وارد شد"],
+      [/^Reading (.+)…$/, "در حال خواندن {1}…"],
+      [/^Imported · (.+?) · (.+?) · tags read$/, "وارد شد · {1} · {2} · مشخصات خوانده شد"],
+      [/^Imported · (.+?) · (.+)$/, "وارد شد · {1} · {2}"],
+      [/^Looping (.+) – (.+)$/, "تکرار از {1} تا {2}"],
+      [/^Loop B (.+)$/, "پایان تکرار B: {1}"],
+      [/^Loop start A: (.+) \(press to move\)$/, "شروع تکرار A: {1} (برای جابه‌جایی بزنید)"],
+      [/^Loop end B: (.+) \(press to move\)$/, "پایان تکرار B: {1} (برای جابه‌جایی بزنید)"],
+      [/^played (\d+)\+ times$/, "{1} بار یا بیشتر پخش شده"],
+      [/^Any of: (.+)$/, "هر کدام از: {1}"],
+      [/^All of: (.+)$/, "همه‌ی: {1}"],
+      [/^(\d+) tracks? match — try loosening a rule\.$/, "{1} آهنگ می‌خواند؛ یکی از قانون‌ها را بازتر کنید."],
+      [/^(\d+) tracks? match — (.+)$/, "{1} آهنگ می‌خواند — {2}"],
+      [/^(\d+) tracks? match$/, "{1} آهنگ می‌خواند"],
+      [/^Created smart playlist (.+)$/, "پلی‌لیست هوشمند {1} ساخته شد"],
+      [/^Created (.+)$/, "{1} ساخته شد"],
+      [/^Key: (.+?)\. A real recording with no words, so there are no lyrics to show\.$/, "گام: {1}. یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد."],
+      [/^Preview mode: imports last until reload\. Storage estimate unavailable\.$/, "حالت پیش‌نمایش: فایل‌های واردشده تا بارگذاری دوباره می‌مانند. برآورد فضا در دسترس نیست."],
+      [/^Saved in IndexedDB\. Storage estimate unavailable\.$/, "در حافظه‌ی مرورگر ذخیره شده. برآورد فضا در دسترس نیست."],
+      [/^Playback failed: (.+)$/, "پخش ناموفق بود: {1}"],
+      [/^Web Audio graph unavailable \((.+)\)\. Plain playback: EQ, visualiser and crossfade are off\.$/, "پردازش صدا در دسترس نیست. پخش ساده: اکولایزر، نمایشگر و محو متقاطع خاموش‌اند."],
+      [/^render silent or invalid \(rms (.+)\)$/, "صدای ساخته‌شده خالی یا نامعتبر بود"],
+      [/^(\d+) layers, (\d+) nodes, rms (.+)$/, "{1} لایه، {2} گره"],
+      [/^(.+): got (.+)$/, "{1}: نتیجه {2}"],
       [/^Shares the (.+) & (.+) mood$/, "حال‌وهوای {1} و {2} را دارد"],
       [/^(.+) · You liked this track$/, "{1} · این آهنگ را پسندیده‌اید"],
       [/^Following (.+)$/, "{1} را دنبال می‌کنید"],
@@ -2805,7 +2967,22 @@ try {
     });
   };
 
+  /* 2026-12-12: raw browser error text ("Failed to fetch", "The element has no supported sources.") becomes one of NAVA's own
+     plain sentences, so every error reads clearly and in the chosen language */
+  const KNOWN_ERR = /^(The imported file is missing from this device\.|Unknown track|Could not prepare audio\.|Playback aborted\.|Network error — .*|The audio could not be decoded\.|This source is unavailable or blocked\.|Audio error\.|The browser couldn't play this audio\.|The connection was interrupted\.|Playback was interrupted\. Press play again\.|Tap play to start the sound\.|OfflineAudioContext is not available in this browser\.|Couldn't save .*)$/;
+  function niceErr(m) {
+    m = String(m || "").replace(/^Playback failed: /, "").trim();
+    if (KNOWN_ERR.test(m)) return m;
+    if (/fetch|network|NetworkError|Load failed|ERR_|offline|connection/i.test(m)) return navigator.onLine === false ? "The connection was interrupted." : "Network error — check your connection (Wikimedia may also be rate-limiting).";
+    if (/interrupted|abort/i.test(m)) return "Playback was interrupted. Press play again.";
+    if (/NotAllowed|user didn't interact|gesture/i.test(m)) return "Tap play to start the sound.";
+    if (/decode|EncodingError/i.test(m)) return "The audio could not be decoded.";
+    if (/supported source|no supported|NotSupported|MEDIA_ERR_SRC|format/i.test(m)) return "This source is unavailable or blocked.";
+    return "The browser couldn't play this audio.";
+  }
+  NV.niceErr = niceErr;
   P.fail = function (id, msg) {
+    msg = niceErr(msg);
     const t = NV.track(id);
     // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
     if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
@@ -4880,11 +5057,14 @@ try {
       let sx = 0, sl = 0, down = false, moved = false;
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
       row.addEventListener("pointermove", (e) => {
-        if (!down) return; const dx = e.clientX - sx;
+        if (!down) return;
+        if (!(e.buttons & 1)) { end(); return; } /* button released outside the window: never keep following the mouse */
+        const dx = e.clientX - sx;
         if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
         if (moved) row.scrollLeft = sl - dx;
       });
-      const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
+      function end() { if (!down) return; down = false; if (moved) { const x = row.scrollLeft; row.classList.remove("dragging"); row.scrollLeft = x; setTimeout(() => { moved = false; }, 0); } }
+      window.addEventListener("pointerup", end); window.addEventListener("blur", end);
       row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
       row.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
       row.addEventListener("dragstart", (e) => e.preventDefault());
@@ -5454,7 +5634,7 @@ try {
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Your files" }), h("h1", { class: "display", text: "Import music" })),
       h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif", style: { fontSize: "22px" }, text: "Drop audio files anywhere, or choose them" }),
         h("label", { class: "btn btn-primary", for: "imp-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.click()), text: "Choose files" }), input,
-        h("p", { class: "note", text: "MP3, M4A/AAC, OGG/Opus, WAV, FLAC, WebM · up to 200 MB each. Files are checked by their signature bytes, de-duplicated by SHA-256 and tags (ID3v2, FLAC Vorbis comments, cover art) are read on your device." }),
+        h("p", { class: "note", text: "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device." }),
         h("p", { class: "note", style: { fontWeight: 600, color: "var(--text)" }, text: "Imports stay on this device — they're never uploaded or synced." })),
       h("section", { class: "sec", "aria-label": "Progress" }, h("div", { class: "sec-head" }, h("h2", { text: "Progress" }), h("a", { class: "lnk", href: "#/library/imports", text: "Imported music" })), jobs),
       h("section", { class: "sec", "aria-label": "Storage" }, h("div", { class: "sec-head" }, h("h2", { text: "Storage" })), est,
@@ -5521,7 +5701,7 @@ try {
     bk.addEventListener("change", async () => {
       const f = bk.files[0]; bk.value = ""; if (!f) return;
       try { if (f.size > 20 * 1024 * 1024) throw new Error("Backup is larger than 20 MB."); const obj = JSON.parse(await f.text()); await S.importJSON(obj); P().restore(); NV.toast("Backup restored"); NV.rerender(); }
-      catch (e) { NV.toast("Couldn't restore: " + e.message, { err: true }); }
+      catch (e) { NV.toast(/NAVA|backup/i.test(String(e && e.message)) ? "Couldn't restore: " + e.message : "Couldn't restore: this file isn't a NAVA backup.", { err: true }); }
     });
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
@@ -6626,7 +6806,7 @@ try {
         blob = b; dl.disabled = false; status.textContent = `${style === "poster" ? "Poster" : "Minimal"} card ready · 1080 × 1350 PNG`;
         let can = false; try { can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([b], fname(), { type: "image/png" })] })); } catch (e) {}
         sh.hidden = !can;
-      } catch (e) { if (my === busy) status.textContent = "Couldn't draw this card: " + (e.message || e); }
+      } catch (e) { if (my === busy) status.textContent = "Couldn't draw this card. Try again."; }
     }
     function download() {
       if (!blob) return;
@@ -6638,7 +6818,7 @@ try {
       if (!blob) return;
       const file = new File([blob], fname(), { type: "image/png" });
       try { await navigator.share({ files: [file], title: t.title, text: `${t.title} — ${NV.artistName(t)} · on NAVA` }); }
-      catch (e) { if (e && e.name !== "AbortError") NV.toast("Share failed: " + (e.message || e), { err: true }); }
+      catch (e) { if (e && e.name !== "AbortError") NV.toast("Sharing didn't work on this device. Try saving the image instead.", { err: true }); }
     }
     NV.dialog({ title: "Share card", label: "Share card for " + t.title,
       body: h("div", { class: "x-share" }, h("div", { class: "x-share-pv" }, canvas), h("div", { class: "x-share-side" }, seg, status, h("div", { class: "x-share-btns" }, dl, sh),
@@ -7104,7 +7284,7 @@ try {
       w.document.body.appendChild(build(w.document));
       w.addEventListener("pagehide", cleanup, { once: true });
       NV.bus.emit("pip", true);
-    } catch (e) { win = null; NV.toast("Couldn't pop out the player: " + (e.message || e), { err: true }); }
+    } catch (e) { win = null; NV.toast("Couldn't pop out the player. This browser blocked the window.", { err: true }); }
   }
   function close() { if (win && !win.closed) win.close(); }
   window.addEventListener("pagehide", close);
