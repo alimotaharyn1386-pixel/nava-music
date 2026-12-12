@@ -3683,6 +3683,7 @@ try {
     info: '<path class="d" d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15.5 3.5V7H19"/><path d="M12 11v5.5M12 8.2h.01"/>',
     heart: '<path class="d" d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
     sparkle: '<path d="M4 20 14.5 9.5"/><path d="m12.8 7.8 3.4 3.4"/><path class="f" d="M18 2.8l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="f" d="M8.6 3.8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="f" d="M19.6 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+    about: '<circle class="d" cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="9.2"/><path d="M10.4 10.8h1.9v5.6M10.2 16.4h4"/><circle class="f" cx="12.1" cy="7.6" r="1.3"/>',
     disc: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".6"/>',
     note: '<circle class="d" cx="6.5" cy="18" r="3"/><circle class="d" cx="17.5" cy="16" r="3"/><path d="M9.5 18V5.5l11-2.2V16"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/><path d="M9.5 9l11-2.2"/>',
   });
@@ -4106,6 +4107,13 @@ try {
   };
 })();
 
+/* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
+(function () {
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
+  function mark(el) { el.classList.toggle("can-scroll", el.scrollWidth - el.clientWidth > 4); }
+  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("load", () => mark(el), true); };
+})();
+
 } catch (e) { console.error('[NAVA] ui/core', e); (window.__navaFailed = window.__navaFailed || []).push('ui/core'); }
 /* ---- js/ui/chrome.js ---- */
 try {
@@ -4278,7 +4286,7 @@ try {
     const art = h("button", { class: "art", type: "button", "aria-label": "Open Listening Room", style: { width: "56px", height: "56px" }, onclick: () => ui.openRoom() });
     const title = h("a", { class: "t", href: "#/home", text: "Nothing playing" });
     const sub = h("div", { class: "s" });
-    const like = NV.iconBtn("heart", "Like", () => P().cur && ui.like(P().cur), { cls: "sm", attrs: { "aria-pressed": "false" } });
+    const like = NV.iconBtn("heart", "Like", () => P().cur && ui.like(P().cur), { attrs: { "aria-pressed": "false" } });
     const shuffle = NV.iconBtn("shuffle", "Shuffle", () => P().setShuffle(!P().shuffle), { attrs: { "aria-pressed": "false" } });
     const prev = NV.iconBtn("prev", "Previous", () => P().prev());
     const pp = h("button", { class: "pp", type: "button", "aria-label": "Play", onclick: () => P().toggle() }, icon("play"));
@@ -4297,8 +4305,8 @@ try {
     const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
     NV.clear(bar);
     bar.append(
-      h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub), like),
-      h("div", { class: "center" }, h("div", { class: "ctrls" }, shuffle, prev, pp, next, repeat), h("div", { class: "progress" }, tCur, seek, tDur)),
+      h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub)),
+      h("div", { class: "center" }, h("div", { class: "ctrls" }, h("span", { class: "ctrl-pad", "aria-hidden": "true" }), shuffle, prev, pp, next, repeat, like), h("div", { class: "progress" }, tCur, seek, tDur)),
       h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
 
     /* mini player (mobile) */
@@ -4795,7 +4803,7 @@ try {
       x.beginPath(); x.moveTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); x.lineTo(cx + Math.cos(ang) * (R + len), cy + Math.sin(ang) * (R + len)); x.stroke();
     }
     if (!rm) {
-      const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
+      const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = document.documentElement.getAttribute("data-theme") === "paper" ? `rgba(40,28,16,${0.1 + e * 0.3})` : `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
       // bars along the bottom
       const bars = 48, bw = r.width / bars;
       for (let i = 0; i < bars; i++) { const bin = Math.floor(Math.pow(i / bars, 1.6) * (freq ? freq.length * 0.6 : 1)); const v = live && freq ? freq[bin] / 255 : 0; const hh = v * r.height * 0.12; x.fillStyle = `rgba(255,255,255,${0.12 + v * 0.3})`; x.fillRect(i * bw + 1, r.height - hh, bw - 2, hh); }
@@ -4855,6 +4863,7 @@ try {
   ui.shelf = (title, items, opts = {}) => {
     if (!items.length) return document.createDocumentFragment();
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
+    if (!opts.grid) NV.watchScroll(row);
     let nav = null;
     if (!opts.grid) {
       const go = (d) => { const r = document.documentElement.dataset.motion === "reduce"; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
@@ -4872,7 +4881,7 @@ try {
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
       row.addEventListener("pointermove", (e) => {
         if (!down) return; const dx = e.clientX - sx;
-        if (!moved && Math.abs(dx) > 6) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
         if (moved) row.scrollLeft = sl - dx;
       });
       const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
@@ -5500,7 +5509,7 @@ try {
     const v = ui.view("Settings");
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
-        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "info", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
@@ -6337,7 +6346,7 @@ try {
   const ROUTES = [
     ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
     ["library", "Your Library", "library", "playlists albums"], ["stats", "Your Sound — Stats", "stats", "statistics minutes top wrapped"],
-    ["history", "History", "clock", "recent plays"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "info", "self-test help licences"],
+    ["history", "History", "clock", "recent plays"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
   ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
 
   const act = (id, label, ic, kw, run, sub) => ({ type: "action", id: "act-" + id, label, sub: sub || "Action", icon: ic, kw, run });
