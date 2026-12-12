@@ -344,7 +344,7 @@ h1.title, .sec-head h2, .dialog h2, .empty h2, .prose h2, .top-result .t { lette
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
 
 /* ---------- motion & contrast preferences ---------- */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
   body { transition: none; }
   body[data-section="drift"] .view::before, .room::before { animation: none !important; }
   .card:hover, .tile:hover { transform: none; }
@@ -390,8 +390,11 @@ body[data-section="stats"] {
 
 /* ---------- NAVA logo (js/logo.js). Follows the section accent; monochrome in Paper and high contrast ---------- */
 .nv-logo { --logo-a: var(--accent); --logo-b: var(--accent-2); --logo-ink: var(--accent-ink); display: block; flex: none; overflow: visible; }
-.nv-logo .nv-la { stop-color: var(--logo-a); transition: stop-color 400ms var(--ease); }
-.nv-logo .nv-lb { stop-color: var(--logo-b); transition: stop-color 400ms var(--ease); }
+.nv-logo .nv-la { stop-color: var(--logo-a); }
+.nv-logo .nv-lb { stop-color: var(--logo-b); }
+/* No stop-color transition: a freshly built logo (every tab renders a new topbar) would animate from the stop's
+   initial value, which some browsers paint as black. --accent / --accent-2 already cross-fade on the page, so the
+   mark goes straight from the old tab's colour to the new one. */
 .nv-logo .nv-lk { stroke: var(--logo-ink); }
 .nv-logo .nv-note { fill: var(--logo-ink); }
 .nv-word { display: block; flex: none; color: var(--text); overflow: visible; }
@@ -413,7 +416,7 @@ body[data-section="stats"] {
 .nv-logo .nv-note { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 320ms var(--ease-out, ease); }
 .nv-playing .nv-logo .nv-note { animation: nv-note 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
 @keyframes nv-note { from { transform: translateY(0.6px); } to { transform: translateY(-2.2px); } }
-@media (prefers-reduced-motion: reduce) { .nv-logo .nv-note { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) and (scripting: none) { .nv-logo .nv-note { animation: none !important; } }
 :root[data-motion="reduce"] .nv-logo .nv-note { animation: none !important; }
 
 /* sidebar brand: slots reserve their size so nothing shifts when js/logo.js fills them */
@@ -448,7 +451,7 @@ body[data-section="stats"] {
   animation: x-cover-sk 1.3s linear 8; /* stops on its own after ~10 s, even if a load event was missed */
 }
 @keyframes x-cover-sk { from { background-position: 110% 0; } to { background-position: -110% 0; } }
-@media (prefers-reduced-motion: reduce) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (scripting: none) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
 :root[data-motion="reduce"] .view .art:has(> img):not(.x-loaded), :root[data-motion="reduce"] .lib-item .art:has(> img):not(.x-loaded) { animation: none; }
 
 /* fix: mini player text sat on top of page content; keep it fully opaque and give Next a slot */

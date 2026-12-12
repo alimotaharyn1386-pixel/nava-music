@@ -109,5 +109,5 @@
   .x-cmdk-s { max-width: 120px; }
   .tabbar { grid-template-columns: repeat(5, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .x-hb-t i, .x-cmdk { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (scripting: none) { .x-hb-t i, .x-cmdk { animation: none; } }
 :root[data-motion="reduce"] .x-hb-t i, :root[data-motion="reduce"] .x-cmdk { animation: none; }

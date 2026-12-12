@@ -214,7 +214,7 @@ h1.title { font: 600 var(--fs-40)/1.1 var(--serif); }
 .trow:hover .acts .icon-btn, .trow:focus-within .acts .icon-btn, .trow .acts .icon-btn.liked { opacity: 1; }
 .trow.playing .t { color: var(--accent); }
 .trow > .rprog { position: absolute; left: 10px; right: 10px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; transform: scaleX(0); transform-origin: left center; transition: transform 0.25s linear; }
-@media (prefers-reduced-motion: reduce) { .trow > .rprog, .cont .prog { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (scripting: none) { .trow > .rprog, .cont .prog { transition: none; } }
 .cont .prog { transition: width 0.25s linear; }
 .trow.err .t { color: var(--danger); }
 .trow.err .s::before { content: "Unavailable · "; color: var(--danger); }
