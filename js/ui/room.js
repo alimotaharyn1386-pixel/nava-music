@@ -12,7 +12,7 @@
   function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop } = {}) {
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
-      NV.artEl(t, "track", { size: 40 }),
+      onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
       h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
         h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
       h("div", { class: "ops" }, ops));

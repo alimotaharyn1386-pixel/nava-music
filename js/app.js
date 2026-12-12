@@ -13,8 +13,26 @@
   NV.applyTheme = function () {
     const t = NV.store.pref("theme");
     const paper = t === "paper" || (t === "system" && mqLight.matches);
-    document.documentElement.toggleAttribute("data-theme", paper);
-    if (paper) document.documentElement.setAttribute("data-theme", "paper");
+    const de = document.documentElement;
+    const was = de.getAttribute("data-theme") === "paper";
+    const setTheme = () => { de.toggleAttribute("data-theme", paper); if (paper) de.setAttribute("data-theme", "paper"); };
+    /* 2026-12-12: switching between dark and light spreads the new theme out in a soft circle from where
+       you tapped. One snapshot of the whole screen is revealed with clip-path, which the GPU draws,
+       so nothing on the page re-lays out during the animation. Still motion: an instant switch. */
+    const stillNow = de.getAttribute("data-motion") === "reduce";
+    if (NV._themeReady && was !== paper && document.startViewTransition && !stillNow && !document.hidden) {
+      const x = NV._lastTap ? NV._lastTap.x : innerWidth / 2, y = NV._lastTap ? NV._lastTap.y : innerHeight / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      de.style.setProperty("--nv-rx", x + "px"); de.style.setProperty("--nv-ry", y + "px"); de.style.setProperty("--nv-rr", Math.ceil(r) + "px");
+      if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} }
+      de.classList.add("nv-theming");
+      try {
+        const vt = document.startViewTransition(setTheme);
+        const done = () => de.classList.remove("nv-theming");
+        vt.finished.then(done, done);
+      } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
+    } else setTheme();
+    NV._themeReady = true;
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
     const rm = NV.store.pref("reducedMotion");
     /* one switch for all motion: "reduce" (or the phone's own Reduce Motion under "system") stills everything,
@@ -24,6 +42,8 @@
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
   mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
+  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  document.addEventListener("keydown", () => { NV._lastTap = null; }, { capture: true, passive: true });
 
   /* ---------- router ---------- */
   const scrollMem = new Map();

@@ -92,7 +92,8 @@
       h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
     const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
       const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
-      return tile(href, NV.artEl(t, "track", { size: 64 }), t.title, "Play " + t.title,
+      const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
+      return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), t.title, "Play " + t.title,
         () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
         pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
     const mixList = NV.recommend.madeForYou();
@@ -129,7 +130,7 @@
     // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
     if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
       if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
-        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t),
+        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id,
           onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
           why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
 
