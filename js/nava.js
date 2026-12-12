@@ -509,7 +509,7 @@ try {
     "Rendered audio": "صدای ساخته‌شده",
     "Rendered audio cleared": "صدای ساخته‌شده پاک شد",
     "Generated tracks are cached on this device (up to 120 MB) so they start instantly": "آهنگ‌های تولیدی روی همین دستگاه نگه داشته می‌شوند (تا ۱۲۰ مگابایت) تا فوری شروع شوند",
-    "Ask the browser to keep this data": "از مرورگر بخواه این داده‌ها را نگه دارد",
+    "Ask the browser to keep this data": "از مرورگر بخواهید این داده‌ها را نگه دارد",
     "Allow": "اجازه",
     "Clear": "پاک کردن",
     "Keyboard shortcuts": "میان‌برهای صفحه‌کلید",
@@ -851,7 +851,7 @@ try {
     "Stop": "توقف",
     "Silent. Pick a preset or raise a layer.": "بی‌صدا. یک حالت آماده انتخاب کنید یا صدای یکی از لایه‌ها را بالا ببرید.",
     "Paused. Press Start, pick a preset or move a slider.": "مکث شده. «شروع» را بزنید، حالت آماده انتخاب کنید یا یک لغزنده را جابه‌جا کنید.",
-    "Playing — generated live on this device, independent of the music volume.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و به صدای موسیقی ربطی ندارد.",
+    "Playing — generated live on this device and mixed under the music.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و زیر صدای آهنگ پخش می‌شود.",
     "New smart playlist": "پلی‌لیست هوشمند جدید",
     "Add rule": "افزودن قانون",
     "Added in last": "افزوده‌شده در روزهای اخیر",
@@ -1048,7 +1048,8 @@ try {
     "duration format (<1 min / nearest minute)": "قالب مدت (کمتر از ۱ دقیقه / گرد به نزدیک‌ترین دقیقه)",
     "routes, actions, typos, tracks and artists": "صفحه‌ها، فرمان‌ها، غلط تایپی، آهنگ‌ها و هنرمندان",
     "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند.",
-    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند."
+    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند.",
+    "Protected: the browser won't clear your files and playlists to free up space.": "محافظت‌شده: مرورگر برای آزاد کردن فضا، فایل‌ها و پلی‌لیست‌های شما را پاک نمی‌کند."
     },
     patterns: [
       [/^✕ (.+)$/, "✕ {1}"],
@@ -2018,6 +2019,17 @@ try {
       try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) {}
       return false;
     },
+    async persisted() {
+      try { if (navigator.storage && navigator.storage.persisted) return await navigator.storage.persisted(); } catch (e) {}
+      return false;
+    },
+    /* the first time someone saves something of their own (an import, a playlist, a like), ask the browser once,
+       quietly, not to clear this site's data when space runs low; Chrome decides silently, Firefox may ask */
+    async keepData() {
+      if (this._keepAsked || !db) return; this._keepAsked = true;
+      if (await this.persisted()) return;
+      const ok = await this.persist(); if (ok) NV.bus.emit("persisted");
+    },
   };
 
   function structuredCloneSafe(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
@@ -2727,7 +2739,10 @@ try {
       for (let i = 0; i < this.eq.length - 1; i++) this.eq[i].connect(this.eq[i + 1]);
       this.master = ac.createGain(); this.sleepGain = ac.createGain();
       this.analyser = ac.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.8;
-      this.eq[this.eq.length - 1].connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(this.analyser); this.analyser.connect(ac.destination);
+      /* level: evens out quiet sources (NAVA sketches, old recordings) against your own files; a soft limiter after it stops peaks clipping */
+      this.level = ac.createGain(); this.level.gain.value = 1;
+      const lim = (this.limiter = ac.createDynamicsCompressor()); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.2;
+      this.eq[this.eq.length - 1].connect(this.level); this.level.connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(lim); lim.connect(this.analyser); this.analyser.connect(ac.destination);
       this.els.forEach((el) => {
         const src = ac.createMediaElementSource(el); const g = ac.createGain(); g.gain.value = el === this.el ? 1 : 0;
         src.connect(g); g.connect(this.eq[0]); this.elGains.set(el, g); el.volume = 1;
@@ -2735,6 +2750,7 @@ try {
       this.graphOK = true;
       this.applyEQ(NV.store.pref("eqGains"));
       this.applyVolume();
+      if (this.cur) this.applyLevel(NV.track(this.cur));
       if (ac.state === "suspended") ac.resume().catch(() => {});
     } catch (e) {
       console.warn("Web Audio unavailable, plain playback", e);
@@ -2755,6 +2771,9 @@ try {
     if (this.plain) this.plain.volume = v * v;
     bus().emit("volume", { v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
   };
+  /* sketches render around -26 dBFS and many public-domain recordings are quieter still; lift them toward a typical file */
+  const LEVEL = { gen: 2, classic: 1.4 };
+  P.applyLevel = function (t) { if (!this.level || !t) return; const g = LEVEL[t.kind] || 1; try { this.level.gain.setTargetAtTime(g, this.ac.currentTime, 0.03); } catch (e) { this.level.gain.value = g; } };
   P.setVolume = function (v) { v = Math.max(0, Math.min(1, v)); NV.store.setPref("volume", v); if (v > 0) NV.store.setPref("muted", false); this.applyVolume(); };
   P.toggleMute = function () { NV.store.setPref("muted", !NV.store.pref("muted")); this.applyVolume(); };
 
@@ -2806,6 +2825,7 @@ try {
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
+    this.applyLevel(t);
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
     this.updateSession(t);
@@ -5662,6 +5682,7 @@ try {
     input.addEventListener("change", () => { const f = [...input.files]; input.value = ""; if (f.length) NV.importer.importFiles(f); });
     const jobs = h("div", { class: "imp-list", "aria-live": "polite" });
     const est = h("p", { class: "note" });
+    const keep = h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); if (ok) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); } });
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Your files" }), h("h1", { class: "display", text: "Import music" })),
       h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif", style: { fontSize: "22px" }, text: "Drop audio files anywhere, or choose them" }),
         h("label", { class: "btn btn-primary", for: "imp-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.click()), text: "Choose files" }), input,
@@ -5669,7 +5690,7 @@ try {
         h("p", { class: "note", style: { fontWeight: 600, color: "var(--text)" }, text: "Imports stay on this device — they're never uploaded or synced." })),
       h("section", { class: "sec", "aria-label": "Progress" }, h("div", { class: "sec-head" }, h("h2", { text: "Progress" }), h("a", { class: "lnk", href: "#/library/imports", text: "Imported music" })), jobs),
       h("section", { class: "sec", "aria-label": "Storage" }, h("div", { class: "sec-head" }, h("h2", { text: "Storage" })), est,
-        h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); } })));
+        keep));
     const draw = () => {
       NV.clear(jobs);
       if (!NV.importer.jobs.length) jobs.append(h("p", { class: "note", text: "No imports this session." }));
@@ -5677,6 +5698,7 @@ try {
     };
     draw();
     const off = NV.bus.on("importjob", () => { if (!document.body.contains(jobs)) return off(); draw(); });
+    NV.store.persisted().then((p) => { if (p) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); });
     NV.store.estimate().then((e) => { est.textContent = (NV.store.persistent ? "Saved in IndexedDB. " : "Preview mode: imports last until reload. ") + (e ? `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} available to this site.` : "Storage estimate unavailable."); });
     return v;
   };
@@ -6132,7 +6154,7 @@ try {
 /* ---- js/ambient.js ---- */
 try {
 /* NAVA — Ambient soundscape mixer. Four layers synthesised live with Web Audio (no files), on their own AudioContext so
-   they mix alongside the music and ignore its volume. Starts only from a user action; levels persist in the store. */
+   they sit under the music (see out()). Starts only from a user action; levels persist in the store. */
 (function () {
   const NV = (window.NV = window.NV || {});
   const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
@@ -6250,12 +6272,22 @@ try {
       while (n-- > 0) g.ev[k](now + 0.05 + Math.random() * dt);
     }
   }
-  function apply() {
+  /* the soundscape sits under the music: on its own it plays at a calm level; while a track plays it steps back
+     about 6 dB more and follows the music volume, so a new track is never buried */
+  const TRIM = 0.5, DUCK = 0.5;
+  function out() {
+    const P = NV.player, playing = !!(P && (P.state === "playing" || P.state === "buffering"));
+    if (!playing) return lv.master * TRIM;
+    const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8));
+    return lv.master * TRIM * DUCK * Math.max(0.15, Math.min(1.5, (v * v) / 0.64));
+  }
+  function apply(slow) {
     if (!g) return;
     const t = g.ac.currentTime;
     LAYERS.forEach(([k]) => g.layers[k].gain.setTargetAtTime(curve(lv[k]), t, 0.12));
-    g.master.gain.setTargetAtTime(lv.master, t, 0.12);
+    g.master.gain.setTargetAtTime(out(), t, slow ? 0.35 : 0.12);
   }
+  NV.bus.on("state", () => apply(true)); NV.bus.on("volume", () => apply(false));
   async function start() {
     load();
     try { ensure(); } catch (e) { NV.toast(e.message, { err: true }); return false; }
@@ -6298,7 +6330,7 @@ try {
       if (all !== false) Object.keys(sliders).forEach((k) => sliders[k].set(lv[k]));
       const mp = matchingPreset();
       seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === mp)));
-      status.textContent = running ? "Playing — generated live on this device, independent of the music volume." : anyOn() ? "Paused. Press Start, pick a preset or move a slider." : "Silent. Pick a preset or raise a layer.";
+      status.textContent = running ? "Playing — generated live on this device and mixed under the music." : anyOn() ? "Paused. Press Start, pick a preset or move a slider." : "Silent. Pick a preset or raise a layer.";
       NV.clear(toggle); toggle.append(icon(running ? "pause" : "play"), running ? "Stop" : "Start");
       toggle.disabled = !anyOn() && !running;
     }
@@ -6312,7 +6344,7 @@ try {
     NV.dialog({ title: "Ambience", label: "Ambience mixer", body, actions: [{ label: "Done", primary: true }], onClose: () => { offA(); offB(); } });
   }
 
-  NV.ambient = { LAYERS, PRESETS, buildGraph, open, start, stop, set, preset, levels: () => { load(); return Object.assign({}, lv); }, active: () => running };
+  NV.ambient = { LAYERS, PRESETS, buildGraph, open, start, stop, set, preset, levels: () => { load(); return Object.assign({}, lv); }, active: () => running, outLevel: () => out() };
   NV.bus.on("restored", () => { lv = Object.assign({}, DEF, NV.store.pref("ambient") || {}); apply(); });
 
   /* ---------- self-test ---------- */
@@ -7633,6 +7665,7 @@ try {
     document.addEventListener("keydown", resume);
     NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
     NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
+    NV.bus.on("imports", () => NV.store.keepData()); NV.bus.on("playlists", () => NV.store.keepData()); NV.bus.on("lib", (e) => { if (e && e.on) NV.store.keepData(); });
     NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
     /* offline: the page calms to a muted version of the section colour, the logo gets a grey dot and a slim pill
        says what still plays; everything eases back when the connection returns */

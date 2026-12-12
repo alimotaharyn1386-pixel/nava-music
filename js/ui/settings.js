@@ -14,6 +14,7 @@
     input.addEventListener("change", () => { const f = [...input.files]; input.value = ""; if (f.length) NV.importer.importFiles(f); });
     const jobs = h("div", { class: "imp-list", "aria-live": "polite" });
     const est = h("p", { class: "note" });
+    const keep = h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); if (ok) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); } });
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Your files" }), h("h1", { class: "display", text: "Import music" })),
       h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif", style: { fontSize: "22px" }, text: "Drop audio files anywhere, or choose them" }),
         h("label", { class: "btn btn-primary", for: "imp-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.click()), text: "Choose files" }), input,
@@ -21,7 +22,7 @@
         h("p", { class: "note", style: { fontWeight: 600, color: "var(--text)" }, text: "Imports stay on this device — they're never uploaded or synced." })),
       h("section", { class: "sec", "aria-label": "Progress" }, h("div", { class: "sec-head" }, h("h2", { text: "Progress" }), h("a", { class: "lnk", href: "#/library/imports", text: "Imported music" })), jobs),
       h("section", { class: "sec", "aria-label": "Storage" }, h("div", { class: "sec-head" }, h("h2", { text: "Storage" })), est,
-        h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); } })));
+        keep));
     const draw = () => {
       NV.clear(jobs);
       if (!NV.importer.jobs.length) jobs.append(h("p", { class: "note", text: "No imports this session." }));
@@ -29,6 +30,7 @@
     };
     draw();
     const off = NV.bus.on("importjob", () => { if (!document.body.contains(jobs)) return off(); draw(); });
+    NV.store.persisted().then((p) => { if (p) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); });
     NV.store.estimate().then((e) => { est.textContent = (NV.store.persistent ? "Saved in IndexedDB. " : "Preview mode: imports last until reload. ") + (e ? `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} available to this site.` : "Storage estimate unavailable."); });
     return v;
   };

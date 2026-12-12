@@ -507,7 +507,7 @@
     "Rendered audio": "صدای ساخته‌شده",
     "Rendered audio cleared": "صدای ساخته‌شده پاک شد",
     "Generated tracks are cached on this device (up to 120 MB) so they start instantly": "آهنگ‌های تولیدی روی همین دستگاه نگه داشته می‌شوند (تا ۱۲۰ مگابایت) تا فوری شروع شوند",
-    "Ask the browser to keep this data": "از مرورگر بخواه این داده‌ها را نگه دارد",
+    "Ask the browser to keep this data": "از مرورگر بخواهید این داده‌ها را نگه دارد",
     "Allow": "اجازه",
     "Clear": "پاک کردن",
     "Keyboard shortcuts": "میان‌برهای صفحه‌کلید",
@@ -849,7 +849,7 @@
     "Stop": "توقف",
     "Silent. Pick a preset or raise a layer.": "بی‌صدا. یک حالت آماده انتخاب کنید یا صدای یکی از لایه‌ها را بالا ببرید.",
     "Paused. Press Start, pick a preset or move a slider.": "مکث شده. «شروع» را بزنید، حالت آماده انتخاب کنید یا یک لغزنده را جابه‌جا کنید.",
-    "Playing — generated live on this device, independent of the music volume.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و به صدای موسیقی ربطی ندارد.",
+    "Playing — generated live on this device and mixed under the music.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و زیر صدای آهنگ پخش می‌شود.",
     "New smart playlist": "پلی‌لیست هوشمند جدید",
     "Add rule": "افزودن قانون",
     "Added in last": "افزوده‌شده در روزهای اخیر",
@@ -1046,7 +1046,8 @@
     "duration format (<1 min / nearest minute)": "قالب مدت (کمتر از ۱ دقیقه / گرد به نزدیک‌ترین دقیقه)",
     "routes, actions, typos, tracks and artists": "صفحه‌ها، فرمان‌ها، غلط تایپی، آهنگ‌ها و هنرمندان",
     "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند.",
-    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند."
+    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند.",
+    "Protected: the browser won't clear your files and playlists to free up space.": "محافظت‌شده: مرورگر برای آزاد کردن فضا، فایل‌ها و پلی‌لیست‌های شما را پاک نمی‌کند."
     },
     patterns: [
       [/^✕ (.+)$/, "✕ {1}"],

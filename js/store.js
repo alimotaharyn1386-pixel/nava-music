@@ -279,6 +279,17 @@
       try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) {}
       return false;
     },
+    async persisted() {
+      try { if (navigator.storage && navigator.storage.persisted) return await navigator.storage.persisted(); } catch (e) {}
+      return false;
+    },
+    /* the first time someone saves something of their own (an import, a playlist, a like), ask the browser once,
+       quietly, not to clear this site's data when space runs low; Chrome decides silently, Firefox may ask */
+    async keepData() {
+      if (this._keepAsked || !db) return; this._keepAsked = true;
+      if (await this.persisted()) return;
+      const ok = await this.persist(); if (ok) NV.bus.emit("persisted");
+    },
   };
 
   function structuredCloneSafe(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
