@@ -206,7 +206,7 @@
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
     mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
 
-    const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); };
+    const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); btn.setAttribute("aria-busy", busy ? "true" : "false"); };
     function onTrack() {
       const t = NV.track(P().cur);
       if (!t) return;
@@ -220,7 +220,7 @@
       seek.setPeaks(ui.wavePeaks);
       onLike(); onState(); ui.markPlaying();
       NV.tint(mini, NV.artFor(t), (NV.data.AL[t.albumId] || {}).art);
-      document.title = `${t.title} · ${NV.artistName(t)} — NAVA`;
+      NV.setSiteTitle();
     }
     function onState() {
       const s = P().state, playing = P().isPlaying(), busy = s === "loading" || s === "rendering" || s === "buffering";

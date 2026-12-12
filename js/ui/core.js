@@ -92,6 +92,7 @@
     note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     speed: '<path d="M12 13l4-4"/><path d="M3.5 17a9 9 0 1 1 17 0"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    share: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
@@ -329,7 +330,7 @@
   /* Remove an overlay (.scrim) after a short exit animation; at once under reduced motion. */
   NV.dismiss = function (el) {
     if (!el || !el.parentNode || el.classList.contains("closing")) return;
-    const still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = document.documentElement.getAttribute("data-motion") === "reduce";
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
@@ -367,8 +368,11 @@
   });
 
   /* ---------- context menu ---------- */
-  let menuEl = null, menuPrev = null;
-  NV.closeMenu = function () { if (menuEl) { menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus(); } };
+  let menuEl = null, menuPrev = null, menuAnchor = null, shutBy = null, shutAt = 0;
+  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
+  /* a menu is pinned to the button that opened it: when the page (or the Listening Room) scrolls, it closes
+     instead of floating over the content as a fixed sheet */
+  document.addEventListener("scroll", (e) => { if (menuEl && !(e.target instanceof Node && menuEl.contains(e.target))) NV.closeMenu(true); }, { capture: true, passive: true });
   function menuKey(e) {
     if (!menuEl) return;
     const items = [...menuEl.querySelectorAll("button")];
@@ -378,7 +382,7 @@
     else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
     else if (e.key === "Tab") { NV.closeMenu(); }
   }
-  NV.menu = function (items, x, y) {
+  NV.menu = function (items, x, y, anchor) {
     const keepPrev = menuEl ? menuPrev : document.activeElement;
     NV.closeMenu(); menuPrev = keepPrev;
     menuEl = h("div", { class: "menu", role: "menu" });
@@ -390,13 +394,28 @@
     document.body.appendChild(menuEl);
     const r = menuEl.getBoundingClientRect();
     menuEl.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px";
-    menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+    /* opened from a button: drop below it, or flip above it when there is no room, so the menu never covers
+       the button (a second tap on it then closes the menu); when neither side fits, the menu scrolls inside */
+    if (anchor) {
+      const below = innerHeight - anchor.bottom - 12, above = anchor.top - 12;
+      if (r.height <= below || below >= above) { menuEl.style.maxHeight = Math.max(160, below) + "px"; menuEl.style.top = anchor.bottom + 4 + "px"; }
+      else { const hgt = Math.min(r.height, above); menuEl.style.maxHeight = above + "px"; menuEl.style.top = anchor.top - 4 - hgt + "px"; }
+    } else menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
     document.addEventListener("keydown", menuKey, true);
     const f = menuEl.querySelector("button:not([disabled])"); if (f) f.focus();
   };
-  document.addEventListener("mousedown", (e) => { if (menuEl && !menuEl.contains(e.target)) NV.closeMenu(); });
-  window.addEventListener("resize", () => NV.closeMenu());
-  NV.menuAt = (btn, items) => { const r = btn.getBoundingClientRect(); NV.menu(items, r.left, r.bottom + 4); };
+  /* a second tap on the button that opened a menu closes it (instead of closing and opening it again) */
+  const outside = (e) => { if (!menuEl || menuEl.contains(e.target)) return;
+    if (menuAnchor && menuAnchor.contains(e.target)) { shutBy = menuAnchor; shutAt = Date.now(); }
+    NV.closeMenu(); };
+  document.addEventListener(window.PointerEvent ? "pointerdown" : "mousedown", outside, true);
+  window.addEventListener("resize", () => { if (!menuEl) return; if (Math.abs(innerWidth - (NV._menuW || innerWidth)) > 2) NV.closeMenu(); });
+  NV.menuAt = (btn, items) => {
+    if (shutBy === btn && Date.now() - shutAt < 700) { shutBy = null; return; }
+    if (menuEl && menuAnchor === btn) { NV.closeMenu(); return; }
+    const r = btn.getBoundingClientRect(); NV.menu(items, r.left, r.bottom + 4, r); menuAnchor = btn; NV._menuW = innerWidth;
+    btn.setAttribute("aria-expanded", "true");
+  };
 
   /* playlist picker submenu */
   NV.addToPlaylistItems = function (ids) {
@@ -407,6 +426,29 @@
       ...pls.map((p) => ({ label: p.title, icon: "list", fn: () => NV.ui.addToPlaylist(p.id, ids) })),
     ].filter(Boolean);
   };
+  /* download the song itself (not just its artwork): classics from Wikimedia, NAVA sketches as the WAV rendered on
+     this device, imports as the original file */
+  NV.downloadTrack = async function (id) {
+    const t = NV.track(id); if (!t) return;
+    const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
+    NV.toast("Preparing download…", { key: "dl" });
+    try {
+      const src = await NV.player.sourceFor(t);
+      const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      if (src.obj) URL.revokeObjectURL(src.url);
+      let ext = t.kind === "gen" ? "wav" : t.kind === "import" ? ((t.fileName || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1] : ((src.url.split("?")[0].match(/\.([a-z0-9]{2,5})$/i) || [])[1]);
+      if (!ext) ext = (blob.type.split("/")[1] || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
+      const u = URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      NV.toast("Download started", { key: "dl" });
+    } catch (e) {
+      if (t.kind === "classic" && t.src) { window.open(t.src, "_blank", "noopener"); NV.toast("Opened the audio file in a new tab", { key: "dl" }); }
+      else NV.toast("Couldn't download this track", { key: "dl", err: true });
+    }
+  };
   NV.trackMenu = function (id, ctx = {}) {
     const t = NV.track(id); if (!t) return [];
     const liked = NV.store.has("likes", id);
@@ -415,6 +457,7 @@
       { label: "Add to queue", icon: "queue", fn: () => { NV.player.addToQueue([id]); NV.toast("Added to queue"); } },
       { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems([id]) },
       { label: liked ? "Remove from Liked Songs" : "Save to Liked Songs", icon: "heart", fn: () => NV.ui.like(id) },
+      { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
       "-",
     ];
     if (t.artistId) items.push({ label: "Go to artist", icon: "user", fn: () => NV.go("#/artist/" + t.artistId) });
