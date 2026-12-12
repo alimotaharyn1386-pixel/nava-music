@@ -40,11 +40,14 @@
       let sx = 0, sl = 0, down = false, moved = false;
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
       row.addEventListener("pointermove", (e) => {
-        if (!down) return; const dx = e.clientX - sx;
+        if (!down) return;
+        if (!(e.buttons & 1)) { end(); return; } /* button released outside the window: never keep following the mouse */
+        const dx = e.clientX - sx;
         if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
         if (moved) row.scrollLeft = sl - dx;
       });
-      const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
+      function end() { if (!down) return; down = false; if (moved) { const x = row.scrollLeft; row.classList.remove("dragging"); row.scrollLeft = x; setTimeout(() => { moved = false; }, 0); } }
+      window.addEventListener("pointerup", end); window.addEventListener("blur", end);
       row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
       row.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
       row.addEventListener("dragstart", (e) => e.preventDefault());
