@@ -18,7 +18,7 @@
   NV.lang = () => lang;
   NV.langChoice = () => choice;
   NV.isFa = () => lang === "fa";
-  NV.locale = () => (lang === "fa" ? "fa-IR" : undefined);
+  NV.locale = () => (lang === "fa" ? "fa-IR" : "en-US");
 
   /* ---------- translation ---------- */
   const FA = () => NV.i18nFa || { dict: {}, patterns: [] };
@@ -157,7 +157,7 @@
   /* dates and numbers follow the language when the caller did not name a locale */
   const wrapLoc = (proto, name) => {
     const orig = proto[name];
-    proto[name] = function (loc, opts) { return orig.call(this, (loc === undefined || (Array.isArray(loc) && !loc.length)) && lang === "fa" ? "fa-IR" : loc, opts); };
+    proto[name] = function (loc, opts) { const auto = loc === undefined || (Array.isArray(loc) && !loc.length); return orig.call(this, auto ? (lang === "fa" ? "fa-IR" : "en-US") : loc, opts); };
   };
   /* Persian dates are put together in Persian order ("جمعه ۲۰ آذر ۱۴۰۵، ۰۷:۱۸") from their parts, since some browsers'
      built-in Persian format comes out in English order with English commas */
@@ -182,20 +182,24 @@
     Date.prototype[name] = function (loc, opts) {
       const auto = loc === undefined || (Array.isArray(loc) && !loc.length);
       if (auto && lang === "fa" && !isNaN(this)) { const r = faDate(this, opts, kind); if (r) return r; }
-      return orig.call(this, auto && lang === "fa" ? "fa-IR" : loc, opts);
+      /* English always reads as Gregorian with Latin digits, whatever the phone's own region (a Persian phone would
+         otherwise give a Solar Hijri date in the English interface) */
+      return orig.call(this, auto ? (lang === "fa" ? "fa-IR" : "en-US") : loc, Object.assign(lang === "fa" ? {} : { calendar: "gregory", numberingSystem: "latn" }, opts || {}));
     };
   };
   wrapDate("toLocaleDateString", "date");
   wrapDate("toLocaleTimeString", "time");
   wrapDate("toLocaleString", "both");
   wrapLoc(Number.prototype, "toLocaleString");
+  /* the tab title is always the app's name, both scripts side by side: never a page or the song playing */
+  NV.setSiteTitle = () => { const t = lang === "fa" ? "نوا · NAVA" : "NAVA · نوا"; if (document.title !== t) document.title = t; };
   /* the tab title is set in English by the app; show it in the current language */
   let titleOrig = document.title, titleShown = document.title;
   const titleMade = new Map(); /* Persian titles this layer wrote -> their English source, so they are never taken as a new source */
   const titleSync = () => {
     const cur = document.title;
     if (cur !== titleShown) titleOrig = titleMade.has(cur) ? titleMade.get(cur) : cur;
-    const want = lang === "fa" ? tr(titleOrig) : titleOrig;
+    const want = /^(NAVA · نوا|نوا · NAVA)$/.test(titleOrig) ? (lang === "fa" ? "نوا · NAVA" : "NAVA · نوا") : lang === "fa" ? tr(titleOrig) : titleOrig;
     if (want !== titleOrig) { if (titleMade.size > 200) titleMade.clear(); titleMade.set(want, titleOrig); }
     titleShown = want; if (document.title !== want) document.title = want;
   };

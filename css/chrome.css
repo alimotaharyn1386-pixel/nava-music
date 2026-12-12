@@ -270,7 +270,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .tiles { grid-template-columns: 1fr 1fr; }
   .tile { font-size: 17px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before { animation: none !important; transition: none !important; }

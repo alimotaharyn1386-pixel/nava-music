@@ -25,7 +25,7 @@
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
     let nav = null;
     if (!opts.grid) {
-      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+      const go = (d) => { const r = document.documentElement.dataset.motion === "reduce"; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
@@ -56,7 +56,7 @@
   const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
-  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
+  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, track: t.id, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
   ui.albumCard = albumCard; ui.plCard = plCard; ui.artistCard = artistCard; ui.trackCard = trackCard;
   function artistTracks(aid) { return D().tracks.filter((t) => t.artistId === aid).map((t) => t.id); }
   function playArtist(aid, shuffle) { const a = D().A[aid]; P().playList(artistTracks(aid), 0, { label: a.name, href: "#/artist/" + aid }, shuffle ? { shuffle: true, random: true } : {}); }
@@ -122,6 +122,13 @@
     v.append(ui.shelf("Made for you", mixList2.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
       onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" }));
 
+    // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
+    if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
+      if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
+        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t),
+          onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
+          why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
+
     // 4. your playlists (returning) or NAVA's playlists (first visit)
     const mine = NV.store.playlists();
     if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
@@ -163,7 +170,7 @@
     v.append(h("div", { class: "actions-row" }, playFab("Play " + a.title, () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: false }), "#/album/" + a.id),
       shuffleBtn(() => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }, { shuffle: true, random: true })), saveB,
       NV.iconBtn("more", "More options", (e) => NV.menuAt(e.currentTarget, [{ label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(a.tracks); NV.toast("Added " + a.tracks.length + " tracks to queue"); } }, { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems(a.tracks) }]))));
-    v.append(NV.trackList(a.tracks, { album: false, art: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
+    v.append(NV.trackList(a.tracks, { album: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
     const cred = h("section", { class: "sec", "aria-label": "Credits" }, h("div", { class: "sec-head" }, h("h2", { text: "Credits & provenance" })));
     if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
       h("p", { class: "footnote", text: "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit." }));

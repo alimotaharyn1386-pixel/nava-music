@@ -19,9 +19,20 @@
     likes.forEach((id) => bump(NV.track(id), 2));
     follows.forEach((a) => (artist[a] = (artist[a] || 0) + 2.5));
     saved.forEach((al) => { const A = NV.data.AL[al]; if (A) A.tracks.forEach((id) => bump(NV.track(id), 0.4)); });
+    /* what you play lately counts more than what you played months ago, and what you play at this hour of the day
+       (± 2 h) shapes a separate "around now" taste: calm at night, energy in the morning, whatever your own habit is */
+    const nowH = new Date().getHours(), hourG = {}, hourM = {};
+    NV.store.history().slice(0, 400).forEach((e) => {
+      const t = NV.track(e.id); if (!t) return;
+      const age = (Date.now() - e.at) / DAY, w = (e.done ? 1 : 0.5) * Math.exp(-age / 21);
+      bump(t, 0.6 * w);
+      const dh = Math.abs(new Date(e.at).getHours() - nowH), near = Math.min(dh, 24 - dh) <= 2;
+      if (near) { hourG[t.genre] = (hourG[t.genre] || 0) + w; (t.moods || []).forEach((m) => (hourM[m] = (hourM[m] || 0) + w)); }
+    });
     const normalize = (o) => { const mx = Math.max(0.001, ...Object.values(o).map(Math.abs)); for (const k in o) o[k] /= mx; return o; };
     const signals = Object.keys(st).length + likes.size + follows.size + saved.size;
-    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), signals };
+    const hourN = Object.values(hourG).reduce((a, b) => a + b, 0);
+    return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), hourG: hourN >= 1.5 ? normalize(hourG) : {}, hourM: hourN >= 1.5 ? normalize(hourM) : {}, signals };
   }
 
   function score(t, P, o = {}) {
@@ -45,6 +56,8 @@
     if (P.genre[t.genre]) add(P.genre[t.genre] * 2, `Matches your taste for ${gn}`);
     const mAff = (t.moods || []).reduce((a, m) => a + (P.mood[m] || 0), 0);
     if (mAff) add(mAff * 0.8, "Fits moods you play");
+    const hAff = (P.hourG && P.hourG[t.genre] || 0) + (t.moods || []).reduce((a, m) => a + ((P.hourM && P.hourM[m]) || 0), 0) * 0.5;
+    if (hAff > 0.15) add(Math.min(1.6, hAff * 1.1), "You usually play music like this around now");
     if (o.mood) { if ((t.moods || []).includes(o.mood)) add(2.6, `Fits the mood: ${o.mood}`); else add(-3, `Off-mood for ${o.mood}`); }
     if (o.like) {
       const ref = NV.track(o.like);
@@ -96,6 +109,7 @@
       return res.map((r) => r.id);
     },
     why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
+    forNow() { const P = profile(); if (!P.signals) return []; return diversify(rank({ P, discover: 0.35, seed: "now" + today() + new Date().getHours() }), 10, 1); },
     dailyMix() { return this.mix({ discover: 0.45, seed: "daily" + today(), n: 18 }); },
     recentFavs() {
       const P = profile();

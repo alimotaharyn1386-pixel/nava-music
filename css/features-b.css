@@ -36,7 +36,7 @@
 .x-fring-bg { stroke: var(--surface-3); }
 .x-fring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 900ms linear; }
 :root[data-motion="reduce"] .x-fring-fg { transition: none; }
-@media (prefers-reduced-motion: reduce) { .x-fring-fg { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (scripting: none) { .x-fring-fg { transition: none; } }
 
 .x-bar-ext:empty { display: none; }
 .x-fbar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: var(--r-pill); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
