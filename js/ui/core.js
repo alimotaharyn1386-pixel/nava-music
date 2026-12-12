@@ -507,7 +507,7 @@
       },
         opts.handles ? h("span", { class: "handle", title: "Drag to reorder (or Alt+↑/↓)", "aria-hidden": "true" }, icon("drag")) : null,
         h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": id, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
-        h("div", { class: "main-c" }, opts.art === false ? null : NV.artEl(t, "track", { size: 40 }), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
+        h("div", { class: "main-c" }, opts.art === false ? null : NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, () => play(i)), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
         showAlb ? h("div", { class: "alb" }, t.albumId ? h("a", { href: "#/album/" + t.albumId, text: NV.albumTitle(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: t.album || "Imported" })) : null,
         h("div", { class: "d", "data-dur": id, text: NV.fmt(NV.player.durationOf(id) || NaN) }),
         h("div", { class: "acts" }, opts.handles ? [NV.iconBtn("up", "Move up", (e) => { e.stopPropagation(); opts.onMove(i, i - 1, true); }, { cls: "sm" })] : null, likeBtn, moreBtn));
@@ -529,10 +529,39 @@
     return wrap;
   };
 
+
+  /* 2026-12-12: a track's cover is a play control everywhere. Tapping it plays that song (or keeps it
+     playing when it is already the current one) and brings up the player: the full Listening Room on
+     phones, the Now playing panel on wider screens. opts.open === false only plays (queue rows). */
+  NV.openPlayer = function () {
+    const ui = NV.ui; if (!ui || !NV.player.cur) return;
+    if (document.documentElement.classList.contains("room-open")) return;
+    if (matchMedia("(max-width: 699px)").matches) ui.openRoom();
+    else { const app = document.getElementById("app"); const pn = document.getElementById("panel");
+      const onNow = app.classList.contains("panel-open") && pn && pn.querySelector('.seg button[aria-pressed="true"]') && /now|پخش/i.test(pn.querySelector('.seg button[aria-pressed="true"]').textContent);
+      if (!onNow) ui.togglePanel("now"); }
+  };
+  NV.coverPlay = function (art, id, playFn, opts = {}) {
+    if (!art) return art;
+    art.classList.add("cover-play");
+    art.setAttribute("role", "button"); art.setAttribute("tabindex", "0");
+    const t = NV.track(id); art.setAttribute("aria-label", "Play " + (t ? t.title : ""));
+    const go = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const P = NV.player;
+      if (P.cur === id) { if (!P.isPlaying() && P.state !== "loading" && P.state !== "rendering") P.play(); }
+      else { if (P.errors && P.errors[id]) delete P.errors[id]; playFn(); }
+      if (opts.open !== false) setTimeout(NV.openPlayer, 0);
+    };
+    art.addEventListener("click", go);
+    art.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(e); });
+    return art;
+  };
+
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
-    return h("div", { class: "card" },
-      h("div", { class: "art-wrap" }, h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })),
+    return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,

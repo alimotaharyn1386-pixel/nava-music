@@ -121,7 +121,7 @@
     return h("ol", { class: "x-top" }, rows.map((r, i) => {
       const t = kind === "track" ? NV.track(r.id) : null;
       const a = kind === "artist" && r.id ? D().A[r.id] : null;
-      const art = kind === "track" ? NV.artEl(t, "track", { size: 48 }) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
+      const art = kind === "track" ? NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => NV.player.playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" })) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
       const title = kind === "track" ? t.title : r.name;
       const sub = kind === "track" ? NV.artistName(t) : `${r.plays} play${r.plays === 1 ? "" : "s"}`;
       const href = kind === "track" ? (t.albumId ? "#/album/" + t.albumId : "#/library/imports") : a ? "#/artist/" + a.id : null;

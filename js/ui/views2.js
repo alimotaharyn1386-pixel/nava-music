@@ -56,7 +56,7 @@
       if (filter === "all") {
         const top = r.top;
         const topEl = h("a", { class: "top-result", href: top.type === "track" ? "#/album/" + (NV.track(top.id).albumId || "") : `#/${top.type}/${top.id}`, onclick: click },
-          h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
+          (() => { const ar = h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })); return top.type === "track" ? NV.coverPlay(ar, top.id, () => { click(); playEntity(top); }) : ar; })(), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
           h("button", { class: "play-fab", type: "button", "aria-label": "Play " + top.title, onclick: (e) => { e.preventDefault(); click(); playEntity(top); } }, icon("play")));
         results.append(h("div", { class: "split" }, h("section", { "aria-label": "Top result" }, h("div", { class: "sec-head" }, h("h2", { text: "Top result" })), topEl),
           r.track.length ? h("section", { "aria-label": "Songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(r.track.slice(0, 4).map((x) => x.id), { header: false, album: false, ctx: { label: "Search: " + q } })) : h("div")));
@@ -216,7 +216,7 @@
         m ? h("button", { class: "btn btn-primary btn-sm", type: "button", "data-play-ctx": "#/drift?mix=" + m.id, onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }, icon("play"), "Play mix") : null),
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
-          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
+          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" })),
             h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) }), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
             h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
@@ -262,7 +262,7 @@
       const ids = list.map((e) => e.id);
       v.append(h("section", { class: "sec", "aria-label": label }, h("div", { class: "sec-head" }, h("h2", { text: label })),
         h("div", { role: "list", style: { display: "grid", gap: "2px", maxWidth: "860px" } }, list.map((e, i) => { const t = NV.track(e.id);
-          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.artEl(t, "track", { size: 40 }),
+          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.coverPlay(NV.artEl(t, "track", { size: 40 }), e.id, () => P().playList(ids, i, { label: "History · " + label, href: "#/history" })),
             h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
             h("span", { class: "tag", text: e.done ? "Finished" : e.skip ? "Skipped · " + NV.fmt(e.secs) : "Listened " + NV.fmt(e.secs) })); }))));
     });
