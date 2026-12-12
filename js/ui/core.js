@@ -116,6 +116,7 @@
     info: '<path class="d" d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M5 3.5h10.5L19 7v13.5H5z"/><path d="M15.5 3.5V7H19"/><path d="M12 11v5.5M12 8.2h.01"/>',
     heart: '<path class="d" d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/>',
     sparkle: '<path d="M4 20 14.5 9.5"/><path d="m12.8 7.8 3.4 3.4"/><path class="f" d="M18 2.8l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="f" d="M8.6 3.8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="f" d="M19.6 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+    about: '<circle class="d" cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="9.2"/><path d="M10.4 10.8h1.9v5.6M10.2 16.4h4"/><circle class="f" cx="12.1" cy="7.6" r="1.3"/>',
     disc: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" opacity=".6"/>',
     note: '<circle class="d" cx="6.5" cy="18" r="3"/><circle class="d" cx="17.5" cy="16" r="3"/><path d="M9.5 18V5.5l11-2.2V16"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/><path d="M9.5 9l11-2.2"/>',
   });
@@ -537,4 +538,11 @@
       sub ? h("p", { class: "s", text: sub }) : null,
       why ? h("button", { class: "why-btn", type: "button", text: "Why this?", onclick: why }) : null);
   };
+})();
+
+/* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
+(function () {
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
+  function mark(el) { el.classList.toggle("can-scroll", el.scrollWidth - el.clientWidth > 4); }
+  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("load", () => mark(el), true); };
 })();

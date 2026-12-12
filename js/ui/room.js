@@ -371,7 +371,7 @@
       x.beginPath(); x.moveTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); x.lineTo(cx + Math.cos(ang) * (R + len), cy + Math.sin(ang) * (R + len)); x.stroke();
     }
     if (!rm) {
-      const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
+      const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = document.documentElement.getAttribute("data-theme") === "paper" ? `rgba(40,28,16,${0.1 + e * 0.3})` : `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
       // bars along the bottom
       const bars = 48, bw = r.width / bars;
       for (let i = 0; i < bars; i++) { const bin = Math.floor(Math.pow(i / bars, 1.6) * (freq ? freq.length * 0.6 : 1)); const v = live && freq ? freq[bin] / 255 : 0; const hh = v * r.height * 0.12; x.fillStyle = `rgba(255,255,255,${0.12 + v * 0.3})`; x.fillRect(i * bw + 1, r.height - hh, bw - 2, hh); }

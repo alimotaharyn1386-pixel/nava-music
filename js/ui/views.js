@@ -23,6 +23,7 @@
   ui.shelf = (title, items, opts = {}) => {
     if (!items.length) return document.createDocumentFragment();
     const row = h("div", { class: opts.grid ? "cardgrid" : "shelf" }, items);
+    if (!opts.grid) NV.watchScroll(row);
     let nav = null;
     if (!opts.grid) {
       const go = (d) => { const r = document.documentElement.dataset.motion === "reduce"; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(200, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
@@ -40,7 +41,7 @@
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
       row.addEventListener("pointermove", (e) => {
         if (!down) return; const dx = e.clientX - sx;
-        if (!moved && Math.abs(dx) > 6) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
         if (moved) row.scrollLeft = sl - dx;
       });
       const end = () => { if (!down) return; down = false; if (moved) { row.classList.remove("dragging"); setTimeout(() => { moved = false; }, 0); } };
