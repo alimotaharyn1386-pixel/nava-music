@@ -4251,7 +4251,7 @@ try {
       },
         opts.handles ? h("span", { class: "handle", title: "Drag to reorder (or Alt+↑/↓)", "aria-hidden": "true" }, icon("drag")) : null,
         h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": id, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
-        h("div", { class: "main-c" }, opts.art === false ? null : NV.artEl(t, "track", { size: 40 }), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
+        h("div", { class: "main-c" }, opts.art === false ? null : NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, () => play(i)), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
         showAlb ? h("div", { class: "alb" }, t.albumId ? h("a", { href: "#/album/" + t.albumId, text: NV.albumTitle(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: t.album || "Imported" })) : null,
         h("div", { class: "d", "data-dur": id, text: NV.fmt(NV.player.durationOf(id) || NaN) }),
         h("div", { class: "acts" }, opts.handles ? [NV.iconBtn("up", "Move up", (e) => { e.stopPropagation(); opts.onMove(i, i - 1, true); }, { cls: "sm" })] : null, likeBtn, moreBtn));
@@ -4273,10 +4273,39 @@ try {
     return wrap;
   };
 
+
+  /* 2026-12-12: a track's cover is a play control everywhere. Tapping it plays that song (or keeps it
+     playing when it is already the current one) and brings up the player: the full Listening Room on
+     phones, the Now playing panel on wider screens. opts.open === false only plays (queue rows). */
+  NV.openPlayer = function () {
+    const ui = NV.ui; if (!ui || !NV.player.cur) return;
+    if (document.documentElement.classList.contains("room-open")) return;
+    if (matchMedia("(max-width: 699px)").matches) ui.openRoom();
+    else { const app = document.getElementById("app"); const pn = document.getElementById("panel");
+      const onNow = app.classList.contains("panel-open") && pn && pn.querySelector('.seg button[aria-pressed="true"]') && /now|پخش/i.test(pn.querySelector('.seg button[aria-pressed="true"]').textContent);
+      if (!onNow) ui.togglePanel("now"); }
+  };
+  NV.coverPlay = function (art, id, playFn, opts = {}) {
+    if (!art) return art;
+    art.classList.add("cover-play");
+    art.setAttribute("role", "button"); art.setAttribute("tabindex", "0");
+    const t = NV.track(id); art.setAttribute("aria-label", "Play " + (t ? t.title : ""));
+    const go = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const P = NV.player;
+      if (P.cur === id) { if (!P.isPlaying() && P.state !== "loading" && P.state !== "rendering") P.play(); }
+      else { if (P.errors && P.errors[id]) delete P.errors[id]; playFn(); }
+      if (opts.open !== false) setTimeout(NV.openPlayer, 0);
+    };
+    art.addEventListener("click", go);
+    art.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(e); });
+    return art;
+  };
+
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
-    return h("div", { class: "card" },
-      h("div", { class: "art-wrap" }, h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })),
+    return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
@@ -4621,7 +4650,7 @@ try {
   function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop } = {}) {
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
-      NV.artEl(t, "track", { size: 40 }),
+      onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
       h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
         h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
       h("div", { class: "ops" }, ops));
@@ -5109,7 +5138,8 @@ try {
       h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
     const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
       const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
-      return tile(href, NV.artEl(t, "track", { size: 64 }), t.title, "Play " + t.title,
+      const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
+      return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), t.title, "Play " + t.title,
         () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
         pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
     const mixList = NV.recommend.madeForYou();
@@ -5146,7 +5176,7 @@ try {
     // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
     if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
       if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
-        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t),
+        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id,
           onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
           why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
 
@@ -5398,7 +5428,7 @@ try {
       if (filter === "all") {
         const top = r.top;
         const topEl = h("a", { class: "top-result", href: top.type === "track" ? "#/album/" + (NV.track(top.id).albumId || "") : `#/${top.type}/${top.id}`, onclick: click },
-          h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
+          (() => { const ar = h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })); return top.type === "track" ? NV.coverPlay(ar, top.id, () => { click(); playEntity(top); }) : ar; })(), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
           h("button", { class: "play-fab", type: "button", "aria-label": "Play " + top.title, onclick: (e) => { e.preventDefault(); click(); playEntity(top); } }, icon("play")));
         results.append(h("div", { class: "split" }, h("section", { "aria-label": "Top result" }, h("div", { class: "sec-head" }, h("h2", { text: "Top result" })), topEl),
           r.track.length ? h("section", { "aria-label": "Songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(r.track.slice(0, 4).map((x) => x.id), { header: false, album: false, ctx: { label: "Search: " + q } })) : h("div")));
@@ -5558,7 +5588,7 @@ try {
         m ? h("button", { class: "btn btn-primary btn-sm", type: "button", "data-play-ctx": "#/drift?mix=" + m.id, onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }, icon("play"), "Play mix") : null),
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
-          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.artEl(t, "track", { size: 48 }),
+          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" })),
             h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) }), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
             h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
@@ -5604,7 +5634,7 @@ try {
       const ids = list.map((e) => e.id);
       v.append(h("section", { class: "sec", "aria-label": label }, h("div", { class: "sec-head" }, h("h2", { text: label })),
         h("div", { role: "list", style: { display: "grid", gap: "2px", maxWidth: "860px" } }, list.map((e, i) => { const t = NV.track(e.id);
-          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.artEl(t, "track", { size: 40 }),
+          return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.coverPlay(NV.artEl(t, "track", { size: 40 }), e.id, () => P().playList(ids, i, { label: "History · " + label, href: "#/history" })),
             h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
             h("span", { class: "tag", text: e.done ? "Finished" : e.skip ? "Skipped · " + NV.fmt(e.secs) : "Listened " + NV.fmt(e.secs) })); }))));
     });
@@ -6427,7 +6457,7 @@ try {
     return h("ol", { class: "x-top" }, rows.map((r, i) => {
       const t = kind === "track" ? NV.track(r.id) : null;
       const a = kind === "artist" && r.id ? D().A[r.id] : null;
-      const art = kind === "track" ? NV.artEl(t, "track", { size: 48 }) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
+      const art = kind === "track" ? NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => NV.player.playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" })) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
       const title = kind === "track" ? t.title : r.name;
       const sub = kind === "track" ? NV.artistName(t) : `${r.plays} play${r.plays === 1 ? "" : "s"}`;
       const href = kind === "track" ? (t.albumId ? "#/album/" + t.albumId : "#/library/imports") : a ? "#/artist/" + a.id : null;
@@ -7419,8 +7449,26 @@ try {
   NV.applyTheme = function () {
     const t = NV.store.pref("theme");
     const paper = t === "paper" || (t === "system" && mqLight.matches);
-    document.documentElement.toggleAttribute("data-theme", paper);
-    if (paper) document.documentElement.setAttribute("data-theme", "paper");
+    const de = document.documentElement;
+    const was = de.getAttribute("data-theme") === "paper";
+    const setTheme = () => { de.toggleAttribute("data-theme", paper); if (paper) de.setAttribute("data-theme", "paper"); };
+    /* 2026-12-12: switching between dark and light spreads the new theme out in a soft circle from where
+       you tapped. One snapshot of the whole screen is revealed with clip-path, which the GPU draws,
+       so nothing on the page re-lays out during the animation. Still motion: an instant switch. */
+    const stillNow = de.getAttribute("data-motion") === "reduce";
+    if (NV._themeReady && was !== paper && document.startViewTransition && !stillNow && !document.hidden) {
+      const x = NV._lastTap ? NV._lastTap.x : innerWidth / 2, y = NV._lastTap ? NV._lastTap.y : innerHeight / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      de.style.setProperty("--nv-rx", x + "px"); de.style.setProperty("--nv-ry", y + "px"); de.style.setProperty("--nv-rr", Math.ceil(r) + "px");
+      if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} }
+      de.classList.add("nv-theming");
+      try {
+        const vt = document.startViewTransition(setTheme);
+        const done = () => de.classList.remove("nv-theming");
+        vt.finished.then(done, done);
+      } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
+    } else setTheme();
+    NV._themeReady = true;
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
     const rm = NV.store.pref("reducedMotion");
     /* one switch for all motion: "reduce" (or the phone's own Reduce Motion under "system") stills everything,
@@ -7430,6 +7478,8 @@ try {
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
   mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
+  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  document.addEventListener("keydown", () => { NV._lastTap = null; }, { capture: true, passive: true });
 
   /* ---------- router ---------- */
   const scrollMem = new Map();
