@@ -205,7 +205,7 @@
       document.documentElement.setAttribute("data-net", off ? "off" : "on");
       if (off && !netPill) { netPill = h("div", { class: "nv-netpill", role: "status", title: NV.t("Offline · sketches and imports still play") }, h("i", { "aria-hidden": "true" }), h("span", { text: "Offline" })); document.body.appendChild(netPill); }
       if (netPill) netPill.classList.toggle("on", off);
-      if (!first && !off) NV.toast("Back online");
+      if (!first) NV.toast(off ? "You're offline. Sketches and your own files still play." : "Back online");
     };
     setNet(true);
     window.addEventListener("online", () => setNet(false));

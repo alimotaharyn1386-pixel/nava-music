@@ -1045,7 +1045,8 @@
     "all/any, genre, mood, source, liked, plays ≥ n, never, added N days, sort, limit": "همه/هر کدام، سبک، حال‌وهوا، منبع، پسند، تعداد پخش، پخش‌نشده، تاریخ افزودن، ترتیب، سقف",
     "duration format (<1 min / nearest minute)": "قالب مدت (کمتر از ۱ دقیقه / گرد به نزدیک‌ترین دقیقه)",
     "routes, actions, typos, tracks and artists": "صفحه‌ها، فرمان‌ها، غلط تایپی، آهنگ‌ها و هنرمندان",
-    "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند."
+    "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند.",
+    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند."
     },
     patterns: [
       [/^✕ (.+)$/, "✕ {1}"],
