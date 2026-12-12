@@ -1,5 +1,5 @@
 /* NAVA — Ambient soundscape mixer. Four layers synthesised live with Web Audio (no files), on their own AudioContext so
-   they mix alongside the music and ignore its volume. Starts only from a user action; levels persist in the store. */
+   they sit under the music (see out()). Starts only from a user action; levels persist in the store. */
 (function () {
   const NV = (window.NV = window.NV || {});
   const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
@@ -117,12 +117,22 @@
       while (n-- > 0) g.ev[k](now + 0.05 + Math.random() * dt);
     }
   }
-  function apply() {
+  /* the soundscape sits under the music: on its own it plays at a calm level; while a track plays it steps back
+     about 6 dB more and follows the music volume, so a new track is never buried */
+  const TRIM = 0.5, DUCK = 0.5;
+  function out() {
+    const P = NV.player, playing = !!(P && (P.state === "playing" || P.state === "buffering"));
+    if (!playing) return lv.master * TRIM;
+    const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8));
+    return lv.master * TRIM * DUCK * Math.max(0.15, Math.min(1.5, (v * v) / 0.64));
+  }
+  function apply(slow) {
     if (!g) return;
     const t = g.ac.currentTime;
     LAYERS.forEach(([k]) => g.layers[k].gain.setTargetAtTime(curve(lv[k]), t, 0.12));
-    g.master.gain.setTargetAtTime(lv.master, t, 0.12);
+    g.master.gain.setTargetAtTime(out(), t, slow ? 0.35 : 0.12);
   }
+  NV.bus.on("state", () => apply(true)); NV.bus.on("volume", () => apply(false));
   async function start() {
     load();
     try { ensure(); } catch (e) { NV.toast(e.message, { err: true }); return false; }
@@ -165,7 +175,7 @@
       if (all !== false) Object.keys(sliders).forEach((k) => sliders[k].set(lv[k]));
       const mp = matchingPreset();
       seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === mp)));
-      status.textContent = running ? "Playing — generated live on this device, independent of the music volume." : anyOn() ? "Paused. Press Start, pick a preset or move a slider." : "Silent. Pick a preset or raise a layer.";
+      status.textContent = running ? "Playing — generated live on this device and mixed under the music." : anyOn() ? "Paused. Press Start, pick a preset or move a slider." : "Silent. Pick a preset or raise a layer.";
       NV.clear(toggle); toggle.append(icon(running ? "pause" : "play"), running ? "Stop" : "Start");
       toggle.disabled = !anyOn() && !running;
     }
@@ -179,7 +189,7 @@
     NV.dialog({ title: "Ambience", label: "Ambience mixer", body, actions: [{ label: "Done", primary: true }], onClose: () => { offA(); offB(); } });
   }
 
-  NV.ambient = { LAYERS, PRESETS, buildGraph, open, start, stop, set, preset, levels: () => { load(); return Object.assign({}, lv); }, active: () => running };
+  NV.ambient = { LAYERS, PRESETS, buildGraph, open, start, stop, set, preset, levels: () => { load(); return Object.assign({}, lv); }, active: () => running, outLevel: () => out() };
   NV.bus.on("restored", () => { lv = Object.assign({}, DEF, NV.store.pref("ambient") || {}); apply(); });
 
   /* ---------- self-test ---------- */

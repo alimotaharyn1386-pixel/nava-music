@@ -196,6 +196,7 @@
     document.addEventListener("keydown", resume);
     NV.bus.on("restored", () => { NV.applyTheme(); render(true); });
     NV.bus.on("pref", ({ k }) => { if (k === "theme" || k === "accent" || k === "reducedMotion") NV.applyTheme(); if (k === "licenceBadges") render(true); });
+    NV.bus.on("imports", () => NV.store.keepData()); NV.bus.on("playlists", () => NV.store.keepData()); NV.bus.on("lib", (e) => { if (e && e.on) NV.store.keepData(); });
     NV.bus.on("playlists", () => { const r = parse(); if (r.name === "library") render(true); });
     /* offline: the page calms to a muted version of the section colour, the logo gets a grey dot and a slim pill
        says what still plays; everything eases back when the connection returns */

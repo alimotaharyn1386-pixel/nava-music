@@ -74,7 +74,10 @@
       for (let i = 0; i < this.eq.length - 1; i++) this.eq[i].connect(this.eq[i + 1]);
       this.master = ac.createGain(); this.sleepGain = ac.createGain();
       this.analyser = ac.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.8;
-      this.eq[this.eq.length - 1].connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(this.analyser); this.analyser.connect(ac.destination);
+      /* level: evens out quiet sources (NAVA sketches, old recordings) against your own files; a soft limiter after it stops peaks clipping */
+      this.level = ac.createGain(); this.level.gain.value = 1;
+      const lim = (this.limiter = ac.createDynamicsCompressor()); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.2;
+      this.eq[this.eq.length - 1].connect(this.level); this.level.connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(lim); lim.connect(this.analyser); this.analyser.connect(ac.destination);
       this.els.forEach((el) => {
         const src = ac.createMediaElementSource(el); const g = ac.createGain(); g.gain.value = el === this.el ? 1 : 0;
         src.connect(g); g.connect(this.eq[0]); this.elGains.set(el, g); el.volume = 1;
@@ -82,6 +85,7 @@
       this.graphOK = true;
       this.applyEQ(NV.store.pref("eqGains"));
       this.applyVolume();
+      if (this.cur) this.applyLevel(NV.track(this.cur));
       if (ac.state === "suspended") ac.resume().catch(() => {});
     } catch (e) {
       console.warn("Web Audio unavailable, plain playback", e);
@@ -102,6 +106,9 @@
     if (this.plain) this.plain.volume = v * v;
     bus().emit("volume", { v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
   };
+  /* sketches render around -26 dBFS and many public-domain recordings are quieter still; lift them toward a typical file */
+  const LEVEL = { gen: 2, classic: 1.4 };
+  P.applyLevel = function (t) { if (!this.level || !t) return; const g = LEVEL[t.kind] || 1; try { this.level.gain.setTargetAtTime(g, this.ac.currentTime, 0.03); } catch (e) { this.level.gain.value = g; } };
   P.setVolume = function (v) { v = Math.max(0, Math.min(1, v)); NV.store.setPref("volume", v); if (v > 0) NV.store.setPref("muted", false); this.applyVolume(); };
   P.toggleMute = function () { NV.store.setPref("muted", !NV.store.pref("muted")); this.applyVolume(); };
 
@@ -153,6 +160,7 @@
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
+    this.applyLevel(t);
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
     this.updateSession(t);
