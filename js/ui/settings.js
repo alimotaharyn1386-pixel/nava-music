@@ -72,7 +72,7 @@
     const v = ui.view("Settings");
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
-        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "info", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));

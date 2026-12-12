@@ -167,7 +167,7 @@
     const art = h("button", { class: "art", type: "button", "aria-label": "Open Listening Room", style: { width: "56px", height: "56px" }, onclick: () => ui.openRoom() });
     const title = h("a", { class: "t", href: "#/home", text: "Nothing playing" });
     const sub = h("div", { class: "s" });
-    const like = NV.iconBtn("heart", "Like", () => P().cur && ui.like(P().cur), { cls: "sm", attrs: { "aria-pressed": "false" } });
+    const like = NV.iconBtn("heart", "Like", () => P().cur && ui.like(P().cur), { attrs: { "aria-pressed": "false" } });
     const shuffle = NV.iconBtn("shuffle", "Shuffle", () => P().setShuffle(!P().shuffle), { attrs: { "aria-pressed": "false" } });
     const prev = NV.iconBtn("prev", "Previous", () => P().prev());
     const pp = h("button", { class: "pp", type: "button", "aria-label": "Play", onclick: () => P().toggle() }, icon("play"));
@@ -186,8 +186,8 @@
     const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
     NV.clear(bar);
     bar.append(
-      h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub), like),
-      h("div", { class: "center" }, h("div", { class: "ctrls" }, shuffle, prev, pp, next, repeat), h("div", { class: "progress" }, tCur, seek, tDur)),
+      h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub)),
+      h("div", { class: "center" }, h("div", { class: "ctrls" }, h("span", { class: "ctrl-pad", "aria-hidden": "true" }), shuffle, prev, pp, next, repeat, like), h("div", { class: "progress" }, tCur, seek, tDur)),
       h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
 
     /* mini player (mobile) */
