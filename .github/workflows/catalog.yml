@@ -1,0 +1,28 @@
+# NAVA open catalogue: every Monday (and on demand) fetch new tracks from the sources and commit data/catalog.js.
+name: Update music catalogue
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: catalog
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch catalogue from the sources
+        run: python3 tools/fetch_catalog.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/catalog.js && git diff --quiet -- data/catalog-report.json; then echo "No change"; exit 0; fi
+          git config user.name "NAVA catalogue bot"
+          git config user.email "alimotaharyn1386@gmail.com"
+          git add data/catalog.js data/catalog-report.json
+          git commit -m "Weekly catalogue update"
+          git push
