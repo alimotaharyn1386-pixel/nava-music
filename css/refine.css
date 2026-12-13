@@ -217,7 +217,7 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 .to-top:hover { background: color-mix(in srgb, var(--surface-3, #333) 90%, transparent); }
 .to-top:active { transform: scale(0.94); }
 .to-top svg { width: 20px; height: 20px; }
-@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
+@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); } .has-mini .to-top { bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .to-top { transition: opacity 150ms linear, visibility 0s linear 150ms; transform: none; } }
 
 /* Smoother scrolling and motion */

@@ -545,24 +545,32 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .side { display: none; }
   .app.side-open .side { display: none; }
   .main { grid-column: 1; margin: 0; border-radius: 0; }
-  .scroller { padding-bottom: calc(var(--tabbar-h) + var(--mini-h) + 16px + env(safe-area-inset-bottom)); }
+  /* bottom space: only the docked bar's real height is reserved (no mini-player space while nothing is loaded) */
+  .scroller { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px); }
+  .has-mini .scroller { padding-bottom: calc(var(--tabbar-h) + var(--mini-h) + env(safe-area-inset-bottom) + 16px); }
+  .view { padding-bottom: 0; }
   .bar { display: none; }
   .panel { bottom: 0; width: 100vw; z-index: 130; }
   .only-m { display: inline-grid; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent), var(--bg) 40%); backdrop-filter: blur(12px); }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--dock); }
   .tabbar a { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 11px; color: var(--text-2); min-height: 48px; }
   .tabbar a[aria-current="page"] { color: var(--text); }
   .tabbar a[aria-current="page"] svg { color: var(--accent); }
-  .mini { display: flex; position: fixed; left: 8px; right: 8px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 4px); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 6px 0 8px; border-radius: var(--r-s); background: color-mix(in srgb, rgb(var(--tint)) 28%, var(--surface-2)); box-shadow: var(--e2); overflow: hidden; touch-action: pan-y; }
+  /* one docked bar: the mini-player sits flush on the tab bar, same colour, no seam (audit finding 7) */
+  .mini, .tabbar { --dock: color-mix(in srgb, var(--surface-1) 94%, var(--accent) 6%); }
+  .mini { display: flex; position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 16px 16px 0 0; background: var(--dock); box-shadow: 0 -1px 0 var(--line), 0 -8px 24px -12px rgba(0, 0, 0, 0.35); overflow: hidden; touch-action: pan-y; }
+  .has-mini .tabbar { border-top-color: transparent !important; box-shadow: none; }
+  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; display: grid; align-content: center; height: 100%; }
   .mini.empty { display: none; }
   .mini .art { width: 44px; height: 44px; border-radius: 4px; }
   .mini .tt { flex: 1; min-width: 0; }
   .mini .t { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .mini .s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini .icon-btn { width: 44px; height: 44px; color: var(--text); }
-  .mini .mprog { position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.15); }
+  .mini .mprog { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); }
   .mini .mprog i { display: block; height: 100%; background: var(--text); width: 0; }
-  .toasts { bottom: calc(var(--tabbar-h) + var(--mini-h) + 16px); }
+  .toasts { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  .has-mini .toasts { bottom: calc(var(--tabbar-h) + var(--mini-h) + env(safe-area-inset-bottom) + 12px); }
   .trow, .trow.noalb { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 4px 4px; min-height: 60px; }
   .trow.with-handle, .trow.with-handle.noalb { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .trow .n, .trow .d, .trow .alb, .thead { display: none; }
@@ -784,19 +792,12 @@ body[data-section="liked"] .phead .art img { filter: none; }
 .panel { background: color-mix(in srgb, var(--surface) 82%, transparent); }
 .bar { border-width: 1px 0 0; }
 @media (max-width: 699px) {
-  .mini {
-    background: color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2));
-    backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px;
-  }
   .mini .mprog i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-  .tabbar { border-top: 1px solid var(--hair); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); }
+  .tabbar { border-top: 1px solid var(--hair); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .side .box, .panel { background: var(--surface); }
   .bar { background: var(--bg); }
-  .mini { background: color-mix(in srgb, rgb(var(--tint)) 28%, var(--surface-2)) !important; }
-  .tabbar { background: var(--bg) !important; }
 }
 
 /* brand + nav */
@@ -1081,7 +1082,6 @@ body[data-section="stats"] {
 
 /* fix: mini player text sat on top of page content; keep it fully opaque and give Next a slot */
 @media (max-width: 699px) {
-  .mini { background-color: var(--bg); background-image: linear-gradient(color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2)), color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2))); }
   .mini .icon-btn { flex: 0 0 auto; }
   .mini .x-mnext { width: 40px; }
 }
@@ -1512,7 +1512,7 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 .to-top:hover { background: color-mix(in srgb, var(--surface-3, #333) 90%, transparent); }
 .to-top:active { transform: scale(0.94); }
 .to-top svg { width: 20px; height: 20px; }
-@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
+@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); } .has-mini .to-top { bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .to-top { transition: opacity 150ms linear, visibility 0s linear 150ms; transform: none; } }
 
 /* Smoother scrolling and motion */

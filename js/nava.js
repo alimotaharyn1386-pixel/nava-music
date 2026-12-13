@@ -4675,10 +4675,11 @@ try {
     const mNext = NV.iconBtn("next", "Next", (e) => { e.stopPropagation(); P().next(); }, { cls: "x-mnext" });
     const mProg = h("i");
     NV.clear(mini);
-    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
-    mini.setAttribute("role", "button"); mini.tabIndex = 0;
-    mini.addEventListener("click", () => { if (mini._swiped && Date.now() - mini._swiped < 500) return; ui.openRoom(); });
-    mini.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === mini) ui.openRoom(); });
+    /* the title area is the one control that opens the Room; the bar itself is not a button, so no control sits inside
+       another (axe nested-interactive). A tap anywhere else on the bar that is not a button still opens it. */
+    mini.append(mArt, h("button", { class: "tt", type: "button", "aria-label": "Open Listening Room" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
+    mini.removeAttribute("role"); mini.removeAttribute("tabindex");
+    mini.addEventListener("click", (e) => { if (mini._swiped && Date.now() - mini._swiped < 500) return; if (e.target.closest("button:not(.tt)")) return; ui.openRoom(); });
     let sx = null;
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
     mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
@@ -4691,7 +4692,7 @@ try {
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
       NV.clear(sub); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
-      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty");
+      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
       tDur.textContent = NV.fmt(P().duration());
       ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
       seek.setPeaks(ui.wavePeaks);
