@@ -1,4 +1,5 @@
-# NAVA open catalogue: every Monday (and on demand) fetch new tracks from the sources and commit data/catalog.js.
+# NAVA open catalogue: every 6 hours (and on demand) fetch new tracks from the sources, copy the open-licence ones
+# to this repo's Releases (so they play in Iran without a VPN), and commit data/catalog.js, data/mirror.json and covers/.
 name: Update music catalogue
 on:
   schedule:
@@ -10,19 +11,27 @@ concurrency: catalog
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Fetch catalogue from the sources
         run: python3 tools/fetch_catalog.py
+      - name: Copy open-licence tracks to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        timeout-minutes: 50
+        run: python3 tools/mirror_audio.py
       - name: Commit if changed
+        if: always()
         run: |
-          if git diff --quiet -- data/catalog.js && git diff --quiet -- data/catalog-report.json; then echo "No change"; exit 0; fi
+          git add -A data/catalog.js data/catalog-report.json data/mirror.json covers || true
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"
-          git add data/catalog.js data/catalog-report.json
-          git commit -m "Weekly catalogue update"
+          git commit -m "Catalogue update"
           git push
