@@ -7,6 +7,16 @@
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
+  /* Fingilish: Persian and Latin spellings meet on a shared consonant skeleton, so "tahamtan" finds «تهمتن» and
+     «یاراپلک» finds "Yarapelak". Short vowels are not written in Persian, so vowels (and the letters that double as
+     vowels) are dropped on both sides; letters that sound alike share one symbol. */
+  const FA2 = { "ب": "b", "پ": "p", "ت": "t", "ط": "t", "ث": "s", "س": "s", "ص": "s", "ج": "j", "چ": "C", "ح": "h", "ه": "h", "خ": "x", "د": "d", "ذ": "z", "ز": "z", "ض": "z", "ظ": "z", "ر": "r", "ژ": "Z", "ش": "S", "غ": "q", "ق": "q", "ف": "f", "ک": "k", "گ": "g", "ل": "l", "م": "m", "ن": "n" };
+  const skel = (s) => {
+    s = String(s || "").toLowerCase();
+    if (/[\u0600-\u06ff]/.test(s)) return [...s].map((c) => FA2[c] || (/[a-z0-9]/.test(c) ? "" : c === " " ? " " : "")).join("").replace(/ +/g, " ").trim();
+    return s.replace(/kh/g, "x").replace(/ch/g, "C").replace(/sh/g, "S").replace(/zh/g, "Z").replace(/gh|q/g, "q").replace(/c/g, "k").replace(/w|v/g, "")
+      .replace(/[aeiouy']/g, "").replace(/[^a-zCSZ ]/g, "").replace(/(.)\1+/g, "$1").replace(/ +/g, " ").trim();
+  };
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
     let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -64,14 +74,20 @@
   }
 
   NV.search = {
-    norm, lev, score: matchScore,
+    norm, lev, score: matchScore, skel,
     query(q, opts = {}) {
       const nq = norm(q);
       const res = { all: [], track: [], artist: [], album: [], playlist: [] };
       if (!nq) return res;
+      const sq = skel(q);
       const st = NV.store.stats();
       index().forEach((e) => {
         let s = Math.max(matchScore(nq, e.n), matchScore(nq, e.n2) * 0.7);
+        /* other-script spelling (Fingilish ↔ Persian): only for queries long enough to carry 3+ consonants */
+        if (!s && sq.length >= 3) { if (e.k1 === undefined) { e.k1 = skel(e.title); e.k2 = skel(e.sub || ""); }
+          const crossTitle = /[\u0600-\u06ff]/.test(q) !== /[\u0600-\u06ff]/.test(e.title);
+          if (crossTitle && e.k1.replace(/ /g, "").includes(sq.replace(/ /g, ""))) s = 50;
+          else if (/[\u0600-\u06ff]/.test(q) !== /[\u0600-\u06ff]/.test(e.sub || "") && e.k2.replace(/ /g, "").includes(sq.replace(/ /g, ""))) s = 35; }
         if (!s) return;
         if (e.type === "artist") s += 6;
         if (e.type === "track" && st[e.id]) s += Math.min(6, st[e.id].plays);

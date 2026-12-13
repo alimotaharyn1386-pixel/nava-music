@@ -37,7 +37,10 @@
     if (!nq) return fixed.map((x) => Object.assign({ s: 0 }, x));
     const out = [];
     fixed.forEach((x) => {
-      const s = Math.max(S.score(nq, S.norm(x.label.replace(/^Go to /, ""))) + 4, S.score(nq, S.norm(x.label)), S.score(nq, S.norm(x.kw)) * 0.75);
+      /* English label and keywords always match (aliases), and in Persian the translated label does too */
+      const fa = NV.isFa && NV.isFa() && NV.t ? (s) => S.norm(NV.t(s).replace(/[\u2066-\u2069\ue000\ue001]/g, "")) : null;
+      const s = Math.max(S.score(nq, S.norm(x.label.replace(/^Go to /, ""))) + 4, S.score(nq, S.norm(x.label)), S.score(nq, S.norm(x.kw)) * 0.75,
+        fa ? S.score(nq, fa(x.label.replace(/^Go to /, ""))) + 4 : 0, fa ? S.score(nq, fa(x.label)) : 0);
       if (s > 0) out.push(Object.assign({ s }, x));
     });
     S.query(q).all.slice(0, 24).forEach((e) => {
