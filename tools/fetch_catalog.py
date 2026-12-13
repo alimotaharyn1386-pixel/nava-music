@@ -190,12 +190,34 @@ def main():
     tracks += openverse("funk", "funk", "Funk")
     tracks += openverse("lofi", "lofi", "Lo-fi")
     tracks += openverse("electronic", "electronic", "Electronic")
+    # keep everything found before: earlier tracks stay unless the source removed them
+    prev = []
+    if os.path.exists(OUT):
+        try:
+            raw = open(OUT, encoding="utf-8").read()
+            prev = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1]).get("tracks", [])
+        except Exception as e:
+            print("could not read previous catalogue:", e, file=sys.stderr)
+    today = datetime.date.today().isoformat()
+    new_ids = {t["id"] for t in tracks}
+    for t in tracks: t.setdefault("added", today)
+    for t in prev:
+        if t["id"] not in new_ids: tracks.append(t)
+        else:
+            nt = next(x for x in tracks if x["id"] == t["id"]); nt["added"] = t.get("added", today)
     seen, uniq = set(), []
     for t in tracks:
         if t["id"] in seen or t["id"] in block["tracks"] or t["artist"]["id"] in block["artists"]: continue
         seen.add(t["id"]); uniq.append(t)
+    checked, dropped = validate(uniq)
+    # one failed check can be a passing outage: an earlier track is removed only after 3 failed runs in a row
+    good_ids = {t["id"] for t in checked}
+    uniq2 = []
+    for t in uniq:
+        if t["id"] in good_ids: t.pop("fails", None); uniq2.append(t)
+        elif t["id"] not in new_ids and t.get("fails", 0) + 1 < 3: t["fails"] = t.get("fails", 0) + 1; uniq2.append(t)
+    uniq = uniq2
     data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "shelves": [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES], "tracks": uniq}
-    uniq, dropped = validate(uniq)
     counts = {s[0]: sum(1 for t in uniq if t["cat"] == s[0]) for s in SHELVES}
     if sum(counts.values()) < 20:
         print("Too few tracks, keeping previous catalogue:", counts, file=sys.stderr); sys.exit(1)
@@ -205,7 +227,7 @@ def main():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     with open(os.path.join(os.path.dirname(OUT), "catalog-report.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": data["updated"], "counts": counts, "total": len(uniq), "dropped": dropped}, f, ensure_ascii=False, indent=1)
+        json.dump({"updated": data["updated"], "counts": counts, "total": len(uniq), "new": sum(1 for t in uniq if t.get("added") == today and t["id"] not in {p["id"] for p in prev}), "dropped": dropped}, f, ensure_ascii=False, indent=1)
     print("catalog:", counts, "total", len(uniq), "dropped", len(dropped))
 
 if __name__ == "__main__":
