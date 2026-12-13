@@ -17,7 +17,11 @@
       else if (v === true) el.setAttribute(k, "");
       else {
         /* remote covers load in CORS mode so the page can read their colours (Atmosphere) from the same cached copy */
-        if (k === "src" && tag === "img" && /^https?:/.test(v)) el.crossOrigin = "anonymous";
+        if (k === "src" && tag === "img" && /^https?:/.test(v)) {
+          el.crossOrigin = "anonymous";
+          /* 2026-12-13: some cover hosts send no CORS header; load those normally instead of losing the cover (colours then use the default) */
+          el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src; el.src = ""; el.src = u; }, true);
+        }
         el.setAttribute(k, v);
       }
     }
@@ -280,7 +284,11 @@
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
     img.addEventListener("error", () => {
-      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) { const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
+      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) {
+        // a VPN-only item keeps its card (empty frame + VPN label) so people in Iran still see it exists
+        const vpn = x.vpn || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].vpn);
+        if (vpn) { img.style.visibility = "hidden"; return; }
+        const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
       const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
     return h("div", { class: "art" + (opts.round ? " round" : "") + (opts.cls ? " " + opts.cls : "") }, img);
   };
@@ -488,6 +496,8 @@
   /* ---------- track names ---------- */
   NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
+  /* 2026-12-13: tracks that stream from hosts filtered in Iran (copyrighted Audius tracks we may not copy) */
+  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran", text: "VPN" });
   NV.licenceBadge = function (t) {
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
@@ -507,7 +517,7 @@
       const t = NV.track(id); if (!t) return null;
       const likeBtn = NV.iconBtn("heart", "Like " + t.title, (e) => { e.stopPropagation(); NV.ui.like(id); }, { cls: "sm like" + (NV.store.has("likes", id) ? " liked" : ""), attrs: { "aria-pressed": String(NV.store.has("likes", id)), "data-like": id } });
       const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
-      const by = h("span", { class: "s" }, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
+      const by = h("span", { class: "s" }, t.vpn ? NV.vpnBadge(true) : null, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
       const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
         ondblclick: () => play(i),
         onkeydown: (e) => {
@@ -574,9 +584,10 @@
   };
 
   /* card */
-  NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
+  NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+        vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
