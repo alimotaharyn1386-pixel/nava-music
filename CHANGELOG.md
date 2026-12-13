@@ -2,6 +2,19 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Phase 5: design (REPORT H.1–H.15)
+- One brand accent (amber; deep amber on Paper) for buttons, chips and links on every section; sections keep only their background tint. Artwork pages still take colour from the art.
+- Page changes: background-only 240 ms transition (no accent colour sweep).
+- Phone tab bar: Home, Search, Drift, Library (4); Your Sound opens from a card at the top of the Library (desktop keeps it in the sidebar).
+- Library: three suggested songs when nothing is liked yet; filter chips stay on one scrolling line on phones.
+- Listening Room: one quiet row (Like, A–B loop, ⋯); sleep timer, ambience, download, add to playlist and share live in ⋯; the A/B/Clear row opens only from the loop button; the spectrum is mirrored across the full width; the round art has a soft glow instead of a box-shadow that showed a square edge on phones.
+- Your Sound: the empty state stays until 3 plays.
+- Settings: Appearance → Playback (Autoplay, Speed, Crossfade, Sleep, EQ) → Your data → More (History, Import music, About NAVA); the pill cluster at the top is gone; Language reads "Auto" / «خودکار».
+- About: leads with what NAVA is and what is in it; credits grouped by source with counts (collapsed); self-test folded into a details box; Research brief, Design and Architecture moved out (README).
+- Liked Songs art is a flat gradient tile with a line heart. Menu label "Share card" without an ellipsis (ellipsis only where a dialog asks for input).
+- Heading sizes come from `--fs-h1/h1s/h2/h3` tokens; inline heading font sizes removed.
+- Copy: show-all shelf subtitles say "Creative Commons · plays without a VPN" / "… needs a VPN in Iran"; Import and storage text without developer terms; Persian for all new strings, Persian descriptors for «امبینت (فضاساز)» and «تکنو (الکترونیک ضرب‌دار)».
+
 ### Phase 4: performance
 - Persian interface strings ship as `data/i18n-fa.json`, fetched early by the inline boot script only when the interface is Persian; the English bundle no longer carries them (bundle 470 → 356 KB unminified source, `nava.min.js` 124 KB over the wire).
 - Open-catalogue live fetches (`js/live.js`) run only when the snapshot is old or a shelf is thin, at idle time; Audius is skipped in Persian and for a day after a failed request (no boot-time console errors from it).

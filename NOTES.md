@@ -67,3 +67,16 @@ Dates are absolute (Asia/Tehran).
   `requestIdleCallback`. Audius is filtered in Iran, so it is skipped in Persian and backs off for a day after a failure.
 - Measured locally (throttled, Chromium): LCP 2.76 s, CLS 0, 31 requests, ~1.2 MB transfer of which ~0.9 MB is cover art.
   Regression p4/p4s: app errors 0; self-test EN 17/17, FA 17/17; first-tap EN 10/10, FA 10/10; feature checklist unchanged.
+
+## Phase 5 (design, REPORT H.1–H.15)
+- **One accent.** The brand accent block sits last in `refine.css` with selectors that match the per-section ones in
+  specificity, so it wins without `!important`. The old per-section accents stay in the file until the deferred CSS
+  consolidation (`@layer`) removes them. Section identity is the background wash only.
+- **Room.** Everything except Like and the A–B loop moved into ⋯ (the same items as the track menu, plus Sleep timer
+  and Ambience at the top). The loop row is hidden until the loop button is pressed, or when a loop is already set.
+  The 80 px `box-shadow` on the round art rendered as a square at DPR 3 in Chromium; a radial-gradient `::before`
+  gives the same glow without the edge (measured: inside/outside-edge luminance step 6 → 1).
+- **Your Sound** left the phone tab bar (REPORT H.1); the Library card is hidden at ≥ 700 px where the sidebar has it.
+- **Copy.** User-facing text no longer names IndexedDB or the pipeline; the self-test keeps technical wording on purpose.
+- **Persian descriptors**: genre names that are transliterations keep the loanword and add a Persian gloss in brackets.
+  "Drift" keeps its name; its page eyebrow «میکس بی‌پایان شما» explains it.
