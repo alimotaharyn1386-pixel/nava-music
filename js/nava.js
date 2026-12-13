@@ -1721,7 +1721,7 @@ try {
   ];
 
   /* Images are declared statically in index.html (#assets) so they survive single-file publishing; read their resolved src here. */
-  const asset = (name) => { try { const el = document.querySelector(`img[data-asset="${name}"]`); return (el && el.getAttribute("src")) || name; } catch (e) { return name; } };
+  const asset = (name) => { try { const el = document.querySelector(`img[data-asset="${name}"]`); return (el && (el.getAttribute("data-src") || el.getAttribute("src"))) || name; } catch (e) { return name; } };
   NV.asset = asset;
   artists.forEach((a) => { if (a.img) a.img = asset(a.img); });
   albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
@@ -3781,6 +3781,11 @@ try {
       else if (k === "dataset") Object.assign(el.dataset, v);
       else if (v === true) el.setAttribute(k, "");
       else el.setAttribute(k, v);
+    }
+    /* 2026-12-13: small pictures (cards, rows, mini player) load a 400px copy from sm/; large views keep the full file */
+    if (tag === "img" && !el.hasAttribute("srcset")) {
+      const src = el.getAttribute("src") || "", m = /^([a-z0-9_]+)\.webp$/.exec(src), w = parseInt(el.getAttribute("width"), 10) || 300;
+      if (m && w <= 300) { el.setAttribute("srcset", "sm/" + src + " 400w, " + src + " 640w"); el.setAttribute("sizes", w <= 150 ? w + "px" : "(max-width: 699px) 44vw, 200px"); }
     }
     if (!el.hasAttribute("dir") && (tag === "textarea" || (tag === "input" && (!el.type || /^(text|search)$/.test(el.type))))) el.setAttribute("dir", "auto");
     add(el, kids);
