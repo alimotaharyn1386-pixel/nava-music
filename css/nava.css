@@ -2009,6 +2009,21 @@ body[data-section="stats"] {
 }
 @keyframes nv-theme-old { from { opacity: 1; transform: scale(1); } to { opacity: 0.85; transform: scale(0.985); } }
 
+/* 2026-12-13 (Ali): the loading ring is one solid colour all the way round: a faint full track in the song's colour
+   with a solid arc of the same colour turning on it, so there is no empty gap and no shift of shade at the end of a turn */
+@supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
+  .room .pp.busy::after, .mini .busy::after, .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h / 0.28);
+    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
+  }
+  :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h / 0.22);
+    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
+  }
+}
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
