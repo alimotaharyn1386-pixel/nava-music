@@ -7,11 +7,14 @@
   const V = (NV.views = NV.views || {});
 
   /* ---------- shared view chrome ---------- */
+  /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
+  let brandNode = null;
+  const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
-      NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
-      NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      mbrand(),
+      NV.iconBtn("left", "Go back", () => NV.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
       h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));

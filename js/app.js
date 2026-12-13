@@ -55,6 +55,15 @@
     return { name: parts[0] || "home", params: parts.slice(1), query: new URLSearchParams(qs || ""), key: raw };
   }
   NV.route = parse;
+  /* in-app history depth: every new hash entry is stamped with its depth, so "Go back" on the first screen goes Home
+     instead of leaving NAVA (audit 2026-12-13) */
+  const depth = () => (history.state && typeof history.state.nvDepth === "number" ? history.state.nvDepth : 0);
+  let lastDepth = 0;
+  try { if (!history.state || typeof history.state.nvDepth !== "number") history.replaceState(Object.assign({}, history.state, { nvDepth: 0 }), ""); lastDepth = depth(); } catch (e) {}
+  window.addEventListener("hashchange", () => {
+    try { if (history.state && typeof history.state.nvDepth === "number") lastDepth = history.state.nvDepth; else { lastDepth += 1; history.replaceState(Object.assign({}, history.state, { nvDepth: lastDepth }), ""); } } catch (e) {}
+  }, true);
+  NV.back = () => { if (depth() > 0) history.back(); else if (parse().name !== "home") NV.go("#/home"); };
   NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
   function render(keepScroll) {
     const sc = $("scroller");
