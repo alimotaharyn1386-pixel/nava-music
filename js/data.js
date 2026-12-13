@@ -161,7 +161,7 @@
   ];
 
   /* Images are declared statically in index.html (#assets) so they survive single-file publishing; read their resolved src here. */
-  const asset = (name) => { try { const el = document.querySelector(`img[data-asset="${name}"]`); return (el && el.getAttribute("src")) || name; } catch (e) { return name; } };
+  const asset = (name) => { try { const el = document.querySelector(`img[data-asset="${name}"]`); return (el && (el.getAttribute("data-src") || el.getAttribute("src"))) || name; } catch (e) { return name; } };
   NV.asset = asset;
   artists.forEach((a) => { if (a.img) a.img = asset(a.img); });
   albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
