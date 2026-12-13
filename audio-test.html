@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NAVA · تست پخش</title>
+<style>body{font-family:Vazirmatn,Tahoma,sans-serif;background:#111;color:#eee;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;margin:0}
+img{width:220px;height:220px;border-radius:12px;background:#222;object-fit:cover}audio{width:100%;max-width:360px}p{margin:0;text-align:center}#s{font-size:15px}</style></head>
+<body>
+<img id="c" alt="cover" src="https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-test/jm-1137269.jpg">
+<p dir="ltr"><b>Raw Vinyl Jazz Hip Hop</b><br>Auditone Music Library</p>
+<audio id="a" controls preload="metadata" src="https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-test/jm-1137269.mp3"></audio>
+<p id="s">در حال بررسی…</p>
+<p style="font-size:12px;opacity:.6" dir="ltr">CC BY-NC-SA 3.0 · jamendo.com/track/1137269</p>
+<script>
+const a=document.getElementById('a'),s=document.getElementById('s'),c=document.getElementById('c');
+let img='…',aud='…';const show=()=>s.textContent='کاور: '+img+' · آهنگ: '+aud;
+c.onload=()=>{img='✅';show()};c.onerror=()=>{img='❌';show()};
+a.onloadedmetadata=()=>{aud='✅ آماده ('+Math.round(a.duration)+' ثانیه)';show()};
+a.onerror=()=>{aud='❌ لود نشد';show()};
+setTimeout(()=>{if(aud==='…'){aud='⏳ بیش از ۱۵ ثانیه طول کشید';show()}},15000);
+</script></body></html>
