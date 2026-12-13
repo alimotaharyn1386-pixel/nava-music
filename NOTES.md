@@ -80,3 +80,18 @@ Dates are absolute (Asia/Tehran).
 - **Copy.** User-facing text no longer names IndexedDB or the pipeline; the self-test keeps technical wording on purpose.
 - **Persian descriptors**: genre names that are transliterations keep the loanword and add a Persian gloss in brackets.
   "Drift" keeps its name; its page eyebrow «میکس بی‌پایان شما» explains it.
+
+## Phase 6 (install, offline, sharing, accessibility)
+- **Service worker scope is the shell.** Audio is the expensive part and is licensed per source, so it is never cached:
+  `destination` audio/video, range requests and audio extensions pass straight through, as does every other origin.
+  The page and `data/catalog.js` (rewritten by the bot without a `?v=`) are network-first; everything else in the shell
+  has a build hash, so cache-first is safe. `skipWaiting` + `clients.claim` cannot mix builds in one page because the
+  old page keeps its own versioned URLs; old caches are deleted on activate.
+- **CSP host lists are generated.** `tools/build.mjs` keeps a fixed list per directive plus every Audius node operator
+  domain seen in `data/catalog.js` (as `*.domain`). Checked in the browser with the real policy: Audius, Jamendo mirrored
+  on Releases, Wikimedia classics and sketches all play, 0 `securitypolicyviolation` events in EN desktop and FA phone.
+  A brand-new Audius operator is blocked until the next build; the proposed workflow rebuilds after each catalogue run.
+- **Bot workflow is a proposal only** (`docs/`), because changing where the bot pushes is Ali's decision.
+- **Catalogue merge plan.** main's bot keeps rewriting `data/catalog.js` while this branch is open. At merge time take
+  main's `data/catalog.js`, run `python3 tools/classify.py` (adds `g/sub/moods/lang/vocal` and the `genres` labels) and
+  `node tools/build.mjs`, then commit; never hand-merge the generated file.

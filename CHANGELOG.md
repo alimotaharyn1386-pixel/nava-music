@@ -2,6 +2,15 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Phase 6: install, offline, sharing, accessibility, README
+- Web app manifest, PNG icons rendered from the logo geometry (`icons/`, `tools/mkicons.py`), canonical link, Open Graph and Twitter card with a 1200×630 `og.jpg`.
+- Service worker `sw.js`: app shell only (page network-first, the weekly catalogue network-first, versioned bundle/styles/strings/font/icons cache-first with background refresh). Never audio, range requests or other sites. Registered at idle time after load; a new build takes over without a reload or a playback interruption.
+- CSP: media, images and connections limited to named hosts (Wikimedia, GitHub release downloads, Jamendo, Openverse, Audius and the Audius node operators found in the catalogue); the build regenerates the list.
+- Accessibility: desktop bar title and artist links are at least 24 px tall; the phone mini-player is a labelled region; Room section headings are h2; the Room spectrum has a text alternative. axe (WCAG 2 A/AA, 2.2 AA, best practice): 0 violations of any impact on 36 page states (EN/FA × phone/desktop × 9 views).
+- `audio-test.html` moved to `dev/` with `noindex`.
+- README rewritten: what NAVA is, music and licences, research brief, design, architecture, honest security limits, build.
+- Proposed catalogue workflow (bot commits to a `catalog` branch and opens a PR, rebuild + `build.mjs --check`) in `docs/proposed-catalog-workflow.yml`; the active workflow is unchanged.
+
 ### Phase 5: design (REPORT H.1–H.15)
 - One brand accent (amber; deep amber on Paper) for buttons, chips and links on every section; sections keep only their background tint. Artwork pages still take colour from the art.
 - Page changes: background-only 240 ms transition (no accent colour sweep).
