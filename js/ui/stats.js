@@ -89,7 +89,7 @@
       h("figcaption", null, h("h3", { text: label }), h("p", { class: "note", text: summary })),
       h("ul", { class: "x-hbars", "aria-label": label }, bars.slice(0, 8).map((b, i) => h("li", null,
         h("span", { class: "x-hb-l", text: b.name }),
-        h("span", { class: "x-hb-t", "aria-hidden": "true" }, h("i", { style: { width: Math.max(2, (b.secs / max) * 100) + "%", animationDelay: i * 50 + "ms" } })),
+        h("span", { class: "x-hb-t", "aria-hidden": "true" }, h("i", { style: { width: Math.max(2, (b.secs / max) * 100) + "%", animationDelay: Math.min(i, 5) * 30 + "ms" } })),
         h("span", { class: "x-hb-v", text: `${mins(b.secs)} · ${pct(b.secs, tot)}%` })))));
   }
   function heatmap(heat) {

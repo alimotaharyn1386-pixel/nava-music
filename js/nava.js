@@ -2909,7 +2909,7 @@ try {
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
-    const t = setTimeout(done, 240);
+    const t = setTimeout(done, 200); // exit is 160 ms (css/motion.css A11)
     el.addEventListener("animationend", (e) => { if (e.target === el) done(); });
   };
   NV.dialog = function ({ title, body, actions = [], onClose, label }) {
@@ -2944,7 +2944,9 @@ try {
 
   /* ---------- context menu ---------- */
   let menuEl = null, menuPrev = null, menuAnchor = null, shutBy = null, shutAt = 0;
-  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
+  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } const old = menuEl; menuEl = null;
+      if (document.documentElement.getAttribute("data-motion") === "reduce") old.remove();
+      else { old.classList.add("closing"); old.removeAttribute("role"); old.setAttribute("aria-hidden", "true"); setTimeout(() => old.remove(), 170); } document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
   /* a menu is pinned to the button that opened it: when the page (or the Listening Room) scrolls, it closes
      instead of floating over the content as a fixed sheet */
   document.addEventListener("scroll", (e) => { if (menuEl && !(e.target instanceof Node && menuEl.contains(e.target))) NV.closeMenu(true); }, { capture: true, passive: true });
@@ -2976,6 +2978,9 @@ try {
       if (r.height <= below || below >= above) { menuEl.style.maxHeight = Math.max(160, below) + "px"; menuEl.style.top = anchor.bottom + 4 + "px"; }
       else { const hgt = Math.min(r.height, above); menuEl.style.maxHeight = above + "px"; menuEl.style.top = anchor.top - 4 - hgt + "px"; }
     } else menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+    /* the menu grows out of the button that opened it (css/motion.css A10) */
+    { const m = menuEl.getBoundingClientRect(), ax = anchor ? anchor.left + anchor.width / 2 : x, ay = anchor ? anchor.top + anchor.height / 2 : y;
+      menuEl.style.transformOrigin = `${Math.round(Math.max(0, Math.min(m.width, ax - m.left)))}px ${ay > m.top + m.height / 2 ? "100%" : "0"}`; }
     document.addEventListener("keydown", menuKey, true);
     const f = menuEl.querySelector("button:not([disabled])"); if (f) f.focus();
   };
@@ -3200,6 +3205,8 @@ try {
   ui.like = function (id) {
     const t = NV.track(id); if (!t) return;
     const on = NV.store.toggle("likes", id);
+    /* the heart pops once on a like (css/motion.css A3); buttons are redrawn by the "lib" event first */
+    if (on) setTimeout(() => document.querySelectorAll(`[data-like="${CSS.escape(id)}"]` + (P().cur === id ? ", .bar .icon-btn.liked, .mini .icon-btn.liked, .room .icon-btn.liked.rlike" : "")).forEach((b) => { b.classList.remove("nv-pop"); void b.offsetWidth; b.classList.add("nv-pop"); setTimeout(() => b.classList.remove("nv-pop"), 300); }), 0);
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
@@ -3626,7 +3633,7 @@ try {
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
     clearTimeout(closeT);
-    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 320); }
+    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 230); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };
@@ -3636,7 +3643,18 @@ try {
     const room = $("room"); NV.clear(room);
     const t = NV.track(P().cur); if (!t) return;
     const artUrl = NV.artFor(t);
-    const amb = h("div", { class: "amb", style: { backgroundImage: `url("${artUrl}")` } });
+    /* ambient wash: the artwork blurred ONCE into a 96 px canvas and stretched (smooth scaling keeps it soft). A CSS blur
+       filter on a full-screen layer had to be re-rasterised on every frame of the open/close animation (250–600 ms frames
+       on a 1366 px screen). Browsers without canvas filters keep the CSS version. */
+    const amb = h("div", { class: "amb" });
+    { const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d");
+      if (x && "filter" in x) {
+        amb.classList.add("amb-c"); amb.appendChild(c);
+        const img = new Image(); img.decoding = "async";
+        img.onload = () => { try { const paper = document.documentElement.getAttribute("data-theme") === "paper";
+          x.filter = paper ? "blur(7px) saturate(1.5) brightness(1.25)" : "blur(7px) saturate(1.4) brightness(0.55)"; x.drawImage(img, -24, -24, 144, 144); } catch (e) {} };
+        img.src = artUrl;
+      } else amb.style.backgroundImage = `url("${artUrl}")`; }
     els.close = NV.iconBtn("down", "Close Listening Room", () => ui.closeRoom());
     /* the spectrum is decorative motion, but it is announced once as an image so screen-reader users know what fills the stage */
     const cv = h("canvas", { role: "img", "aria-label": "Spectrum visualiser: bars that move with the music" });
@@ -3669,7 +3687,7 @@ try {
           NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next()),
           (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
-          (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
+          (els.like = h("button", { class: "icon-btn rlike" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
           (roomAB = roomAB || !!(NV.abloop && NV.abloop.state().a != null), null),
           /* one quiet row: Like, the A–B loop (its controls open on demand) and ⋯ for everything else */
           (els.abBtn = NV.iconBtn("abloop", "A–B loop", () => { roomAB = !roomAB; els.abBtn.setAttribute("aria-pressed", String(roomAB)); els.abBtn.setAttribute("aria-expanded", String(roomAB)); if (els.ext) els.ext.hidden = !roomAB; }, { attrs: { "aria-pressed": String(roomAB), "aria-expanded": String(roomAB) } })),
@@ -4670,7 +4688,7 @@ try {
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Auto"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
       row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
-      row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
+      row("Motion", "Animations in NAVA. System follows your device.", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Full"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", text: "Playback" }),
         graphNote ? h("p", { class: "note", text: graphNote }) : null,
@@ -5366,7 +5384,7 @@ try {
       h("figcaption", null, h("h3", { text: label }), h("p", { class: "note", text: summary })),
       h("ul", { class: "x-hbars", "aria-label": label }, bars.slice(0, 8).map((b, i) => h("li", null,
         h("span", { class: "x-hb-l", text: b.name }),
-        h("span", { class: "x-hb-t", "aria-hidden": "true" }, h("i", { style: { width: Math.max(2, (b.secs / max) * 100) + "%", animationDelay: i * 50 + "ms" } })),
+        h("span", { class: "x-hb-t", "aria-hidden": "true" }, h("i", { style: { width: Math.max(2, (b.secs / max) * 100) + "%", animationDelay: Math.min(i, 5) * 30 + "ms" } })),
         h("span", { class: "x-hb-v", text: `${mins(b.secs)} · ${pct(b.secs, tot)}%` })))));
   }
   function heatmap(heat) {

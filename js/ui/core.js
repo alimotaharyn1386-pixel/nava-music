@@ -359,7 +359,7 @@
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
-    const t = setTimeout(done, 240);
+    const t = setTimeout(done, 200); // exit is 160 ms (css/motion.css A11)
     el.addEventListener("animationend", (e) => { if (e.target === el) done(); });
   };
   NV.dialog = function ({ title, body, actions = [], onClose, label }) {
@@ -394,7 +394,9 @@
 
   /* ---------- context menu ---------- */
   let menuEl = null, menuPrev = null, menuAnchor = null, shutBy = null, shutAt = 0;
-  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } menuEl.remove(); menuEl = null; document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
+  NV.closeMenu = function (quiet) { if (menuEl) { if (menuAnchor) { menuAnchor.setAttribute("aria-expanded", "false"); menuAnchor = null; } const old = menuEl; menuEl = null;
+      if (document.documentElement.getAttribute("data-motion") === "reduce") old.remove();
+      else { old.classList.add("closing"); old.removeAttribute("role"); old.setAttribute("aria-hidden", "true"); setTimeout(() => old.remove(), 170); } document.removeEventListener("keydown", menuKey, true); if (menuPrev && menuPrev.focus) menuPrev.focus({ preventScroll: true }); } };
   /* a menu is pinned to the button that opened it: when the page (or the Listening Room) scrolls, it closes
      instead of floating over the content as a fixed sheet */
   document.addEventListener("scroll", (e) => { if (menuEl && !(e.target instanceof Node && menuEl.contains(e.target))) NV.closeMenu(true); }, { capture: true, passive: true });
@@ -426,6 +428,9 @@
       if (r.height <= below || below >= above) { menuEl.style.maxHeight = Math.max(160, below) + "px"; menuEl.style.top = anchor.bottom + 4 + "px"; }
       else { const hgt = Math.min(r.height, above); menuEl.style.maxHeight = above + "px"; menuEl.style.top = anchor.top - 4 - hgt + "px"; }
     } else menuEl.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+    /* the menu grows out of the button that opened it (css/motion.css A10) */
+    { const m = menuEl.getBoundingClientRect(), ax = anchor ? anchor.left + anchor.width / 2 : x, ay = anchor ? anchor.top + anchor.height / 2 : y;
+      menuEl.style.transformOrigin = `${Math.round(Math.max(0, Math.min(m.width, ax - m.left)))}px ${ay > m.top + m.height / 2 ? "100%" : "0"}`; }
     document.addEventListener("keydown", menuKey, true);
     const f = menuEl.querySelector("button:not([disabled])"); if (f) f.focus();
   };

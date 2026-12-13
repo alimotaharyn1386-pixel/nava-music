@@ -90,7 +90,7 @@
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Auto"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
       row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
-      row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
+      row("Motion", "Animations in NAVA. System follows your device.", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Full"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", text: "Playback" }),
         graphNote ? h("p", { class: "note", text: graphNote }) : null,

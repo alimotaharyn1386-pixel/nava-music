@@ -1,0 +1,182 @@
+/* NAVA motion system (2026-12-13, phase 7). The ONLY stylesheet that sets transition or animation: the other files
+   carry static states, so every moving thing is listed here with its purpose.
+   Rules (owner): transform and opacity only; 150–280 ms; enter = --ease-out, exit = --ease-in (faster than enter);
+   stagger at most 30 ms over at most 6 items; nothing decorative loops. Two state indicators loop (loading ring,
+   equaliser glyph) and are the only exceptions to the duration rule; they stand still under reduced motion.
+   Switch: html[data-motion] is set by NV.applyTheme from Settings → Motion ("System" follows the device's
+   prefers-reduced-motion, "Reduce" stills everything, "Full" keeps motion). Under "reduce" the last block turns
+   every transition and animation off, so state changes are instant.
+   IDs (A1…, L1…) match the checklist in the PR / RESULTS.md and the frame strips in shots/anim/. */
+
+:root {
+  --m-press: 150ms;   /* press and release feedback */
+  --m-fast: 170ms;    /* small surfaces: menus, fades, knobs */
+  --m-std: 220ms;     /* most state changes */
+  --m-enter: 260ms;   /* larger surfaces entering: Room, route swap, dialogs */
+  --m-exit: 160ms;    /* everything leaving */
+  --m-stagger: 30ms;
+}
+
+/* A1 press feedback: the control answers the finger at once (scale only) */
+.icon-btn, .ctrls .pp, .bar .ctrls .pp, .play-fab, .cover-play, .chip, .pill, .btn, .room .pp, .mini .icon-btn, .to-top, .card .why-btn {
+  transition: transform var(--m-press) var(--ease-out);
+}
+.icon-btn:active:not([disabled]), .mini .icon-btn:active { transform: scale(0.9); }
+.ctrls .pp:active, .bar .ctrls .pp:active, .room .pp:active, .play-fab:active, .cover-play:active { transform: scale(0.92); }
+.chip:active, .pill:active, .btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .play-fab:hover { transform: scale(1.04); }
+  .ctrls .pp:hover { transform: scale(1.05); }
+  .play-fab:hover:active, .ctrls .pp:hover:active { transform: scale(0.92); }
+}
+
+/* A2 play ⇄ pause morph (every play button, NV.ppIcon): the icon turns into the other one */
+.ppi > svg { transition: opacity var(--m-press) var(--ease-out), transform var(--m-std) var(--ease-out); }
+
+/* A3 like: the heart pops once when the user likes a song (ui.like adds .nv-pop for 300 ms; never on render) */
+@keyframes nv-heart { 0% { transform: scale(1); } 45% { transform: scale(1.24); } 100% { transform: scale(1); } }
+.nv-pop > svg { animation: nv-heart 240ms var(--ease-out); transform-origin: 50% 55%; }
+
+/* A4 cards and tiles (pointer devices): lift, the pre-rendered shadow layer fades, the play button rises in */
+@media (hover: hover) and (pointer: fine) {
+  .card, .tile { transition: transform var(--m-std) var(--ease-out); }
+  .card:hover, .tile:hover { transform: translate3d(0, -2px, 0); }
+  .card::before { transition: opacity var(--m-std) var(--ease-out); }
+  .card .hover-play { transition: opacity var(--m-fast) var(--ease-out), transform var(--m-std) var(--ease-out); }
+}
+.card:active, .tile:active { transform: scale(0.985); transition: transform var(--m-press) var(--ease-out); }
+
+/* A5 list entry after navigation (app.js adds .nv-enter on a new route): the page head and the first six items of
+   each list rise 8 px into place, 30 ms apart; the rest are already there */
+@keyframes nv-rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+.nv-enter > header, .nv-enter > .greet, .nv-enter > .phead, .nv-enter > .hero { animation: nv-rise var(--m-enter) var(--ease-out) backwards; }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(-n + 6) { animation: nv-rise var(--m-std) var(--ease-out) backwards; }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(2) { animation-delay: calc(1 * var(--m-stagger)); }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(3) { animation-delay: calc(2 * var(--m-stagger)); }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(4) { animation-delay: calc(3 * var(--m-stagger)); }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(5) { animation-delay: calc(4 * var(--m-stagger)); }
+.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(6) { animation-delay: calc(5 * var(--m-stagger)); }
+
+/* A6 route swap: only the main column moves (sidebar, player and tab bar stay still). Forward slides in from the
+   reading direction (Persian mirrored through --nv-dx), back from the other side; the section's background tint
+   is part of the main column, so it changes inside the same fade. */
+:root { --nv-dx: 24px; }
+:root[dir="rtl"] { --nv-dx: -24px; }
+.main { view-transition-name: nv-main; }
+:root::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; } /* the page itself never morphs; theme switch below fades */
+::view-transition-group(nv-main) { animation: none; }
+.tabbar { view-transition-name: nv-tabbar; }
+#mini { view-transition-name: nv-mini; }
+#bar { view-transition-name: nv-bar; }
+::view-transition-group(nv-tabbar), ::view-transition-group(nv-mini), ::view-transition-group(nv-bar),
+::view-transition-old(nv-tabbar), ::view-transition-new(nv-tabbar), ::view-transition-old(nv-mini), ::view-transition-new(nv-mini),
+::view-transition-old(nv-bar), ::view-transition-new(nv-bar) { animation: none; }
+@keyframes nv-out { to { opacity: 0; } }
+@keyframes nv-in { from { opacity: 0; } }
+@keyframes nv-out-fwd { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -0.5), 0, 0); } }
+@keyframes nv-in-fwd { from { opacity: 0; transform: translate3d(var(--nv-dx), 0, 0); } }
+@keyframes nv-out-back { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * 0.5), 0, 0); } }
+@keyframes nv-in-back { from { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -1), 0, 0); } }
+@keyframes nv-out-in { to { opacity: 0; transform: scale(0.985); } }
+@keyframes nv-in-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes nv-out-out { to { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes nv-in-out { from { opacity: 0; transform: scale(0.985); } }
+::view-transition-old(nv-main) { animation: nv-out var(--m-exit) var(--ease-in) both; }
+::view-transition-new(nv-main) { animation: nv-in var(--m-enter) var(--ease-out) both; }
+:root[data-nav="fwd"]::view-transition-old(nv-main) { animation-name: nv-out-fwd; }
+:root[data-nav="fwd"]::view-transition-new(nv-main) { animation-name: nv-in-fwd; }
+:root[data-nav="back"]::view-transition-old(nv-main) { animation-name: nv-out-back; }
+:root[data-nav="back"]::view-transition-new(nv-main) { animation-name: nv-in-back; }
+:root[data-nav="in"]::view-transition-old(nv-main) { animation-name: nv-out-in; }
+:root[data-nav="in"]::view-transition-new(nv-main) { animation-name: nv-in-in; }
+:root[data-nav="out"]::view-transition-old(nv-main) { animation-name: nv-out-out; }
+:root[data-nav="out"]::view-transition-new(nv-main) { animation-name: nv-in-out; }
+/* browsers without View Transitions: the new page eases in the same way */
+.view.nv-swap { animation: nv-in var(--m-enter) var(--ease-out) both; }
+:root[data-nav="fwd"] .view.nv-swap { animation-name: nv-in-fwd; }
+:root[data-nav="back"] .view.nv-swap { animation-name: nv-in-back; }
+:root[data-nav="in"] .view.nv-swap { animation-name: nv-in-in; }
+:root[data-nav="out"] .view.nv-swap { animation-name: nv-in-out; }
+
+/* A7 theme switch (Nocturne ⇄ Paper): one cross-fade of the whole screen, so the new palette lands complete */
+:root.nv-theming::view-transition-group(root) { animation: none; }
+:root.nv-theming::view-transition-old(root) { animation: nv-out var(--m-std) var(--ease-in) both; }
+:root.nv-theming::view-transition-new(root) { animation: nv-in var(--m-std) var(--ease-out) both; }
+
+/* A8 phone mini-player appears when the first song starts: rises onto the tab bar */
+@keyframes nv-mini-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@media (max-width: 699px) { .mini:not(.empty) { animation: nv-mini-in var(--m-std) var(--ease-out); } }
+
+/* A9 Listening Room: rises from the docked bar it was opened from, sinks back faster (room.js waits for animationend) */
+@keyframes nv-room-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+@keyframes nv-room-out { to { opacity: 0; transform: translate3d(0, 18px, 0); } }
+.room.open { animation: nv-room-in var(--m-enter) var(--ease-out); }
+.room.open.closing { animation: nv-room-out 180ms var(--ease-in) forwards; pointer-events: none; }
+
+/* A10 ⋯ and context menus: grow from the button that opened them (NV.menu sets transform-origin), fade out */
+@keyframes nv-menu-in { from { opacity: 0; transform: scale(0.96); } }
+.menu { animation: nv-menu-in var(--m-fast) var(--ease-out); }
+.menu.closing { animation: nv-out var(--m-exit) var(--ease-in) forwards; pointer-events: none; }
+
+/* A11 dialogs and the command palette: the scrim fades, the box rises; both leave faster (NV.dismiss) */
+@keyframes nv-pop-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); } }
+@keyframes nv-pop-out { to { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.98); } }
+.scrim { animation: nv-in 200ms var(--ease-out); }
+.dialog, .x-cmdk { animation: nv-pop-in var(--m-std) var(--ease-out); }
+.scrim.closing { animation: nv-out var(--m-exit) var(--ease-in) forwards; pointer-events: none; }
+.scrim.closing > .dialog, .scrim.closing > .x-cmdk { animation: nv-pop-out var(--m-exit) var(--ease-in) forwards; }
+
+/* A12 toast: rises above the player */
+@keyframes nv-toast-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.toast { animation: nv-toast-in var(--m-std) var(--ease-out); }
+
+/* A13 desktop queue panel: slides in from the inline end */
+@keyframes nv-panel-in { from { opacity: 0; transform: translate3d(12px, 0, 0); } }
+.app.panel-open .panel { animation: nv-panel-in var(--m-std) var(--ease-out); }
+:root[dir="rtl"] .app.panel-open .panel { animation-name: nv-panel-in-rtl; }
+@keyframes nv-panel-in-rtl { from { opacity: 0; transform: translate3d(-12px, 0, 0); } }
+
+/* A14 small state changes: switch knob, sticky title, seek knob, back-to-top, offline pill and logo dot */
+.switch::after { transition: transform 200ms var(--ease-out); }
+.topbar .ttl { transition: opacity 200ms var(--ease-out); }
+.seek .knob { transition: opacity var(--m-press) var(--ease-out); }
+.to-top { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms; }
+.to-top.on { transition-delay: 0s; }
+.nv-netpill { transition: opacity var(--m-std) var(--ease-out), translate var(--m-std) var(--ease-out); }
+.nv-mbrand::after, .brand .nv-slot-mark::after { transition: opacity var(--m-std) var(--ease-out), transform var(--m-std) var(--ease-out); }
+
+/* A15 Your Sound bars grow from the start edge once, 30 ms apart over the first six (stats.js sets the delay) */
+@keyframes nv-grow { from { transform: scaleX(0); } }
+.x-hb-t i { animation: nv-grow 280ms var(--ease-out) both; }
+:root[dir="rtl"] .x-hb-t i { transform-origin: right; }
+
+/* A16 synced lyrics: the current line settles to full size (its colour changes at once) */
+.lyrics p { transition: transform var(--m-std) var(--ease-out); }
+
+/* A17 row progress line: follows the 250 ms playback tick without stepping (transform, linear) */
+.trow > .rprog { transition: transform 250ms linear; }
+
+/* L1 loading ring (indicator loop): appears only after 250 ms so a quick start never flashes it */
+@keyframes nv-spin { to { transform: rotate(360deg); } }
+:where(.pp.busy, button.busy[aria-busy])::after { animation: nv-in 200ms var(--ease-out) 250ms backwards, nv-spin 0.85s linear infinite; opacity: 1; }
+
+/* L2 equaliser glyph on the playing row (indicator loop): bars scale, paused bars rest low */
+@keyframes nv-eq { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
+.eqg i { animation: nv-eq 900ms var(--ease-in-out) infinite alternate; }
+.eqg i:nth-child(2) { animation-delay: -300ms; }
+.eqg i:nth-child(3) { animation-delay: -600ms; }
+.eqg.paused i { animation: none; }
+
+/* Reduced motion (Settings → Motion, or the device setting under "System"): nothing moves. Indicators keep a still
+   state: the ring stays visible without turning, the equaliser shows three still bars. */
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+  animation: none !important; transition: none !important;
+}
+:root[data-motion="reduce"] .main, :root[data-motion="reduce"] .tabbar, :root[data-motion="reduce"] #mini, :root[data-motion="reduce"] #bar { view-transition-name: none; }
+:root[data-motion="reduce"] .eqg i { transform: scaleY(0.6); }
+:root[data-motion="reduce"] :where(.pp.busy, button.busy[aria-busy])::after { opacity: 1; }
+/* no JavaScript: follow the device setting directly */
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -120,7 +120,7 @@
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
     clearTimeout(closeT);
-    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 320); }
+    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 230); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };
@@ -130,7 +130,18 @@
     const room = $("room"); NV.clear(room);
     const t = NV.track(P().cur); if (!t) return;
     const artUrl = NV.artFor(t);
-    const amb = h("div", { class: "amb", style: { backgroundImage: `url("${artUrl}")` } });
+    /* ambient wash: the artwork blurred ONCE into a 96 px canvas and stretched (smooth scaling keeps it soft). A CSS blur
+       filter on a full-screen layer had to be re-rasterised on every frame of the open/close animation (250–600 ms frames
+       on a 1366 px screen). Browsers without canvas filters keep the CSS version. */
+    const amb = h("div", { class: "amb" });
+    { const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d");
+      if (x && "filter" in x) {
+        amb.classList.add("amb-c"); amb.appendChild(c);
+        const img = new Image(); img.decoding = "async";
+        img.onload = () => { try { const paper = document.documentElement.getAttribute("data-theme") === "paper";
+          x.filter = paper ? "blur(7px) saturate(1.5) brightness(1.25)" : "blur(7px) saturate(1.4) brightness(0.55)"; x.drawImage(img, -24, -24, 144, 144); } catch (e) {} };
+        img.src = artUrl;
+      } else amb.style.backgroundImage = `url("${artUrl}")`; }
     els.close = NV.iconBtn("down", "Close Listening Room", () => ui.closeRoom());
     /* the spectrum is decorative motion, but it is announced once as an image so screen-reader users know what fills the stage */
     const cv = h("canvas", { role: "img", "aria-label": "Spectrum visualiser: bars that move with the music" });
@@ -163,7 +174,7 @@
           NV.iconBtn("prev", "Previous", () => P().prev()), pp, NV.iconBtn("next", "Next", () => P().next()),
           (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
-          (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
+          (els.like = h("button", { class: "icon-btn rlike" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
           (roomAB = roomAB || !!(NV.abloop && NV.abloop.state().a != null), null),
           /* one quiet row: Like, the A–B loop (its controls open on demand) and ⋯ for everything else */
           (els.abBtn = NV.iconBtn("abloop", "A–B loop", () => { roomAB = !roomAB; els.abBtn.setAttribute("aria-pressed", String(roomAB)); els.abBtn.setAttribute("aria-expanded", String(roomAB)); if (els.ext) els.ext.hidden = !roomAB; }, { attrs: { "aria-pressed": String(roomAB), "aria-expanded": String(roomAB) } })),

@@ -11,6 +11,8 @@
   ui.like = function (id) {
     const t = NV.track(id); if (!t) return;
     const on = NV.store.toggle("likes", id);
+    /* the heart pops once on a like (css/motion.css A3); buttons are redrawn by the "lib" event first */
+    if (on) setTimeout(() => document.querySelectorAll(`[data-like="${CSS.escape(id)}"]` + (P().cur === id ? ", .bar .icon-btn.liked, .mini .icon-btn.liked, .room .icon-btn.liked.rlike" : "")).forEach((b) => { b.classList.remove("nv-pop"); void b.offsetWidth; b.classList.add("nv-pop"); setTimeout(() => b.classList.remove("nv-pop"), 300); }), 0);
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
