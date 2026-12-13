@@ -159,19 +159,12 @@ body[data-section="liked"] .phead .art img { filter: none; }
 .panel { background: color-mix(in srgb, var(--surface) 82%, transparent); }
 .bar { border-width: 1px 0 0; }
 @media (max-width: 699px) {
-  .mini {
-    background: color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2));
-    backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px;
-  }
   .mini .mprog i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-  .tabbar { border-top: 1px solid var(--hair); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); }
+  .tabbar { border-top: 1px solid var(--hair); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .side .box, .panel { background: var(--surface); }
   .bar { background: var(--bg); }
-  .mini { background: color-mix(in srgb, rgb(var(--tint)) 28%, var(--surface-2)) !important; }
-  .tabbar { background: var(--bg) !important; }
 }
 
 /* brand + nav */
@@ -456,7 +449,6 @@ body[data-section="stats"] {
 
 /* fix: mini player text sat on top of page content; keep it fully opaque and give Next a slot */
 @media (max-width: 699px) {
-  .mini { background-color: var(--bg); background-image: linear-gradient(color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2)), color-mix(in srgb, rgb(var(--tint)) 22%, var(--surface-2))); }
   .mini .icon-btn { flex: 0 0 auto; }
   .mini .x-mnext { width: 40px; }
 }
