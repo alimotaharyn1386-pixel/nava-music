@@ -2,6 +2,12 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Phase 4: performance
+- Persian interface strings ship as `data/i18n-fa.json`, fetched early by the inline boot script only when the interface is Persian; the English bundle no longer carries them (bundle 470 → 356 KB unminified source, `nava.min.js` 124 KB over the wire).
+- Open-catalogue live fetches (`js/live.js`) run only when the snapshot is old or a shelf is thin, at idle time; Audius is skipped in Persian and for a day after a failed request (no boot-time console errors from it).
+- Colour sampling reads the small `sm/` cover copies.
+- The CSP meta tag comes before the first inline script.
+
 ### Phase 3: genres, moods, Home
 - Catalogue: `data/taxonomy.json` (14 main genres with subgenres, mood/lang/vocal facets, EN and FA labels) and `tools/classify.py`; `fetch_catalog.py` keeps the source genres and tags and writes `g`, `sub`, `moods`, `lang`, `vocal` per track. Whole-word matching ("rap" no longer matches "Cinematographica"); Persian is a language, not a genre.
 - The current catalogue is re-classified (Lo-fi is no longer "Ambient", Funk no longer "Neo-soul", Electronic no longer "Techno"); moods come from the source where it has them.

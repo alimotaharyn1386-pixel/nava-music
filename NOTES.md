@@ -57,3 +57,13 @@ Dates are absolute (Asia/Tehran).
   classics, playlists and artists moved to Search → Browse. Phone Home height ~4,566 → ~2,200 px.
 - **VPN note** (`tipVpn` pref) shows once and is dismissed for good with "Got it".
 - The catalogue bot will regenerate `data/catalog.js` on main; once this branch is merged its runs keep the new fields.
+
+## Phase 4 (performance)
+- **Persian strings are data, not code.** `tools/build.mjs` splits them into `data/i18n-fa.json` with its own `?v=` hash;
+  the inline boot script starts the fetch (`window.NVFaP`) before the bundle runs, so Persian first paint does not wait
+  for a second round trip. English visitors never download them.
+- **Live fetches are a top-up, not a boot step.** The bot-built snapshot in `data/catalog.js` is enough for first paint;
+  `live.js` only fetches when the snapshot is older than its threshold or a shelf has too few tracks, inside
+  `requestIdleCallback`. Audius is filtered in Iran, so it is skipped in Persian and backs off for a day after a failure.
+- Measured locally (throttled, Chromium): LCP 2.76 s, CLS 0, 31 requests, ~1.2 MB transfer of which ~0.9 MB is cover art.
+  Regression p4/p4s: app errors 0; self-test EN 17/17, FA 17/17; first-tap EN 10/10, FA 10/10; feature checklist unchanged.
