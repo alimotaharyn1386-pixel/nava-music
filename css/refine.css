@@ -727,3 +727,10 @@ body[data-section="stats"] {
 body[data-section], :root:not([data-theme="paper"]) body[data-section] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); --glow: 0 10px 32px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
 :root[data-theme="paper"] body[data-section] { --accent: #96520a; --accent-2: #b8431a; --accent-ink: #fff; --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent); --glow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 50%, transparent); }
 
+
+/* Room art shadow: a soft radial glow behind the round art instead of an 80 px box-shadow, which Chromium rasterises
+   with a visible square edge on high-density phones (REPORT H.12 "faint box around the circular art") */
+.stage .art, :root[data-theme="paper"] .stage .art { box-shadow: none; }
+.stage::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; transform: translateY(8%) scale(1.12); background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25) 70%, transparent); pointer-events: none; }
+.stage:has(.art.square)::before { inset: 10%; border-radius: var(--r-art); }
+:root[data-theme="paper"] .stage::before { background: radial-gradient(closest-side, rgba(60, 40, 20, 0.26), rgba(60, 40, 20, 0.1) 70%, transparent); }
