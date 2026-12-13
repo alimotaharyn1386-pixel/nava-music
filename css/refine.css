@@ -738,3 +738,9 @@ body[data-section="stats"] {
     background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
   }
 }
+
+/* 2026-12-13: "Needs VPN" label for tracks streamed from hosts filtered in Iran */
+.card .art-wrap .vpn-badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 3; }
+.vpn-badge { display: inline-flex; align-items: center; font-size: 10.5px; line-height: 16px; font-weight: 800; letter-spacing: 0.02em; padding: 1px 8px; border-radius: 999px; background: rgba(12, 12, 14, 0.8); color: #ffd36b; border: 1px solid rgba(255, 211, 107, 0.6); backdrop-filter: blur(4px); pointer-events: none; white-space: nowrap; }
+.vpn-badge.inline { flex: 0 0 auto; margin-inline-end: 6px; background: transparent; color: #e0a325; border-color: currentColor; backdrop-filter: none; }
+:root[data-theme="paper"] .vpn-badge.inline { color: #9a6500; }
