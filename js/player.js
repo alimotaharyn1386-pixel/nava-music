@@ -158,6 +158,7 @@
     if (!t) return;
     if (!el && this._xf) this.cutCrossfade();
     const token = ++this.token;
+    if (!el) this.restoreAt = at || 0;
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
@@ -407,7 +408,11 @@
   P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
   P.time = function () {
     if (this.liveId && this.liveId === this.cur) return this.live ? this.live.from + Math.max(0, this.ac.currentTime - this.live.base) : this.liveAt || 0;
-    return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
+    if (this.seekWait) return this.seekWait.s;
+    /* restored or still loading: report the saved position, not 0, so it survives a reload and an early save */
+    if (this.cur && this.loadedId !== this.cur && this.restoreAt) return this.restoreAt;
+    if (this.pendingSeek && this.loadedId === this.cur && this.el.readyState < 1) return this.pendingSeek;
+    return this.el.currentTime || 0; };
   P.duration = function () { if (this.liveId && this.liveId === this.cur) return this.durationOf(this.cur); if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
 
   let lastPersist = 0;
@@ -542,7 +547,7 @@
     if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
     this.ensureGraph();
     if (this.liveId && this.liveId === this.cur) { if (!this.live) this.liveStart(this.liveAt || 0); return; }
-    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); this.restoreAt = 0; return; }
+    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); return; }
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
