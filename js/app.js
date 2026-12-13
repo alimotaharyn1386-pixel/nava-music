@@ -181,7 +181,7 @@
   bootStep("scripts"); // app.js is the last script: everything before it has executed
   async function boot() {
     document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
-    try { await NV.store.init(); } catch (e) { console.warn(e); }
+    try { await Promise.all([NV.store.init(), NV.isFa() && NV.loadFa ? NV.loadFa() : null]); } catch (e) { console.warn(e); }
     bootStep("store");
     try { /* a session that was still running when the tab last closed */
       const pend = NV.store._raw.mem.queue.get("pendingSession");

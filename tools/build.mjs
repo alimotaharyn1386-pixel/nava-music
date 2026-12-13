@@ -30,7 +30,7 @@ export const JS = [
 /* Loaded on first use (NV.lazy): heavy and rarely opened. */
 export const LAZY = {};
 /* Persian strings as JSON loaded on demand (off until the app reads data/i18n-fa.json). */
-export const SPLIT_FA = false;
+export const SPLIT_FA = true;
 export const CSS = [
   "css/tokens.css", "css/app.css", "css/chrome.css", "css/themes.css", "css/features.css", "css/features-b.css",
   "css/refine.css", "css/rtl.css",
@@ -79,7 +79,7 @@ function faJson() {
   return JSON.stringify({ dict: fa.dict, patterns: pat, regex: (fa.patterns || []).length && fa.patterns[0] && fa.patterns[0][0] instanceof RegExp });
 }
 
-const jsBundle = JS.map(wrap).join("") + NOTICE;
+const jsBundle = JS.filter((p) => !(SPLIT_FA && p === "js/i18n-fa.js")).map(wrap).join("") + NOTICE;
 out("js/nava.js", jsBundle);
 const jsMin = await min(jsBundle, "js");
 out("js/nava.min.js", jsMin);
@@ -96,6 +96,7 @@ const v = hash(jsMin, cssMin);
 let html = rd("index.html");
 html = html.replace(/(css\/nava\.min\.css)\?v=[0-9a-f]+/g, `$1?v=${v}`).replace(/(js\/nava\.min\.js)\?v=[0-9a-f]+/g, `$1?v=${v}`);
 /* the lazy-chunk and FA-strings cache keys travel in a meta tag the app reads */
+html = html.replace(/i18n-fa\.json\?v=[0-9a-f]*/g, `i18n-fa.json?v=${hash(faOut)}`);
 html = html.replace(/<meta name="nava-build" content="[^"]*" \/>/, `<meta name="nava-build" content='${JSON.stringify({ v, fa: hash(faOut), lazy: lazyOut }).replace(/'/g, "&#39;")}' />`);
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
 html = html.replace(/script-src 'self'( 'sha256-[^']+')*/, `script-src 'self' ${inline.join(" ")}`);

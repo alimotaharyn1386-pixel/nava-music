@@ -147,6 +147,7 @@
         let raw = [];
         try {
           if (AUDIUS_Q[shelf]) {
+            if (audiusDown()) { s.done = true; break; }
             const qs = AUDIUS_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
             const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }));
             const list = (d && d.data) || []; if (list.length < 50) { s.qi++; s.page = 0; } else s.page++;
@@ -157,7 +158,7 @@
             const list = (d && d.results) || []; if (!list.length || s.page + 1 >= (d.page_count || 1)) { s.qi++; s.page = 0; } else s.page++;
             raw = list.map((r) => fromOpenverse(r, shelf, shelf));
           } else { s.done = true; break; }
-        } catch (e) { s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
+        } catch (e) { if (AUDIUS_Q[shelf]) { markAudiusDown(); s.done = true; } s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
         const fresh = raw.filter((x) => x && !D().T[x.id]);
         const ok = (await Promise.all(fresh.map(withCover))).filter(Boolean);
         ok.forEach((x) => { x.vpn = true; if (D().addOpen(x)) added++; });
@@ -172,7 +173,7 @@
   async function search(q) {
     const out = [];
     const jobs = [
-      getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 })).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => []),
+      audiusDown() ? Promise.resolve([]) : getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 })).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => { markAudiusDown(); return []; }),
       getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 })).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
     ];
     const lists = await Promise.all(jobs);
@@ -209,14 +210,25 @@
     return v;
   };
 
-  /* ---------- on every visit: read the newest page of each shelf, then refresh the view in place ---------- */
+  /* ---------- after load, only when needed: the weekly snapshot is old or a shelf is thin ----------
+     Audius is skipped in Persian (it answers 403 from Iran) and for a day after it failed, so a visit does not
+     wait on requests that cannot succeed. Runs when the browser is idle and refreshes the view in place. */
+  const AU_KEY = "nava.audiusDown";
+  function audiusDown() { try { return Date.now() - (+localStorage.getItem(AU_KEY) || 0) < 864e5; } catch (e) { return false; } }
+  function markAudiusDown() { try { localStorage.setItem(AU_KEY, String(Date.now())); } catch (e) {} }
   function boot() {
-    const shelves = (D().openShelves || []).map((s) => s.id);
+    const m = /\d{4}-\d{2}-\d{2}/.exec(D().catalogUpdated || ""), age = m ? Date.now() - Date.parse(m[0]) : Infinity;
+    const thin = (id) => D().albums.filter((a) => a.shelf === id).length < 12;
+    const conn = navigator.connection || {};
+    if (conn.saveData) return;
+    const shelves = (D().openShelves || []).map((s) => s.id).filter((s) => (age > 8 * 864e5 || thin(s)) && !(AUDIUS_Q[s] && (NV.isFa() || audiusDown())));
+    if (!shelves.length) return;
     let changed = false;
     Promise.all(shelves.map((s) => more(s).then((n) => { if (n) changed = true; }))).then(() => {
       const r = NV.route && NV.route();
       if (changed && r && ["home", "open", "search", "artist", "genre"].includes(r.name) && !document.querySelector("input:focus")) NV.rerender();
     });
   }
-  if (document.readyState === "complete") setTimeout(boot, 1200); else window.addEventListener("load", () => setTimeout(boot, 1200));
+  const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(boot, { timeout: 8000 }) : boot()), 3000);
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
 })();
