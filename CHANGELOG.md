@@ -2,6 +2,10 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Final review
+- English tab title and web-app name are "NAVA" (English shows no Persian text); Persian keeps «نوا · NAVA».
+- Final check, Chromium, EN/FA × phone/desktop × both themes: 0 app errors on 19 views, axe 0 violations on 72 states, first tap plays 10/10 in both languages, self-test 17/17 in both, throttled phone LCP 2.2 s.
+
 ### Phase 7: motion
 - One motion system in `css/motion.css`, the only stylesheet that sets `transition` or `animation`; 202 scattered declarations, keyframes and reduced-motion blocks were removed from the other files.
 - Every animation uses transform and/or opacity only, 150–280 ms (exits faster than entrances), stagger 30 ms over at most 6 items. Colour, background, filter, width and clip-path tweens are gone (those changes are now instant).
