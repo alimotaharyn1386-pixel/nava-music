@@ -3093,8 +3093,9 @@ try {
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
-    // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
-    if (t && t.kind === "classic" && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+    // Classic and catalogue (e.g. Audius content nodes that drop CORS): retry once on a plain element outside the graph
+    // (no EQ/visualiser), so the first tap plays instead of needing a second one
+    if (t && (t.kind === "classic" || t.cat === "open") && t.src && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
       this._plainTried = id;
       if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
       const at = this.el.currentTime || 0;
@@ -4455,7 +4456,7 @@ try {
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
         vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
@@ -5259,7 +5260,7 @@ try {
         (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
       row);
   };
-  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, track: a.tracks.length === 1 ? a.tracks[0] : undefined, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
   const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: t.vpn, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });

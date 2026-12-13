@@ -57,7 +57,7 @@
         (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
       row);
   };
-  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, track: a.tracks.length === 1 ? a.tracks[0] : undefined, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
   const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: t.vpn, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });

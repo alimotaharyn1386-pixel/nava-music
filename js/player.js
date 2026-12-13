@@ -356,8 +356,9 @@
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
-    // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
-    if (t && t.kind === "classic" && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+    // Classic and catalogue (e.g. Audius content nodes that drop CORS): retry once on a plain element outside the graph
+    // (no EQ/visualiser), so the first tap plays instead of needing a second one
+    if (t && (t.kind === "classic" || t.cat === "open") && t.src && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
       this._plainTried = id;
       if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
       const at = this.el.currentTime || 0;

@@ -33,6 +33,7 @@ html.lang-fa .display, html.lang-fa h1.title { font-weight: 800; }
 [dir="rtl"] .switch::after { left: auto; right: 3px; }
 [dir="rtl"] .switch[aria-checked="true"]::after { transform: translateX(-18px); }
 [dir="rtl"] .card .hover-play { right: auto; left: 8px; }
+@media (max-width: 699px) { [dir="rtl"] .card .hover-play { left: 6px; } }
 [dir="rtl"] .cont { padding-right: 0; padding-left: 10px; }
 [dir="rtl"] .tile::after { right: auto; left: 6%; }
 [dir="rtl"] .tile .tile-ic { right: auto; left: 7%; transform: rotate(-14deg); }
