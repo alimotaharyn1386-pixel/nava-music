@@ -381,6 +381,8 @@ try {
     "Artist · Jamendo": "هنرمند · Jamendo",
     "Open on Audius": "باز کردن در Audius",
     "Open on Jamendo": "باز کردن در Jamendo",
+    "VPN": "فیلترشکن",
+    "Needs a VPN in Iran": "در ایران فیلترشکن لازم دارد",
     "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly.": "از طریق API رسمی Audius پخش می‌شود. نام، کاور و متن از صفحه‌ی خود هنرمند در Audius می‌آید و هر هفته به‌روز می‌شود.",
     "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly.": "با مجوز کریتیو کامنز همین آهنگ از Jamendo پخش می‌شود. با Openverse پیدا شده و اطلاعاتش هر هفته به‌روز می‌شود.",
     "No lyrics or notes on the source page for this track.": "صفحه‌ی منبع برای این آهنگ متن یا توضیحی ندارد.",
@@ -1780,10 +1782,10 @@ try {
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
-      if (have) { have.tracks.push(x.id); have.type = "Album"; }
-      else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page });
+      if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
+      else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
@@ -2931,6 +2933,9 @@ try {
     if (!el && this.objUrl) { URL.revokeObjectURL(this.objUrl); this.objUrl = null; }
     if (src.obj && !el) this.objUrl = src.url;
     if (!el) target = this.el;
+    /* 2026-12-13: hosts that send no CORS header (GitHub Releases copies, Jamendo) play on the plain element at once,
+       instead of failing through the Web Audio graph first (that failure made the first tap look dead) */
+    if (!el && t.cat === "open" && NOCORS.test(src.url)) { this.startSession(id); this.playPlain(id, src.url, at || 0, play); return; }
     target.crossOrigin = "anonymous";
     target.src = src.url;
     target.playbackRate = NV.store.pref("speed"); setPitch(target);
@@ -3073,11 +3078,23 @@ try {
     return "The browser couldn't play this audio.";
   }
   NV.niceErr = niceErr;
+  const NOCORS = /github\.com\/[^/]+\/[^/]+\/releases\/download\/|storage\.jamendo\.com/;
+  P.playPlain = function (id, url, at, play) {
+    if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
+    try { if (this.el !== this.plain) this.el.pause(); } catch (e) {}
+    this.el = this.plain; this.usingPlain = true; this.loadedId = id;
+    this.plain.src = url; this.plain.playbackRate = NV.store.pref("speed"); setPitch(this.plain); this.applyVolume();
+    this.pendingSeek = at || 0;
+    this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
+    bus().emit("plain", id);
+    if (play === false) { this.setState("paused"); return; }
+    this.plain.play().catch(() => this.setState("paused"));
+  };
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
     // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
-    if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+    if (t && t.kind === "classic" && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
       this._plainTried = id;
       if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
       const at = this.el.currentTime || 0;
@@ -3869,7 +3886,11 @@ try {
       else if (v === true) el.setAttribute(k, "");
       else {
         /* remote covers load in CORS mode so the page can read their colours (Atmosphere) from the same cached copy */
-        if (k === "src" && tag === "img" && /^https?:/.test(v)) el.crossOrigin = "anonymous";
+        if (k === "src" && tag === "img" && /^https?:/.test(v)) {
+          el.crossOrigin = "anonymous";
+          /* 2026-12-13: some cover hosts send no CORS header; load those normally instead of losing the cover (colours then use the default) */
+          el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src; el.src = ""; el.src = u; }, true);
+        }
         el.setAttribute(k, v);
       }
     }
@@ -4132,7 +4153,11 @@ try {
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
     img.addEventListener("error", () => {
-      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) { const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
+      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) {
+        // a VPN-only item keeps its card (empty frame + VPN label) so people in Iran still see it exists
+        const vpn = x.vpn || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].vpn);
+        if (vpn) { img.style.visibility = "hidden"; return; }
+        const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
       const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
     return h("div", { class: "art" + (opts.round ? " round" : "") + (opts.cls ? " " + opts.cls : "") }, img);
   };
@@ -4340,6 +4365,8 @@ try {
   /* ---------- track names ---------- */
   NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
+  /* 2026-12-13: tracks that stream from hosts filtered in Iran (copyrighted Audius tracks we may not copy) */
+  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran", text: "VPN" });
   NV.licenceBadge = function (t) {
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
@@ -4359,7 +4386,7 @@ try {
       const t = NV.track(id); if (!t) return null;
       const likeBtn = NV.iconBtn("heart", "Like " + t.title, (e) => { e.stopPropagation(); NV.ui.like(id); }, { cls: "sm like" + (NV.store.has("likes", id) ? " liked" : ""), attrs: { "aria-pressed": String(NV.store.has("likes", id)), "data-like": id } });
       const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
-      const by = h("span", { class: "s" }, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
+      const by = h("span", { class: "s" }, t.vpn ? NV.vpnBadge(true) : null, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
       const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
         ondblclick: () => play(i),
         onkeydown: (e) => {
@@ -4426,9 +4453,10 @@ try {
   };
 
   /* card */
-  NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
+  NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+        vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
@@ -5231,10 +5259,10 @@ try {
         (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
       row);
   };
-  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
-  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, track: t.id, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
+  const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: t.vpn, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
   ui.albumCard = albumCard; ui.plCard = plCard; ui.artistCard = artistCard; ui.trackCard = trackCard;
   function artistTracks(aid) { return D().tracks.filter((t) => t.artistId === aid).map((t) => t.id); }
   function playArtist(aid, shuffle) { const a = D().A[aid]; P().playList(artistTracks(aid), 0, { label: a.name, href: "#/artist/" + aid }, shuffle ? { shuffle: true, random: true } : {}); }
@@ -5324,7 +5352,7 @@ try {
     // 7. classics
     // 6b. open catalogue: one shelf per source category, refreshed weekly from the sources
     (D().openShelves || []).forEach((s) => {
-      const als = D().albums.filter((a) => a.shelf === s.id);
+      const als = D().albums.filter((a) => a.shelf === s.id).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)); // plays without a VPN first
       if (!als.length) return;
       const srcs = [...new Set(als.map((a) => NV.track(a.tracks[0]).source))];
       v.append(ui.shelf(s.title, als.slice(0, 20).map(albumCard), { more: "#/open/" + s.id, sub: srcs.includes("Audius") ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }));
@@ -7694,6 +7722,19 @@ try {
   let running = 0; const waiting = [];
   const slot = () => new Promise((ok) => { if (running < 4) { running++; ok(); } else waiting.push(ok); });
   const free = () => { const n = waiting.shift(); if (n) n(); else running--; };
+  /* some sources (Jamendo) stream fine in the player but do not answer page scripts (no CORS header):
+     check those the way the player plays them, reading only the file header */
+  function viaAudio(src) {
+    return new Promise((ok) => {
+      const a = new Audio(); let done = false;
+      const end = (v) => { if (done) return; done = true; clearTimeout(t); a.removeAttribute("src"); try { a.load(); } catch (e) {} ok(v); };
+      const t = setTimeout(() => end(false), 9000);
+      a.preload = "metadata"; a.muted = true;
+      a.onloadedmetadata = () => end(a.duration > 0 || a.duration === Infinity);
+      a.onerror = () => end(false);
+      a.src = src;
+    });
+  }
   function probe(src) {
     if (!src || !/^https?:/.test(src)) return Promise.resolve(true);
     if (bad[src]) return Promise.resolve(false);
@@ -7701,7 +7742,8 @@ try {
     const ctl = new AbortController(); let to;
     const p = slot().then(() => { to = setTimeout(() => ctl.abort(), 9000); return fetch(src, { headers: { Range: "bytes=0-1" }, mode: "cors", signal: ctl.signal, cache: "no-store" })
       .then((r) => { const ct = (r.headers.get("content-type") || "").toLowerCase(); try { ctl.abort(); } catch (e) {} return (r.ok || r.status === 206) && (/^audio\//.test(ct) || ct === "application/octet-stream" || ct === "binary/octet-stream"); })
-      .catch(() => false); })
+      .catch(() => null); })
+      .then((ok) => (ok === null ? viaAudio(src) : ok))
       .then((ok) => { clearTimeout(to); free(); if (!ok) markBad(src); return ok; });
     audOk.set(src, p); return p;
   }
@@ -7738,7 +7780,7 @@ try {
         } catch (e) { s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
         const fresh = raw.filter((x) => x && !D().T[x.id]);
         const ok = (await Promise.all(fresh.map(withCover))).filter(Boolean);
-        ok.forEach((x) => { if (D().addOpen(x)) added++; });
+        ok.forEach((x) => { x.vpn = true; if (D().addOpen(x)) added++; });
       }
       s.busy = null;
       if (added) NV.bus && NV.bus.emit("live", { shelf, added });
@@ -7756,7 +7798,7 @@ try {
     const lists = await Promise.all(jobs);
     const xs = lists.flat().filter(Boolean);
     const ok = (await Promise.all(xs.map((x) => (D().T[x.id] ? x : withCover(x))))).filter(Boolean);
-    ok.forEach((x) => { D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
+    ok.forEach((x) => { x.vpn = true; D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
     return out;
   }
   NV.live = { more, search, state };
@@ -7770,7 +7812,7 @@ try {
     const grid = h("div", { class: "cardgrid" });
     const note = h("p", { class: "note", style: { textAlign: "center", padding: "20px 0" }, role: "status" });
     const shown = new Set();
-    const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
+    const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
     v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: shelf.title }),
       h("p", { class: "sec-sub", style: { marginBottom: "16px" }, text: AUDIUS_Q[sid] ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }), grid, note);
     fill();

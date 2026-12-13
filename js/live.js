@@ -102,6 +102,19 @@
   let running = 0; const waiting = [];
   const slot = () => new Promise((ok) => { if (running < 4) { running++; ok(); } else waiting.push(ok); });
   const free = () => { const n = waiting.shift(); if (n) n(); else running--; };
+  /* some sources (Jamendo) stream fine in the player but do not answer page scripts (no CORS header):
+     check those the way the player plays them, reading only the file header */
+  function viaAudio(src) {
+    return new Promise((ok) => {
+      const a = new Audio(); let done = false;
+      const end = (v) => { if (done) return; done = true; clearTimeout(t); a.removeAttribute("src"); try { a.load(); } catch (e) {} ok(v); };
+      const t = setTimeout(() => end(false), 9000);
+      a.preload = "metadata"; a.muted = true;
+      a.onloadedmetadata = () => end(a.duration > 0 || a.duration === Infinity);
+      a.onerror = () => end(false);
+      a.src = src;
+    });
+  }
   function probe(src) {
     if (!src || !/^https?:/.test(src)) return Promise.resolve(true);
     if (bad[src]) return Promise.resolve(false);
@@ -109,7 +122,8 @@
     const ctl = new AbortController(); let to;
     const p = slot().then(() => { to = setTimeout(() => ctl.abort(), 9000); return fetch(src, { headers: { Range: "bytes=0-1" }, mode: "cors", signal: ctl.signal, cache: "no-store" })
       .then((r) => { const ct = (r.headers.get("content-type") || "").toLowerCase(); try { ctl.abort(); } catch (e) {} return (r.ok || r.status === 206) && (/^audio\//.test(ct) || ct === "application/octet-stream" || ct === "binary/octet-stream"); })
-      .catch(() => false); })
+      .catch(() => null); })
+      .then((ok) => (ok === null ? viaAudio(src) : ok))
       .then((ok) => { clearTimeout(to); free(); if (!ok) markBad(src); return ok; });
     audOk.set(src, p); return p;
   }
@@ -146,7 +160,7 @@
         } catch (e) { s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
         const fresh = raw.filter((x) => x && !D().T[x.id]);
         const ok = (await Promise.all(fresh.map(withCover))).filter(Boolean);
-        ok.forEach((x) => { if (D().addOpen(x)) added++; });
+        ok.forEach((x) => { x.vpn = true; if (D().addOpen(x)) added++; });
       }
       s.busy = null;
       if (added) NV.bus && NV.bus.emit("live", { shelf, added });
@@ -164,7 +178,7 @@
     const lists = await Promise.all(jobs);
     const xs = lists.flat().filter(Boolean);
     const ok = (await Promise.all(xs.map((x) => (D().T[x.id] ? x : withCover(x))))).filter(Boolean);
-    ok.forEach((x) => { D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
+    ok.forEach((x) => { x.vpn = true; D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
     return out;
   }
   NV.live = { more, search, state };
@@ -178,7 +192,7 @@
     const grid = h("div", { class: "cardgrid" });
     const note = h("p", { class: "note", style: { textAlign: "center", padding: "20px 0" }, role: "status" });
     const shown = new Set();
-    const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
+    const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
     v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: shelf.title }),
       h("p", { class: "sec-sub", style: { marginBottom: "16px" }, text: AUDIUS_Q[sid] ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }), grid, note);
     fill();

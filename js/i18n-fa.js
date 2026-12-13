@@ -379,6 +379,8 @@
     "Artist · Jamendo": "هنرمند · Jamendo",
     "Open on Audius": "باز کردن در Audius",
     "Open on Jamendo": "باز کردن در Jamendo",
+    "VPN": "فیلترشکن",
+    "Needs a VPN in Iran": "در ایران فیلترشکن لازم دارد",
     "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly.": "از طریق API رسمی Audius پخش می‌شود. نام، کاور و متن از صفحه‌ی خود هنرمند در Audius می‌آید و هر هفته به‌روز می‌شود.",
     "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly.": "با مجوز کریتیو کامنز همین آهنگ از Jamendo پخش می‌شود. با Openverse پیدا شده و اطلاعاتش هر هفته به‌روز می‌شود.",
     "No lyrics or notes on the source page for this track.": "صفحه‌ی منبع برای این آهنگ متن یا توضیحی ندارد.",

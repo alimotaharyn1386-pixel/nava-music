@@ -196,6 +196,9 @@
     if (!el && this.objUrl) { URL.revokeObjectURL(this.objUrl); this.objUrl = null; }
     if (src.obj && !el) this.objUrl = src.url;
     if (!el) target = this.el;
+    /* 2026-12-13: hosts that send no CORS header (GitHub Releases copies, Jamendo) play on the plain element at once,
+       instead of failing through the Web Audio graph first (that failure made the first tap look dead) */
+    if (!el && t.cat === "open" && NOCORS.test(src.url)) { this.startSession(id); this.playPlain(id, src.url, at || 0, play); return; }
     target.crossOrigin = "anonymous";
     target.src = src.url;
     target.playbackRate = NV.store.pref("speed"); setPitch(target);
@@ -338,11 +341,23 @@
     return "The browser couldn't play this audio.";
   }
   NV.niceErr = niceErr;
+  const NOCORS = /github\.com\/[^/]+\/[^/]+\/releases\/download\/|storage\.jamendo\.com/;
+  P.playPlain = function (id, url, at, play) {
+    if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
+    try { if (this.el !== this.plain) this.el.pause(); } catch (e) {}
+    this.el = this.plain; this.usingPlain = true; this.loadedId = id;
+    this.plain.src = url; this.plain.playbackRate = NV.store.pref("speed"); setPitch(this.plain); this.applyVolume();
+    this.pendingSeek = at || 0;
+    this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
+    bus().emit("plain", id);
+    if (play === false) { this.setState("paused"); return; }
+    this.plain.play().catch(() => this.setState("paused"));
+  };
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
     // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
-    if (t && t.kind === "classic" && this.graphOK && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+    if (t && t.kind === "classic" && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
       this._plainTried = id;
       if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
       const at = this.el.currentTime || 0;
