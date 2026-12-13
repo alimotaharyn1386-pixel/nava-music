@@ -201,7 +201,9 @@
     ok(a.first.id === "c05" && w.first.id === "c04", "first played");
     ok(Math.abs(a.heat.flat().reduce((x, y) => x + y, 0) - 12) < 1e-9, "heatmap sum");
     ok(a.genres[0].name === "Classical" && a.moods.length > 0, "genres/moods");
-    ok(mins(8) === "<1 min" && minFig(8) === "<1" && minsLong(8) === "<1 min" && mins(89) === "1 min" && mins(91) === "2 min" && minsLong(3690) === "1 hr 2 min", "duration format (<1 min / nearest minute)");
+    /* numbers go through toLocaleString, which writes Persian digits in the Persian interface: expect the same */
+    const L = (n) => n.toLocaleString();
+    ok(mins(8) === "<1 min" && minFig(8) === "<1" && minsLong(8) === "<1 min" && mins(89) === L(1) + " min" && mins(91) === L(2) + " min" && minsLong(3690) === "1 hr 2 min", "duration format (<1 min / nearest minute)");
     return "minutes, top 5s, genres/moods, 7×24 heatmap, streak, first play";
   } });
 })();

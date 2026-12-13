@@ -88,6 +88,9 @@
     /* an English name left as it is (a track, artist, album) is isolated left-to-right, so in the right-to-left
        layout "Harbour at 4 A.M." keeps its full stop and brackets where they belong */
     if (lang === "fa" && want === rec.o && /^[^\u0590-\u08ff]*[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(want) && want.trim()) want = "\u2066" + want + "\u2069";
+    /* a name that mixes scripts ("TAHAMTAN | تهمتن") is isolated with its own first-strong direction (like <bdi>), so it
+       reads in its written order inside the right-to-left layout instead of being reordered or split */
+    else if (lang === "fa" && want === rec.o && /[A-Za-z]/.test(want) && /[\u0600-\u06ff]/.test(want) && !/^[\u2066-\u2069]/.test(want)) want = "\u2068" + want + "\u2069";
     rec.t = want;
     if (n.nodeValue !== want) n.nodeValue = want;
     /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in

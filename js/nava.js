@@ -1455,6 +1455,9 @@ try {
     /* an English name left as it is (a track, artist, album) is isolated left-to-right, so in the right-to-left
        layout "Harbour at 4 A.M." keeps its full stop and brackets where they belong */
     if (lang === "fa" && want === rec.o && /^[^\u0590-\u08ff]*[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(want) && want.trim()) want = "\u2066" + want + "\u2069";
+    /* a name that mixes scripts ("TAHAMTAN | تهمتن") is isolated with its own first-strong direction (like <bdi>), so it
+       reads in its written order inside the right-to-left layout instead of being reordered or split */
+    else if (lang === "fa" && want === rec.o && /[A-Za-z]/.test(want) && /[\u0600-\u06ff]/.test(want) && !/^[\u2066-\u2069]/.test(want)) want = "\u2068" + want + "\u2069";
     rec.t = want;
     if (n.nodeValue !== want) n.nodeValue = want;
     /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in
@@ -6738,7 +6741,9 @@ try {
     ok(a.first.id === "c05" && w.first.id === "c04", "first played");
     ok(Math.abs(a.heat.flat().reduce((x, y) => x + y, 0) - 12) < 1e-9, "heatmap sum");
     ok(a.genres[0].name === "Classical" && a.moods.length > 0, "genres/moods");
-    ok(mins(8) === "<1 min" && minFig(8) === "<1" && minsLong(8) === "<1 min" && mins(89) === "1 min" && mins(91) === "2 min" && minsLong(3690) === "1 hr 2 min", "duration format (<1 min / nearest minute)");
+    /* numbers go through toLocaleString, which writes Persian digits in the Persian interface: expect the same */
+    const L = (n) => n.toLocaleString();
+    ok(mins(8) === "<1 min" && minFig(8) === "<1" && minsLong(8) === "<1 min" && mins(89) === L(1) + " min" && mins(91) === L(2) + " min" && minsLong(3690) === "1 hr 2 min", "duration format (<1 min / nearest minute)");
     return "minutes, top 5s, genres/moods, 7×24 heatmap, streak, first play";
   } });
 })();
