@@ -1858,43 +1858,41 @@ body[data-section="stats"] {
 /* 2026-12-12: no empty slot beside the A–B buttons; the loop time shows only once A is set, so the row stays centred */
 .x-ab-st:empty { display: none; }
 .x-room-ext { justify-content: center; align-items: center; }
-/* 2026-12-12: while a song loads, renders or buffers, a ring turns around the play button so it never looks stuck.
-   It shows only after 250 ms, so a quick start does not flash it. */
+
+/* Loading ring (one rule set; replaces five stacked layers). While a song loads, renders or buffers, a ring turns
+   around the play button so it never looks stuck. It fades in after 250 ms, so a quick start does not flash it.
+   Base selectors sit in :where() (specificity 0), so no generic rule can paint over the play-button variants:
+   that is how a stray border arc showed on the phone mini-player (audit 2026-12-13, finding 2). */
 @keyframes nv-spin { to { transform: rotate(360deg); } }
 @keyframes nv-fadein { from { opacity: 0; } to { opacity: 1; } }
 .pp.busy, .ctrls .pp.busy, .mini .busy, button.busy[aria-busy] { position: relative; animation: none; }
-.pp.busy::after, button.busy[aria-busy]::after {
+:where(.pp.busy, button.busy[aria-busy])::after {
   content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
   border: 2.5px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent);
   opacity: 0; animation: nv-fadein 200ms 250ms forwards, nv-spin 0.85s linear infinite;
 }
-.room .pp.busy::after { inset: -7px; border-width: 3px; border-top-color: #f3eee6; border-right-color: rgba(243, 238, 230, 0.55); }
-.bar .ctrls .pp.busy::after { border-top-color: var(--text); border-right-color: color-mix(in oklab, var(--text) 50%, transparent); }
-/* 2026-12-12 (Ali): one bold arc only, coloured from the song's own art, lifted bright so it always stands out
-   from the dark, tinted background (never the same shade as it) */
-.room .pp.busy::after { border-top-color: #f3eee6; border-right-color: #f3eee6; }
-.mini .busy::after { border-top-color: var(--accent); border-right-color: var(--accent); }
-@supports (color: oklch(from red l c h)) {
-  .room .pp.busy::after, .mini .busy::after {
-    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
-    border-top-color: var(--ring); border-right-color: var(--ring);
-    filter: drop-shadow(0 0 4px oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 0.15 h / 0.45));
-  }
-}
-/* 2026-12-12 (Ali): the loading ring is a single comet arc: a tail in the song's own colour that brightens to a
-   near-white head, so it matches the art yet never melts into the tinted background */
+.room .pp.busy::after { inset: -7px; border-width: 3px; border-top-color: #f3eee6; border-right-color: #f3eee6; }
+.bar .ctrls .pp.busy::after { border-top-color: var(--text); border-right-color: var(--text); }
+/* Modern browsers: one solid colour all the way round, taken from the song's art: a faint full track with a solid
+   arc of the same colour turning on it (no gap, no change of shade at the end of a turn). */
 @supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  .room .pp.busy::after, .mini .busy::after, .bar .ctrls .pp.busy::after {
+  :where(.pp.busy, button.busy[aria-busy])::after, .room .pp.busy::after, .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h / 0.28);
     border: 0; filter: none;
-    background: conic-gradient(from 0deg,
-      transparent 0 38%,
-      oklch(from rgb(var(--tint, 243, 238, 230)) 0.78 clamp(0.12, calc(c * 1.4), 0.2) h / 0.35) 52%,
-      oklch(from rgb(var(--tint-2, var(--tint, 243, 238, 230))) 0.86 clamp(0.1, calc(c * 1.3), 0.18) h) 82%,
-      oklch(from rgb(var(--tint, 243, 238, 230)) 0.97 0.04 h) 99%, transparent 100%);
+    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+  /* Paper: a darker shade of the song's colour, a little thicker, so it reads on light pages */
+  :root[data-theme="paper"] :where(.pp.busy, button.busy[aria-busy])::after, :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h / 0.22);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   }
-  .mini .busy::after, .bar .ctrls .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+  :root[data-theme="paper"] .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
 }
 
 /* ===== 2026-12-12 (Ali): Paper (light) everywhere ===== */
@@ -1946,24 +1944,8 @@ body[data-section="stats"] {
 :root[data-theme="paper"] .lyrics.notes .nt-mel { color: var(--text-2); }
 :root[data-theme="paper"] .lyrics.notes p.on .nt-mel { color: var(--rk); }
 
-/* Loading ring on Paper: a dark comet in the song's colour, never pale on the light page */
-:root[data-theme="paper"] .pp.busy::after, :root[data-theme="paper"] .mini .busy::after { border-top-color: var(--accent); border-right-color: var(--accent); }
-@supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
-    background: conic-gradient(from 0deg,
-      transparent 0 38%,
-      oklch(from rgb(var(--tint, 162, 80, 14)) 0.7 clamp(0.1, calc(c * 1.3), 0.19) h / 0.35) 52%,
-      oklch(from rgb(var(--tint-2, var(--tint, 162, 80, 14))) 0.55 clamp(0.1, calc(c * 1.3), 0.19) h) 82%,
-      oklch(from rgb(var(--tint, 162, 80, 14)) 0.36 clamp(0.08, c, 0.15) h) 99%, transparent 100%);
-  }
-}
 /* desktop player bar: Like sits beside Repeat; an equal spacer on the other side keeps Play centred */
 .bar .ctrls .ctrl-pad { width: 40px; height: 40px; flex: none; }
-/* Paper ring: a little thicker so the dark comet reads clearly on light pages */
-@supports ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  :root[data-theme="paper"] .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
-  :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
-}
 
 /* 2026-12-12: mouse-drag shelves stay exactly where they are let go (no snap jump after release) */
 @media (hover: hover) and (pointer: fine) { .shelf, .rnx-row { scroll-snap-type: none; } }
@@ -2019,20 +2001,6 @@ body[data-section="stats"] {
 }
 @keyframes nv-theme-old { from { opacity: 1; transform: scale(1); } to { opacity: 0.85; transform: scale(0.985); } }
 
-/* 2026-12-13 (Ali): the loading ring is one solid colour all the way round: a faint full track in the song's colour
-   with a solid arc of the same colour turning on it, so there is no empty gap and no shift of shade at the end of a turn */
-@supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  .room .pp.busy::after, .mini .busy::after, .bar .ctrls .pp.busy::after {
-    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
-    --ring-track: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h / 0.28);
-    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
-  }
-  :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
-    --ring: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h);
-    --ring-track: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h / 0.22);
-    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
-  }
-}
 
 /* 2026-12-13: "Needs VPN" label for tracks streamed from hosts filtered in Iran */
 .card .art-wrap .vpn-badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 3; }
