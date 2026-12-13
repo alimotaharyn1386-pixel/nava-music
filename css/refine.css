@@ -719,3 +719,11 @@ body[data-section="stats"] {
 .vpn-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 :root[data-theme="paper"] .vpn-ico { color: #9a6500; }
 .eyebrow .vpn-badge.inline, .muted .vpn-badge.inline { vertical-align: 1px; }
+
+/* ---------- one brand accent ----------
+   Sections keep their own background wash (--bg, --a1..--a3 feed the header mesh) but buttons, chips and links use
+   the one NAVA amber everywhere, so the app reads as one app (REPORT H.11). Last in the cascade on purpose:
+   the per-section accents above stay only as history until the CSS consolidation. Artwork views (their .view element) still take colour from the art. */
+body[data-section], :root:not([data-theme="paper"]) body[data-section] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); --glow: 0 10px 32px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-theme="paper"] body[data-section] { --accent: #96520a; --accent-2: #b8431a; --accent-ink: #fff; --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent); --glow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 50%, transparent); }
+

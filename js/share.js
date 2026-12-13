@@ -172,8 +172,7 @@
   }
 
   /* ---------- entry points ---------- */
-  (NV.trackMenuExtras = NV.trackMenuExtras || []).push((id) => ({ label: "Share card…", icon: "share", fn: () => open(id) }));
-  (NV.roomControls = NV.roomControls || []).push((t) => NV.iconBtn("share", "Share card", () => open(t.id)));
+  (NV.trackMenuExtras = NV.trackMenuExtras || []).push((id) => ({ label: "Share card", icon: "share", fn: () => open(id) }));
   (NV.cmdkExtras = NV.cmdkExtras || []).push(() => [{ id: "share", label: "Share card for the current track", icon: "share", kw: "share card image png poster export instagram story", run: () => open() }]);
 
   NV.share = { open, render };
@@ -190,7 +189,7 @@
       const b = await toBlob(c); ok(b.type === "image/png" && b.size > 5000, k + " PNG export");
       out.push(`${k} ${Math.round(b.size / 1024)} KB`);
     }
-    ok(NV.trackMenu(id).some((x) => x && x.label === "Share card…") && NV.cmdk.match("share card").some((x) => x.id === "act-share"), "entry points");
+    ok(NV.trackMenu(id).some((x) => x && x.label === "Share card") && NV.cmdk.match("share card").some((x) => x.id === "act-share"), "entry points");
     return out.join(", ") + "; menu + palette";
   } });
 })();

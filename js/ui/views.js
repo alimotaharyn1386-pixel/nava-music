@@ -236,7 +236,7 @@
     v.append(ui.shelf("Discography", albums.map(albumCard)));
     const thisIs = { id: "this-" + id, title: "This is " + (a.short || a.name), desc: "The essential " + (a.short || a.name) + ", in one place.", tracks: ids, art: { k: "mono", t: (a.short || a.name).slice(0, 10), c1: (a.art && a.art.c1) || "#2a1d10", c2: (a.art && a.art.c2) || "#f2a541" } };
     v.append(h("section", { class: "sec split", "aria-label": "About" },
-      h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
+      h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif t-h3", style: { lineHeight: 1.5 }, text: a.bio }),
         h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
         NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.artUrl(a, "artist"), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));

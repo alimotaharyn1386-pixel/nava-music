@@ -140,7 +140,7 @@
     const v = NV.ui.view("Your Sound");
     const all = NV.store.history();
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Your Sound" })));
-    if (!all.some((e) => NV.track(e.id))) {
+    if (all.filter((e) => NV.track(e.id)).length < 3) { /* big zeros say nothing: the empty state stays until 3 plays */
       v.append(h("div", { class: "empty x-empty" }, icon("stats"), h("h2", { text: "Your story starts with one song" }),
         h("p", { text: "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser." }),
         h("div", { class: "row-end", style: { justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/drift", text: "Start a Drift" }), h("a", { class: "btn", href: "#/search", text: "Browse music" }))));

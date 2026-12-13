@@ -27,6 +27,8 @@
 
   --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px;
   --fs-28: 28px; --fs-40: 40px; --fs-64: 64px;
+  /* type scale for headings: use these instead of inline sizes */
+  --fs-h1: var(--fs-40); --fs-h1s: var(--fs-28); --fs-h2: 24px; --fs-h3: var(--fs-20);
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
   --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;

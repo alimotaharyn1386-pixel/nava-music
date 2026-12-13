@@ -107,7 +107,7 @@
   .x-cmdk { max-height: calc(100dvh - 24px); }
   .x-cmdk-foot { display: none; }
   .x-cmdk-s { max-width: 120px; }
-  .tabbar { grid-template-columns: repeat(5, 1fr); }
+  .tabbar { grid-template-columns: repeat(4, 1fr); } /* Home, Search, Drift, Library; Your Sound lives in Library */
 }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .x-hb-t i, .x-cmdk { animation: none; } }
 :root[data-motion="reduce"] .x-hb-t i, :root[data-motion="reduce"] .x-cmdk { animation: none; }

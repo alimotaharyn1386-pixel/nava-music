@@ -16,9 +16,9 @@
     const est = h("p", { class: "note" });
     const keep = h("button", { class: "btn btn-sm", type: "button", text: "Ask the browser to keep this data", onclick: async () => { const ok = await NV.store.persist(); NV.toast(ok ? "Storage marked persistent" : "The browser declined persistent storage (it may still keep it)"); if (ok) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); } });
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Your files" }), h("h1", { class: "display", text: "Import music" })),
-      h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif", style: { fontSize: "22px" }, text: "Drop audio files anywhere, or choose them" }),
+      h("div", { class: "drop-area" }, icon("upload"), h("p", { class: "serif t-h3", text: "Drop audio files anywhere, or choose them" }),
         h("label", { class: "btn btn-primary", for: "imp-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), input.click()), text: "Choose files" }), input,
-        h("p", { class: "note", text: "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device." }),
+        h("p", { class: "note", text: "MP3, M4A, OGG, WAV, FLAC or WebM, up to 200 MB each. Titles and covers are read from the files; duplicates are skipped." }),
         h("p", { class: "note", style: { fontWeight: 600, color: "var(--text)" }, text: "Imports stay on this device — they're never uploaded or synced." })),
       h("section", { class: "sec", "aria-label": "Progress" }, h("div", { class: "sec-head" }, h("h2", { text: "Progress" }), h("a", { class: "lnk", href: "#/library/imports", text: "Imported music" })), jobs),
       h("section", { class: "sec", "aria-label": "Storage" }, h("div", { class: "sec-head" }, h("h2", { text: "Storage" })), est,
@@ -31,7 +31,7 @@
     draw();
     const off = NV.bus.on("importjob", () => { if (!document.body.contains(jobs)) return off(); draw(); });
     NV.store.persisted().then((p) => { if (p) keep.replaceWith(h("p", { class: "note", text: "Protected: the browser won't clear your files and playlists to free up space." })); });
-    NV.store.estimate().then((e) => { est.textContent = (NV.store.persistent ? "Saved in IndexedDB. " : "Preview mode: imports last until reload. ") + (e ? `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} available to this site.` : "Storage estimate unavailable."); });
+    NV.store.estimate().then((e) => { est.textContent = (NV.store.persistent ? "Saved on this device. " : "Preview mode: imports last until reload. ") + (e ? `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} available to this site.` : "Storage estimate unavailable."); });
     return v;
   };
   ui.editImport = function (id) {
@@ -72,36 +72,34 @@
   V.settings = function () {
     const S = NV.store, pr = (k) => S.pref(k);
     const v = ui.view("Settings");
-    v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
-      h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
-        [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+    v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }));
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
     const cfL = h("span", { class: "mono", style: { width: "40px" }, text: pr("crossfade") ? pr("crossfade") + " s" : "Off" });
     const sleepCur = P().sleep ? (P().sleep.end ? "end" : "on") : 0;
     const dataEst = h("span", { text: "…" });
-    S.estimate().then((e) => (dataEst.textContent = (S.persistent ? "IndexedDB · " : "Preview mode (memory only) · ") + (e ? `${mb(e.usage || 0)} used` : "estimate unavailable")));
+    S.estimate().then((e) => (dataEst.textContent = (S.persistent ? "On this device · " : "Preview mode (memory only) · ") + (e ? `${mb(e.usage || 0)} used` : "estimate unavailable")));
     const bk = h("input", { type: "file", id: "bk-file", class: "sr", accept: "application/json,.json" });
     bk.addEventListener("change", async () => {
       const f = bk.files[0]; bk.value = ""; if (!f) return;
       try { if (f.size > 20 * 1024 * 1024) throw new Error("Backup is larger than 20 MB."); const obj = JSON.parse(await f.text()); await S.importJSON(obj); P().restore(); NV.toast("Backup restored"); NV.rerender(); }
       catch (e) { NV.toast(/NAVA|backup/i.test(String(e && e.message)) ? "Couldn't restore: " + e.message : "Couldn't restore: this file isn't a NAVA backup.", { err: true }); }
     });
-    v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
-      row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
+    v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", text: "Appearance" }),
+      row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Auto"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
       row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
-      h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),
+      h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", text: "Playback" }),
         graphNote ? h("p", { class: "note", text: graphNote }) : null,
-        row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
         row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
+        row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
         row("Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
-      h("section", { class: "sec set-list", "aria-label": "Data" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Your data" }),
+      h("section", { class: "sec set-list", "aria-label": "Data" }, h("h2", { class: "serif", text: "Your data" }),
         row("Storage", null, dataEst),
         row("Export backup", "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)", h("button", { class: "btn btn-sm", type: "button", onclick: () => { const blob = new Blob([JSON.stringify(S.exportJSON(), null, 1)], { type: "application/json" }); const a = h("a", { href: URL.createObjectURL(blob), download: "nava-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); NV.toast("Backup downloaded"); } }, icon("download"), "Export")),
         row("Restore backup", "Validated before anything is replaced", h("span", null, h("label", { class: "btn btn-sm", for: "bk-file", tabindex: "0", onkeydown: (e) => e.key === "Enter" && bk.click(), text: "Choose backup…" }), bk)),
@@ -109,7 +107,10 @@
         row("Clear history", null, h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { if (await NV.confirm("Clear history?", "All listening history on this device will be removed.", "Clear")) { await S.clearHistory(); NV.toast("History cleared"); } } })),
         row("Rendered audio", "Generated tracks are cached on this device (up to 120 MB) so they start instantly", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { await S.clearRenders(); NV.toast("Rendered audio cleared"); } })),
         row("Clear imports", NV.store.imports().length + " imported files", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Delete all", onclick: async () => { if (await NV.confirm("Delete all imports?", "Every imported file will be removed from this device.", "Delete all")) { await S.clearImports(); NV.rerender(); NV.toast("Imports cleared"); } } })),
-        row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))));
+        row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))),
+      /* the places that used to be pills at the top: one quiet list at the end */
+      h("section", { class: "sec set-list set-more", "aria-label": "More" }, h("h2", { class: "serif", text: "More" }),
+        [["#/history", "History"], ["#/import", "Import music"], ["#/about", "About NAVA"]].map(([href, l]) => h("a", { class: "row-link", href }, h("span", { text: l }), icon("right")))));
     return v;
   };
 
@@ -124,41 +125,35 @@
         h("div", { class: "nv-about-lockup", role: "img", "aria-label": "NAVA" }, NV.logo.svg(96), NV.logo.word(36)),
         h("p", { class: "nv-about-meaning" }, "Nava (", h("span", { lang: "fa", dir: "rtl", text: "نوا" }), ") is Persian for melody, or voice. The mark is an N drawn as one continuous sound wave, with a single note floating over its curve — the dot of ن.")) : null,
       h("p", { class: "eyebrow", text: "About NAVA" }), h("h1", { class: "display", text: "Music for the late hours." }),
-      h("p", { class: "serif", style: { fontSize: "20px", color: "var(--text-2)" }, text: "NAVA is a static, serverless music app: real public-domain recordings, original sketches rendered on your device, your own files, and a recommender that explains itself." }),
-      h("h2", { text: "Research brief" }),
-      h("h3", { text: "Verified from public articles" }),
+      h("p", { class: "lede", text: "Free music in your browser: public-domain classics, Creative Commons music, independent Iranian artists, NAVA sketches and your own files." }),
+      h("h2", { text: "What's in NAVA" }),
       h("ul", null,
-        h("li", null, A("https://newsroom.spotify.com/2023-06-20/spotify-desktop-experience-redesign-your-library-now-playing-views-customize/", "Spotify, 2023 desktop redesign"), ": persistent Your Library sidebar with filters, search and list/grid; a right-hand Now Playing view."),
-        h("li", null, A("https://newsroom.spotify.com/2025-05-07/experience-a-new-dimension-of-music-discovery-with-more-controls-and-enhanced-tools", "Spotify, May 2025"), ": more queue and discovery controls, including sleep timer, autoplay and smarter shuffle."),
-        h("li", null, A("https://9to5mac.com/2026/06/19/apple-music-in-ios-27-introduces-new-design-changes-in-two-key-areas/", "9to5Mac on Apple Music, iOS 27"), ": artwork-led colour and design changes in key areas, building on time-synced lyrics."),
-        h("li", null, A("https://support.deezer.com/hc/en-gb/articles/115004367189", "Deezer Flow"), ": an endless personal mix that learns from listening, with moods."),
-        h("li", null, A("https://support.google.com/youtubemusic/answer/17090260", "YouTube Music help"), ": mood and genre chips to steer what you hear.")),
-      h("h3", { text: "NAVA interpretation" }),
-      h("ul", null, h("li", { text: "Atmosphere: every page is tinted by colours sampled from its artwork on a canvas." }), h("li", { text: "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals." }),
-        h("li", { text: "Listening Room: immersive now-playing with a real FFT visualiser and blurred, synced lyrics." }), h("li", { text: "Honest provenance: licence, performer and source link on every real recording; generative audio labelled as such." })),
-      h("h2", { text: "Design" }),
-      h("p", { text: "“Nocturne Editorial”: deep warm ink, ivory text and one saffron accent, with a cool mist teal used sparingly. Serif display type for titles, system sans for controls, tabular numerals for time. A 4 px spacing grid, three radii, restrained motion that switches off with reduced-motion, and a faint grain so surfaces feel printed rather than flat." }),
-      h("h2", { text: "Architecture" }),
-      h("ul", null, h("li", { text: "One page, hash router (#/home, #/album/:id …). Back and forward work; the player persists across views." }),
-        h("li", { text: "Single AudioController: two media elements (for crossfade) → MediaElementSource → 10-band EQ → gain → analyser → output. Falls back to plain playback if Web Audio or CORS fails." }),
-        h("li", { text: "Generative sketches are rendered with OfflineAudioContext (oscillators, filtered noise, Karplus–Strong plucks, drums, chord progressions), seeded by track id, encoded to WAV and cached in IndexedDB." }),
-        h("li", { text: "IndexedDB stores: tracksMeta, blobs, playlists, likes, follows, savedAlbums, history, prefs, queue, renders — with an in-memory fallback when storage is blocked." }),
-        h("li", { text: "No innerHTML with user text; files validated by magic bytes; backups validated before restore; a Content-Security-Policy limits media to this site, blobs and upload.wikimedia.org." })),
+        h("li", { text: "NAVA Classics: real public-domain and Creative Commons recordings from Wikimedia Commons." }),
+        h("li", { text: "Open music: Creative Commons tracks from Jamendo, found through Openverse and copied to NAVA's own mirror, so they play in Iran without a VPN." }),
+        h("li", { text: "Independent Iranian artists on Audius, streamed through its official API. Audius is filtered in Iran, so these tracks need a VPN." }),
+        h("li", { text: "NAVA sketches: original music generated on your device." }),
+        h("li", { text: "Your own files stay on this device and are never uploaded." })),
       h("h2", { text: "How Drift recommends" }),
       h("p", { text: "Each track's score is a sum of named signals: likes; plays weighted by completion; early skips (under 30 s) as negatives; follows; artist, genre and mood affinity learned from your history; a recency rest for tracks played in the last day; and a novelty term set by the Familiar↔Discover slider. A small date-seeded jitter keeps mixes fresh, and results are spread so one artist can't dominate. “Why this?” shows the top terms with their weights. All of it runs locally." }),
       h("h2", { text: "Keyboard shortcuts" }),
       h("p", null, h("button", { class: "btn btn-sm", type: "button", text: "Show shortcuts (?)", onclick: () => ui.shortcuts() })),
       h("h2", { text: "Licences & attribution" }),
-      h("ul", null, D().tracks.filter((t) => t.kind === "classic").map((t) => h("li", null, h("b", { text: t.title }), t.cat === "open" ? ` — ${NV.artistName(t)}. ${t.licence}. ` : ` — ${NV.artistName(t)}; ${t.performer}. ${t.licence}. `, A(t.page, t.source || "Wikimedia Commons")))),
+      (() => { /* one closed group per source with its count, so the page stays short */
+        const groups = [["Wikimedia Commons", (t) => t.kind === "classic" && t.cat !== "open"], ["Jamendo", (t) => t.source === "Jamendo"], ["Audius", (t) => t.source === "Audius"]];
+        return h("div", { class: "credits-groups" }, groups.map(([name, f]) => { const list = D().tracks.filter(f); if (!list.length) return null;
+          return h("details", { class: "credits-src" }, h("summary", null, h("span", { translate: "no", text: name }), " · ", h("span", { text: String(list.length) })),
+            h("ul", null, list.map((t) => h("li", null, h("b", { text: t.title }), " — " + NV.artistName(t) + (t.performer && t.cat !== "open" ? "; " + t.performer : "") + ". " + t.licence + ". ", A(t.page, t.source || "Wikimedia Commons"))))); }));
+      })(),
       D().tracks.some((t) => t.via === "Openverse") ? h("p", { class: "note", text: "Made with Openverse." }) : null,
-      h("p", { class: "note", text: "Catalogue B artists, labels and bios are fictional; their audio is original and generated in your browser. Artwork for them is supplied with the app. Creative Commons recordings are used under their stated licences (attribution and share-alike apply to the recordings, not to NAVA's code)." }),
+      h("p", { class: "note", text: "NAVA sketch artists, their bios and artwork are fictional; their music is generated in your browser." }),
+      h("p", { class: "note", text: "Mirrored copies of tracks whose licence allows changes are transcoded to 64 kbps MP3; no-derivatives tracks are copied unchanged." }),
       h("h2", { text: "Limitations" }),
       h("ul", null, h("li", { text: "No server and no accounts: you're a local guest, and everything lives in this browser." }), h("li", { text: "Imports don't sync between devices; clearing site data removes them." }),
         h("li", { text: "NAVA Classics stream from Wikimedia Commons: they need internet and Wikimedia may rate-limit (NAVA shows an error, skips, and lets you retry)." }),
         h("li", { text: "MP3 transcodes are used so Safari can play every Classic." }), h("li", { text: "Some browsers block storage in embedded previews; NAVA then runs in memory and says so." })),
-      h("h2", { text: "Self-test" }),
+      h("details", { class: "selftest-box" }, h("summary", null, h("span", { class: "h2like", text: "Self-test" })),
       h("p", { text: "Runs real checks against this browser and this build — store CRUD, playlist operations, shuffle and repeat logic, search, the recommender, file signatures, IndexedDB and audio availability, and a CORS fetch of one Classic." }),
-      h("div", null, runB), tests));
+      h("div", null, runB), tests)));
     return v;
   };
 

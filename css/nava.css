@@ -28,6 +28,8 @@
 
   --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px;
   --fs-28: 28px; --fs-40: 40px; --fs-64: 64px;
+  /* type scale for headings: use these instead of inline sizes */
+  --fs-h1: var(--fs-40); --fs-h1s: var(--fs-28); --fs-h2: 24px; --fs-h3: var(--fs-20);
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
   --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
@@ -333,6 +335,39 @@ h1.title { font: 600 var(--fs-40)/1.1 var(--serif); }
 .nv-tip-ico { flex: none; padding-top: 2px; opacity: .8; }
 .nv-tip .btn { flex: none; }
 .nv-tabs { margin: -4px 0 10px; }
+.x-room-ext[hidden] { display: none; }
+
+/* section headings in settings and prose pages share one size token */
+.set-list > h2, .prose h2 { font-size: var(--fs-h2); }
+.set-more a.row-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: inherit; text-decoration: none; border-bottom: 1px solid var(--hair); }
+/* About: credits grouped by source, self-test folded away */
+.credits-src { border-top: 1px solid var(--hair); padding: 10px 0; }
+.credits-src summary, .selftest-box summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; gap: 4px; }
+.credits-src ul { margin-top: 8px; font-size: var(--fs-14); }
+.selftest-box { margin-top: 28px; }
+.selftest-box .h2like { font: 600 var(--fs-h2)/1.2 var(--serif); }
+
+/* heading sizes from the type tokens (no inline font sizes in views) */
+.t-h2 { font-size: var(--fs-h2); }
+.t-h3 { font-size: var(--fs-h3); }
+.t-h1s { font-size: var(--fs-h1s); }
+
+/* Library: Your Sound as a header card (it left the phone tab bar) */
+.lib-sound { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; margin: 0 0 18px; border-radius: var(--r-m);
+  background: var(--surface-1, rgba(255,255,255,.04)); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.lib-sound:hover { border-color: var(--line-strong); }
+.lib-sound:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lib-sound > span:nth-child(2) { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.lib-sound small { color: var(--text-2); font-size: var(--fs-14); }
+.lib-sound-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); flex: none; }
+.lib-sound-ic svg { width: 20px; height: 20px; }
+.lib-sound > svg:last-child { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+[dir="rtl"] .lib-sound > svg:last-child { transform: scaleX(-1); }
+/* Library filter chips stay on one line on phones and scroll sideways instead of wrapping into a second row */
+@media (max-width: 720px) { .seg.lib-filter { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; } .seg.lib-filter > button { flex: none; } }
+.set-more { margin-bottom: 72px; } /* room for the back-to-top button */
+/* desktop and tablet keep Your Sound in the sidebar, so the Library card shows only where the tab bar is */
+@media (min-width: 700px) { .lib-sound { display: none; } }
 
 /* ---- css/chrome.css ---- */
 /* NAVA — player bar, panel, Listening Room, overlays, responsive */
@@ -672,7 +707,7 @@ body {
     radial-gradient(900px 640px at 0% 0%, rgba(var(--a1), calc(0.1 * var(--k))), transparent 62%),
     radial-gradient(760px 560px at 100% 100%, rgba(var(--a2), calc(0.08 * var(--k))), transparent 62%),
     var(--bg);
-  transition: --accent 400ms var(--ease), --accent-2 400ms var(--ease), --bg 400ms var(--ease), --bg-2 400ms var(--ease), background-color 400ms, color 400ms;
+  transition: --bg 240ms var(--ease), --bg-2 240ms var(--ease), background-color 240ms, color 240ms;
 }
 :root[data-theme="paper"] body {
   --surface: color-mix(in oklab, #fff 62%, var(--bg));
@@ -1214,7 +1249,7 @@ input[type="range"] { touch-action: none; }
   .x-cmdk { max-height: calc(100dvh - 24px); }
   .x-cmdk-foot { display: none; }
   .x-cmdk-s { max-width: 120px; }
-  .tabbar { grid-template-columns: repeat(5, 1fr); }
+  .tabbar { grid-template-columns: repeat(4, 1fr); } /* Home, Search, Drift, Library; Your Sound lives in Library */
 }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .x-hb-t i, .x-cmdk { animation: none; } }
 :root[data-motion="reduce"] .x-hb-t i, :root[data-motion="reduce"] .x-cmdk { animation: none; }
@@ -2028,6 +2063,14 @@ body[data-section="stats"] {
 .vpn-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 :root[data-theme="paper"] .vpn-ico { color: #9a6500; }
 .eyebrow .vpn-badge.inline, .muted .vpn-badge.inline { vertical-align: 1px; }
+
+/* ---------- one brand accent ----------
+   Sections keep their own background wash (--bg, --a1..--a3 feed the header mesh) but buttons, chips and links use
+   the one NAVA amber everywhere, so the app reads as one app (REPORT H.11). Last in the cascade on purpose:
+   the per-section accents above stay only as history until the CSS consolidation. Artwork views (their .view element) still take colour from the art. */
+body[data-section], :root:not([data-theme="paper"]) body[data-section] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); --glow: 0 10px 32px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-theme="paper"] body[data-section] { --accent: #96520a; --accent-2: #b8431a; --accent-ink: #fff; --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent); --glow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 50%, transparent); }
+
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.

@@ -67,7 +67,7 @@
     const a = NV.data.A[t.artistId];
     return h("div", { class: "np-card" },
       NV.artEl(t, "track", { size: 300, alt: NV.albumTitle(t) + " artwork" }),
-      h("div", null, h("h3", { class: "serif", style: { fontSize: "22px" }, text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
+      h("div", null, h("h3", { class: "serif t-h3", text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
       h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
       a ? h("div", { class: "box", style: { background: "var(--surface-2)", display: "grid", gap: "8px" } },
         h("p", { class: "eyebrow", text: "About the artist" }), h("p", { class: "note", text: a.bio }),
@@ -104,7 +104,7 @@
   }));
 
   /* ---------- Listening Room ---------- */
-  let roomOpen = false, roomTab = "next", raf = 0, prevFocus = null, els = {}, closeT = 0;
+  let roomOpen = false, roomAB = false, roomTab = "next", raf = 0, prevFocus = null, els = {}, closeT = 0;
   ui.openRoom = function () {
     if (!P().cur) { NV.toast("Play something first"); return; }
     const room = $("room"); prevFocus = document.activeElement; roomOpen = true;
@@ -163,12 +163,14 @@
           (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
           (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
-          t.source === "Audius" ? null : NV.iconBtn("download", "Download song", () => NV.downloadTrack(t.id)),
-          NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
-          NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
-          NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
-          NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(t.id)))),
-        (NV.roomControls || []).length ? h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" } }, NV.roomControls.map((f) => f(t))) : null));
+          (roomAB = roomAB || !!(NV.abloop && NV.abloop.state().a != null), null),
+          /* one quiet row: Like, the A–B loop (its controls open on demand) and ⋯ for everything else */
+          (els.abBtn = NV.iconBtn("abloop", "A–B loop", () => { roomAB = !roomAB; els.abBtn.setAttribute("aria-pressed", String(roomAB)); els.abBtn.setAttribute("aria-expanded", String(roomAB)); if (els.ext) els.ext.hidden = !roomAB; }, { attrs: { "aria-pressed": String(roomAB), "aria-expanded": String(roomAB) } })),
+          NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, [
+            { label: "Sleep timer", icon: "moon", sub: () => [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })) },
+            { label: "Ambience", icon: "ambience", fn: () => NV.ambient && NV.ambient.open() },
+            "-"].concat(NV.trackMenu(t.id).filter((x) => !(x && x.icon === "heart")))))),
+        (NV.roomControls || []).length ? (els.ext = h("div", { class: "ctrls x-room-ext", style: { justifyContent: "center" }, hidden: !roomAB }, NV.roomControls.map((f) => f(t)))) : null));
     /* tabs follow the ARIA tabs pattern: one tab stop, arrow keys move between tabs, switching re-renders only the panel */
     const selectTab = (k, focus) => {
       roomTab = k;
@@ -254,18 +256,18 @@
             h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
       } else if (t.cat === "open") {
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: NV.artistName(t) }),
+          h("p", { class: "serif t-h2", text: NV.artistName(t) }),
           t.text ? h("p", { class: "note", dir: "auto", text: t.text }) : h("p", { class: "note", text: "No lyrics or notes on the source page for this track." }),
           h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Open on " + t.source, style: { textDecoration: "underline" } }))));
       } else if (t.kind === "classic") {
         const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: "Instrumental" }),
+          h("p", { class: "serif t-h2", text: "Instrumental" }),
           h("p", { class: "note", text: (k ? "Key: " + k[1].replace("-flat", "♭").replace("-sharp", "♯") + ". " : "") + "A real recording with no words, so there are no lyrics to show." })));
       } else {
         const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: "No lyrics for this track." }),
+          h("p", { class: "serif t-h2", text: "No lyrics for this track." }),
           h("p", { class: "note", text: "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
           ta,
           h("div", null, h("button", { class: "btn", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
@@ -283,7 +285,7 @@
       if (!a) box.appendChild(h("p", { class: "note", text: "Imported track — no artist profile." }));
       else box.append(h("div", { style: { display: "grid", gap: "14px" } },
         a.img ? h("img", { src: a.img, alt: a.name, width: 600, height: 400, style: { borderRadius: "12px", width: "100%", maxHeight: "260px", objectFit: "cover", objectPosition: "50% 22%" } }) : null,
-        h("h2", { class: "serif", style: { fontSize: "28px" }, text: a.name }), h("p", { class: "note", text: a.bio }),
+        h("h2", { class: "serif t-h1s", text: a.name }), h("p", { class: "note", text: a.bio }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Go to artist", onclick: () => ui.closeRoom(true) }),
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
     } else if (roomTab === "next") {
@@ -379,8 +381,9 @@
     if (!rm) {
       const e = energy / N; x.beginPath(); x.arc(cx, cy, R - 6, 0, Math.PI * 2); x.strokeStyle = document.documentElement.getAttribute("data-theme") === "paper" ? `rgba(40,28,16,${0.1 + e * 0.3})` : `rgba(255,255,255,${0.08 + e * 0.3})`; x.lineWidth = 1; x.stroke();
       // bars along the bottom
-      const bars = 48, bw = r.width / bars;
-      for (let i = 0; i < bars; i++) { const bin = Math.floor(Math.pow(i / bars, 1.6) * (freq ? freq.length * 0.6 : 1)); const v = live && freq ? freq[bin] / 255 : 0; const hh = v * r.height * 0.12; x.fillStyle = `rgba(255,255,255,${0.12 + v * 0.3})`; x.fillRect(i * bw + 1, r.height - hh, bw - 2, hh); }
+      // bars along the bottom, mirrored from the centre so the whole width moves (the top bins are mostly silent)
+      const bars = 48, bw = r.width / bars, half = bars / 2;
+      for (let i = 0; i < bars; i++) { const k = Math.abs(i + 0.5 - half) / half; const bin = Math.floor(Math.pow(k, 1.4) * (freq ? freq.length * 0.42 : 1)); const v = live && freq ? freq[bin] / 255 : 0; const hh = v * r.height * 0.12; if (hh < 0.5) continue; x.fillStyle = `rgba(${tint}, ${0.2 + v * 0.4})`; x.fillRect(i * bw + 1, r.height - hh, bw - 2, hh); }
     }
   }
 
