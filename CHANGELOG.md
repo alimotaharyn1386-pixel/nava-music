@@ -2,6 +2,14 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Phase 7: motion
+- One motion system in `css/motion.css`, the only stylesheet that sets `transition` or `animation`; 202 scattered declarations, keyframes and reduced-motion blocks were removed from the other files.
+- Every animation uses transform and/or opacity only, 150–280 ms (exits faster than entrances), stagger 30 ms over at most 6 items. Colour, background, filter, width and clip-path tweens are gone (those changes are now instant).
+- New: heart pop on like; menus grow from the button that opened them and fade out; direction-aware route swaps mirrored in Persian; queue panel and Your Sound bars mirrored in Persian; press feedback on every play control.
+- Shorter: Listening Room 340 → 260 ms (close 220 → 180), theme switch 620 ms circle reveal → 220 ms cross-fade, list entry 340–380 ms with up to 270 ms stagger → 220–260 ms with ≤ 150 ms, mini-player 320 → 220 ms, toast 280 → 220 ms, dialogs 260 → 220 ms.
+- Removed decorative loops: Drift aurora (40 s), Room bloom (18 s), Drift orb spin (18 s), logo note bob, cover/skeleton shimmer, image zoom on hover, tile icon rotation.
+- Settings → **Motion** (EN) / «حرکت و انیمیشن» (FA): System (follows the device), Reduce, Full. Under Reduce nothing moves; the loading ring and equaliser glyph keep a still state.
+
 ### Phase 6: install, offline, sharing, accessibility, README
 - Web app manifest, PNG icons rendered from the logo geometry (`icons/`, `tools/mkicons.py`), canonical link, Open Graph and Twitter card with a 1200×630 `og.jpg`.
 - Service worker `sw.js`: app shell only (page network-first, the weekly catalogue network-first, versioned bundle/styles/strings/font/icons cache-first with background refresh). Never audio, range requests or other sites. Registered at idle time after load; a new build takes over without a reload or a playback interruption.

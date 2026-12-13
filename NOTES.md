@@ -95,3 +95,20 @@ Dates are absolute (Asia/Tehran).
 - **Catalogue merge plan.** main's bot keeps rewriting `data/catalog.js` while this branch is open. At merge time take
   main's `data/catalog.js`, run `python3 tools/classify.py` (adds `g/sub/moods/lang/vocal` and the `genres` labels) and
   `node tools/build.mjs`, then commit; never hand-merge the generated file.
+
+## Phase 7 (motion)
+- **One file owns motion.** Motion had grown in five stylesheets with overlapping rules (three different card hovers,
+  two eq glyph animations, two reduced-motion systems). `css/motion.css` now holds every transition and animation,
+  each with an ID (A1–A17, L1–L2) and its purpose; the other files keep static states only. A stripping script
+  (workspace `p7/strip.py`) removed the old declarations and listed them (`p7/removed.json`).
+- **Transform and opacity only.** They run on the compositor, so motion does not cost layout or paint. Colour and
+  background changes are instant; the section tint changes inside the route fade because it belongs to the main column.
+- **Durations.** Press 150 ms, small surfaces 170 ms, most state changes 220 ms, big surfaces entering 260 ms, exits
+  160–180 ms with ease-in. Two loops remain because they report state (loading ring, equaliser glyph).
+- **Motion setting.** The existing three-way preference (`reducedMotion`: system/reduce/allow) is now labelled Motion:
+  System, Reduce, Full; `html[data-motion]` is the single switch. Under Reduce, a final rule turns every transition and
+  animation off and view transitions are disabled.
+- **Measured.** `tests/anim.py` triggers each animation in EN/FA × phone 390/desktop 1366, records the Web Animations
+  the browser actually runs (properties, duration, delay, easing, finish time, long frames) and makes a paused,
+  seeked frame strip of each (`shots/anim/`). Long frames seen during route swaps and Room open come from building the
+  next view (JavaScript), not from the animation.
