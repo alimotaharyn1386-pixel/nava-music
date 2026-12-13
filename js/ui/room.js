@@ -132,7 +132,8 @@
     const artUrl = NV.artFor(t);
     const amb = h("div", { class: "amb", style: { backgroundImage: `url("${artUrl}")` } });
     els.close = NV.iconBtn("down", "Close Listening Room", () => ui.closeRoom());
-    const cv = h("canvas", { "aria-hidden": "true" });
+    /* the spectrum is decorative motion, but it is announced once as an image so screen-reader users know what fills the stage */
+    const cv = h("canvas", { role: "img", "aria-label": "Spectrum visualiser: bars that move with the music" });
     const art = h("div", { class: "art" + (reduced() ? " square" : "") }, h("img", { src: artUrl, alt: (NV.albumTitle(t) || t.title) + " artwork", width: 400, height: 400 }));
     const seek = ui.seekbar(); els.seek = seek;
     const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: NV.fmt(P().duration()) });
@@ -290,7 +291,7 @@
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
     } else if (roomTab === "next") {
       /* a tidy mix of what comes next: the queue, similar tracks, more by this artist, and mixes */
-      const p = P(), head = (title, btn) => h("div", { class: "qsec rnx-h" }, h("h3", { text: title }), btn || null);
+      const p = P(), head = (title, btn) => h("div", { class: "qsec rnx-h" }, h("h2", { text: title }), btn || null);
       const upIds = p.upNext.slice(), up = p.upcoming();
       const nextIds = upIds.concat(up).filter((id) => NV.track(id)).slice(0, 5);
       if (nextIds.length) {

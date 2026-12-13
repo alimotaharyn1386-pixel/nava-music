@@ -1,0 +1,64 @@
+# PROPOSED replacement for .github/workflows/catalog.yml. Not active: GitHub only runs files in .github/workflows/.
+# Waiting for Ali's decision on the target (see the PR). What changes against the current workflow:
+#   1. The bot no longer pushes to main. It commits to the `catalog` branch and opens (or updates) one pull request
+#      "Catalogue update" into main, so every catalogue change is reviewable and main only moves on a merge.
+#      Alternative if Ali prefers no PRs: keep `git push origin HEAD:catalog` and let the site build from main by hand.
+#   2. It re-runs tools/classify.py (genres, moods, language) and tools/build.mjs, because the build derives the CSP
+#      host list from the Audius node operators in data/catalog.js; then `node tools/build.mjs --check` fails the job
+#      if any committed output is stale.
+#   3. Least privilege: contents + pull-requests write only; checkout without persisted credentials until the push.
+name: Update music catalogue (proposed)
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: catalog
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install ffmpeg and esbuild
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Fetch catalogue from the sources
+        run: python3 tools/fetch_catalog.py
+      - name: Copy open-licence tracks to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        timeout-minutes: 50
+        run: python3 tools/mirror_audio.py
+      - name: Classify and rebuild (CSP host list follows the catalogue)
+        run: |
+          python3 tools/classify.py
+          node tools/build.mjs
+          node tools/build.mjs --check
+      - name: Commit to the catalog branch and open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A data/catalog.js data/catalog-report.json data/mirror.json covers index.html sw.js || true
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "NAVA catalogue bot"
+          git config user.email "alimotaharyn1386@gmail.com"
+          git switch -C catalog
+          git commit -m "Catalogue update"
+          git push --force-with-lease origin catalog
+          if [ -z "$(gh pr list --head catalog --base main --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --head catalog --base main --title "Catalogue update" \
+              --body "Automatic catalogue update from tools/fetch_catalog.py and tools/mirror_audio.py. Review data/catalog-report.json, then merge."
+          fi

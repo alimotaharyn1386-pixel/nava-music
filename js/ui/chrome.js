@@ -203,7 +203,7 @@
     /* the title area is the one control that opens the Room; the bar itself is not a button, so no control sits inside
        another (axe nested-interactive). A tap anywhere else on the bar that is not a button still opens it. */
     mini.append(mArt, h("button", { class: "tt", type: "button", "aria-label": "Open Listening Room" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
-    mini.removeAttribute("role"); mini.removeAttribute("tabindex");
+    mini.setAttribute("role", "region"); mini.setAttribute("aria-label", "Now playing"); mini.removeAttribute("tabindex");
     mini.addEventListener("click", (e) => { if (mini._swiped && Date.now() - mini._swiped < 500) return; if (e.target.closest("button:not(.tt)")) return; ui.openRoom(); });
     let sx = null;
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });

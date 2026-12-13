@@ -97,7 +97,25 @@ let html = rd("index.html");
 html = html.replace(/(css\/nava\.min\.css)\?v=[0-9a-f]+/g, `$1?v=${v}`).replace(/(js\/nava\.min\.js)\?v=[0-9a-f]+/g, `$1?v=${v}`);
 /* the lazy-chunk and FA-strings cache keys travel in a meta tag the app reads */
 html = html.replace(/i18n-fa\.json\?v=[0-9a-f]*/g, `i18n-fa.json?v=${hash(faOut)}`);
-html = html.replace(/<meta name="nava-build" content="[^"]*" \/>/, `<meta name="nava-build" content='${JSON.stringify({ v, fa: hash(faOut), lazy: lazyOut }).replace(/'/g, "&#39;")}' />`);
+html = html.replace(/<meta name="nava-build" content=(?:"[^"]*"|'[^']*') \/>/, `<meta name="nava-build" content='${JSON.stringify({ v, fa: hash(faOut), lazy: lazyOut }).replace(/'/g, "&#39;")}' />`);
+/* CSP: named hosts instead of "https:". Fixed sources plus every Audius node operator domain seen in the catalogue
+   (art and streams move between operators; their domains are listed as *.domain). A new operator needs a rebuild. */
+const CSP_FIXED = {
+  media: ["https://upload.wikimedia.org", "https://github.com", "https://objects.githubusercontent.com", "https://release-assets.githubusercontent.com", "https://*.jamendo.com", "https://*.audius.co"],
+  img: ["https://upload.wikimedia.org", "https://*.jamendo.com", "https://api.openverse.org", "https://*.audius.co"],
+  connect: ["https://api.audius.co", "https://*.audius.co", "https://api.openverse.org", "https://upload.wikimedia.org", "https://github.com", "https://objects.githubusercontent.com", "https://release-assets.githubusercontent.com", "https://*.jamendo.com"],
+};
+export const AUDIUS_OPERATORS = ["altego.net", "audius-nodes.com", "audiusindex.org", "figment.io", "monophonic.digital", "open-audio-validator.com", "rickyrombo.com", "soundmaxx.xyz", "staked.cloud", "stuffisup.com", "theblueprint.xyz", "zeogrid.com"];
+{
+  const seen = new Set(AUDIUS_OPERATORS);
+  const cat = existsSync(join(ROOT, "data/catalog.js")) ? rd("data/catalog.js") : "";
+  for (const m of cat.matchAll(/https:\/\/([a-z0-9.-]+)\/content\//gi)) seen.add(m[1].split(".").slice(-2).join("."));
+  const ops = [...seen].filter((d) => !/^(audius\.co|jamendo\.com|github\.com)$/.test(d)).sort().map((d) => "https://*." + d);
+  const list = (k) => [...CSP_FIXED[k], ...(k === "connect" || k === "media" || k === "img" ? ops : [])].join(" ");
+  html = html.replace(/media-src [^;]*;/, `media-src 'self' blob: data: ${list("media")};`)
+    .replace(/img-src [^;]*;/, `img-src 'self' data: blob: ${list("img")};`)
+    .replace(/connect-src [^;]*;/, `connect-src 'self' ${list("connect")};`);
+}
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
 html = html.replace(/script-src 'self'( 'sha256-[^']+')*/, `script-src 'self' ${inline.join(" ")}`);
 out("index.html", html);

@@ -65,6 +65,7 @@
     "Seek": "جابه‌جایی در آهنگ",
     "Seek 5 seconds": "۵ ثانیه جلو/عقب",
     "Now playing": "در حال پخش",
+    "Spectrum visualiser: bars that move with the music": "نمایشگر طیف صدا: میله‌هایی که با موسیقی حرکت می‌کنند",
     "Nothing playing": "چیزی پخش نمی‌شود",
     "Nothing playing yet.": "هنوز چیزی پخش نشده.",
     "Player": "پخش‌کننده",
