@@ -9,6 +9,8 @@
 - Shorter: Listening Room 340 → 260 ms (close 220 → 180), theme switch 620 ms circle reveal → 220 ms cross-fade, list entry 340–380 ms with up to 270 ms stagger → 220–260 ms with ≤ 150 ms, mini-player 320 → 220 ms, toast 280 → 220 ms, dialogs 260 → 220 ms.
 - Removed decorative loops: Drift aurora (40 s), Room bloom (18 s), Drift orb spin (18 s), logo note bob, cover/skeleton shimmer, image zoom on hover, tile icon rotation.
 - Settings → **Motion** (EN) / «حرکت و انیمیشن» (FA): System (follows the device), Reduce, Full. Under Reduce nothing moves; the loading ring and equaliser glyph keep a still state.
+- `docs/motion.md`: the motion spec (17 animations and 2 indicators: purpose, element, property, duration, easing, Reduce behaviour).
+- Repo hygiene: a local `node_modules` symlink committed in phase 1 is untracked; `.gitignore` now matches it.
 
 ### Phase 6: install, offline, sharing, accessibility, README
 - Web app manifest, PNG icons rendered from the logo geometry (`icons/`, `tools/mkicons.py`), canonical link, Open Graph and Twitter card with a 1200×630 `og.jpg`.

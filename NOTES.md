@@ -99,8 +99,9 @@ Dates are absolute (Asia/Tehran).
 ## Phase 7 (motion)
 - **One file owns motion.** Motion had grown in five stylesheets with overlapping rules (three different card hovers,
   two eq glyph animations, two reduced-motion systems). `css/motion.css` now holds every transition and animation,
-  each with an ID (A1–A17, L1–L2) and its purpose; the other files keep static states only. A stripping script
-  (workspace `p7/strip.py`) removed the old declarations and listed them (`p7/removed.json`).
+  each with an ID (A1–A17, L1–L2) and its purpose; the other files keep static states only. The old declarations
+  (202, plus their `@keyframes` and motion-only `@media` blocks) were removed by a one-off script; the full list of what
+  went is the diff of the phase 7 motion commit. `docs/motion.md` is the spec for what remains.
 - **Transform and opacity only.** They run on the compositor, so motion does not cost layout or paint. Colour and
   background changes are instant; the section tint changes inside the route fade because it belongs to the main column.
 - **Durations.** Press 150 ms, small surfaces 170 ms, most state changes 220 ms, big surfaces entering 260 ms, exits
@@ -108,7 +109,7 @@ Dates are absolute (Asia/Tehran).
 - **Motion setting.** The existing three-way preference (`reducedMotion`: system/reduce/allow) is now labelled Motion:
   System, Reduce, Full; `html[data-motion]` is the single switch. Under Reduce, a final rule turns every transition and
   animation off and view transitions are disabled.
-- **Measured.** `tests/anim.py` triggers each animation in EN/FA × phone 390/desktop 1366, records the Web Animations
-  the browser actually runs (properties, duration, delay, easing, finish time, long frames) and makes a paused,
-  seeked frame strip of each (`shots/anim/`). Long frames seen during route swaps and Room open come from building the
-  next view (JavaScript), not from the animation.
+- **Measured.** Each animation was triggered with Playwright in EN/FA × phone 390/desktop 1366 (Chromium), recording
+  the Web Animations the browser actually runs (properties, duration, delay, easing, finish time, long frames) and a
+  paused, seeked frame strip of each. The figures are in the pull request; the harness is not part of the repo. Long
+  frames seen during route swaps and Room open come from building the next view (JavaScript), not from the animation.
