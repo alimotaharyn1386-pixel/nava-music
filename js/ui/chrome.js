@@ -183,12 +183,15 @@
     NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));
     const moreB = NV.iconBtn("sliders", "Sound: speed, sleep timer, EQ", (e) => NV.menuAt(e.currentTarget, soundMenu()), { cls: "hide-t" });
     const muteB = NV.iconBtn("vol", "Mute", () => P().toggleMute());
+    const eqOff = h("span", { class: "eq-off", hidden: true, title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, icon("sliders"), h("span", { text: "EQ off" }));
+    const syncEq = () => { eqOff.hidden = !P().usingPlain; };
+    NV.bus.on("plain", syncEq); NV.bus.on("track", () => setTimeout(syncEq, 0)); NV.bus.on("state", syncEq);
     const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
     NV.clear(bar);
     bar.append(
       h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub)),
       h("div", { class: "center" }, h("div", { class: "ctrls" }, h("span", { class: "ctrl-pad", "aria-hidden": "true" }), shuffle, prev, pp, next, repeat, like), h("div", { class: "progress" }, tCur, seek, tDur)),
-      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
+      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, eqOff, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
 
     /* mini player (mobile) */
     const mini = $("mini");
@@ -245,7 +248,8 @@
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
     NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
     NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, key: "trackerror", action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
-    NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
+    /* no toast: a small "EQ off" marker in the bar (and a note in the Room's EQ tab) says the host of this recording
+       does not allow audio processing (no CORS header), so EQ and visualiser are off for it */
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
     onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });

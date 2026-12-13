@@ -120,6 +120,8 @@
     "Lyrics": "متن آهنگ",
     "Notes": "نت‌ها",
     "EQ": "اکولایزر",
+    "EQ off": "اکولایزر خاموش",
+    "EQ and visualiser are off for this recording: its host doesn't allow audio processing.": "اکولایزر و نمایشگر برای این آهنگ خاموش‌اند: میزبان آن اجازه‌ی پردازش صدا را نمی‌دهد.",
     "Equaliser": "اکولایزر",
     "EQ preset": "پیش‌تنظیم اکولایزر",
     "Presets": "پیش‌تنظیم‌ها",

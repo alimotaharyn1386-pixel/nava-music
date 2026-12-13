@@ -274,6 +274,7 @@
       const { eqSeg, eqBox } = ui.eqControls();
       const note = P().graphOK === false ? P().graphNote : "";
       box.append(h("div", { class: "room-eq" },
+        P().usingPlain ? h("p", { class: "eq-off", title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, NV.icon("sliders"), h("span", { text: "EQ off" })) : null,
         h("p", { class: "note", text: "Equaliser · 10 bands, ±12 dB · applies to everything you play" }),
         note ? h("p", { class: "note", text: note }) : null,
         h("div", { class: "room-eq-presets" }, eqSeg), eqBox));
