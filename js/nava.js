@@ -209,15 +209,15 @@ try {
   wrapDate("toLocaleTimeString", "time");
   wrapDate("toLocaleString", "both");
   wrapLoc(Number.prototype, "toLocaleString");
-  /* the tab title is always the app's name, both scripts side by side: never a page or the song playing */
-  NV.setSiteTitle = () => { const t = lang === "fa" ? "نوا · NAVA" : "NAVA · نوا"; if (document.title !== t) document.title = t; };
+  /* the tab title is always the app's name, never a page or the song playing: "NAVA" in English (no Persian text), «نوا · NAVA» in Persian */
+  NV.setSiteTitle = () => { const t = lang === "fa" ? "نوا · NAVA" : "NAVA"; if (document.title !== t) document.title = t; };
   /* the tab title is set in English by the app; show it in the current language */
   let titleOrig = document.title, titleShown = document.title;
   const titleMade = new Map(); /* Persian titles this layer wrote -> their English source, so they are never taken as a new source */
   const titleSync = () => {
     const cur = document.title;
     if (cur !== titleShown) titleOrig = titleMade.has(cur) ? titleMade.get(cur) : cur;
-    const want = /^(NAVA · نوا|نوا · NAVA)$/.test(titleOrig) ? (lang === "fa" ? "نوا · NAVA" : "NAVA · نوا") : lang === "fa" ? tr(titleOrig) : titleOrig;
+    const want = /^(NAVA|NAVA · نوا|نوا · NAVA)$/.test(titleOrig) ? (lang === "fa" ? "نوا · NAVA" : "NAVA") : lang === "fa" ? tr(titleOrig) : titleOrig;
     if (want !== titleOrig) { if (titleMade.size > 200) titleMade.clear(); titleMade.set(want, titleOrig); }
     titleShown = want; if (document.title !== want) document.title = want;
   };
