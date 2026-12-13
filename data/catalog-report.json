@@ -1,31 +1,38 @@
 {
- "updated": "2026-12-13T10:54Z",
+ "updated": "2026-12-13T10:58Z",
  "counts": {
-  "persian-rap": 33,
-  "persian": 33,
-  "hiphop": 32,
-  "funk": 36,
-  "lofi": 41,
-  "electronic": 35
+  "persian-rap": 34,
+  "persian": 36,
+  "hiphop": 31,
+  "funk": 35,
+  "lofi": 43,
+  "electronic": 36
  },
- "total": 210,
+ "total": 215,
+ "new": 0,
  "dropped": [
   {
-   "id": "au-wYaZZPr",
-   "title": "Madare Adam",
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
    "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-OJpGV",
-   "title": "Tahamtan",
-   "artist": "TAHAMTAN | تهمتن",
+   "id": "au-OoKkmZX",
+   "title": "Yadesh Bekheir",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-ENPp8vJ",
-   "title": "King of the kings",
-   "artist": "Mashkook",
+   "id": "au-JZAEk8o",
+   "title": "Persian Wave Music - 🎵 Dance of Water",
+   "artist": "pwmbeats",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-aARPvXA",
+   "title": "Persian Wave Music - Unspoken",
+   "artist": "pwmbeats",
    "why": "audio does not stream"
   },
   {
@@ -35,33 +42,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-0v1Pj",
-   "title": "Makichi - Our Homeland (Iran)",
-   "artist": "Makichi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-xk4b7",
-   "title": "Ali Hosseinzadeh - Hava Sarde",
-   "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NQgzQ",
-   "title": "SUCCUBUS",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mR39r",
-   "title": "Fingerprint",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OGRRJdl",
-   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-0MGy5z2",
+   "title": "unknown-holocaust",
+   "artist": "KARENVOX",
    "why": "audio does not stream"
   },
   {
@@ -71,8 +54,20 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-PVbB9jN",
-   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
+   "id": "au-549dX",
+   "title": "9.Saeed Dehghan - Bipayan",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-l5rpw",
+   "title": "4.Saeed Dehghan - Too Cheshmat 3",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ogdBVRd",
+   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
    "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
@@ -83,27 +78,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-abdYz",
-   "title": "Countdown",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-EJ5Qr",
-   "title": "Sheydaei",
-   "artist": "soheilrajab",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-J7ObVKZ",
-   "title": "Shame",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-r9o4G",
-   "title": "Bood O Naboodam",
-   "artist": "Mamsi",
+   "id": "au-8PY97qO",
+   "title": "Tamam Mehr-e To Ra — Version 03/12 — Latin — Ab Litore",
+   "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
@@ -149,6 +126,12 @@
    "why": "audio does not stream"
   },
   {
+   "id": "jm-1042139",
+   "title": "Antarctic Rhythms (Invincible Hip Hop Mix)",
+   "artist": "DJ Spooky",
+   "why": "audio does not stream"
+  },
+  {
    "id": "jm-163760",
    "title": "Hip-Hop 2",
    "artist": "Deff Syndicate",
@@ -161,15 +144,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-1137267",
-   "title": "Nightclub Jazz Hip Hop",
-   "artist": "Auditone Music Library",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-1907340",
    "title": "Springtime Lovers - Chill Guitar Hip Hop Beat Lounge Vlog (Full Track)",
    "artist": "Ronin_Production",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "jm-1137267",
+   "title": "Nightclub Jazz Hip Hop",
+   "artist": "Auditone Music Library",
    "why": "audio does not stream"
   },
   {
@@ -185,6 +168,12 @@
    "why": "audio does not stream"
   },
   {
+   "id": "jm-1903455",
+   "title": "Hip-Hop Soul",
+   "artist": "AVANT-BEATS",
+   "why": "audio does not stream"
+  },
+  {
    "id": "jm-1253556",
    "title": "30 Sugar Rush ( Female Hip Hop Mix )",
    "artist": "Hasenchat",
@@ -197,21 +186,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-408294",
-   "title": "hip hop raggae",
-   "artist": "Sp6Fik",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-408296",
    "title": "electo hip hop",
    "artist": "Sp6Fik",
    "why": "audio does not stream"
   },
   {
-   "id": "jm-2183641",
-   "title": "Summer Breeze Whispers - Chill Lofi Hip Hop",
-   "artist": "Berool",
+   "id": "jm-1055121",
+   "title": "Bad Girl - Hip Hop Mix",
+   "artist": "Hasenchat",
    "why": "audio does not stream"
   },
   {
@@ -239,12 +222,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-1048632",
-   "title": "lounge funk",
-   "artist": "Arnaud Martin Jazabana",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-178481",
    "title": "India Funk",
    "artist": "RudySeb",
@@ -263,6 +240,18 @@
    "why": "audio does not stream"
   },
   {
+   "id": "jm-1001090",
+   "title": "super latin funk-papajazz proyect",
+   "artist": "Papajazz proyect",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "jm-1578681",
+   "title": "Funk Loop - Jam Session",
+   "artist": "Funk Loop",
+   "why": "audio does not stream"
+  },
+  {
    "id": "jm-708017",
    "title": "no balanço na harmonia do funk",
    "artist": "Lalanesha das",
@@ -275,9 +264,21 @@
    "why": "audio does not stream"
   },
   {
+   "id": "jm-1522043",
+   "title": "70s Afro Funk",
+   "artist": "corporatemusic",
+   "why": "audio does not stream"
+  },
+  {
    "id": "jm-1673067",
    "title": "Jazzy Funk - Mazelo Nostra FEAT. Stepo Del Sol",
    "artist": "Mazelo Nostra",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "jm-438348",
+   "title": "TERMINATE THE FUNK",
+   "artist": "DUB TERMINATOR",
    "why": "audio does not stream"
   },
   {
@@ -311,33 +312,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-266025",
-   "title": "Funk",
-   "artist": "Yukikaze",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-769900",
    "title": "funk-good - NG4C",
    "artist": "NG4C - Audio Production",
    "why": "audio does not stream"
   },
   {
-   "id": "jm-900208",
-   "title": "Funk party 2",
-   "artist": "CJ Rattle",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-1968662",
    "title": "JekK - Keep me Alive (After Lofi)",
    "artist": "JekK",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "jm-1779273",
-   "title": "Lofi Dream",
-   "artist": "GrayMic",
    "why": "audio does not stream"
   },
   {
@@ -359,33 +342,27 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-1926847",
-   "title": "Lofi Life 2",
-   "artist": "Vzen instrumental beat",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "jm-2037893",
-   "title": "Calming Fusion (LoFi Beat Chillout Ambient Piano Music)",
-   "artist": "Epikton",
-   "why": "audio does not stream"
-  },
-  {
    "id": "jm-1500957",
    "title": "Die Stunde die nicht existiert LoFi (Akustik-Version)",
    "artist": "Evan Freyer",
    "why": "audio does not stream"
   },
   {
-   "id": "jm-317391",
-   "title": "Lofy",
-   "artist": "macouno",
+   "id": "jm-1865542",
+   "title": "Lofi hip hop chilled beats",
+   "artist": "PeryCreep",
    "why": "audio does not stream"
   },
   {
-   "id": "jm-1862429",
+   "id": "jm-1862397",
    "title": "Lofi Instrumental Pop",
    "artist": "Kreativ",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "jm-317391",
+   "title": "Lofy",
+   "artist": "macouno",
    "why": "audio does not stream"
   },
   {
@@ -407,9 +384,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-347597",
-   "title": "Electronica - Crazy Electronic",
-   "artist": "Electronica",
+   "id": "jm-247651",
+   "title": "Electronic Noise Controller - Pneuma",
+   "artist": "Arena Of Electronic Music",
    "why": "audio does not stream"
   },
   {
@@ -425,9 +402,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "jm-1873291",
-   "title": "5.-Celebracion Electrónica_(Electronic celebration )",
-   "artist": "Paco Santiago",
+   "id": "jm-1425657",
+   "title": "Electron Breeze",
+   "artist": "Zeropage",
    "why": "audio does not stream"
   },
   {
@@ -487,12 +464,6 @@
   {
    "id": "jm-987205",
    "title": "Ambient Minimal Electronic Futuristic Technology Business Skills Theme",
-   "artist": "PremiumMusic (Instrumental Version)",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "jm-987206",
-   "title": "Ambient Minimal Electronic Futuristic Technology Business Customer Theme",
    "artist": "PremiumMusic (Instrumental Version)",
    "why": "audio does not stream"
   },
