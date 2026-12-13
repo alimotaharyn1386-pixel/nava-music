@@ -4,6 +4,8 @@ from Audius (official API, streaming in-platform), Openverse (Jamendo CC) and In
 check licences, and write data/catalog.js. Run weekly by .github/workflows/catalog.yml.
 Stdlib only. Nothing is downloaded or re-hosted: audio streams from the source."""
 import json, re, sys, time, urllib.parse, urllib.request, os, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from classify import annotate, labels  # data/taxonomy.json: genre/sub/moods/lang
 
 APP = "NAVA"
 UA = {"User-Agent": "NAVA-catalog/1.0 (+https://alimotaharyn1386-pixel.github.io/nava-music/)"}
@@ -102,7 +104,7 @@ def audius(queries, want_rap, cat):
                            "page": "https://audius.co/" + u["handle"], "verified": bool(u.get("is_verified"))},
                 "cover": art, "src": f"https://api.audius.co/v1/tracks/{t['id']}/stream?app_name={APP}",
                 "page": "https://audius.co" + t["permalink"], "licence": t.get("license") or "Audius terms", "licenceUrl": "https://audius.co/legal/terms-of-use",
-                "genre": g, "mood": t.get("mood"), "text": clean(t.get("description"), 600), "dur": t.get("duration"),
+                "genre": g, "mood": t.get("mood"), "tags": [x.strip() for x in (t.get("tags") or "").split(",") if x.strip()][:12], "text": clean(t.get("description"), 600), "dur": t.get("duration"),
                 "year": (t.get("release_date") or t.get("created_at") or "")[:4] or None,
                 "plays": t.get("play_count") or 0,
                 "album": ({"id": "au-al-" + str(t["album_backlink"].get("playlist_id")), "title": clean(t["album_backlink"].get("playlist_name"), 120),
@@ -141,7 +143,7 @@ def openverse(q, cat, genre_label):
                        "page": r.get("creator_url") or r.get("foreign_landing_url"), "verified": False},
             "cover": cover, "src": r["url"], "page": r.get("foreign_landing_url"),
             "licence": cc_label(r.get("license"), r.get("license_version")), "licenceUrl": r.get("license_url"),
-            "genre": genre_label, "mood": None, "text": "", "dur": round(dur) or None, "year": None, "plays": 0,
+            "genre": ", ".join(r.get("genres") or []) or genre_label, "tags": [(x.get("name") if isinstance(x, dict) else str(x)) for x in (r.get("tags") or [])][:12], "mood": None, "text": "", "dur": round(dur) or None, "year": None, "plays": 0,
             "via": "Openverse",
             "album": ({"id": "jm-al-" + am.group(1), "title": clean((r.get("audio_set") or {}).get("title"), 120), "page": (r.get("audio_set") or {}).get("foreign_landing_url")} if am else None),
         })
@@ -221,8 +223,8 @@ def main():
     for t in uniq:
         if t["id"] in good_ids: t.pop("fails", None); uniq2.append(t)
         elif t["id"] not in new_ids and t.get("fails", 0) + 1 < 3: t["fails"] = t.get("fails", 0) + 1; uniq2.append(t)
-    uniq = uniq2
-    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "shelves": [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES], "tracks": uniq}
+    uniq = annotate(uniq2)
+    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "shelves": [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES], "genres": labels(), "tracks": uniq}
     counts = {s[0]: sum(1 for t in uniq if t["cat"] == s[0]) for s in SHELVES}
     if sum(counts.values()) < 20:
         print("Too few tracks, keeping previous catalogue:", counts, file=sys.stderr); sys.exit(1)
