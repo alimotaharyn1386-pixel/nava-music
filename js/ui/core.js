@@ -15,7 +15,11 @@
       else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
       else if (k === "dataset") Object.assign(el.dataset, v);
       else if (v === true) el.setAttribute(k, "");
-      else el.setAttribute(k, v);
+      else {
+        /* remote covers load in CORS mode so the page can read their colours (Atmosphere) from the same cached copy */
+        if (k === "src" && tag === "img" && /^https?:/.test(v)) el.crossOrigin = "anonymous";
+        el.setAttribute(k, v);
+      }
     }
     /* 2026-12-13: small pictures (cards, rows, mini player) load a 400px copy from sm/; large views keep the full file */
     if (tag === "img" && !el.hasAttribute("srcset")) {
@@ -224,7 +228,7 @@
     const tag = "#mosaic-" + NV.hash(key).toString(36);
     if (!mosaicBusy.has(key)) {
       mosaicBusy.add(key);
-      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
+      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; if (/^https?:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
         let out = urls[0];
         try {
           const cv = document.createElement("canvas"); cv.width = cv.height = 480; const g = cv.getContext("2d");
@@ -267,7 +271,7 @@
     const own = { daily: "mix_daily.webp", discover: "mix_discover.webp", night: "mix_night.webp" }[m.id];
     if (own) return NV.asset(own);
     if (m.id.startsWith("g-")) {
-      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic")));
+      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic" && a.cat !== "open")));
       if (al) return al.cover;
     }
     return playlistArt(NV.hash(m.id));
@@ -275,7 +279,9 @@
   NV.artEl = function (x, type, opts = {}) {
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
-    img.addEventListener("error", () => { const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
+    img.addEventListener("error", () => {
+      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) { const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
+      const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
     return h("div", { class: "art" + (opts.round ? " round" : "") + (opts.cls ? " " + opts.cls : "") }, img);
   };
 
@@ -288,6 +294,7 @@
     const p = new Promise((res) => {
       const img = new Image();
       img.decoding = "async";
+      if (/^https?:/.test(url)) img.crossOrigin = "anonymous";
       img.onload = () => {
         try {
           const c = document.createElement("canvas"); c.width = c.height = 32;
@@ -435,6 +442,7 @@
   /* download the song itself (not just its artwork): classics from Wikimedia, NAVA sketches as the WAV rendered on
      this device, imports as the original file */
   NV.downloadTrack = async function (id) {
+    { const t0 = NV.track(id); if (t0 && t0.source === "Audius") { NV.toast("This artist streams on Audius only; downloads aren't offered", { key: "dl" }); return; } }
     const t = NV.track(id); if (!t) return;
     const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
     const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
@@ -463,17 +471,18 @@
       { label: "Add to queue", icon: "queue", fn: () => { NV.player.addToQueue([id]); NV.toast("Added to queue"); } },
       { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems([id]) },
       { label: liked ? "Remove from Liked Songs" : "Save to Liked Songs", icon: "heart", fn: () => NV.ui.like(id) },
-      { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
+      t.source === "Audius" ? null : { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
       "-",
     ];
     if (t.artistId) items.push({ label: "Go to artist", icon: "user", fn: () => NV.go("#/artist/" + t.artistId) });
     if (t.albumId) items.push({ label: "Go to album", icon: "disc", fn: () => NV.go("#/album/" + t.albumId) });
     (NV.trackMenuExtras || []).forEach((f) => { const x = f(id); if (x) items.push(x); });
     items.push({ label: "Credits & licence", icon: "info", fn: () => NV.ui.credits(id) });
-    if (t.kind === "classic") items.push({ label: "Open on Wikimedia Commons", icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
+    if (t.cat === "open") items.push({ label: "Open on " + t.source, icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
+    else if (t.kind === "classic") items.push({ label: "Open on Wikimedia Commons", icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
     if (t.kind === "import") items.push({ label: "Edit details…", icon: "edit", fn: () => NV.ui.editImport && NV.ui.editImport(id) });
     if (ctx.remove) items.push("-", { label: ctx.removeLabel || "Remove from this playlist", icon: "trash", fn: ctx.remove });
-    return items;
+    return items.filter(Boolean);
   };
 
   /* ---------- track names ---------- */
@@ -481,6 +490,7 @@
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
   NV.licenceBadge = function (t) {
     if (!NV.store.pref("licenceBadges")) return null;
+    if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
     if (t.kind === "gen") return h("span", { class: "badge gen", title: "NAVA generative sketch — original audio rendered on your device", text: "Sketch" });
     if (t.kind === "import") return h("span", { class: "badge", title: "Imported file — stays on this device", text: "Local" });
@@ -566,7 +576,7 @@
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,

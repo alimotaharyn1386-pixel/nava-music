@@ -358,6 +358,40 @@ try {
     "Collection · NAVA Classics": "مجموعه · کلاسیک‌های نوا",
     "Composer · NAVA Classics": "آهنگساز · کلاسیک‌های نوا",
     "· NAVA Classics": "· کلاسیک‌های نوا",
+    "Persian rap": "رپ فارسی",
+    "Persian music": "موسیقی فارسی",
+    "Hip-hop": "هیپ‌هاپ",
+    "Funk & soul": "فانک و سول",
+    "Lo-fi": "لوفای",
+    "Electronic": "الکترونیک",
+    "Rap & hip-hop": "رپ و هیپ‌هاپ",
+    "Persian": "فارسی",
+    "Independent artists on Audius · updated weekly": "هنرمندان مستقل در Audius · به‌روزرسانی هفتگی",
+    "Creative Commons music via Openverse · updated weekly": "موسیقی کریتیو کامنز از Openverse · به‌روزرسانی هفتگی",
+    "Single · Audius": "تک‌آهنگ · Audius",
+    "Album · Audius": "آلبوم · Audius",
+    "Album · Jamendo": "آلبوم · Jamendo",
+    "Independent artists on Audius · updated live": "هنرمندان مستقل در Audius · به‌روزرسانی زنده",
+    "Creative Commons music via Openverse · updated live": "موسیقی کریتیو کامنز از Openverse · به‌روزرسانی زنده",
+    "Loading more…": "در حال آوردن آهنگ‌های بیشتر…",
+    "That's everything the sources have for now.": "فعلاً همه‌ی آهنگ‌های منبع همین‌هاست.",
+    "From Audius and Jamendo": "از Audius و Jamendo",
+    "Single · Jamendo": "تک‌آهنگ · Jamendo",
+    "Artist · Audius": "هنرمند · Audius",
+    "Artist · Jamendo": "هنرمند · Jamendo",
+    "Open on Audius": "باز کردن در Audius",
+    "Open on Jamendo": "باز کردن در Jamendo",
+    "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly.": "از طریق API رسمی Audius پخش می‌شود. نام، کاور و متن از صفحه‌ی خود هنرمند در Audius می‌آید و هر هفته به‌روز می‌شود.",
+    "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly.": "با مجوز کریتیو کامنز همین آهنگ از Jamendo پخش می‌شود. با Openverse پیدا شده و اطلاعاتش هر هفته به‌روز می‌شود.",
+    "No lyrics or notes on the source page for this track.": "صفحه‌ی منبع برای این آهنگ متن یا توضیحی ندارد.",
+    "This artist streams on Audius only; downloads aren't offered": "این هنرمند فقط پخش در Audius را مجاز کرده؛ دانلود در دسترس نیست",
+    "Made with Openverse.": "ساخته‌شده با Openverse.",
+    "Free music": "موسیقی آزاد",
+    "Creative Commons music from Wikimedia Commons, credited on every track": "موسیقی کریتیو کامنز از ویکی‌مدیا کامنز، با نام هنرمند روی هر آهنگ",
+    "Collection · Free music": "مجموعه · موسیقی آزاد",
+    "· Free music": "· موسیقی آزاد",
+    "Composer · Free music": "آهنگساز · موسیقی آزاد",
+    "American composer (born 1972) who has released thousands of pieces under Creative Commons Attribution through his site incompetech.com. These recordings are hosted on Wikimedia Commons under CC BY 3.0; NAVA credits him on every track. Photo: Kevin MacLeod, CC BY 3.0, via Wikimedia Commons.": "آهنگساز آمریکایی (متولد ۱۹۷۲) که هزاران قطعه را با مجوز Creative Commons Attribution در سایتش incompetech.com منتشر کرده است. این اجراها روی ویکی‌مدیا کامنز با مجوز CC BY 3.0 میزبانی می‌شوند و نوا نام او را روی هر آهنگ می‌آورد. عکس: Kevin MacLeod، CC BY 3.0، از ویکی‌مدیا کامنز.",
     "Back to top": "بازگشت به بالا",
     "Sections": "بخش‌ها",
     "Low lights, long thoughts. Nocturnes old and new for the small hours.": "نور کم، فکرهای بلند. شبانه‌های قدیم و جدید برای ساعت‌های آخر شب.",
@@ -1575,6 +1609,8 @@ try {
     { id: "folk", name: "Folk", hue: "#5a6a2e" },
     { id: "techno", name: "Techno", hue: "#3a3f55" },
     { id: "piano", name: "Modern classical", hue: "#4a4a4a" },
+    { id: "rap", name: "Rap & hip-hop", hue: "#7a2e4a" },
+    { id: "persian", name: "Persian", hue: "#2e6a5a" },
   ];
 
   /* ---------- Artists ---------- */
@@ -1727,9 +1763,43 @@ try {
   albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
   playlists.forEach((p) => { if (p.cover) p.cover = asset(p.cover); });
 
+  /* ---------- Open catalogue (2026-12-13): data/catalog.js is written weekly by tools/fetch_catalog.py from the
+     sources themselves (Audius official API; Jamendo via Openverse). Title, artist, cover, text and licence are the
+     source's own; audio streams from the source and is never re-hosted. ---------- */
+  const openShelves = [];
+  const CAT = window.NV_CATALOG;
+  /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
+  function addOpen(x) {
+    const M = NV.data && NV.data.T ? NV.data : null;
+      if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      const g = genreOf(x), rap = g === "rap";
+      if (!seenA.has(x.artist.id)) {
+        seenA.add(x.artist.id);
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
+      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); }
+      // a track that belongs to an album on the source joins that album; otherwise it is a single
+      const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
+      const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
+      if (have) { have.tracks.push(x.id); have.type = "Album"; }
+      else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page });
+      tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+        src: x.src, page: x.page, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+      if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
+    return true;
+  }
+    const MOODMAP = { Aggressive: ["Energy"], Energizing: ["Energy"], Fiery: ["Energy"], Rowdy: ["Energy"], Excited: ["Energy"], Upbeat: ["Energy"], Empowering: ["Energy"], Defiant: ["Energy", "Night"], Gritty: ["Energy", "Night"],
+      Peaceful: ["Chill"], Easygoing: ["Chill"], Cool: ["Chill", "Night"], Sophisticated: ["Focus", "Chill"], Stirring: ["Focus"], Melancholy: ["Melancholy"], Brooding: ["Melancholy", "Night"], Yearning: ["Melancholy", "Romance"],
+      Sentimental: ["Romance", "Melancholy"], Romantic: ["Romance"], Sensual: ["Romance", "Night"] };
+    const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
+    const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
+    const seenA = new Set(artists.map((a) => a.id));
+  /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
+  ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
+  if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
+
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
   NV.data = {
-    MOODS, GENRES, artists, albums, tracks, playlists,
+    MOODS, GENRES, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
     A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
     G: byId(GENRES),
   };
@@ -2795,7 +2865,8 @@ try {
   };
 
   /* ---------- session logging ---------- */
-  P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
+  P.startSession = function (id) {
+    setTimeout(() => this.checkAhead(), 2500); this.session = { id, at: Date.now(), secs: 0, last: null }; };
   P.endSession = function (reason) {
     const s = this.session; this.session = null;
     if (s) NV.store._raw.del("queue", "pendingSession");
@@ -3076,7 +3147,23 @@ try {
   window.addEventListener("pagehide", () => P.snapshotSession());
   document.addEventListener("visibilitychange", () => { if (document.hidden) P.snapshotSession(); });
 
+  /* drop a track whose stream failed its check from everything still to play */
+  P.dropBad = function (id) {
+    const i = this.order.indexOf(id);
+    if (i > this.idx) this.order.splice(i, 1);
+    this.upNext = this.upNext.filter((x) => x !== id);
+    this.autoList = (this.autoList || []).filter((x) => x !== id);
+    bus().emit("queue");
+  };
+  /* check the next open tracks in the background so a dead stream is removed
+     before its turn, never in the middle of listening */
+  P.checkAhead = function () {
+    if (!NV.probeTrack) return;
+    const ids = [...this.upNext, ...this.order.slice(this.idx + 1), ...(this.autoList || [])].slice(0, 3);
+    ids.forEach((id) => NV.probeTrack(id).then((ok) => { if (!ok) { this.dropBad(id); if (this.preparing === id) this.prepareNext(); } }));
+  };
   P.prepareNext = function () {
+    this.checkAhead();
     const id = this.nextId(true); this.preparing = id || "none";
     const t = NV.track(id);
     if (t && t.kind === "gen" && !liveMode()) NV.synth.get(t, { prefetch: true }).catch(() => {});
@@ -3780,7 +3867,11 @@ try {
       else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
       else if (k === "dataset") Object.assign(el.dataset, v);
       else if (v === true) el.setAttribute(k, "");
-      else el.setAttribute(k, v);
+      else {
+        /* remote covers load in CORS mode so the page can read their colours (Atmosphere) from the same cached copy */
+        if (k === "src" && tag === "img" && /^https?:/.test(v)) el.crossOrigin = "anonymous";
+        el.setAttribute(k, v);
+      }
     }
     /* 2026-12-13: small pictures (cards, rows, mini player) load a 400px copy from sm/; large views keep the full file */
     if (tag === "img" && !el.hasAttribute("srcset")) {
@@ -3989,7 +4080,7 @@ try {
     const tag = "#mosaic-" + NV.hash(key).toString(36);
     if (!mosaicBusy.has(key)) {
       mosaicBusy.add(key);
-      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
+      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; if (/^https?:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
         let out = urls[0];
         try {
           const cv = document.createElement("canvas"); cv.width = cv.height = 480; const g = cv.getContext("2d");
@@ -4032,7 +4123,7 @@ try {
     const own = { daily: "mix_daily.webp", discover: "mix_discover.webp", night: "mix_night.webp" }[m.id];
     if (own) return NV.asset(own);
     if (m.id.startsWith("g-")) {
-      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic")));
+      const g = m.id.slice(2), al = D().albums.find((a) => a.cover && (a.genre === g || (g === "classical" && a.kind === "classic" && a.cat !== "open")));
       if (al) return al.cover;
     }
     return playlistArt(NV.hash(m.id));
@@ -4040,7 +4131,9 @@ try {
   NV.artEl = function (x, type, opts = {}) {
     const url = artUrl(x, type);
     const img = h("img", { src: url, alt: opts.alt || "", loading: opts.eager ? "eager" : "lazy", decoding: "async", width: opts.size || 300, height: opts.size || 300, draggable: "false" });
-    img.addEventListener("error", () => { const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
+    img.addEventListener("error", () => {
+      if (x.cat === "open" || (x.albumId && D().AL[x.albumId] && D().AL[x.albumId].cat === "open")) { const c = img.closest(".card"); if (c) { c.hidden = true; return; } }
+      const fb = svgArt({ k: "rings", t: "", c1: "#2d2932", c2: "#8f877d" }); if (img.src !== fb) img.src = fb; }, { once: true });
     return h("div", { class: "art" + (opts.round ? " round" : "") + (opts.cls ? " " + opts.cls : "") }, img);
   };
 
@@ -4053,6 +4146,7 @@ try {
     const p = new Promise((res) => {
       const img = new Image();
       img.decoding = "async";
+      if (/^https?:/.test(url)) img.crossOrigin = "anonymous";
       img.onload = () => {
         try {
           const c = document.createElement("canvas"); c.width = c.height = 32;
@@ -4200,6 +4294,7 @@ try {
   /* download the song itself (not just its artwork): classics from Wikimedia, NAVA sketches as the WAV rendered on
      this device, imports as the original file */
   NV.downloadTrack = async function (id) {
+    { const t0 = NV.track(id); if (t0 && t0.source === "Audius") { NV.toast("This artist streams on Audius only; downloads aren't offered", { key: "dl" }); return; } }
     const t = NV.track(id); if (!t) return;
     const safe = (s) => String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
     const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
@@ -4228,17 +4323,18 @@ try {
       { label: "Add to queue", icon: "queue", fn: () => { NV.player.addToQueue([id]); NV.toast("Added to queue"); } },
       { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems([id]) },
       { label: liked ? "Remove from Liked Songs" : "Save to Liked Songs", icon: "heart", fn: () => NV.ui.like(id) },
-      { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
+      t.source === "Audius" ? null : { label: "Download song", icon: "download", fn: () => NV.downloadTrack(id) },
       "-",
     ];
     if (t.artistId) items.push({ label: "Go to artist", icon: "user", fn: () => NV.go("#/artist/" + t.artistId) });
     if (t.albumId) items.push({ label: "Go to album", icon: "disc", fn: () => NV.go("#/album/" + t.albumId) });
     (NV.trackMenuExtras || []).forEach((f) => { const x = f(id); if (x) items.push(x); });
     items.push({ label: "Credits & licence", icon: "info", fn: () => NV.ui.credits(id) });
-    if (t.kind === "classic") items.push({ label: "Open on Wikimedia Commons", icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
+    if (t.cat === "open") items.push({ label: "Open on " + t.source, icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
+    else if (t.kind === "classic") items.push({ label: "Open on Wikimedia Commons", icon: "link", fn: () => window.open(t.page, "_blank", "noopener") });
     if (t.kind === "import") items.push({ label: "Edit details…", icon: "edit", fn: () => NV.ui.editImport && NV.ui.editImport(id) });
     if (ctx.remove) items.push("-", { label: ctx.removeLabel || "Remove from this playlist", icon: "trash", fn: ctx.remove });
-    return items;
+    return items.filter(Boolean);
   };
 
   /* ---------- track names ---------- */
@@ -4246,6 +4342,7 @@ try {
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
   NV.licenceBadge = function (t) {
     if (!NV.store.pref("licenceBadges")) return null;
+    if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
     if (t.kind === "gen") return h("span", { class: "badge gen", title: "NAVA generative sketch — original audio rendered on your device", text: "Sketch" });
     if (t.kind === "import") return h("span", { class: "badge", title: "Imported file — stays on this device", text: "Local" });
@@ -4331,7 +4428,7 @@ try {
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300 })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
@@ -4811,7 +4908,7 @@ try {
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
     const prov = h("p", { class: "prov" }, NV.licenceBadge(t) || null,
-      t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons" })] : null,
+      t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: t.source || "Commons" })] : null,
       t.kind === "gen" ? h("span", { text: "NAVA generative sketch — original audio rendered on your device" }) : null,
       t.kind === "import" ? h("span", { text: "Imported file · stays on this device" }) : null);
     const left = h("div", { class: "room-left" },
@@ -4827,7 +4924,7 @@ try {
           (els.repeat = NV.iconBtn("repeat", "Repeat: " + P().repeat, () => P().cycleRepeat(), { attrs: { "aria-pressed": String(P().repeat !== "off") } }))),
         h("div", { class: "ctrls", style: { justifyContent: "center" } },
           (els.like = h("button", { class: "icon-btn" + (liked ? " liked" : ""), type: "button", "aria-pressed": String(liked), "aria-label": liked ? "Remove from Liked Songs" : "Save to Liked Songs", onclick: () => ui.like(t.id) }, icon("heart", liked ? "fill" : ""))),
-          NV.iconBtn("download", "Download song", () => NV.downloadTrack(t.id)),
+          t.source === "Audius" ? null : NV.iconBtn("download", "Download song", () => NV.downloadTrack(t.id)),
           NV.iconBtn("plus", "Add to playlist", (e) => NV.menuAt(e.currentTarget, NV.addToPlaylistItems([t.id]))),
           NV.iconBtn("moon", "Sleep timer", (e) => NV.menuAt(e.currentTarget, [[15, "15 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], ["end", "End of track"], [0, "Off"]].map(([m, l]) => ({ label: l, fn: () => { P().setSleep(m); NV.toast(m ? "Sleep timer: " + l : "Sleep timer off"); } })))),
           NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { attrs: { "aria-pressed": String(!!(NV.ambient && NV.ambient.active())) } }),
@@ -4916,6 +5013,11 @@ try {
         box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
           h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, ...seekLine(b.t) },
             h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
+      } else if (t.cat === "open") {
+        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
+          h("p", { class: "serif", style: { fontSize: "24px" }, text: NV.artistName(t) }),
+          t.text ? h("p", { class: "note", dir: "auto", text: t.text }) : h("p", { class: "note", text: "No lyrics or notes on the source page for this track." }),
+          h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Open on " + t.source, style: { textDecoration: "underline" } }))));
       } else if (t.kind === "classic") {
         const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
         box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
@@ -5220,7 +5322,14 @@ try {
     v.append(ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => artistCard(D().A[x.id], "Artist"))));
 
     // 7. classics
-    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
+    // 6b. open catalogue: one shelf per source category, refreshed weekly from the sources
+    (D().openShelves || []).forEach((s) => {
+      const als = D().albums.filter((a) => a.shelf === s.id);
+      if (!als.length) return;
+      const srcs = [...new Set(als.map((a) => NV.track(a.tracks[0]).source))];
+      v.append(ui.shelf(s.title, als.slice(0, 20).map(albumCard), { more: "#/open/" + s.id, sub: srcs.includes("Audius") ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }));
+    });
+    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic" && a.cat !== "open").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
 
 
     // bring your own music: a quiet card at the end
@@ -5240,7 +5349,7 @@ try {
     const saved = NV.store.has("savedAlbums", a.id);
     const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: a.type + (a.kind === "classic" ? " · NAVA Classics" : "") }), h("h1", { class: "display", text: a.title }),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : a.kind === "classic" ? " · NAVA Classics" : "") }), h("h1", { class: "display", text: a.title }),
         h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
           h("span", { text: "· " + (a.kind === "gen" ? new Date(a.year).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : a.year) }),
           h("span", { text: `· ${a.tracks.length} track${a.tracks.length > 1 ? "s" : ""}` }), h("span", { "data-total": "1", text: totalDur(a.tracks) ? "· " + totalDur(a.tracks) : "" })))));
@@ -5249,7 +5358,12 @@ try {
       NV.iconBtn("more", "More options", (e) => NV.menuAt(e.currentTarget, [{ label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(a.tracks); NV.toast("Added " + a.tracks.length + " tracks to queue"); } }, { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems(a.tracks) }]))));
     v.append(NV.trackList(a.tracks, { album: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
     const cred = h("section", { class: "sec", "aria-label": "Credits" }, h("div", { class: "sec-head" }, h("h2", { text: "Credits & provenance" })));
-    if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
+    if (a.cat === "open") { const t = NV.track(a.tracks[0]); cred.append(h("div", { class: "credits" },
+        a.text ? h("p", { dir: "auto", text: a.text }) : null,
+        h("p", null, h("strong", { text: t.title }), " — " + NV.artistName(t) + ". " + t.licence + ". ", t.licenceUrl ? [h("a", { href: t.licenceUrl, target: "_blank", rel: "noopener", text: "Licence", style: { textDecoration: "underline" } }), " · "] : null,
+          h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Open on " + t.source, style: { textDecoration: "underline" } })),
+        h("p", { class: "footnote", text: t.source === "Audius" ? "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly." : "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly." }))); }
+    else if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
       h("p", { class: "footnote", text: "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit." }));
     else cred.append(h("div", { class: "credits" }, (a.credits || []).map((c) => h("p", { text: c })), h("p", null, h("strong", { text: "Label: " }), (a.label || "—") + " (fictional)"),
       h("p", null, h("strong", { text: "Audio: " }), "NAVA generative sketch — original audio rendered on your device. Artwork supplied."), h("p", { text: "© " + String(a.year).slice(0, 4) + " " + (artist ? artist.name : "") + ". Artist and label are fictional." })));
@@ -5270,7 +5384,7 @@ try {
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
     v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
-      h("div", null, h("p", { class: "eyebrow", text: a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
+      h("div", null, h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
         h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
     const fol = NV.store.has("follows", id);
@@ -5446,6 +5560,9 @@ try {
       NV.clear(results); const q = input.value.trim();
       if (!q) return results.append(browse());
       const r = NV.search.query(q);
+      if (NV.live && q.length >= 2) { const lq = q; NV.live.search(lq).then((ids) => { if (input.value.trim() !== lq || !ids.length) return; const known = new Set(r.album.map((e) => e.id)); const fresh = ids.filter((id) => !known.has(id) && D().AL[id]);
+        if (!fresh.length) return; const old = results.querySelector(".live-res"); if (old) old.remove();
+        results.append(h("section", { class: "sec live-res", "aria-label": "From Audius and Jamendo" }, h("div", { class: "sec-head" }, h("h2", { text: "From Audius and Jamendo" })), h("div", { class: "cardgrid" }, fresh.slice(0, 24).map((id) => NV.ui.albumCard(D().AL[id]))))); }); }
       const chips = h("div", { class: "moods s-chips", role: "group", "aria-label": "Filter results" }, [["all", "All"], ["track", "Songs"], ["artist", "Artists"], ["album", "Albums"], ["playlist", "Playlists"]].map(([k, l]) =>
         h("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), text: l + (k !== "all" ? ` (${r[k].length})` : ""), onclick: () => { filter = k; run(); } })));
       results.append(chips);
@@ -5533,7 +5650,7 @@ try {
     const ids = D().tracks.filter((t) => t.genre === gid).map((t) => t.id);
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Genre" }), h("h1", { class: "display", text: g.name })));
     v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, "data-play-ctx": "#/search?genre=" + gid, onclick: () => P().playList(ids, 0, { label: g.name, href: "#/search?genre=" + gid }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
-    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic")).map(NV.ui.albumCard)) || "");
+    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic" && a.cat !== "open")).map(NV.ui.albumCard)) || "");
     v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href: "#/search?genre=" + gid } })));
     return v;
   }
@@ -5822,7 +5939,8 @@ try {
       h("h2", { text: "Keyboard shortcuts" }),
       h("p", null, h("button", { class: "btn btn-sm", type: "button", text: "Show shortcuts (?)", onclick: () => ui.shortcuts() })),
       h("h2", { text: "Licences & attribution" }),
-      h("ul", null, D().tracks.filter((t) => t.kind === "classic").map((t) => h("li", null, h("b", { text: t.title }), ` — ${NV.artistName(t)}; ${t.performer}. ${t.licence}. `, A(t.page, "Wikimedia Commons")))),
+      h("ul", null, D().tracks.filter((t) => t.kind === "classic").map((t) => h("li", null, h("b", { text: t.title }), t.cat === "open" ? ` — ${NV.artistName(t)}. ${t.licence}. ` : ` — ${NV.artistName(t)}; ${t.performer}. ${t.licence}. `, A(t.page, t.source || "Wikimedia Commons")))),
+      D().tracks.some((t) => t.via === "Openverse") ? h("p", { class: "note", text: "Made with Openverse." }) : null,
       h("p", { class: "note", text: "Catalogue B artists, labels and bios are fictional; their audio is original and generated in your browser. Artwork for them is supplied with the app. Creative Commons recordings are used under their stated licences (attribution and share-alike apply to the recordings, not to NAVA's code)." }),
       h("h2", { text: "Limitations" }),
       h("ul", null, h("li", { text: "No server and no accounts: you're a local guest, and everything lives in this browser." }), h("li", { text: "Imports don't sync between devices; clearing site data removes them." }),
@@ -7470,6 +7588,218 @@ try {
 })();
 
 } catch (e) { console.error('[NAVA] playsync', e); (window.__navaFailed = window.__navaFailed || []).push('playsync'); }
+/* ---- js/live.js ---- */
+try {
+/* NAVA — live open catalogue (2026-12-13). The site talks to the sources directly from the browser:
+   Audius (official API) for Persian rap and Persian music, Openverse (Jamendo, Creative Commons) for the other shelves.
+   On every visit it reads the newest tracks; "Show all" pages keep loading more as you scroll, with no fixed cap;
+   search also asks the sources. Each track is checked before it shows: Persian, the uploader's own work, a cover that loads.
+   data/catalog.js (rebuilt weekly by a GitHub Action) is the fallback when a source is slow or unreachable. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a);
+  const APP = "NAVA";
+  const D = () => NV.data;
+
+  /* ---------- the same rules as tools/fetch_catalog.py ---------- */
+  const BAD = /remix|ریمیکس|cover|کاور|bootleg|leak|mashup|type ?beat|\(feat|ft\.|full album|unreleased|official (audio|video)|tataloo|tatalu|\byas\b|hichkas|sorena|pishro|shayea|zedbazi|sepehr khalse|justina|roody|ho3ein|bahram|shajarian|googoosh|\bebi\b|dariush|moein|hayedeh|chavoshi|homayoun|sirvan|mohsen yeganeh|ehaam|xaniar|tohi|eminem|drake|kendrick|travis scott|kanye|tupac|2pac/i;
+  const FA = /[پچژگ]|[\u0600-\u06FF].*[یک]/;
+  const IR = /farsi|persian|iran|tehran|shiraz|isfahan|esfahan|mashhad|tabriz|karaj|ahvaz|kurdish|ایران|فارسی/i;
+  const AGG = /newest|oldest|best of|top ?\d|hits|collection|archive|playlist|music ?(world|land|box)|songs?$|موزیک|آهنگ|بهترین/i;
+  const RIP = /\b(320|128|256)\b|kbps|mp3|اجرای|اجراي|آهنگ زیبا|ورژن|نسخه|ft\b|feat|فیت|\(.*-.*\)/i;
+  const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, "");
+  const clean = (s, n) => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n || 400);
+  function persian(t, u) {
+    const who = [u.name, u.handle, u.bio, u.location].join(" ");
+    return FA.test(t.title || "") || FA.test(who) || IR.test(who) || (IR.test(t.title || "") && FA.test(String(t.tags || "")));
+  }
+  function ownWork(t, u) {
+    if (AGG.test(u.name || "") || AGG.test(u.handle || "")) return false;
+    if (/remix|ریمیکس|هوش مصنوعی|\bai music\b|\bsuno\b|\budio\b/i.test((u.name || "") + " " + (u.bio || ""))) return false;
+    if (["Podcasts", "Audiobooks", "Spoken Word", "Comedy"].includes(t.genre)) return false;
+    const title = t.title || "";
+    if (RIP.test(title) || (title.match(/-/g) || []).length >= 3) return false;
+    const m = /^\s*([^\-–—]{2,40})\s[-–—]\s/.exec(title);
+    if (m) { const a = norm(m[1]), me = [norm(u.name), norm(u.handle)].filter(Boolean); if (a && !me.some((x) => a.includes(x) || x.includes(a))) return false; }
+    return true;
+  }
+  const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
+
+  function fromAudius(t, cat) {
+    if (!t || !t.is_streamable || t.is_stream_gated || t.is_unlisted) return null;
+    const art = t.artwork || {}, cover = art["480x480"];
+    if (!cover) return null;
+    if ((t.duration || 0) < 60 || (t.duration || 0) > 900) return null;
+    if (t.remix_of && (t.remix_of.tracks || []).length) return null;
+    if (BAD.test(t.title || "") || BAD.test(t.orig_filename || "")) return null;
+    const u = t.user || {};
+    if (!persian(t, u) || !ownWork(t, u)) return null;
+    const rap = isRap(t.genre);
+    if (cat === "persian-rap" && !rap) return null;
+    if (cat === "persian" && rap) return null;
+    const pic = (u.profile_picture || {})["480x480"] || cover;
+    const ab = t.album_backlink && t.album_backlink.playlist_id ? t.album_backlink : null;
+    return { id: "au-" + t.id, title: clean(t.title, 120), cat: cat || (rap ? "persian-rap" : "persian"), source: "Audius",
+      artist: { id: "au-" + u.id, name: clean(u.name, 80), img: pic, bio: clean(u.bio, 500), page: "https://audius.co/" + u.handle, verified: !!u.is_verified },
+      cover, mirrors: art.mirrors || [], src: `https://api.audius.co/v1/tracks/${t.id}/stream?app_name=${APP}`, page: "https://audius.co" + t.permalink,
+      licence: t.license || "Audius terms", licenceUrl: "https://audius.co/legal/terms-of-use", genre: t.genre, mood: t.mood, text: clean(t.description, 600),
+      dur: t.duration, year: String(t.release_date || t.created_at || "").slice(0, 4) || null,
+      album: ab ? { id: "au-al-" + ab.playlist_id, title: clean(ab.playlist_name, 120), page: "https://audius.co" + (ab.permalink || "") } : null };
+  }
+  const OK_LIC = ["by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd", "cc0", "pdm"];
+  function ccLabel(c, v) { c = (c || "").toLowerCase(); if (c === "cc0") return "CC0"; if (c === "pdm") return "Public domain"; return ("CC " + c.toUpperCase() + (v ? " " + v : "")).trim(); }
+  function fromOpenverse(r, cat, genre) {
+    if (!r || !OK_LIC.includes(r.license) || !r.url || !r.thumbnail) return null;
+    if (BAD.test(r.title || "") || BAD.test(r.creator || "")) return null;
+    const dur = (r.duration || 0) / 1000; if (dur && (dur < 60 || dur > 900)) return null;
+    const m = /trackid=(\d+)/.exec(r.url); if (!m) return null;
+    const as = r.audio_set || {}, am = /\/album\/(\d+)/.exec(as.foreign_landing_url || ""), ar = /\/artist\/(\d+)/.exec(r.creator_url || "");
+    const cover = am ? `https://usercontent.jamendo.com/?type=album&id=${am[1]}&width=500` : r.thumbnail, cr = clean(r.creator, 80) || "Unknown artist";
+    return { id: "jm-" + m[1], title: clean(r.title, 120), cat, source: "Jamendo", via: "Openverse",
+      artist: { id: "jm-" + (ar ? ar[1] : norm(cr).slice(0, 40)), name: cr, img: cover, bio: "", page: r.creator_url || r.foreign_landing_url, verified: false },
+      cover, src: r.url, page: r.foreign_landing_url, licence: ccLabel(r.license, r.license_version), licenceUrl: r.license_url,
+      genre: (r.genres && r.genres[0]) || genre, mood: null, text: "", dur: Math.round(dur) || null, year: null,
+      album: am ? { id: "jm-al-" + am[1], title: clean(as.title, 120), page: as.foreign_landing_url } : null };
+  }
+
+  /* ---------- sources, paged without a fixed end ---------- */
+  const AUDIUS_Q = {
+    "persian-rap": ["rap farsi", "persian rap", "رپ فارسی", "رپ", "farsi rap", "iranian rap", "persian hip hop", "persian trap", "tehran rap", "رپفا", "هیپ هاپ", "persian drill", "farsi trap"],
+    persian: ["persian", "farsi", "iranian", "موسیقی ایرانی", "persian pop", "persian music", "ایرانی", "سنتی", "tar setar", "santoor", "persian instrumental", "iranian music", "آهنگ جدید", "پاپ", "persian electronic", "persian indie", "tehran"],
+  };
+  const OV_Q = { hiphop: ["hip hop", "rap", "boom bap"], funk: ["funk", "soul", "groove"], lofi: ["lofi", "chillhop", "lo-fi beats"], electronic: ["electronic", "synthwave", "house"] };
+  const state = {};
+  const st = (s) => (state[s] = state[s] || { qi: 0, page: 0, done: false, busy: null });
+  async function getJSON(url) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(to); }
+  }
+  const imgOk = new Map();
+  function checkImage(url) {
+    if (imgOk.has(url)) return imgOk.get(url);
+    const p = new Promise((res) => { const im = new Image(); const to = setTimeout(() => res(false), 8000); im.onload = () => { clearTimeout(to); res(true); }; im.onerror = () => { clearTimeout(to); res(false); }; im.src = url; });
+    imgOk.set(url, p); return p;
+  }
+  /* audio check before a track is shown or played: a 2-byte ranged request
+     must come back as audio with CORS (the player needs it). Results are
+     cached per session; failures are remembered for a day on this device. */
+  const audOk = new Map();
+  const BADKEY = "nv-bad-audio";
+  let bad = {}; try { bad = JSON.parse(localStorage.getItem(BADKEY) || "{}"); } catch (e) {}
+  const DAY = 864e5, now0 = Date.now();
+  Object.keys(bad).forEach((k) => { if (now0 - bad[k] > DAY) delete bad[k]; });
+  function markBad(src) { bad[src] = Date.now(); try { localStorage.setItem(BADKEY, JSON.stringify(bad)); } catch (e) {} }
+  /* at most 4 checks at once, so they never compete with the song that is playing */
+  let running = 0; const waiting = [];
+  const slot = () => new Promise((ok) => { if (running < 4) { running++; ok(); } else waiting.push(ok); });
+  const free = () => { const n = waiting.shift(); if (n) n(); else running--; };
+  function probe(src) {
+    if (!src || !/^https?:/.test(src)) return Promise.resolve(true);
+    if (bad[src]) return Promise.resolve(false);
+    if (audOk.has(src)) return audOk.get(src);
+    const ctl = new AbortController(); let to;
+    const p = slot().then(() => { to = setTimeout(() => ctl.abort(), 9000); return fetch(src, { headers: { Range: "bytes=0-1" }, mode: "cors", signal: ctl.signal, cache: "no-store" })
+      .then((r) => { const ct = (r.headers.get("content-type") || "").toLowerCase(); try { ctl.abort(); } catch (e) {} return (r.ok || r.status === 206) && (/^audio\//.test(ct) || ct === "application/octet-stream" || ct === "binary/octet-stream"); })
+      .catch(() => false); })
+      .then((ok) => { clearTimeout(to); free(); if (!ok) markBad(src); return ok; });
+    audOk.set(src, p); return p;
+  }
+  NV.probe = probe;
+  NV.probeTrack = (id) => { const t = D().T[id]; return t && t.cat === "open" ? probe(t.src) : Promise.resolve(true); };
+  async function withCover(x) {
+    if (!(await probe(x.src))) return null;
+    if (await checkImage(x.cover)) return x;
+    const path = "/" + x.cover.split("/").slice(3).join("/");
+    for (const m of x.mirrors || []) { const u = m.replace(/\/$/, "") + path; if (await checkImage(u)) { x.cover = u; if (x.artist.img === x.cover) x.artist.img = u; return x; } }
+    return null;
+  }
+  /* one more page for a shelf; resolves to the number of new tracks added */
+  function more(shelf) {
+    const s = st(shelf);
+    if (s.done) return Promise.resolve(0);
+    if (s.busy) return s.busy;
+    s.busy = (async () => {
+      let added = 0, tries = 0;
+      while (!added && !s.done && tries++ < 4) {
+        let raw = [];
+        try {
+          if (AUDIUS_Q[shelf]) {
+            const qs = AUDIUS_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
+            const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }));
+            const list = (d && d.data) || []; if (list.length < 50) { s.qi++; s.page = 0; } else s.page++;
+            raw = list.map((t) => fromAudius(t, shelf));
+          } else if (OV_Q[shelf]) {
+            const qs = OV_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
+            const d = await getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q: qs[s.qi], source: "jamendo", page_size: 20, page: s.page + 1 }));
+            const list = (d && d.results) || []; if (!list.length || s.page + 1 >= (d.page_count || 1)) { s.qi++; s.page = 0; } else s.page++;
+            raw = list.map((r) => fromOpenverse(r, shelf, shelf));
+          } else { s.done = true; break; }
+        } catch (e) { s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
+        const fresh = raw.filter((x) => x && !D().T[x.id]);
+        const ok = (await Promise.all(fresh.map(withCover))).filter(Boolean);
+        ok.forEach((x) => { if (D().addOpen(x)) added++; });
+      }
+      s.busy = null;
+      if (added) NV.bus && NV.bus.emit("live", { shelf, added });
+      return added;
+    })();
+    return s.busy;
+  }
+  /* live search through the sources: returns album ids for matching tracks */
+  async function search(q) {
+    const out = [];
+    const jobs = [
+      getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 })).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => []),
+      getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 })).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
+    ];
+    const lists = await Promise.all(jobs);
+    const xs = lists.flat().filter(Boolean);
+    const ok = (await Promise.all(xs.map((x) => (D().T[x.id] ? x : withCover(x))))).filter(Boolean);
+    ok.forEach((x) => { D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
+    return out;
+  }
+  NV.live = { more, search, state };
+
+  /* ---------- "Show all" page for a shelf: keeps loading as you scroll ---------- */
+  const V = (NV.views = NV.views || {});
+  V.open = function (params) {
+    const sid = params[0], shelf = (D().openShelves || []).find((s) => s.id === sid);
+    if (!shelf) return V.notfound ? V.notfound() : h("div");
+    const v = NV.ui.view(shelf.title);
+    const grid = h("div", { class: "cardgrid" });
+    const note = h("p", { class: "note", style: { textAlign: "center", padding: "20px 0" }, role: "status" });
+    const shown = new Set();
+    const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
+    v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: shelf.title }),
+      h("p", { class: "sec-sub", style: { marginBottom: "16px" }, text: AUDIUS_Q[sid] ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }), grid, note);
+    fill();
+    const sentinel = h("div", { style: { height: "1px" } }); v.append(sentinel);
+    let loading = false;
+    const load = async () => {
+      if (loading || st(sid).done) return; loading = true; note.textContent = NV.t ? NV.t("Loading more…") : "Loading more…";
+      await more(sid); fill(); loading = false;
+      note.textContent = st(sid).done ? (NV.t ? NV.t("That's everything the sources have for now.") : "That's everything the sources have for now.") : "";
+      if (!st(sid).done && sentinel.isConnected && sentinel.getBoundingClientRect().top < innerHeight + 600) load();
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) load(); }, { rootMargin: "600px" }).observe(sentinel);
+    setTimeout(load, 50);
+    return v;
+  };
+
+  /* ---------- on every visit: read the newest page of each shelf, then refresh the view in place ---------- */
+  function boot() {
+    const shelves = (D().openShelves || []).map((s) => s.id);
+    let changed = false;
+    Promise.all(shelves.map((s) => more(s).then((n) => { if (n) changed = true; }))).then(() => {
+      const r = NV.route && NV.route();
+      if (changed && r && ["home", "open", "search", "artist", "genre"].includes(r.name) && !document.querySelector("input:focus")) NV.rerender();
+    });
+  }
+  if (document.readyState === "complete") setTimeout(boot, 1200); else window.addEventListener("load", () => setTimeout(boot, 1200));
+})();
+
+} catch (e) { console.error('[NAVA] live', e); (window.__navaFailed = window.__navaFailed || []).push('live'); }
 /* ---- js/app.js ---- */
 try {
 /* NAVA — router, boot, theme, keyboard shortcuts, drag-and-drop import. */
@@ -7535,7 +7865,7 @@ try {
     if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
     const r = parse();
     const sx = (r.name === "album" && NV.data.AL[r.params[0]]) || (r.name === "artist" && NV.data.A[r.params[0]]);
-    document.body.dataset.section = sx && sx.kind === "classic" ? "classics" : r.name;
+    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name;
     const fn = V[r.name] || V.notfound;
     let view;
     try { view = fn(r.params, r.query); }
