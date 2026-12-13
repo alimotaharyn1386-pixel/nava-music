@@ -126,7 +126,7 @@
       const sub = kind === "track" ? NV.artistName(t) : `${r.plays} play${r.plays === 1 ? "" : "s"}`;
       const href = kind === "track" ? (t.albumId ? "#/album/" + t.albumId : "#/library/imports") : a ? "#/artist/" + a.id : null;
       return h("li", null, h("span", { class: "x-rank", text: String(i + 1) }), art,
-        h("div", { class: "x-tt" }, href ? h("a", { class: "t", href, text: title }) : h("span", { class: "t", text: title }), h("span", { class: "s", text: sub }),
+        h("div", { class: "x-tt" }, href ? h("a", { class: "t", href, text: title }) : h("span", { class: "t", text: title }), h("span", { class: "s" }, t ? NV.trackFlags(t) : null, sub),
           h("span", { class: "x-mini", "aria-hidden": "true" }, h("i", { style: { width: (r.plays / max) * 100 + "%" } }))),
         h("span", { class: "x-val", text: `${r.plays}× · ${mins(r.secs)}` }),
         kind === "track" ? NV.iconBtn("play", "Play " + title, () => P().playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" }), { cls: "sm", attrs: { "data-play-track": r.id } }) : null);

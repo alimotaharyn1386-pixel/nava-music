@@ -39,13 +39,12 @@
     const al = NV.data.AL[t.albumId];
     const rows = [["Title", t.title], ["Artist", NV.artistName(t)], ["Album", NV.albumTitle(t) || "—"]];
     if (t.performer) rows.push(["Performer", t.performer]);
-    rows.push(["Licence", t.licence || (t.kind === "import" ? "Your file — stays on this device, not synced" : "—")]);
+    if (!NV.sourceInfo(t).site) rows.push(["Licence", t.licence || (t.kind === "import" ? "Your file — stays on this device, not synced" : "—")]);
     if (t.kind === "gen") rows.push(["Audio", "NAVA generative sketch — original audio rendered on your device"]);
     if (al && al.credits) rows.push(["Credits", al.credits.join("; ")]);
     if (al && al.label) rows.push(["Label", al.label + " (fictional)"]);
     rows.push(["Genre", (NV.data.G[t.genre] || {}).name || t.genre || "—"], ["Moods", (t.moods || []).join(", ") || "—"]);
-    const body = h("div", { class: "credits" }, rows.map(([k, v]) => h("p", null, h("strong", { text: k + ": " }), v)),
-      t.page ? h("p", null, h("strong", { text: "Source: " }), h("a", { class: "link", href: t.page, target: "_blank", rel: "noopener", text: "Wikimedia Commons file page", style: { textDecoration: "underline" } })) : null);
+    const body = h("div", { class: "credits" }, rows.map(([k, v]) => h("p", null, h("strong", { text: k + ": " }), v)), NV.creditRows(t));
     NV.dialog({ title: "Credits", body, actions: [{ label: "Close", primary: true }] });
   };
   ui.why = function (id, opts = {}, title) {
@@ -216,9 +215,9 @@
       if (!t) return;
       NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
-      NV.clear(sub); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
+      NV.clear(sub); const fl = NV.trackFlags(t); if (fl) sub.append(fl); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
-      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
+      mT.textContent = t.title; NV.clear(mS); { const mf = NV.trackFlags(t); if (mf) mS.append(mf); } mS.append(NV.artistName(t)); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
       tDur.textContent = NV.fmt(P().duration());
       ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
       seek.setPeaks(ui.wavePeaks);

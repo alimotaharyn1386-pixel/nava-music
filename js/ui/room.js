@@ -14,7 +14,7 @@
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
       h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
-        h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+        h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
     if (draggable) {
@@ -154,7 +154,7 @@
       h("div", { class: "stage" }, cv, art),
       h("div", { class: "meta" },
         h("h1", { text: t.title }),
-        h("p", { class: "by" }, t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
+        h("p", { class: "by" }, NV.trackFlags(t), t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
         prov,
         h("div", { class: "progress" }, tCur, seek, tDur),
         h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
@@ -310,10 +310,10 @@
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
-        h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
+        NV.sourceInfo(t).site ? null : h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,
         t.kind === "gen" ? h("p", { text: "Audio: original sketch rendered deterministically in your browser by NAVA's synth engine." }) : null,
-        t.page ? h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Source file on Wikimedia Commons", style: { textDecoration: "underline" } })) : null));
+        NV.creditRows(t)));
     }
   }
 

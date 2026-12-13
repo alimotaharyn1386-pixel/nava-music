@@ -121,6 +121,8 @@
     "Notes": "نت‌ها",
     "EQ": "اکولایزر",
     "EQ off": "اکولایزر خاموش",
+    "Changes: transcoded to 64 kbps MP3 for the NAVA mirror.": "تغییرات: برای نسخه‌ی پشتیبان نوا به MP3 با کیفیت ۶۴ کیلوبیت بر ثانیه تبدیل شده است.",
+    "Copied unchanged (byte for byte) to the NAVA mirror.": "بدون هیچ تغییری (بایت به بایت) در نسخه‌ی پشتیبان نوا کپی شده است.",
     "EQ and visualiser are off for this recording: its host doesn't allow audio processing.": "اکولایزر و نمایشگر برای این آهنگ خاموش‌اند: میزبان آن اجازه‌ی پردازش صدا را نمی‌دهد.",
     "Equaliser": "اکولایزر",
     "EQ preset": "پیش‌تنظیم اکولایزر",
