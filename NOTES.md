@@ -42,3 +42,18 @@ Dates are absolute (Asia/Tehran).
   Latin name inside Persian text keeps its own order.
 - **Fingilish search.** Latin and Persian queries are reduced to a shared consonant skeleton (vowels dropped,
   multi-letter Latin digraphs mapped), so "ashegh" finds «عاشق». Excluded artists stay excluded.
+
+## Phase 3 (taxonomy, Browse, Home)
+- **Classification happens in the catalogue job, not the browser.** `tools/classify.py` runs in `fetch_catalog.py`
+  and writes normalised fields into `data/catalog.js`, plus a compact `genres` label list (EN/FA) the app reads.
+  No extra request: the labels travel with the catalogue. Live results (`js/live.js`) use a small runtime fallback
+  with the same whole-word rules.
+- **Sketch genres keep their ids** (their synth presets are keyed on them) and map to a main genre and subgenre
+  (`piano` → Classical / Modern classical, `neosoul` → Funk, soul & R&B / Soul …). Browse shows main genres only.
+- **Tile threshold.** A tile needs at least 6 tracks that play for this visitor; in Persian, VPN tracks do not
+  count. So Persian Browse shows fewer, fuller tiles.
+- **Drift moods and mixes** were re-checked after the change: the 6 moods and 3 mixes give 9 different lists.
+- **Home** follows REPORT H.3: one Persian shelf and one open-music shelf with tabs instead of six source shelves;
+  classics, playlists and artists moved to Search → Browse. Phone Home height ~4,566 → ~2,200 px.
+- **VPN note** (`tipVpn` pref) shows once and is dismissed for good with "Got it".
+- The catalogue bot will regenerate `data/catalog.js` on main; once this branch is merged its runs keep the new fields.

@@ -2,6 +2,13 @@
 
 ## Unreleased: branch `fix/audit-2026-12-13` (draft PR, not merged)
 
+### Phase 3: genres, moods, Home
+- Catalogue: `data/taxonomy.json` (14 main genres with subgenres, mood/lang/vocal facets, EN and FA labels) and `tools/classify.py`; `fetch_catalog.py` keeps the source genres and tags and writes `g`, `sub`, `moods`, `lang`, `vocal` per track. Whole-word matching ("rap" no longer matches "Cinematographica"); Persian is a language, not a genre.
+- The current catalogue is re-classified (Lo-fi is no longer "Ambient", Funk no longer "Neo-soul", Electronic no longer "Techno"); moods come from the source where it has them.
+- Browse: one tile per main genre with at least 6 tracks that play here (in Persian, without a VPN); subgenre chips inside the genre page.
+- Home: moods, mixes, one "Persian music" shelf (All / Rap / Music) and one "Open music" shelf (by genre), NAVA originals. Classics, NAVA playlists and artists moved to Search. About half the previous length on phones.
+- A one-time note under the greeting explains the VPN mark and the sketches.
+
 ### Phase 2: VPN marks, Persian text, search
 - VPN mark on every track surface via `NV.trackFlags` (12 px icon in rows, bars, tiles; a pill on big cards and headers).
 - Credits: per-track source link, licence link and "transcoded to 64 kbps MP3" for re-encoded (non-ND) mirrored tracks.
