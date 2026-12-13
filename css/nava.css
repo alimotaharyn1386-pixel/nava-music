@@ -1015,14 +1015,16 @@ body[data-section="stats"] {
 }
 
 /* ---------- NAVA logo (js/logo.js). Follows the section accent; monochrome in Paper and high contrast ---------- */
-.nv-logo { --logo-a: var(--accent); --logo-b: var(--accent-2); --logo-ink: var(--accent-ink); display: block; flex: none; overflow: visible; }
-.nv-logo .nv-la { stop-color: var(--logo-a); }
-.nv-logo .nv-lb { stop-color: var(--logo-b); }
+/* The mark keeps one stable brand colour on every tab (it no longer follows the section accent), and every var has a
+   brand fallback, so a late style pass can never paint the default (black) stop colour. */
+.nv-logo { --logo-a: #f5a524; --logo-b: #e2673c; --logo-ink: #1b1006; display: block; flex: none; overflow: visible; }
+.nv-logo .nv-la { stop-color: var(--logo-a, #f5a524); }
+.nv-logo .nv-lb { stop-color: var(--logo-b, #e2673c); }
 /* No stop-color transition: a freshly built logo (every tab renders a new topbar) would animate from the stop's
    initial value, which some browsers paint as black. --accent / --accent-2 already cross-fade on the page, so the
    mark goes straight from the old tab's colour to the new one. */
-.nv-logo .nv-lk { stroke: var(--logo-ink); }
-.nv-logo .nv-note { fill: var(--logo-ink); }
+.nv-logo .nv-lk { stroke: var(--logo-ink, #1b1006); }
+.nv-logo .nv-note { fill: var(--logo-ink, #1b1006); }
 .nv-word { display: block; flex: none; color: var(--text); overflow: visible; }
 .nv-word .nv-dot { fill: var(--accent); }
 :root[data-theme="paper"] body:not([data-section="focus"]) .nv-logo { --logo-a: #FFC46B; --logo-b: #F08A24; --logo-ink: #1B1209; filter: drop-shadow(0 2px 6px rgba(200, 110, 20, 0.28)); }

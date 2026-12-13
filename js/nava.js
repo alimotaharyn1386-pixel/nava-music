@@ -5211,11 +5211,14 @@ try {
   const V = (NV.views = NV.views || {});
 
   /* ---------- shared view chrome ---------- */
+  /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
+  let brandNode = null;
+  const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
-      NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
-      NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      mbrand(),
+      NV.iconBtn("left", "Go back", () => NV.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
       h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));
@@ -7903,6 +7906,15 @@ try {
     return { name: parts[0] || "home", params: parts.slice(1), query: new URLSearchParams(qs || ""), key: raw };
   }
   NV.route = parse;
+  /* in-app history depth: every new hash entry is stamped with its depth, so "Go back" on the first screen goes Home
+     instead of leaving NAVA (audit 2026-12-13) */
+  const depth = () => (history.state && typeof history.state.nvDepth === "number" ? history.state.nvDepth : 0);
+  let lastDepth = 0;
+  try { if (!history.state || typeof history.state.nvDepth !== "number") history.replaceState(Object.assign({}, history.state, { nvDepth: 0 }), ""); lastDepth = depth(); } catch (e) {}
+  window.addEventListener("hashchange", () => {
+    try { if (history.state && typeof history.state.nvDepth === "number") lastDepth = history.state.nvDepth; else { lastDepth += 1; history.replaceState(Object.assign({}, history.state, { nvDepth: lastDepth }), ""); } } catch (e) {}
+  }, true);
+  NV.back = () => { if (depth() > 0) history.back(); else if (parse().name !== "home") NV.go("#/home"); };
   NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
   function render(keepScroll) {
     const sc = $("scroller");
