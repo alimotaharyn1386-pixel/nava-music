@@ -93,6 +93,8 @@
     function key(e) {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
       if (e.key === "Tab") { e.preventDefault(); input.focus(); return; }
+      /* touch screens open the palette without the on-screen keyboard; a hardware key typed then goes to the box */
+      if (e.target !== input && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); input.focus(); input.value += e.key; input.dispatchEvent(new Event("input")); return; }
       if (e.target !== input) return;
       const n = items.length;
       if (e.key === "ArrowDown" && n) { e.preventDefault(); setActive((active + 1) % n); }
