@@ -30,3 +30,15 @@ Dates are absolute (Asia/Tehran).
 - **Go back** on the first screen goes Home instead of leaving the site (history entries carry an `nvDepth`).
 - **Resume after reload.** `player.time()` reports the restored or pending position until the element has loaded,
   so a save during start-up no longer overwrites the position with 0.
+
+## Phase 2 (VPN marks, Persian, search)
+- **One VPN mark helper.** `NV.trackFlags(t, {big})` draws the mark everywhere a track appears (now playing, mini,
+  Room meta and queue, continue tiles, recently played, top result, Drift, History, stats lists, album header).
+  Compact surfaces get a 12 px icon with an accessible label; big cards and headers a pill. One helper keeps the
+  wording and the rule (`t.vpn`) identical across views.
+- **Credits say what was changed.** Mirrored non-ND tracks were re-encoded to 64 kbps MP3; BY-SA and BY require
+  noting changes, so the credit line now says so. ND tracks are copied byte for byte and get no such note.
+- **Bidi.** Names with both scripts are wrapped in FSI…PDI (first-strong isolate) by the translation layer, so a
+  Latin name inside Persian text keeps its own order.
+- **Fingilish search.** Latin and Persian queries are reduced to a shared consonant skeleton (vowels dropped,
+  multi-letter Latin digraphs mapped), so "ashegh" finds «عاشق». Excluded artists stay excluded.
