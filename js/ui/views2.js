@@ -48,6 +48,9 @@
       NV.clear(results); const q = input.value.trim();
       if (!q) return results.append(browse());
       const r = NV.search.query(q);
+      if (NV.live && q.length >= 2) { const lq = q; NV.live.search(lq).then((ids) => { if (input.value.trim() !== lq || !ids.length) return; const known = new Set(r.album.map((e) => e.id)); const fresh = ids.filter((id) => !known.has(id) && D().AL[id]);
+        if (!fresh.length) return; const old = results.querySelector(".live-res"); if (old) old.remove();
+        results.append(h("section", { class: "sec live-res", "aria-label": "From Audius and Jamendo" }, h("div", { class: "sec-head" }, h("h2", { text: "From Audius and Jamendo" })), h("div", { class: "cardgrid" }, fresh.slice(0, 24).map((id) => NV.ui.albumCard(D().AL[id]))))); }); }
       const chips = h("div", { class: "moods s-chips", role: "group", "aria-label": "Filter results" }, [["all", "All"], ["track", "Songs"], ["artist", "Artists"], ["album", "Albums"], ["playlist", "Playlists"]].map(([k, l]) =>
         h("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), text: l + (k !== "all" ? ` (${r[k].length})` : ""), onclick: () => { filter = k; run(); } })));
       results.append(chips);
@@ -135,7 +138,7 @@
     const ids = D().tracks.filter((t) => t.genre === gid).map((t) => t.id);
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Genre" }), h("h1", { class: "display", text: g.name })));
     v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, "data-play-ctx": "#/search?genre=" + gid, onclick: () => P().playList(ids, 0, { label: g.name, href: "#/search?genre=" + gid }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
-    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic")).map(NV.ui.albumCard)) || "");
+    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic" && a.cat !== "open")).map(NV.ui.albumCard)) || "");
     v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href: "#/search?genre=" + gid } })));
     return v;
   }
