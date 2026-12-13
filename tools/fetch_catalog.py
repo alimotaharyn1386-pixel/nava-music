@@ -158,12 +158,13 @@ SHELVES = [
 ]
 
 def audio_ok(url):
-    """The stream must answer with audio (Range request, redirects followed) and allow browsers from any site (CORS)."""
+    """The stream must answer with audio (Range request, redirects followed) (no CORS header needed: the player is a plain audio element)."""
     try:
         req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-1023", "Origin": "https://alimotaharyn1386-pixel.github.io"})
         with urllib.request.urlopen(req, timeout=20) as r:
             ok = r.status in (200, 206) and (r.headers.get_content_maintype() == "audio" or "mpeg" in (r.headers.get("Content-Type") or ""))
-            ok = ok and bool(r.headers.get("Access-Control-Allow-Origin")) and len(r.read(1024)) > 0
+            # the player is a plain <audio> element, which does not need a CORS header (the site checks those tracks in the browser too)
+            ok = ok and len(r.read(1024)) > 0
             return ok
     except Exception:
         return False
@@ -198,6 +199,10 @@ def main():
             prev = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1]).get("tracks", [])
         except Exception as e:
             print("could not read previous catalogue:", e, file=sys.stderr)
+    for t in prev:   # mirror_audio.py points tracks at their copies; check the source itself again
+        if t.get("origSrc"): t["src"] = t.pop("origSrc")
+        if t.get("origCover"): t["cover"] = t.pop("origCover")
+        t.pop("vpn", None)
     today = datetime.date.today().isoformat()
     new_ids = {t["id"] for t in tracks}
     for t in tracks: t.setdefault("added", today)
