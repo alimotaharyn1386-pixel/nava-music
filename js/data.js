@@ -15,6 +15,8 @@
     { id: "folk", name: "Folk", hue: "#5a6a2e" },
     { id: "techno", name: "Techno", hue: "#3a3f55" },
     { id: "piano", name: "Modern classical", hue: "#4a4a4a" },
+    { id: "rap", name: "Rap & hip-hop", hue: "#7a2e4a" },
+    { id: "persian", name: "Persian", hue: "#2e6a5a" },
   ];
 
   /* ---------- Artists ---------- */
@@ -167,9 +169,43 @@
   albums.forEach((a) => { if (a.cover) a.cover = asset(a.cover); });
   playlists.forEach((p) => { if (p.cover) p.cover = asset(p.cover); });
 
+  /* ---------- Open catalogue (2026-12-13): data/catalog.js is written weekly by tools/fetch_catalog.py from the
+     sources themselves (Audius official API; Jamendo via Openverse). Title, artist, cover, text and licence are the
+     source's own; audio streams from the source and is never re-hosted. ---------- */
+  const openShelves = [];
+  const CAT = window.NV_CATALOG;
+  /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
+  function addOpen(x) {
+    const M = NV.data && NV.data.T ? NV.data : null;
+      if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      const g = genreOf(x), rap = g === "rap";
+      if (!seenA.has(x.artist.id)) {
+        seenA.add(x.artist.id);
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
+      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); }
+      // a track that belongs to an album on the source joins that album; otherwise it is a single
+      const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
+      const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
+      if (have) { have.tracks.push(x.id); have.type = "Album"; }
+      else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page });
+      tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+        src: x.src, page: x.page, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+      if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
+    return true;
+  }
+    const MOODMAP = { Aggressive: ["Energy"], Energizing: ["Energy"], Fiery: ["Energy"], Rowdy: ["Energy"], Excited: ["Energy"], Upbeat: ["Energy"], Empowering: ["Energy"], Defiant: ["Energy", "Night"], Gritty: ["Energy", "Night"],
+      Peaceful: ["Chill"], Easygoing: ["Chill"], Cool: ["Chill", "Night"], Sophisticated: ["Focus", "Chill"], Stirring: ["Focus"], Melancholy: ["Melancholy"], Brooding: ["Melancholy", "Night"], Yearning: ["Melancholy", "Romance"],
+      Sentimental: ["Romance", "Melancholy"], Romantic: ["Romance"], Sensual: ["Romance", "Night"] };
+    const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
+    const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
+    const seenA = new Set(artists.map((a) => a.id));
+  /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
+  ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
+  if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
+
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
   NV.data = {
-    MOODS, GENRES, artists, albums, tracks, playlists,
+    MOODS, GENRES, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
     A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
     G: byId(GENRES),
   };

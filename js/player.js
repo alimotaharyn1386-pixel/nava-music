@@ -130,7 +130,8 @@
   };
 
   /* ---------- session logging ---------- */
-  P.startSession = function (id) { this.session = { id, at: Date.now(), secs: 0, last: null }; };
+  P.startSession = function (id) {
+    setTimeout(() => this.checkAhead(), 2500); this.session = { id, at: Date.now(), secs: 0, last: null }; };
   P.endSession = function (reason) {
     const s = this.session; this.session = null;
     if (s) NV.store._raw.del("queue", "pendingSession");
@@ -411,7 +412,23 @@
   window.addEventListener("pagehide", () => P.snapshotSession());
   document.addEventListener("visibilitychange", () => { if (document.hidden) P.snapshotSession(); });
 
+  /* drop a track whose stream failed its check from everything still to play */
+  P.dropBad = function (id) {
+    const i = this.order.indexOf(id);
+    if (i > this.idx) this.order.splice(i, 1);
+    this.upNext = this.upNext.filter((x) => x !== id);
+    this.autoList = (this.autoList || []).filter((x) => x !== id);
+    bus().emit("queue");
+  };
+  /* check the next open tracks in the background so a dead stream is removed
+     before its turn, never in the middle of listening */
+  P.checkAhead = function () {
+    if (!NV.probeTrack) return;
+    const ids = [...this.upNext, ...this.order.slice(this.idx + 1), ...(this.autoList || [])].slice(0, 3);
+    ids.forEach((id) => NV.probeTrack(id).then((ok) => { if (!ok) { this.dropBad(id); if (this.preparing === id) this.prepareNext(); } }));
+  };
   P.prepareNext = function () {
+    this.checkAhead();
     const id = this.nextId(true); this.preparing = id || "none";
     const t = NV.track(id);
     if (t && t.kind === "gen" && !liveMode()) NV.synth.get(t, { prefetch: true }).catch(() => {});
