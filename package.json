@@ -1,0 +1,7 @@
+{
+  "name": "nava-music",
+  "private": true,
+  "description": "NAVA music player (static site). Build: node tools/build.mjs",
+  "scripts": { "build": "node tools/build.mjs", "check": "node tools/build.mjs --check" },
+  "devDependencies": { "esbuild": "0.24.2" }
+}
