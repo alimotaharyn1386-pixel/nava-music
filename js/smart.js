@@ -16,7 +16,7 @@
   const HAS_OP = { genre: 1, mood: 1, artist: 1, source: 1 };
 
   function universe() { return D().tracks.concat(NV.store.imports()); }
-  function genreOpts() { const o = D().GENRES.map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
+  function genreOpts() { const o = D().GENRES.filter((g) => g.main).map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
   function artistOpts() { const s = new Set(); universe().forEach((t) => s.add(NV.artistName(t))); return [...s].sort((a, b) => a.localeCompare(b)).map((n) => [n, n]); }
   function valueOpts(f) {
     if (f === "genre") return genreOpts();
@@ -44,7 +44,7 @@
     const st = c.stats[t.id];
     let ok;
     switch (r.f) {
-      case "genre": ok = t.genre === r.v; break;
+      case "genre": ok = t.genre === r.v || D().mainOf(t) === r.v; break;
       case "mood": ok = (t.moods || []).includes(r.v); break;
       case "artist": ok = NV.artistName(t) === r.v; break;
       case "source": ok = t.kind === r.v; break;

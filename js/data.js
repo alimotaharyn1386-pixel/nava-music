@@ -15,9 +15,19 @@
     { id: "folk", name: "Folk", hue: "#5a6a2e" },
     { id: "techno", name: "Techno", hue: "#3a3f55" },
     { id: "piano", name: "Modern classical", hue: "#4a4a4a" },
-    { id: "rap", name: "Rap & hip-hop", hue: "#7a2e4a" },
-    { id: "persian", name: "Persian", hue: "#2e6a5a" },
   ];
+
+  /* Taxonomy (data/taxonomy.json, written into data/catalog.js as "genres" by tools/fetch_catalog.py): main genres
+     for Browse and filters; the sketch genres above stay for their sound presets and map into a main genre + sub. */
+  const SK_MAIN = { classical: "classical", piano: "classical", ambient: "electronic", techno: "electronic", dreampop: "pop", indierock: "rock", neosoul: "funk-soul", afrojazz: "jazz-blues", folk: "folk-regional" };
+  const SK_SUB = { piano: "modern-classical", ambient: "ambient", techno: "techno", dreampop: "dream-pop", indierock: "indie-rock", neosoul: "soul", afrojazz: "afro-jazz", folk: "western-folk" };
+  const MAIN_HUE = { classical: "#6f5a8a", "persian-traditional": "#2e6a5a", "folk-regional": "#5a6a2e", pop: "#8a5a7a", hiphop: "#7a2e4a", rock: "#7a3d2e", "jazz-blues": "#9a4a1a", "funk-soul": "#a06a1c", electronic: "#3a3f55", cinematic: "#4a4a6a", world: "#2f6f7a", experimental: "#4a4a4a", spoken: "#555", other: "#555" };
+  const TAXO = (window.NV_CATALOG && window.NV_CATALOG.genres) || [{ id: "classical", en: "Classical", fa: "کلاسیک", sub: [] }, { id: "pop", en: "Pop", fa: "پاپ", sub: [] }, { id: "hiphop", en: "Hip-hop & rap", fa: "هیپ‌هاپ و رپ", sub: [] }, { id: "rock", en: "Rock & alternative", fa: "راک و آلترناتیو", sub: [] }, { id: "jazz-blues", en: "Jazz & blues", fa: "جاز و بلوز", sub: [] }, { id: "funk-soul", en: "Funk, soul & R&B", fa: "فانک، سول و آر‌اندبی", sub: [] }, { id: "electronic", en: "Electronic", fa: "الکترونیک", sub: [] }, { id: "folk-regional", en: "Folk & regional", fa: "محلی و فولک", sub: [] }, { id: "other", en: "Other", fa: "سایر", sub: [] }];
+  const MAINS = TAXO.map((g) => ({ id: g.id, name: g.en, hue: MAIN_HUE[g.id] || "#555", main: true, sub: g.sub || [] }));
+  MAINS.forEach((m) => { const o = GENRES.find((g) => g.id === m.id); if (o) Object.assign(o, { main: true, sub: m.sub }); else GENRES.push(m); });
+  GENRES.forEach((g) => { if (!g.main) g.parent = SK_MAIN[g.id]; });
+  /* Persian labels for genre names (the interface dictionary only has the old ones) */
+  NV.faExtra = Object.assign(NV.faExtra || {}, Object.fromEntries(TAXO.flatMap((g) => [[g.en, g.fa]].concat((g.sub || []).map((s) => [s.en, s.fa])))));
 
   /* ---------- Artists ---------- */
   const artists = [
@@ -148,7 +158,7 @@
       const lrc = null;
       const r = hash(id + "m");
       const moods = g.moods.filter((m, k) => k === 0 || (r >> k) & 1);
-      tracks.push({ id, title, artistId: g.a, albumId: g.id, kind: "gen", genre: g.genre, moods, energy: Math.max(0.05, Math.min(1, g.energy + ((r % 21) - 10) / 100)), dur, lrc, year: g.date.slice(0, 4), licence: "Original — NAVA generative sketch", performer: artists.find((a) => a.id === g.a).name });
+      tracks.push({ id, title, artistId: g.a, albumId: g.id, kind: "gen", genre: g.genre, main: SK_MAIN[g.genre] || g.genre, sub: SK_SUB[g.genre] || null, moods, energy: Math.max(0.05, Math.min(1, g.energy + ((r % 21) - 10) / 100)), dur, lrc, year: g.date.slice(0, 4), licence: "Original — NAVA generative sketch", performer: artists.find((a) => a.id === g.a).name });
       ids.push(id);
     });
     albums.push({ id: g.id, title: g.title, artistId: g.a, kind: "gen", type: g.t.length < 5 ? "EP" : "Album", year: g.date, label: g.label, cover: g.cover, genre: g.genre, tracks: ids, credits: credMap[g.a] });
@@ -178,7 +188,7 @@
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
       if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
-      const g = genreOf(x), rap = g === "rap";
+      const g = x.g || genreOf(x), rap = g === "hiphop";
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
@@ -189,15 +199,16 @@
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, main: g, sub: x.sub || null, lang: x.lang || null, moods: (x.moods && x.moods.length ? x.moods : MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
     const MOODMAP = { Aggressive: ["Energy"], Energizing: ["Energy"], Fiery: ["Energy"], Rowdy: ["Energy"], Excited: ["Energy"], Upbeat: ["Energy"], Empowering: ["Energy"], Defiant: ["Energy", "Night"], Gritty: ["Energy", "Night"],
       Peaceful: ["Chill"], Easygoing: ["Chill"], Cool: ["Chill", "Night"], Sophisticated: ["Focus", "Chill"], Stirring: ["Focus"], Melancholy: ["Melancholy"], Brooding: ["Melancholy", "Night"], Yearning: ["Melancholy", "Romance"],
       Sentimental: ["Romance", "Melancholy"], Romantic: ["Romance"], Sensual: ["Romance", "Night"] };
-    const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
-    const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
+    /* live results (js/live.js) are not classified by the catalogue job: same rules, whole words, region is never a genre */
+    const W = (re) => (x) => re.test(x.genre || "");
+    const genreOf = (x) => (x.cat === "persian-rap" || W(/\b(hip-?hop|rap|trap|drill)\b/i)(x) ? "hiphop" : W(/\b(electro\w*|techno|house|edm|trance|lo-?fi|ambient|chill\w*)\b/i)(x) || x.cat === "lofi" || x.cat === "electronic" ? "electronic" : W(/\b(funk|soul|r&b)\b/i)(x) || x.cat === "funk" ? "funk-soul" : W(/\bpop\b/i)(x) ? "pop" : W(/\brock|alternative\b/i)(x) ? "rock" : W(/\b(jazz|blues)\b/i)(x) ? "jazz-blues" : "other");
     const seenA = new Set(artists.map((a) => a.id));
   /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
   ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
@@ -208,5 +219,6 @@
     MOODS, GENRES, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
     A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
     G: byId(GENRES),
+    mainOf: (t) => (t && (t.main || SK_MAIN[t.genre] || t.genre)) || "other",
   };
 })();

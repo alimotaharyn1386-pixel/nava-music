@@ -85,7 +85,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .play-fab svg.i { width: 24px; height: 24px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-weight: 600; transition: background var(--t1), border-color var(--t1); }
 .chip:hover { border-color: var(--line-strong); }
-.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.chip[aria-pressed="true"], .chip[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .input, .textarea, .select { width: 100%; min-height: 44px; border-radius: var(--r-s); border: 1px solid var(--line-strong); background: var(--surface-2); padding: 10px 12px; }
 .textarea { min-height: 96px; resize: vertical; }
 .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -243,3 +243,10 @@ h1.title { font: 600 var(--fs-40)/1.1 var(--serif); }
 .banner .x { margin-left: auto; }
 .note { font-size: 13px; color: var(--text-2); }
 .tag { display: inline-block; font-size: 12px; color: var(--text-2); border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 1px 8px; }
+
+/* one-time note under the Home greeting (VPN mark, sketches) */
+.nv-tip { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text, #888) 7%, transparent); font-size: 14px; line-height: 1.45; }
+.nv-tip p { margin: 0; flex: 1; display: flex; gap: 8px; align-items: flex-start; }
+.nv-tip-ico { flex: none; padding-top: 2px; opacity: .8; }
+.nv-tip .btn { flex: none; }
+.nv-tabs { margin: -4px 0 10px; }

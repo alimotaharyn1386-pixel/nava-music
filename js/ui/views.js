@@ -85,6 +85,13 @@
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
       h("h1", { class: "display", text: greet })));
+    /* one-time note under the greeting: what the VPN mark and the sketches mean (dismissed for good) */
+    if (!NV.store.pref("tipVpn")) {
+      const tip = h("aside", { class: "nv-tip", role: "note" },
+        h("p", null, h("span", { class: "nv-tip-ico", "aria-hidden": "true" }, NV.trackFlags({ vpn: true })), h("span", { text: "Tracks with this mark need a VPN in Iran. NAVA sketches are made on your device." })),
+        h("button", { class: "btn btn-sm", type: "button", text: "Got it", onclick: () => { NV.store.setPref("tipVpn", true); tip.remove(); } }));
+      v.append(tip);
+    }
 
     // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
     const hist = NV.store.history(); const seen = new Set(), recent = [];
@@ -137,29 +144,32 @@
           onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
           why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
 
-    // 4. your playlists (returning) or NAVA's playlists (first visit)
+    // 4. your playlists (returning listeners with playlists of their own)
     const mine = NV.store.playlists();
     if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
-    else v.append(ui.shelf("Playlists from NAVA", D().playlists.map(plCard)));
 
-    // 5. new NAVA originals, with the featured one first
+    // 5. two catalogue shelves with tabs inside (Persian; open music by genre) instead of one shelf per source query.
+    //    Classics, playlists and artists live in Search → Browse, so Home stays short.
+    const byShelf = (ids) => D().albums.filter((a) => ids.includes(a.shelf)).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0));
+    const shelves = D().openShelves || [];
+    const per = shelves.filter((s) => /^persian/.test(s.id)), open = shelves.filter((s) => !/^persian/.test(s.id));
+    const tabShelf = (title, sub, tabs) => {
+      tabs = tabs.filter((t) => byShelf(t.ids).length); if (!tabs.length) return;
+      const box = h("div", { class: "nv-tabshelf" });
+      const draw = (k) => {
+        const t = tabs[k], sec = ui.shelf(title, byShelf(t.ids).slice(0, 20).map(albumCard), { more: t.more, sub });
+        if (tabs.length > 1) { const head = sec.querySelector(".sec-head"); const row = h("div", { class: "moods nv-tabs", role: "group", "aria-label": title },
+          tabs.map((x, i) => h("button", { class: "chip", type: "button", "aria-pressed": String(i === k), text: x.label, onclick: () => draw(i) })));
+          if (head) head.after(row); }
+        NV.clear(box); box.append(sec);
+      };
+      draw(0); v.append(box);
+    };
+    tabShelf("Persian music", "Independent Iranian artists", [{ label: "All", ids: per.map((s) => s.id), more: per[0] && "#/open/" + per[0].id }].concat(per.map((s) => ({ label: s.id === "persian-rap" ? "Rap" : "Music", ids: [s.id], more: "#/open/" + s.id }))));
+    tabShelf("Open music", "Creative Commons · plays without a VPN", open.map((s) => ({ label: s.title, ids: [s.id], more: "#/open/" + s.id })));
+
+    // 6. NAVA originals
     v.append(ui.shelf("New from NAVA", newRel.map(albumCard), { sub: "Original albums made by NAVA" }));
-
-    // 6. because you listened (returning) / artists to know (first visit)
-    const sim = NV.recommend.similarArtists().slice(0, 8);
-    const because = sim.find((x) => x.because);
-    v.append(ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => artistCard(D().A[x.id], "Artist"))));
-
-    // 7. classics
-    // 6b. open catalogue: one shelf per source category, refreshed weekly from the sources
-    (D().openShelves || []).forEach((s) => {
-      const als = D().albums.filter((a) => a.shelf === s.id).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)); // plays without a VPN first
-      if (!als.length) return;
-      const srcs = [...new Set(als.map((a) => NV.track(a.tracks[0]).source))];
-      v.append(ui.shelf(s.title, als.slice(0, 20).map(albumCard), { more: "#/open/" + s.id, sub: srcs.includes("Audius") ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }));
-    });
-    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic" && a.cat !== "open").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
-
 
     // bring your own music: a quiet card at the end
     v.append(h("section", { class: "sec nv-byo", "aria-label": "Your own music" },

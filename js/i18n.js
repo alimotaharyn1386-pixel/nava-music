@@ -38,6 +38,7 @@
     const orig = c;
     if (/[\u06f0-\u06f9]/.test(c)) c = c.replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/(\d)\u066b(\d)/g, "$1.$2");
     if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
+    if (NV.faExtra && Object.prototype.hasOwnProperty.call(NV.faExtra, c)) return NV.faExtra[c];
     if (NUMERIC.test(c)) return c;
     if (depth <= 3) {
       for (const [re, tpl] of fa.patterns) {

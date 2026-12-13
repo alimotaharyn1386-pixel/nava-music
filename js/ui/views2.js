@@ -14,7 +14,7 @@
   }
   V.search = function (params, query) {
     const genre = query.get("genre");
-    if (genre && D().G[genre]) return genreView(genre);
+    if (genre && D().G[genre]) return genreView(genre, query.get("sub"));
     const v = NV.ui.view("Search");
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
@@ -94,9 +94,16 @@
       }
       wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
         h("h3", { class: "tiles-sub", text: "Genres" }),
-        h("div", { class: "tiles" }, D().GENRES.map((g) => tileIcon(h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), g.id))),
+        h("div", { class: "tiles" }, browseGenres().map((g) => tileIcon(h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), g.id))),
         h("h3", { class: "tiles-sub", text: "Moods" }),
         h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
+      /* moved here from Home: NAVA playlists, classics and artists */
+      if (!compact) {
+        wrap.append(NV.ui.shelf("Playlists from NAVA", D().playlists.map(NV.ui.plCard)));
+        wrap.append(NV.ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic" && a.cat !== "open").map(NV.ui.albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
+        const sim = NV.recommend.similarArtists().slice(0, 8), because = sim.find((x) => x.because);
+        wrap.append(NV.ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => NV.ui.artistCard(D().A[x.id], "Artist"))));
+      }
       return wrap;
     }
   };
@@ -118,8 +125,9 @@
     Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
     Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
   };
+  const TILE_ALIAS = { electronic: "techno", "funk-soul": "neosoul", hiphop: "indierock", pop: "dreampop", "jazz-blues": "afrojazz", "folk-regional": "folk", rock: "folk" };
   function tileIcon(el, key) {
-    const svg = TILE_ICONS[key]; if (!svg) return el;
+    const svg = TILE_ICONS[key] || TILE_ICONS[TILE_ALIAS[key]]; if (!svg) return el;
     const s = document.createElement("span"); s.className = "tile-ic"; s.setAttribute("aria-hidden", "true");
     s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
     el.classList.add("has-ic"); el.appendChild(s); return el;
@@ -132,14 +140,27 @@
     else if (e.type === "album") { const a = D().AL[e.id]; P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }); }
     else { const p = NV.store.playlist(e.id) || D().P[e.id]; P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }); }
   }
-  function genreView(gid) {
-    const g = D().G[gid];
+  /* Browse tiles: main genres only, each with at least 6 tracks that play here (in Persian, without a VPN) */
+  const playableHere = (t) => !(t.vpn && NV.isFa && NV.isFa());
+  function browseGenres() {
+    const n = {}; D().tracks.forEach((t) => { if (playableHere(t)) { const m = D().mainOf(t); n[m] = (n[m] || 0) + 1; } });
+    return D().GENRES.filter((g) => g.main && g.id !== "other" && (n[g.id] || 0) >= 6).sort((a, b) => n[b.id] - n[a.id]);
+  }
+  function genreView(gid, sub) {
+    const g = D().G[gid], isMain = !!g.main;
     const v = NV.ui.view(g.name, { spec: { c1: g.hue, c2: g.hue } });
-    const ids = D().tracks.filter((t) => t.genre === gid).map((t) => t.id);
+    const inG = (t) => (isMain ? D().mainOf(t) === gid : t.genre === gid);
+    const all = D().tracks.filter(inG);
+    const subs = isMain ? (g.sub || []).map((s) => ({ s, n: all.filter((t) => t.sub === s.id).length })).filter((x) => x.n > 0) : [];
+    const pick = sub && subs.some((x) => x.s.id === sub) ? sub : null;
+    const ids = all.filter((t) => !pick || t.sub === pick).sort((a, b) => playableHere(b) - playableHere(a)).map((t) => t.id);
+    const href = "#/search?genre=" + gid + (pick ? "&sub=" + pick : "");
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Genre" }), h("h1", { class: "display", text: g.name })));
-    v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, "data-play-ctx": "#/search?genre=" + gid, onclick: () => P().playList(ids, 0, { label: g.name, href: "#/search?genre=" + gid }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
-    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic" && a.cat !== "open")).map(NV.ui.albumCard)) || "");
-    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href: "#/search?genre=" + gid } })));
+    if (subs.length > 1) v.append(h("div", { class: "moods", role: "group", "aria-label": "Subgenres" }, [h("a", { class: "chip", href: "#/search?genre=" + gid, "aria-current": pick ? null : "page", text: "All" })].concat(subs.map((x) => h("a", { class: "chip", href: "#/search?genre=" + gid + "&sub=" + x.s.id, "aria-current": pick === x.s.id ? "page" : null, text: x.s.en })))));
+    v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, "data-play-ctx": href, onclick: () => P().playList(ids, 0, { label: g.name, href }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
+    const alb = D().albums.filter((a) => a.tracks.some((id) => ids.includes(id)) || (gid === "classical" && !pick && a.kind === "classic" && a.cat !== "open"));
+    v.append(NV.ui.shelf("Albums", alb.map(NV.ui.albumCard)) || "");
+    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href } })));
     return v;
   }
 
