@@ -5,11 +5,11 @@
    bar, waveform, A–B markers, EQ and range sliders keep their left-to-right direction, like a tape. */
 @font-face {
   font-family: "Vazirmatn";
-  src: url("../fonts/Vazirmatn-wght.woff2") format("woff2");
+  src: url("../fonts/Vazirmatn-fa-wght.woff2") format("woff2"); /* 2026-12-14: Persian-only subset of Vazirmatn-wght (111 KB -> 44 KB), all weights and shaping kept */
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+2E80-2E80, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
 :root {
   --sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
