@@ -1591,18 +1591,30 @@ body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); }
 .room-tab { scrollbar-width: none; } .room-tab::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* NAVA cursor set: desktop mouse only, phones and touch unaffected */
-:root { --cur-default: default; --cur-pointer: pointer; --cur-grab: grab; --cur-disabled: not-allowed; }
+:root { --cur-default: default; --cur-pointer: pointer; --cur-link: pointer; --cur-text: text; --cur-grab: grab; --cur-grabbing: grabbing; --cur-progress: progress; --cur-wait: wait; --cur-disabled: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --cur-default: url("../cursors/default.svg") 3 3, default;
-    --cur-pointer: url("../cursors/pointer.svg") 9 9, pointer;
-    --cur-link: url("../cursors/link.svg") 16 16, pointer;
-    --cur-text: url("../cursors/text.svg") 16 16, text;
-    --cur-grab: url("../cursors/grab.svg") 16 16, ew-resize;
-    --cur-grabbing: url("../cursors/grabbing.svg") 16 16, grabbing;
-    --cur-progress: url("../cursors/progress.svg") 16 16, progress;
-    --cur-wait: url("../cursors/wait.svg") 16 16, wait;
-    --cur-disabled: url("../cursors/disabled.svg") 16 16, not-allowed;
+    --cur-default: url("../cursors/default.svg") 2 2, default;
+    --cur-pointer: url("../cursors/pointer.svg") 8 2, pointer;
+    --cur-link: url("../cursors/link.svg") 8 2, pointer;
+    --cur-text: url("../cursors/text.svg") 12 12, text;
+    --cur-grab: url("../cursors/grab.svg") 12 10, grab;
+    --cur-grabbing: url("../cursors/grabbing.svg") 12 10, grabbing;
+    --cur-progress: url("../cursors/progress.svg") 12 12, progress;
+    --cur-wait: url("../cursors/wait.svg") 12 12, wait;
+    --cur-disabled: url("../cursors/disabled.svg") 12 12, not-allowed;
+  }
+  /* Paper: cream body, dark-brown edge (amber vanished on cream). 24x24 set from tools/mkcursors.py; if a file fails the keyword after it is used */
+  :root[data-theme="paper"] {
+    --cur-default: url("../cursors/paper/default.svg") 2 2, default;
+    --cur-pointer: url("../cursors/paper/pointer.svg") 8 2, pointer;
+    --cur-link: url("../cursors/paper/link.svg") 8 2, pointer;
+    --cur-text: url("../cursors/paper/text.svg") 12 12, text;
+    --cur-grab: url("../cursors/paper/grab.svg") 12 10, grab;
+    --cur-grabbing: url("../cursors/paper/grabbing.svg") 12 10, grabbing;
+    --cur-progress: url("../cursors/paper/progress.svg") 12 12, progress;
+    --cur-wait: url("../cursors/paper/wait.svg") 12 12, wait;
+    --cur-disabled: url("../cursors/paper/disabled.svg") 12 12, not-allowed;
   }
   html, body { cursor: var(--cur-default); }
   a[href], button, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="option"], summary, label[for], select, input[type="checkbox"], input[type="radio"], input[type="color"], input[type="file"], .card, .tile, .chip, .pill { cursor: var(--cur-pointer); }
