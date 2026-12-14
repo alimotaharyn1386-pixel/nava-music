@@ -729,3 +729,7 @@ body[data-section="stats"] {
 @media (max-width: 699px) {
   .bar, .panel, .mini { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* 2026-12-14: Home sections below the first screen skip layout and paint until they come near the viewport
+   (the browser keeps their last real height, so the scroll position does not jump back). */
+body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visibility: auto; contain-intrinsic-size: auto 318px; }
