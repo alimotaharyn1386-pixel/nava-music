@@ -271,22 +271,26 @@
   }
 
   /* ---------- sidebar library ---------- */
-  const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
+  /* the same four filters as the Library tabs; none pressed = everything (2026-12-15) */
+  const FILTERS = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
+  const OLD_F = { imports: "songs", smart: "playlists" };
   ui.libItems = function (filter, q) {
     const items = [];
     const likes = NV.store.list("likes").length;
-    if (filter === "all" || filter === "playlists") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
+    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
     if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
     if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
     if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
-    if ((filter === "all" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
     const nq = NV.norm(q);
     return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
   };
   function buildSide() {
     const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
     let filter = NV.store.pref("libFilter") || "all";
-    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k && k !== "all" ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
+    if (OLD_F[filter]) filter = OLD_F[filter];
+    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
     function render() {
       NV.clear(list);
       const grid = NV.store.pref("libView") === "grid";
