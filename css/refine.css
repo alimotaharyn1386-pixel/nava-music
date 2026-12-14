@@ -740,3 +740,14 @@ body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visib
 :root[data-theme="paper"] { --shadow-card: 0 6px 16px -6px rgba(60, 40, 20, 0.22); }
 .card .art, .np-card .art, .top-result .art { box-shadow: var(--shadow-card); }
 @media (max-width: 699px) { .card .art-wrap > .hover-play { box-shadow: var(--shadow-card); } }
+
+/* 2026-12-14 motion guardrail: nothing animates box-shadow or filter (blur, brightness). Hover shadows and
+   filters still change, at once; the movement itself stays transform/opacity. */
+.play-fab { transition: transform 260ms var(--ease-out); }
+.bar .ctrls .pp { transition: transform 300ms var(--spring); }
+.card { transition: transform 360ms var(--spring), background-color 240ms var(--ease); }
+.tile { transition: transform 360ms var(--spring); }
+.btn { transition: transform var(--t1) var(--ease-out), background-color var(--t1) var(--ease-out); }
+.cover-play { transition: transform 160ms var(--ease); }
+.lyrics p { transition: color var(--t3), transform var(--t3) var(--ease); }
+.view::before, .view::after, .nv-logo, .brand .nv-slot-mark, .nv-mbrand { transition: opacity 600ms var(--ease); }
