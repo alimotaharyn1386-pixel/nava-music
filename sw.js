@@ -1,7 +1,7 @@
 /* NAVA service worker: caches the app shell only (page, bundle, styles, Persian strings, catalogue, font, icons and
    the small cover copies) so NAVA opens offline and sketches and imports still play. It never caches audio: media
    requests, range requests and every other site pass straight through. VERSION is set by tools/build.mjs. */
-const VERSION = "8a184fd7";
+const VERSION = "9152bd79";
 const SHELL = "nava-shell-" + VERSION;
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.svg"];
 

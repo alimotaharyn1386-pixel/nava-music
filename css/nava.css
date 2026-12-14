@@ -2134,6 +2134,13 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 .btn:active:not([disabled]), .chip:active, .pill:active, .icon-btn:active:not([disabled]), .to-top:active { transform: scale(0.97); transition-duration: 120ms; }
 .play-fab:active, .cover-play:active, .ctrls .pp:active, .bar .pp:active { transform: scale(0.92); transition-duration: 120ms; }
 :root[data-motion="reduce"] :is(.btn, .chip, .pill, .icon-btn, .to-top, .play-fab, .cover-play, .pp):active { transform: none; }
+/* playing: a thin amber ring breathes around the page play button (3.6 s, scale + opacity on a pseudo-element; gone on pause) */
+.play-fab:not(.hover-play) { position: relative; }
+.play-fab.is-playing:not(.hover-play)::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--accent); pointer-events: none;
+  opacity: 0.35; animation: nv-breathe 3.6s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes nv-breathe { 50% { transform: scale(1.04); opacity: 0.7; } }
+:root[data-motion="reduce"] .play-fab.is-playing::after { animation: none; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .play-fab.is-playing::after { animation: none; opacity: 0.5; } }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
