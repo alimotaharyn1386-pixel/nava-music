@@ -2119,6 +2119,13 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 :root[data-theme="paper"] #scroller .eyebrow { color: #703709; }
 :root[data-theme="paper"] #scroller .artist-hero .eyebrow { color: rgba(243, 238, 230, 0.8); }
 
+/* second tap on the active tab: the icon gives a small turn (180 ms, transform only) as it returns to the previous tab */
+@keyframes nv-tabspin { 50% { transform: rotate(-16deg) scale(0.92); } }
+.nv-tabspin { animation: nv-tabspin 180ms ease-out; transform-origin: 50% 50%; }
+.tabbar a, .nav-item { touch-action: manipulation; }
+:root[data-motion="reduce"] .nv-tabspin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nv-tabspin { animation: none; } }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts

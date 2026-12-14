@@ -123,6 +123,29 @@
       t.finished.then(done, done);
     } catch (e) { NV._vt = null; go(); } });
 
+  /* ---------- second tap on the tab you are on (2026-12-14, prompt 02) ----------
+     First tap: stays. A second tap within 400 ms goes to the previous tab (Library → Settings, tap Settings twice →
+     Library); with no previous tab it scrolls to the top. Works for the tab bar, the sidebar and the Settings gear.
+     It navigates forward with a normal hash change, so the browser's Back still walks the real history. */
+  const TABSET = ["home", "search", "drift", "library", "stats", "settings"];
+  let curTab = TABSET.includes(parse().name) ? parse().name : null, prevTab = null, lastTap = { k: null, t: 0 };
+  NV.bus.on("route", (r) => { if (TABSET.includes(r.name) && r.name !== curTab) { if (curTab) prevTab = curTab; curTab = r.name; } });
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[data-route], a[href='#/settings']");
+    if (!a) return;
+    const k = a.dataset.route || "settings", r = parse();
+    if (r.key !== "/" + k) { lastTap = { k: null, t: 0 }; return; }
+    e.preventDefault();
+    const now = performance.now();
+    if (lastTap.k !== k || now - lastTap.t > 400) { lastTap = { k, t: now }; return; }
+    lastTap = { k: null, t: 0 };
+    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), 220); }
+    if (prevTab && prevTab !== k) { location.hash = "#/" + prevTab; return; }
+    const sc = $("scroller"), still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { sc.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); } catch (x) { sc.scrollTop = 0; }
+  }, true);
+
   /* ---------- keyboard shortcuts ---------- */
   document.addEventListener("keydown", (e) => {
     const t = e.target;
