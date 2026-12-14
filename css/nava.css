@@ -2247,6 +2247,12 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 /* 2026-12-15 Stats tab hidden until 5 plays (html.nv-nostats, js/app.js) */
 .nv-nostats .tabbar a[data-route="stats"], .nv-nostats .nav-item[data-route="stats"] { display: none; }
 @media (max-width: 699px) { .nv-nostats .tabbar { grid-template-columns: repeat(4, 1fr); } }
+/* 2026-12-15 Settings › Tools: a jump from Tools briefly marks the setting it lands on (opacity only) */
+.set.nv-flash { position: relative; }
+.set.nv-flash::after { content: ""; position: absolute; inset: -4px -8px; border-radius: 12px; background: rgba(var(--a1), 0.14); pointer-events: none; animation: nv-flash 1.2s ease-out forwards; }
+@keyframes nv-flash { from { opacity: 1; } to { opacity: 0; } }
+:root[data-motion="reduce"] .set.nv-flash::after { animation: none; opacity: 0.6; }
+.nv-tools .set .btn-sm { gap: 6px; }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.

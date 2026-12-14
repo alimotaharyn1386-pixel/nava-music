@@ -3,6 +3,17 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "Tools": "ابزارها",
+    "10 bands, presets": "۱۰ باند، پیش‌تنظیم‌ها",
+    "Fade out and pause after a while": "پس از مدتی آرام قطع و مکث می‌کند",
+    "Ambient mixer": "میکسر صدای محیط",
+    "Rain, fire, café and more under your music": "باران، آتش، کافه و صداهای دیگر زیر موسیقی شما",
+    "Work and break rounds with music": "دوره‌های کار و استراحت با موسیقی",
+    "NAVA's sketches, your own files and the app itself work without a connection; Download in a song's menu keeps a copy": "طرح‌های نوا، فایل‌های خودتان و خود برنامه بدون اینترنت کار می‌کنند؛ «دانلود» در منوی هر آهنگ یک نسخه نگه می‌دارد",
+    "Play files from this device; they are never uploaded": "فایل‌های این دستگاه را پخش کنید؛ هرگز بارگذاری نمی‌شوند",
+    "A playlist that fills itself from rules": "پلی‌لیستی که با قانون‌ها خودش پر می‌شود",
+    "Every page and command in one search box · Ctrl+K": "همه‌ی صفحه‌ها و فرمان‌ها در یک جعبه‌ی جستجو · Ctrl+K",
+    "All shortcuts on one sheet": "همه‌ی میان‌برها در یک برگه",
     "Your taste": "سلیقه‌ی شما",
     "Recently added, not played by you yet": "تازه اضافه‌شده، هنوز نشنیده‌اید",
     "NAVA playlists": "پلی‌لیست‌های نوا",
