@@ -869,3 +869,5 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
    ====================================================================== */
 /* phones: no back/forward arrows in the top bar (the system Back gesture and the tabs do this) */
 @media (max-width: 699px) { .topbar .nv-histbtn { display: none; } }
+/* phones: section subtitles on Home and Library go (they pushed the first covers below y 420); desktop keeps them */
+@media (max-width: 699px) { body:is([data-section="home"], [data-section="library"]) .sec-head .sec-sub { display: none; } }

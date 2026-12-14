@@ -4064,7 +4064,6 @@ try {
        A first visit gets one clear line about NAVA and one obvious way to start. Fixed order, clear titles, "Show all" where there is more. */
     if (first) {
       v.append(h("section", { class: "sec nv-intro", "aria-label": "Welcome" },
-        h("p", { class: "lede", text: "Free music in your browser: classical recordings, NAVA originals and your own files." }),
         h("div", { class: "actions" },
           h("button", { class: "btn btn-primary nv-start", type: "button", "data-play-src": "drift", onclick: () => {
             const ids = NV.recommend.mix({ discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
