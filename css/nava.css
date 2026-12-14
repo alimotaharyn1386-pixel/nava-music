@@ -2285,6 +2285,14 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 :root[data-theme="paper"] .badge.gen { color: #7f3e0a; }
 :root[data-theme="paper"] .tile { font-weight: 700; background-image: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(0,0,0,0.26)) !important; }
 
+/* Listening Room header: "PLAYING FROM" kicker over the context name in normal case, one line each; the name
+   ellipsises only when it does not fit between the two 44 px buttons (title attribute carries the full name). */
+.room-top .ctx { min-width: 0; }
+.room-top .ctx2 { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25; }
+.room-top .ctx2 .ctx-k { font-size: 11px; }
+.room-top .ctx2 .ctx-n { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(243, 238, 230, 0.92); }
+:root[data-theme="paper"] .room-top .ctx2 .ctx-n { color: var(--text); }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts

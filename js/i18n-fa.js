@@ -237,6 +237,7 @@
     "Pop-out player (Document PiP)": "پخش‌کننده‌ی شناور",
     "NAVA mini-player": "پخش‌کننده‌ی کوچک نوا",
     "Listening Room": "اتاق شنیدن",
+    "Playing from": "در حال پخش از",
     "Open Listening Room": "باز کردن اتاق شنیدن",
     "Close Listening Room": "بستن اتاق شنیدن",
     "Listening Room (lyrics & visualiser)": "اتاق شنیدن (متن و نمایشگر صدا)",

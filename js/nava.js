@@ -3890,7 +3890,8 @@ try {
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
     room.append(amb, h("div", { class: "room-in" },
-      h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
+      h("div", { class: "room-top" }, els.close, (() => { const l = P().ctx.label; /* "Playing from" kicker over the full context name; the name ellipsises only when it truly does not fit (full text in its title) */
+        return l ? h("p", { class: "ctx ctx2" }, h("span", { class: "ctx-k", text: "Playing from" }), h("span", { class: "ctx-n", title: l, dir: "auto", text: l })) : h("p", { class: "ctx", text: "Listening Room" }); })(), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
       left, right));
     els.cv = cv; els.stage = cv.parentNode; vizKey = "";
     NV.tint(room, artUrl, (al || {}).art);
