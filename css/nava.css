@@ -595,13 +595,6 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .card .art-wrap > .hover-play { display: grid; opacity: 1; transform: none; width: 36px; height: 36px; right: 6px; bottom: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
   .card .art-wrap > .hover-play svg.i { width: 18px; height: 18px; }
   .card .hover-play::before { content: ""; position: absolute; inset: -4px; } /* 44 px touch target around the 36 px dot */
-  /* touch targets: at least 44 px on phones */
-  .btn-sm, .seg button, .pills button, .pill { min-height: 44px; }
-  .card .why-btn { min-height: 36px; position: relative; }
-  .card .why-btn::before { content: ""; position: absolute; inset: -4px 0; }
-  a.lnk { display: inline-block; padding: 12px 8px; margin: -12px -8px; }
-  .room .art.cover-play, .qrow .art.cover-play { min-width: 44px; min-height: 44px; }
-  .eqbox input[type="range"] { width: 32px; }
   .icon-btn { min-width: 44px; min-height: 44px; }
   .room-in { padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); gap: 16px; overscroll-behavior: contain; }
   .room-left { gap: 16px; }
