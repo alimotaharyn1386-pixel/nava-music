@@ -22,6 +22,18 @@
 
   /* ---------- translation ---------- */
   const FA = () => NV.i18nFa || { dict: {}, patterns: [] };
+  /* The Persian strings ship as data/i18n-fa.json (built from js/i18n-fa.js) and load only for Persian; the
+     language script in index.html starts that fetch before the bundle. Nothing is translated until they arrive,
+     so no English text is mistaken for a name. If they cannot load, this visit falls back to English. */
+  let faState = NV.i18nFa ? "ready" : "none", faP = null;
+  const faVer = () => { try { return JSON.parse(document.querySelector('meta[name="nava-build"]').content).fa || ""; } catch (e) { return ""; } };
+  NV.loadFa = function () {
+    if (NV.i18nFa) { faState = "ready"; return Promise.resolve(true); }
+    if (!faP) faP = (window.NVFaP || Promise.reject(0)).catch(() => fetch("data/i18n-fa.json?v=" + faVer()).then((r) => { if (!r.ok) throw r.status; return r.json(); }))
+      .then((j) => { NV.i18nFa = { dict: j.dict, patterns: (j.patterns || []).map((p) => [j.regex ? new RegExp(p[0]) : p[0], p[1]]) }; faState = "ready"; return true; })
+      .catch((e) => { console.warn("[NAVA] Persian strings did not load", e); faState = "failed"; faP = null; return false; });
+    return faP;
+  };
   const LAT = /[A-Za-z]/;
   const DIG = "۰۱۲۳۴۵۶۷۸۹";
   /* Persian digits, but not inside Latin tokens such as MP3, ID3v2 or SHA-256 */
@@ -211,6 +223,7 @@
     try { localStorage.setItem(KEY, choice); } catch (e) {}
     const next = resolve(choice);
     if (next === lang) return;
+    if (next === "fa" && faState !== "ready") { NV.loadFa().then((ok) => { if (ok) NV.setLang(c); }); return; }
     lang = next;
     applyDoc();
     busy = true; try { walk(document.body); titleSync(); } finally { mo.takeRecords(); busy = false; }
@@ -222,6 +235,10 @@
   };
 
   applyDoc();
-  const start = () => { busy = true; try { walk(document.body); titleSync(); } finally { busy = false; } observe(); };
+  const start = () => {
+    if (lang === "fa" && faState !== "ready") { NV.loadFa().then((ok) => { if (!ok) { lang = "en"; applyDoc(); } start0(); }); return; }
+    start0();
+  };
+  const start0 = () => { busy = true; try { walk(document.body); titleSync(); } finally { busy = false; } observe(); };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

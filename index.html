@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script>(function(){try{var c=localStorage.getItem("nava.lang")||"auto",l=navigator.languages||[navigator.language||""],fa=c==="fa"||(c!=="en"&&l.some(function(x){return /^fa\b/i.test(x)}));if(fa){var h=document.documentElement;h.lang="fa";h.dir="rtl";h.className+=" lang-fa"}}catch(e){}})();</script>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-zRikMp+asBVDo4fb7wEN7A1Duxa4M0Ikh8rPX7KqsJQ=' 'sha256-cetvEmO7zzrL+MkcWi5zAuO1j3+/ZkxyU4gYK6ju4PM=' 'sha256-P/Is4zkKnqRdLOeH7GJ4mWO6Rh5U7zrNjmF3YHHcDlc='; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-xvEWLAcTyE4SUr9qY/QYev0ry3bE13mUQ+JNHr9280o=' 'sha256-cetvEmO7zzrL+MkcWi5zAuO1j3+/ZkxyU4gYK6ju4PM=' 'sha256-P/Is4zkKnqRdLOeH7GJ4mWO6Rh5U7zrNjmF3YHHcDlc='; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data: https:; img-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <script>(function(){try{var c=localStorage.getItem("nava.lang")||"auto",l=navigator.languages||[navigator.language||""],fa=c==="fa"||(c!=="en"&&l.some(function(x){return /^fa\b/i.test(x)}));if(fa){var h=document.documentElement;h.lang="fa";h.dir="rtl";h.className+=" lang-fa";if(window.fetch)window.NVFaP=fetch("data/i18n-fa.json?v=92037401").then(function(r){if(!r.ok)throw r.status;return r.json()})}}catch(e){}})();</script>
+    <meta name="nava-build" content='{"v":"7d2a6bf3","fa":"92037401","lazy":{}}' />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e0d12" />
     <meta name="description" content="NAVA — a music streaming and discovery web app: real public-domain recordings, original generative sketches, Drift mixes and a Listening Room." />
@@ -39,7 +40,7 @@
       }
     </style>
     <noscript><style>#nv-splash { display: none; }</style></noscript>
-    <link rel="stylesheet" href="css/nava.min.css?v=b73e1da3" />
+    <link rel="stylesheet" href="css/nava.min.css?v=7d2a6bf3" />
   </head>
   <body>
     <div id="nv-splash" role="status">
@@ -217,6 +218,6 @@
 
     <script>window.NVBoot && NVBoot.step("shell");</script>
     <script defer src="data/catalog.js"></script>
-    <script defer src="js/nava.min.js?v=b73e1da3"></script>
+    <script defer src="js/nava.min.js?v=7d2a6bf3"></script>
   </body>
 </html>
