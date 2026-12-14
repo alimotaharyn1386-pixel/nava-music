@@ -719,3 +719,13 @@ body[data-section="stats"] {
 .vpn-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 :root[data-theme="paper"] .vpn-ico { color: #9a6500; }
 .eyebrow .vpn-badge.inline, .muted .vpn-badge.inline { vertical-align: 1px; }
+
+/* 2026-12-14 blur budget: frosted glass only on the bottom player bar, the queue panel and the mini-player, and only
+   from 700 px up. Everything else gets an opaque (or near-opaque) fill: fewer composited blur layers, same look. */
+.topbar.solid, .to-top, .nv-netpill, .menu, .dialog, .sugg, .x-cmdk, .side .box { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar.solid { background: color-mix(in srgb, var(--bg-2) 96%, transparent); }
+.to-top, .nv-netpill, .menu, .sugg, .x-cmdk { background: var(--surface-2); }
+.side .box { background: var(--surface); }
+@media (max-width: 699px) {
+  .bar, .panel, .mini { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
