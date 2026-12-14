@@ -2207,6 +2207,19 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
   .room-right { min-height: 0; display: flex; flex-direction: column; }
   .room-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; }
 }
+/* landscape phones (≤500 px tall): no history arrows, compact greeting, no first-visit intro row,
+   so the first covers show above the player bar (was y 476 on 844×390, under the 302 px content area) */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .topbar .nv-histbtn { display: none; }
+  body[data-section="home"] .greet { padding-top: 0; padding-bottom: 4px; margin-bottom: 0; }
+  body[data-section="home"] .greet h1 { font-size: 24px; line-height: 1.15; }
+  body[data-section="home"] .nv-intro { display: none; }
+  body[data-section="home"] .greet .eyebrow, body[data-section="home"] .moods-sec > .sec-head { display: none; }
+  body[data-section="home"] .view > .sec { margin-top: 16px; }
+  body:is([data-section="home"], [data-section="library"]) .sec-head .sec-sub { display: none; }
+}
+/* touch screens of any width: 44 px icon buttons (shelf arrows .sm excepted) and small top-bar buttons */
+@media (pointer: coarse) { .icon-btn:not(.sm) { min-width: 44px; min-height: 44px; } .topbar .btn.btn-sm { min-width: 44px; } }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
