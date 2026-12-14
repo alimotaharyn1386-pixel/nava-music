@@ -6790,6 +6790,10 @@ try {
     window.addEventListener("online", () => setNet(false));
     window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+    /* 2026-12-14: screen readers hear the new song when the track changes (polite, after skips settle) */
+    { const live = h("div", { class: "nv-vh", id: "nv-now", role: "status", "aria-live": "polite", "aria-atomic": "true" }); document.body.appendChild(live);
+      let tm = 0; NV.bus.on("track", (id) => { if (!NV._booted) return; clearTimeout(tm); tm = setTimeout(() => { const t = NV.track(id); if (!t) return;
+        live.textContent = (NV.t ? NV.t("Now playing") : "Now playing") + ": \u2068" + t.title + "\u2069 \u2014 \u2068" + NV.artistName(t) + "\u2069"; }, 450); }); }
     /* Service worker (sw.js): app shell only, never audio. Registered after load, when the browser is idle, so it never
        competes with the first view. The page is network-first and every other shell file carries a ?v= build hash, so a
        new worker takes over without reloading or interrupting playback. Only on https or localhost. */
