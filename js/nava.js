@@ -3044,7 +3044,8 @@ try {
   NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
   /* 2026-12-13: tracks that stream from hosts filtered in Iran (copyrighted Audius tracks we may not copy) */
-  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran", text: "VPN" });
+  /* the visible "VPN" is hidden from screen readers; they hear the full sentence (aria-label is not allowed on a plain span) */
+  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran" }, h("span", { "aria-hidden": "true", text: "VPN" }), h("span", { class: "nv-vh", text: "Needs a VPN in Iran" }));
   /* One helper for every renderer: a 12 px globe-with-slash icon in compact places (rows, bars, tiles), the "VPN"
      pill only on big cards and headers (opts.pill). Returns null when the track plays without a VPN. */
   NV.needsVpn = (t) => !!(t && (t.vpn || (t.albumId && D().AL[t.albumId] && D().AL[t.albumId].vpn)));
