@@ -91,16 +91,19 @@
         const rec = NV.store.pref("recentSearches");
         if (rec.length) wrap.append(h("section", { class: "sec", "aria-label": "Recent searches", style: { marginTop: "16px" } }, h("div", { class: "sec-head" }, h("h2", { text: "Recent searches" }), h("button", { class: "lnk", type: "button", text: "Clear all", onclick: () => { NV.store.setPref("recentSearches", []); run(); } })),
           h("div", { class: "recent" }, rec.map((q) => h("span", { class: "chip" }, h("button", { type: "button", text: q, onclick: () => { input.value = q; run(); } }), h("button", { class: "icon-btn sm", type: "button", "aria-label": "Remove " + q, onclick: () => { NV.store.setPref("recentSearches", NV.store.pref("recentSearches").filter((x) => x !== q)); run(); } }, icon("close")))))));
-        const week = Date.now() - 7 * 86400000, cnt = {};
-        NV.store.history().forEach((e) => { if (e.at > week && NV.track(e.id)) cnt[e.id] = (cnt[e.id] || 0) + 1; });
-        const trend = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5);
-        if (trend.length) wrap.append(h("section", { class: "sec", "aria-label": "Trending on this device" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Trending on this device" }), h("p", { class: "sec-sub", text: "Your most-played tracks this week" }))), NV.trackList(trend, { header: false, ctx: { label: "Trending on this device" } })));
       }
-      wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
-        h("h3", { class: "tiles-sub" }, "Genres"),
-        h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)), h("a", { class: "tile nv-tile-all", href: "#/genres", text: "All genres" })),
-        h("h3", { class: "tiles-sub", text: "Moods" }),
+      /* fixed order (2026-12-15): recent searches, genres, moods, playlists, artists */
+      const sec = (label, ...kids) => h("section", { class: "sec", "aria-label": label }, ...kids);
+      wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
+        h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
+      wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
         h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
+      if (compact) return wrap;
+      wrap.append(NV.ui.shelf("NAVA playlists", D().playlists.map(NV.ui.plCard)) || "");
+      const sim = NV.recommend.similarArtists().map((x) => x.id), seenA = new Set(sim);
+      const cnt = {}; D().tracks.forEach((t) => { if (t.artistId) cnt[t.artistId] = (cnt[t.artistId] || 0) + 1; });
+      const more = D().artists.filter((a) => !seenA.has(a.id) && a.img && !(NV.data.tracks.find((t) => t.artistId === a.id) || {}).vpn).sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.name.localeCompare(b.name)).map((a) => a.id);
+      wrap.append(NV.ui.shelf("Artists", sim.concat(more).slice(0, 16).map((id) => NV.ui.artistCard(D().A[id]))) || "");
       return wrap;
     }
   };

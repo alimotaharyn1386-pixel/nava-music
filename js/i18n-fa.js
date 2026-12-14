@@ -3,6 +3,7 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "NAVA playlists": "پلی‌لیست‌های نوا",
     "No saved albums yet": "هنوز آلبومی ذخیره نکرده‌اید",
     "Save an album with the heart on its page and it appears here.": "آلبوم را با قلبِ صفحه‌اش ذخیره کنید تا اینجا بیاید.",
     "No artists followed yet": "هنوز هنرمندی را دنبال نکرده‌اید",
