@@ -43,6 +43,8 @@
      Text with no translation (a track, artist or playlist name) is marked with U+E000…U+E001 so its digits
      stay as written ("Harbour at 4 A.M.", "Suite No. 3"); bare numbers are not names and do become Persian. */
   const KEEP_A = "\uE000", KEEP_B = "\uE001";
+  let GN = null;
+  const genreName = (n) => { if (!GN) { const G = NV.data && NV.data.G; if (!G) return false; GN = new Set(Object.values(G).map((g) => g && g.name).filter(Boolean)); } return GN.has(n); };
   const NUMERIC = /^[\d\s.,:\/%+\-–×]+$/;
   function core(c, depth) {
     const fa = FA();
@@ -51,6 +53,9 @@
     if (/[\u06f0-\u06f9]/.test(c)) c = c.replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/(\d)\u066b(\d)/g, "$1.$2");
     if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
     if (NUMERIC.test(c)) return c;
+    /* NAVA's generated genre mixes ("Ambient Mix", recommend.madeForYou) are NAVA names, not track names: only
+       "<a NAVA genre name> Mix" is translated, so a track called "Tehran (Night Mix)" keeps its own title. */
+    if (/ Mix$/.test(c)) { const g = c.slice(0, -4); if (genreName(g) && Object.prototype.hasOwnProperty.call(fa.dict, g)) return "میکس " + fa.dict[g]; }
     if (depth <= 3) {
       for (const [re, tpl] of fa.patterns) {
         const m = re.exec(c);
