@@ -3190,7 +3190,12 @@ try {
       .forEach(([tag, a]) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); });
     return h("span", { class: "vpn-ico", role: "img", title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran" }, s);
   };
-  NV.licenceBadge = function (t) {
+  /* a track the source keeps all rights to (Audius "All rights reserved" / Audius terms) is always marked, even with
+     licence badges off: it streams from the artist's own Audius page through the official API and is never copied */
+  NV.isRestricted = (t) => !!(t && t.cat === "open" && (t.licenceKind ? t.licenceKind === "restricted" : !NV.isOpenLic(t.licence)));
+  NV.licenceBadge = function (t, opts = {}) {
+    if (NV.isRestricted(t)) { const why = "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
+      return h("span", { class: "badge rr", title: why }, h("span", { "aria-hidden": "true", text: opts.long ? "© All rights reserved" : "©" }), h("span", { class: "nv-vh", text: opts.long ? why : "All rights reserved" })); }
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
@@ -3685,7 +3690,7 @@ try {
     return h("div", { class: "np-card" },
       NV.artEl(t, "track", { size: 300, alt: NV.albumTitle(t) + " artwork" }),
       h("div", null, h("h3", { class: "serif", style: { fontSize: "22px" }, text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
-      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
+      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t, { long: true }), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
       a ? h("div", { class: "box", style: { background: "var(--surface-2)", display: "grid", gap: "8px" } },
         h("p", { class: "eyebrow", text: "About the artist" }), h("p", { class: "note", text: a.bio }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Artist page" }),
@@ -3763,7 +3768,7 @@ try {
     els.pp = pp;
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
-    const prov = h("p", { class: "prov" }, NV.licenceBadge(t) || null,
+    const prov = h("p", { class: "prov" }, NV.licenceBadge(t, { long: true }) || null,
       t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: t.source || "Commons" })] : null,
       t.kind === "gen" ? h("span", { text: "NAVA generative sketch — original audio rendered on your device" }) : null,
       t.kind === "import" ? h("span", { text: "Imported file · stays on this device" }) : null);

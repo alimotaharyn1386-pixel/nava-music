@@ -925,3 +925,6 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 }
 /* touch screens of any width: 44 px icon buttons (shelf arrows .sm excepted) and small top-bar buttons */
 @media (pointer: coarse) { .icon-btn:not(.sm) { min-width: 44px; min-height: 44px; } .topbar .btn.btn-sm { min-width: 44px; } }
+
+/* 2026-12-15 restricted-licence mark (All rights reserved / Audius terms): outlined, neutral, never hidden */
+.badge.rr { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px currentColor; text-transform: none; letter-spacing: 0.02em; }

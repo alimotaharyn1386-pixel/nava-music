@@ -4,6 +4,9 @@
   NV.i18nFa = {
     dict: {
     "Home": "خانه",
+    "© All rights reserved": "© همه‌ی حقوق محفوظ است",
+    "All rights reserved": "همه‌ی حقوق محفوظ است",
+    "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.": "همه‌ی حقوق برای هنرمند محفوظ است. از صفحه‌ی خود او در Audius و از راه API رسمی Audius پخش می‌شود؛ نوا آن را کپی نمی‌کند.",
     "Search": "جستجو",
     "Library": "کتابخانه",
     "Your Library": "کتابخانه‌ی شما",

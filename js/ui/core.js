@@ -512,7 +512,12 @@
       .forEach(([tag, a]) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); });
     return h("span", { class: "vpn-ico", role: "img", title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran" }, s);
   };
-  NV.licenceBadge = function (t) {
+  /* a track the source keeps all rights to (Audius "All rights reserved" / Audius terms) is always marked, even with
+     licence badges off: it streams from the artist's own Audius page through the official API and is never copied */
+  NV.isRestricted = (t) => !!(t && t.cat === "open" && (t.licenceKind ? t.licenceKind === "restricted" : !NV.isOpenLic(t.licence)));
+  NV.licenceBadge = function (t, opts = {}) {
+    if (NV.isRestricted(t)) { const why = "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
+      return h("span", { class: "badge rr", title: why }, h("span", { "aria-hidden": "true", text: opts.long ? "© All rights reserved" : "©" }), h("span", { class: "nv-vh", text: opts.long ? why : "All rights reserved" })); }
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
