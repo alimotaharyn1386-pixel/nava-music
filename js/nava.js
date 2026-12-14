@@ -2425,7 +2425,9 @@ try {
       return ids.concat(liked).slice(0, 16);
     },
     discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
-    newForYou() { return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); return t.year && +t.year >= 2025 && t.kind === "gen"; }), 12, 2); },
+    /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
+    newForYou() { const P = profile(), now = Date.now(); return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
+      return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
     similarArtists() {
       const P = profile();
       const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
@@ -4719,20 +4721,15 @@ try {
     }
     drawList();
     v.append(out);
-    const daily = NV.recommend.dailyMix().map((r) => r.id);
-    v.append(h("section", { class: "sec split", "aria-label": "Daily Mix" },
-      h("div", { class: "hero", style: { gridTemplateColumns: "1fr" } }, h("p", { class: "eyebrow", text: "Daily Mix · " + new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) }), h("h2", { class: "serif", style: { fontSize: "32px" }, text: "Today's blend" }),
-        h("p", { class: "note", text: `${daily.length} tracks, re-seeded each day from the date and your taste.` }),
-        h("div", { class: "actions" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play Daily Mix", onclick: () => P().playList(daily, 0, { label: "Daily Mix", href: "#/drift" }) }, icon("play")))),
-      h("div", { class: "box", style: { display: "grid", gap: "10px", padding: "20px" } }, h("h3", { text: "Your taste, as Drift sees it" }), tasteBars(prof),
-        h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
-    const favs = NV.recommend.recentFavs();
-    v.append(NV.ui.shelf("Recent favourites", favs.map((id, i) => NV.ui.trackCard(NV.track(id), favs, i, "Recent favourites"))) || "");
-    const dm = NV.recommend.discoverMore().map((r) => r.id);
-    v.append(NV.ui.shelf("Discover more", dm.map((id, i) => NV.ui.trackCard(NV.track(id), dm, i, "Discover more")), { sub: "Nothing here has been played or liked by you yet" }) || "");
-    v.append(NV.ui.shelf("Similar artists", NV.recommend.similarArtists().map((s) => NV.ui.artistCard(D().A[s.id], s.because ? "Related to " + D().A[s.because].name : "Artist"))) || "");
+    /* Drift is for discovery only (2026-12-15): the daily mix, recent favourites and "Discover more" are on Home
+       (For you / Continue listening), so Drift keeps what Home does not have: new music, artists you don't know yet
+       and how Drift reads your taste. */
     const nf = NV.recommend.newForYou().map((r) => r.id);
-    v.append(NV.ui.shelf("New for you", nf.map((id, i) => NV.ui.trackCard(NV.track(id), nf, i, "New for you"))) || "");
+    v.append(NV.ui.shelf("New for you", nf.map((id, i) => NV.ui.trackCard(NV.track(id), nf, i, "New for you")), { sub: "Recently added, not played by you yet" }) || "");
+    v.append(NV.ui.shelf("Similar artists", NV.recommend.similarArtists().map((s) => NV.ui.artistCard(D().A[s.id], s.because ? "Related to " + D().A[s.because].name : "Artist"))) || "");
+    v.append(h("section", { class: "sec", "aria-label": "Your taste" },
+      h("div", { class: "box", style: { display: "grid", gap: "10px", padding: "20px", maxWidth: "640px" } }, h("h2", { text: "Your taste, as Drift sees it" }), tasteBars(prof),
+        h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
     return v;
   };
   function tasteBars(prof) {
