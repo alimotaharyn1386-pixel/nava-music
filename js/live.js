@@ -120,6 +120,13 @@
     if (bad[src]) return Promise.resolve(false);
     if (audOk.has(src)) return audOk.get(src);
     const ctl = new AbortController(); let to;
+    /* 2026-12-14: hosts that send no CORS header (Jamendo storage, GitHub Releases) are checked with the audio element
+       straight away; a scripted fetch with a Range header only produced a refused preflight and a console error per track */
+    let host = ""; try { host = new URL(src).hostname; } catch (e) {}
+    if (/(^|\.)jamendo\.com$|^github\.com$|githubusercontent\.com$/.test(host)) {
+      const q = slot().then(() => viaAudio(src)).then((ok) => { free(); if (!ok) markBad(src); return ok; });
+      audOk.set(src, q); return q;
+    }
     const p = slot().then(() => { to = setTimeout(() => ctl.abort(), 9000); return fetch(src, { headers: { Range: "bytes=0-1" }, mode: "cors", signal: ctl.signal, cache: "no-store" })
       .then((r) => { const ct = (r.headers.get("content-type") || "").toLowerCase(); try { ctl.abort(); } catch (e) {} return (r.ok || r.status === 206) && (/^audio\//.test(ct) || ct === "application/octet-stream" || ct === "binary/octet-stream"); })
       .catch(() => null); })
