@@ -193,7 +193,11 @@
       const n = Math.max(0, Math.min(TABS_L.length - 1, d === -99 ? 0 : d === 99 ? TABS_L.length - 1 : i + d)); pick(TABS_L[n][0]); tabs.querySelector('[data-t="' + TABS_L[n][0] + '"]').focus(); });
     function pick(k) { tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
     out.setAttribute("aria-labelledby", "lib-tab-" + tab);
-    v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out);
+    v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out,
+      /* bring your own music (moved here from Home, 2026-12-15) */
+      h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
+        h("div", null, h("h2", { text: "Play your own music" }), h("p", { class: "sec-sub", text: "Add files from your device. They stay on this device and are never uploaded." })),
+        h("a", { class: "btn", href: "#/import", text: "Add files" })));
     search.addEventListener("input", NV.debounce(() => { q = search.value; draw(); }, 150));
     const empty = (ic, title, text) => h("div", { class: "empty" }, icon(ic), h("h2", { text: title }), h("p", { text }), h("div", { class: "links", style: { display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/search", text: "Browse" })));
     function draw() {
