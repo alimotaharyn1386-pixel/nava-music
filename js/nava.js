@@ -4270,7 +4270,7 @@ try {
     const saved = NV.store.has("savedAlbums", a.id);
     const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow" }, a.vpn ? NV.vpnBadge(true) : null, a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : a.kind === "classic" ? " · NAVA Classics" : "")), h("h1", { class: "display", text: a.title }),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow" }, a.vpn ? NV.vpnBadge(true) : null, a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : ""), a.kind === "classic" && a.cat !== "open" ? [" · ", h("a", { href: "#/classics", text: "NAVA Classics" })] : null), h("h1", { class: "display", text: a.title }),
         h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
           h("span", { text: "· " + (a.kind === "gen" ? new Date(a.year).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : a.year) }),
           h("span", { text: `· ${a.tracks.length} track${a.tracks.length > 1 ? "s" : ""}` }), h("span", { "data-total": "1", text: totalDur(a.tracks) ? "· " + totalDur(a.tracks) : "" })))));
@@ -4305,7 +4305,7 @@ try {
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
     v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
-      h("div", null, h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
+      h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
         h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
     const fol = NV.store.has("follows", id);
@@ -4599,10 +4599,31 @@ try {
     if (g.subs.length) v.append(h("div", { class: "moods nv-subs", role: "group", "aria-label": "Subgenres" },
       h("a", { class: "chip", href: "#/genre/" + gid, "aria-current": sub ? null : "true", text: "All " + g.name }),
       g.subs.map((x) => h("a", { class: "chip", href: "#/genre/" + gid + "?sub=" + x.id, "aria-current": sub && sub.id === x.id ? "true" : null, text: x.name }))));
+    if (gid === "classical") v.append(h("p", { class: "note" }, h("a", { class: "lnk", href: "#/classics", text: "NAVA Classics: the recordings, composers and collections" })));
     v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + name, "data-play-ctx": href, onclick: () => P().playList(ids, 0, { label: name, href }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: name, href }, { shuffle: true, random: true }))));
     const set = new Set(ids);
     v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).slice(0, 30).map(NV.ui.albumCard)) || "");
     v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(ids.slice(0, 200), { ctx: { label: name, href } })));
+    return v;
+  };
+
+  /* ---------- CLASSICS (2026-12-15): NAVA Classics on one page, real public-domain and Creative Commons recordings
+     from Wikimedia Commons (performer and licence on every track). Uses the gold Classics styling. ---------- */
+  V.classics = function () {
+    const tr = D().tracks.filter((t) => t.kind === "classic" && t.cat !== "open"), ids = tr.map((t) => t.id);
+    const albums = D().albums.filter((a) => a.kind === "classic" && a.cat !== "open");
+    const composers = D().artists.filter((a) => a.kind === "classic" && a.cat !== "open" && tr.some((t) => t.artistId === a.id));
+    const v = NV.ui.view("NAVA Classics", { art: albums[0] && albums[0].cover });
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Public domain & Creative Commons · Wikimedia Commons" }), h("h1", { class: "display", text: "NAVA Classics" })),
+      h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play NAVA Classics", "data-play-ctx": "#/classics", onclick: () => P().playList(ids, 0, { label: "NAVA Classics", href: "#/classics" }) }, icon("play")),
+        NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: "NAVA Classics", href: "#/classics" }, { shuffle: true, random: true }))));
+    const cl = D().genreTree().find((g) => g.id === "classical");
+    if (cl && cl.subs.length) v.append(h("div", { class: "moods nv-subs", role: "group", "aria-label": "Periods" }, cl.subs.filter((x) => x.ids.some((id) => ids.includes(id))).map((x) => h("a", { class: "chip", href: "#/genre/classical?sub=" + x.id, text: x.name }))));
+    v.append(NV.ui.shelf("Collections", albums.map(NV.ui.albumCard)) || "");
+    v.append(NV.ui.shelf("Composers", composers.map((a) => NV.ui.artistCard(a, "Composer"))) || "");
+    const om = D().P["old-masters"];
+    if (om) v.append(NV.ui.shelf("Playlist", [NV.ui.plCard(om)]) || "");
+    v.append(h("section", { class: "sec", "aria-label": "Recordings" }, h("div", { class: "sec-head" }, h("h2", { text: "Recordings" })), NV.trackList(ids, { ctx: { label: "NAVA Classics", href: "#/classics" } })));
     return v;
   };
 
@@ -5706,7 +5727,7 @@ try {
   const ROUTES = [
     ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
     ["library", "Your Library", "library", "playlists albums"], ["stats", "Your Sound — Stats", "stats", "statistics minutes top wrapped"],
-    ["history", "History", "clock", "recent plays"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
+    ["history", "History", "clock", "recent plays"], ["classics", "NAVA Classics", "note", "classical composers wikimedia public domain"], ["genres", "All genres", "search", "genre browse styles"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
   ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
 
   const act = (id, label, ic, kw, run, sub) => ({ type: "action", id: "act-" + id, label, sub: sub || "Action", icon: ic, kw, run });
@@ -6941,7 +6962,7 @@ try {
   const TAB_OF = { genres: "search", genre: "search", classics: "search" };
   NV.tabOf = (n) => TAB_OF[n] || n;
   const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
-    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list" };
+    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow" };
   function enter(view, name) {
     const de = document.documentElement;
     if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;

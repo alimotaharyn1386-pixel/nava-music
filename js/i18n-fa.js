@@ -3,6 +3,15 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "Collections": "مجموعه‌ها",
+    "Recordings": "اجراها",
+    "Periods": "دوره‌ها",
+    "Composers": "آهنگسازان",
+    "Play NAVA Classics": "پخش کلاسیک‌های نوا",
+    "Public domain & Creative Commons · Wikimedia Commons": "مالکیت عمومی و کریتیو کامنز · ویکی‌مدیا کامنز",
+    "NAVA Classics: the recordings, composers and collections": "کلاسیک‌های نوا: اجراها، آهنگسازان و مجموعه‌ها",
+    "Go to NAVA Classics": "رفتن به کلاسیک‌های نوا",
+    "Go to All genres": "رفتن به همه‌ی سبک‌ها",
     "Tools": "ابزارها",
     "10 bands, presets": "۱۰ باند، پیش‌تنظیم‌ها",
     "Fade out and pause after a while": "پس از مدتی آرام قطع و مکث می‌کند",
