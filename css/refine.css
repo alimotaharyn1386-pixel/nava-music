@@ -966,3 +966,11 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .nv-prof-ctl { display: grid; gap: 8px; flex: 1; min-width: 200px; }
 .nv-prof-lbl { font-weight: 600; font-size: 14px; }
 .nv-profile .note { max-width: 62ch; }
+
+/* 2026-12-15: the view's decorative wash (::before, inset -72px; Drift's glides sideways) reached past the
+   right edge, so the scroller could be shifted sideways by focus or scrollIntoView (overflow-x: hidden still
+   scrolls programmatically). clip cuts it at the view's own edge, which is the scroller's edge, so nothing
+   visible changes, and unlike hidden it makes no scroll container, so sticky headers keep working. */
+.view { overflow-x: clip; }
+/* 320 px: a section's two header links (Persian: "Persian rap" / "Persian music") wrap under the title instead of running off-screen */
+@media (max-width: 359px) { .sec-head { flex-wrap: wrap; row-gap: 4px; } .sec-acts { flex-wrap: wrap; min-width: 0; } }
