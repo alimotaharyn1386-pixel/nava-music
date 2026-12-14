@@ -806,3 +806,8 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 :root[data-theme="paper"] body[data-section="playlist"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
 :root:not([data-theme="paper"]) body[data-section="playlist"] .view, :root:not([data-theme="paper"]) body[data-section="album"] .view, :root:not([data-theme="paper"]) body[data-section="artist"] .view { --accent: #f5a524; --accent-ink: #1b1006; --accent-soft: rgba(245, 165, 36, 0.16); --glow: 0 10px 32px -6px rgba(245, 165, 36, 0.55); }
 :root[data-theme="paper"] body[data-section="playlist"] .view, :root[data-theme="paper"] body[data-section="album"] .view, :root[data-theme="paper"] body[data-section="artist"] .view { --accent: #a2500e; --accent-ink: #fff; --accent-soft: rgba(162, 80, 14, 0.14); --glow: 0 10px 28px -8px rgba(162, 80, 14, 0.45); }
+
+/* 2026-12-14 run 2: Paper eyebrows (Home date, page kickers) at >= 4.5:1 against the rendered section gradient
+   (amber #a2500e measured 2.96–4.10:1; this deeper amber of the same hue measures >= 4.88:1). */
+:root[data-theme="paper"] #scroller .eyebrow { color: #703709; }
+:root[data-theme="paper"] #scroller .artist-hero .eyebrow { color: rgba(243, 238, 230, 0.8); }
