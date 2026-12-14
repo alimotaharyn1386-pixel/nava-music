@@ -883,3 +883,32 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
   body:is([data-section="library"], [data-section="liked"]) .seg { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
   body:is([data-section="library"], [data-section="liked"]) .seg button { flex: 0 0 auto; white-space: nowrap; }
 }
+/* Room on phones (P2): one screen. Cover min(46vw, 180px) (the stage around it is 1/0.72 of that), 44 px tabs,
+   the tab content scrolls inside the remaining space. Shorter phones (< 700 px tall) keep the scrolling Room
+   but the tabs stay pinned to the bottom edge until their place is reached. */
+@media (max-width: 699px) and (min-height: 700px) {
+  .room-in { overflow: hidden; gap: 10px; }
+  .room-left { gap: 10px; }
+  .room .stage { width: calc(min(46vw, 180px) / 0.72); margin-top: 0; }
+  .room .meta { gap: 6px; }
+  .room-right { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .room-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; }
+}
+@media (max-width: 699px) and (max-height: 699px) and (orientation: portrait) {
+  .room-right { display: contents; } /* so the tab row can stick inside the scrolling Room, not only inside its own column */
+  .room-right > .seg { align-self: stretch; position: sticky; bottom: 0; z-index: 3; background: rgba(14, 13, 18, 0.94); }
+  :root[data-theme="paper"] .room-right > .seg { background: rgba(255, 250, 243, 0.96); }
+}
+/* landscape phones: cover and controls on the left, tabs on the right, each column scrolls on its own */
+@media (max-height: 500px) and (orientation: landscape) {
+  .room-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px 24px; overflow: hidden;
+    padding: 6px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left)); }
+  .room-in > * { flex: initial; }
+  .room-left { min-height: 0; overflow-y: auto; align-content: start; gap: 10px; overscroll-behavior: contain; }
+  .room .stage { width: min(124px, 32vh); margin-top: 0; }
+  .room .meta h1 { font-size: 22px; }
+  .room .prov { display: none; } /* source line lives in the Credits tab; keeps the controls on screen */
+  .room .ctrls { gap: 4px; }
+  .room-right { min-height: 0; display: flex; flex-direction: column; }
+  .room-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; }
+}
