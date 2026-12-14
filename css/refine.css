@@ -928,3 +928,12 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 
 /* 2026-12-15 restricted-licence mark (All rights reserved / Audius terms): outlined, neutral, never hidden */
 .badge.rr { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px currentColor; text-transform: none; letter-spacing: 0.02em; }
+
+/* 2026-12-15 All genres: one tile per main genre with its subgenre chips underneath */
+.nv-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px 16px; }
+.nv-genre { display: grid; gap: 8px; align-content: start; }
+.nv-genre .tile { aspect-ratio: auto; height: 96px; min-height: 0; }
+.nv-genre-n { margin: 0; }
+.nv-subs { flex-wrap: wrap; }
+.nv-subs .chip[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
+.tiles .nv-tile-all { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }

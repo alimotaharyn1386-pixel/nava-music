@@ -226,7 +226,7 @@
     const thisIs = { id: "this-" + id, title: "This is " + (a.short || a.name), desc: "The essential " + (a.short || a.name) + ", in one place.", tracks: ids, art: { k: "mono", t: (a.short || a.name).slice(0, 10), c1: (a.art && a.art.c1) || "#2a1d10", c2: (a.art && a.art.c2) || "#f2a541" } };
     v.append(h("section", { class: "sec split", "aria-label": "About" },
       /* About shows only the source's own text; an artist without one gets no empty box (2026-12-15), just the genre links */
-      (() => { const bio = String(a.bio || "").trim(), tags = h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })));
+      (() => { const bio = String(a.bio || "").trim(), tags = h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, (a.gs && a.gs.length ? a.gs : a.genres).map((g) => h("a", { class: "tag", href: NV.ui.genreHref(g), text: D().G[g].name })));
         return bio ? h("div", { class: "box nv-about", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: bio }), tags)
           : h("div", { class: "nv-about-tags", style: { alignSelf: "start" } }, tags); })(),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },

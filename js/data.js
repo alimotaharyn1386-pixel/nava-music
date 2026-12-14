@@ -19,6 +19,29 @@
     { id: "persian", name: "Persian", hue: "#2e6a5a" },
   ];
 
+  /* Genre tree (2026-12-15): main genres and subgenres, the same ids and English names as data/taxonomy.json
+     (tools/classify.py writes g/sub onto every catalogue track; tests/genres.py checks the two lists agree).
+     Persian names come from js/i18n-fa.js. Region is never a genre: Persian music has its own Home section. */
+  const TAX = [
+    { id: "classical", name: "Classical", hue: "#6f5a8a", sub: [["baroque", "Baroque"], ["classical-era", "Classical era"], ["romantic", "Romantic"], ["impressionist", "Impressionist"], ["modern-classical", "Modern classical"]] },
+    { id: "persian-traditional", name: "Persian classical & traditional", hue: "#6a4a2e", sub: [["dastgah", "Dastgah & radif"], ["avaz", "Vocal (avaz)"], ["instrumental-traditional", "Traditional instrumental"]] },
+    { id: "folk-regional", name: "Folk & regional", hue: "#5a6a2e", sub: [["kurdish", "Kurdish"], ["lori-bakhtiari", "Lori & Bakhtiari"], ["azeri", "Azerbaijani/Turkic"], ["gilaki-mazani", "Gilaki & Mazandarani"], ["baluchi", "Baluchi"], ["khorasani", "Khorasani"], ["southern", "Southern (Bushehri, Bandari)"], ["western-folk", "Western folk & singer-songwriter"]] },
+    { id: "pop", name: "Pop", hue: "#8a5a7a", sub: [["persian-pop", "Persian pop"], ["dream-pop", "Dream pop"], ["indie-pop", "Indie pop"], ["synth-pop", "Synth-pop"]] },
+    { id: "hiphop", name: "Hip-hop & rap", hue: "#7a2e4a", sub: [["rap", "Rap"], ["trap", "Trap & drill"], ["boom-bap", "Boom bap"], ["lofi-hiphop", "Lo-fi hip-hop"], ["instrumental-beats", "Beats & instrumentals"]] },
+    { id: "rock", name: "Rock & alternative", hue: "#7a3d2e", sub: [["indie-rock", "Indie & alternative"], ["metal", "Metal"], ["punk", "Punk"], ["post-rock", "Post-rock"]] },
+    { id: "jazz-blues", name: "Jazz & blues", hue: "#9a4a1a", sub: [["jazz", "Jazz"], ["afro-jazz", "Afro-jazz & spiritual"], ["blues", "Blues"]] },
+    { id: "funk-soul", name: "Funk, soul & R&B", hue: "#a06a1c", sub: [["funk", "Funk & disco"], ["soul", "Soul & neo-soul"], ["rnb", "R&B"]] },
+    { id: "electronic", name: "Electronic", hue: "#3a3f55", sub: [["house", "House"], ["techno", "Techno"], ["trance", "Trance"], ["dnb", "Drum & bass / breaks"], ["bass", "Dubstep & bass"], ["ambient", "Ambient"], ["lofi", "Lo-fi & chill"], ["downtempo", "Downtempo & trip-hop"], ["synthwave", "Synthwave"]] },
+    { id: "cinematic", name: "Cinematic & soundtrack", hue: "#2f4f6a", sub: [["score", "Film & game score"], ["epic", "Epic & trailer"]] },
+    { id: "world", name: "World", hue: "#2e6a5a", sub: [["latin", "Latin"], ["reggae", "Reggae & dub"], ["middle-eastern", "Middle Eastern & Arabic"], ["african", "African"]] },
+    { id: "experimental", name: "Experimental", hue: "#4a4a4a", sub: [] },
+    { id: "other", name: "Other / uncategorised", hue: "#444444", sub: [] },
+  ];
+  /* NAVA originals and Classics in the same tree (their own genre ids stay for the sketch synthesiser) */
+  const GEN_TAX = { ambient: ["electronic", "ambient"], dreampop: ["pop", "dream-pop"], indierock: ["rock", "indie-rock"], neosoul: ["funk-soul", "soul"], afrojazz: ["jazz-blues", "afro-jazz"],
+    folk: ["folk-regional", "western-folk"], techno: ["electronic", "techno"], piano: ["classical", "modern-classical"] };
+  const COMPOSER_SUB = { bach: "baroque", vivaldi: "baroque", mozart: "classical-era", beethoven: "romantic", chopin: "romantic", debussy: "impressionist", satie: "impressionist" };
+
   /* ---------- Artists ---------- */
   const artists = [
     { id: "beethoven", img: "portrait_beethoven.webp", name: "Ludwig van Beethoven", short: "Beethoven", kind: "classic", genres: ["classical"], art: { k: "mono", t: "LvB", c1: "#2a2440", c2: "#c9a86a" }, bio: "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.", related: ["chopin", "mozart", "ines-morrow"] },
@@ -153,6 +176,8 @@
     });
     albums.push({ id: g.id, title: g.title, artistId: g.a, kind: "gen", type: g.t.length < 5 ? "EP" : "Album", year: g.date, label: g.label, cover: g.cover, genre: g.genre, tracks: ids, credits: credMap[g.a] });
   });
+
+  tracks.forEach((t) => { if (t.kind === "classic") { t.g = "classical"; t.sub = COMPOSER_SUB[t.artistId] || null; } else if (GEN_TAX[t.genre]) { t.g = GEN_TAX[t.genre][0]; t.sub = GEN_TAX[t.genre][1]; } });
 
   const playlists = [
     { id: "after-midnight", cover: "cover_after_midnight.webp", title: "After Midnight", desc: "Low lights, long thoughts. Nocturnes old and new for the small hours.", art: { k: "moon", t: "AM", c1: "#0f1630", c2: "#9fb4ff" }, tracks: ["c04", "tidal-glass-6", "c05", "paper-moons-1", "concrete-bloom-3", "c13", "quiet-rooms-2", "saffron-hours-3", "c01"] },
@@ -292,8 +317,8 @@
       const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
-        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
-      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); }
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
+      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
@@ -312,9 +337,18 @@
   if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
 
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
+  /* G names every genre id: the original NAVA ids first, then main genres and subgenres of the tree */
+  const G = byId(GENRES);
+  TAX.forEach((m) => { if (!G[m.id]) G[m.id] = { id: m.id, name: m.name, hue: m.hue }; m.sub.forEach(([id, name]) => { if (!G[id]) G[id] = { id, name, hue: m.hue, parent: m.id }; }); });
+  artists.forEach((a) => { if (!a.gs) a.gs = [...new Set(tracks.filter((t) => t.artistId === a.id && t.g).map((t) => t.g))]; });
   NV.data = {
-    MOODS, GENRES, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
+    MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
     A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
-    G: byId(GENRES),
+    G, TX: byId(TAX),
+    /* main genres (or one main genre's subgenres) that have at least one track, with their track ids */
+    genreTree() {
+      const by = {}; NV.data.tracks.forEach((t) => { if (!t.g) return; (by[t.g] = by[t.g] || { ids: [], sub: {} }).ids.push(t.id); if (t.sub) (by[t.g].sub[t.sub] = by[t.g].sub[t.sub] || []).push(t.id); });
+      return TAX.filter((m) => by[m.id]).map((m) => ({ id: m.id, name: m.name, hue: m.hue, ids: by[m.id].ids, subs: m.sub.filter(([id]) => by[m.id].sub[id]).map(([id, name]) => ({ id, name, ids: by[m.id].sub[id] })) }));
+    },
   };
 })();
