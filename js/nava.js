@@ -2552,6 +2552,7 @@ try {
   /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
+    if (tag === "img") el.decoding = "async"; /* 2026-12-14: decode off the main thread everywhere (an explicit decoding attr still wins) */
     if (attrs) for (const k in attrs) {
       const v = attrs[k];
       if (v == null || v === false) continue;
