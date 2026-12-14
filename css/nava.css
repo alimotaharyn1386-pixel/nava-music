@@ -2126,6 +2126,15 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 :root[data-motion="reduce"] .nv-tabspin { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nv-tabspin { animation: none; } }
 
+/* ======================================================================
+   Motion v2 (2026-12-14 run 2, prompt 02 + DECISIONS): transform/opacity only, reduced motion honoured
+   ====================================================================== */
+/* press: buttons 0.97 in 120 ms, back in 160 ms; play buttons 0.92 */
+.btn, .chip, .pill, .icon-btn, .cover-play, .ctrls .pp, .to-top { transition-property: transform, opacity, background-color, color, border-color; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+.btn:active:not([disabled]), .chip:active, .pill:active, .icon-btn:active:not([disabled]), .to-top:active { transform: scale(0.97); transition-duration: 120ms; }
+.play-fab:active, .cover-play:active, .ctrls .pp:active, .bar .pp:active { transform: scale(0.92); transition-duration: 120ms; }
+:root[data-motion="reduce"] :is(.btn, .chip, .pill, .icon-btn, .to-top, .play-fab, .cover-play, .pp):active { transform: none; }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
