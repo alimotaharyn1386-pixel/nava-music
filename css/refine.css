@@ -984,3 +984,8 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
    keeps the accent feel; the Classics gold wash is dimmed so no text on it falls under 4.5. */
 :root:not([data-theme="paper"]) #scroller .eyebrow:not(.artist-hero .eyebrow) { color: #ffd9a3; }
 :root:not([data-theme="paper"]) body[data-section="classics"] .view::before { opacity: 0.6; }
+/* 2026-12-15 Paper contrast found by tests/contrast2.py: the Sketch badge (amber on its amber tint, 4.25:1) and the white
+   genre/mood tile labels on the lighter tiles (Funk 3.68, Pop 4.11, Classical 4.34). The badge text is a deeper amber;
+   tile labels are bold (22 px bold counts as large text, 3:1) and the tile's white sheen is lighter. */
+:root[data-theme="paper"] .badge.gen { color: #7f3e0a; }
+:root[data-theme="paper"] .tile { font-weight: 700; background-image: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(0,0,0,0.26)) !important; }
