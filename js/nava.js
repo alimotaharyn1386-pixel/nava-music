@@ -2832,7 +2832,6 @@ try {
       const img = new Image();
       img.decoding = "async";
       if (/^https?:/.test(url)) img.crossOrigin = "anonymous";
-      const SM = /^(cover|art|mix|artist|portrait)_[\w-]+\.webp$/; /* colours only: the 400px copy in sm/ is enough */
       img.onload = () => {
         try {
           const c = document.createElement("canvas"); c.width = c.height = 32;
@@ -2851,7 +2850,7 @@ try {
         } catch (e) { res(null); }
       };
       img.onerror = () => res(null);
-      img.src = SM.test(url) ? "sm/" + url : url;
+      img.src = url;
     });
     palCache.set(url, p);
     return p;
