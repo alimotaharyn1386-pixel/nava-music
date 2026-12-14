@@ -3965,7 +3965,7 @@ try {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
       mbrand(),
-      NV.iconBtn("left", "Go back", () => NV.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
       h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));

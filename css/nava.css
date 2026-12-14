@@ -2159,6 +2159,12 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 @keyframes nv-vt-fade-out { to { opacity: 0; } }
 @keyframes nv-vt-fade-in { from { opacity: 0; } }
 
+/* ======================================================================
+   P2 layout (2026-12-14 run 2)
+   ====================================================================== */
+/* phones: no back/forward arrows in the top bar (the system Back gesture and the tabs do this) */
+@media (max-width: 699px) { .topbar .nv-histbtn { display: none; } }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
