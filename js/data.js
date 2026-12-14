@@ -325,7 +325,7 @@
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        src: x.src, page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
@@ -336,6 +336,46 @@
   ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
   if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
 
+  /* ---------- the ten NAVA playlists (2026-12-15): one per mood, one per shelf, built from the catalogue on every
+     load, so they follow the bot's updates. Fixed names and order; tracks in a fixed, seeded order: plays without a
+     VPN first, at most 3 tracks per artist and never the same artist twice in a row. Four keep the ids (and painted
+     covers) of NAVA's first playlists, so old links still open. "Old Masters, New Night" stays on the Classics page. ---------- */
+  const MOOD_PL = [
+    { id: "golden-hour", mood: "Chill", title: "Golden Hour", desc: "Unhurried music for the last light of the day." },
+    { id: "deep-focus", mood: "Focus", title: "Deep Focus", desc: "Steady, mostly wordless music that keeps the mind in one place." },
+    { id: "rainy-window", mood: "Melancholy", title: "Rainy Window", desc: "Streaked glass, a warm drink and slower, sadder songs." },
+    { id: "full-voltage", mood: "Energy", title: "Full Voltage", desc: "High-energy tracks to get moving." },
+    { id: "slow-dance", mood: "Romance", title: "Slow Dance", desc: "Warm, tender songs for two." },
+    { id: "after-midnight", mood: "Night", title: "After Midnight", desc: "Low lights, long thoughts: music for the small hours." },
+  ];
+  const SHELF_PL = [
+    { id: "persian-now", cats: ["persian-rap", "persian"], title: "Persian Now", desc: "The newest Persian rap and Persian music on NAVA." },
+    { id: "hiphop-now", cats: ["hiphop"], title: "Hip-hop Now", desc: "The newest hip-hop on NAVA." },
+    { id: "funk-now", cats: ["funk"], title: "Funk & Soul Now", desc: "The newest funk and soul on NAVA." },
+    { id: "electronic-now", cats: ["electronic", "lofi"], title: "Electronic Now", desc: "The newest electronic and lo-fi on NAVA." },
+  ];
+  const vpnOf = (t) => !!(t.vpn || (t.albumId && albums.find((a) => a.id === t.albumId && a.vpn)));
+  function spread(list, max) {
+    const per = {}, out = [], rest = list.slice();
+    while (rest.length && out.length < max) {
+      const last = out.length ? out[out.length - 1].artistId : null;
+      const i = rest.findIndex((t) => t.artistId !== last && (per[t.artistId] || 0) < 3);
+      if (i < 0) break;
+      const t = rest.splice(i, 1)[0]; per[t.artistId] = (per[t.artistId] || 0) + 1; out.push(t);
+    }
+    return out.map((t) => t.id);
+  }
+  const old = Object.fromEntries(playlists.map((p) => [p.id, p]));
+  const navaLists = [];
+  MOOD_PL.forEach((m) => { const pool = tracks.filter((t) => t.kind !== "import" && (t.moods || []).includes(m.mood)).map((t) => ({ t, k: hash(m.id + "|" + t.id), v: vpnOf(t) ? 1 : 0 }))
+    .sort((a, b) => a.v - b.v || a.k - b.k).map((x) => x.t);
+    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: spread(pool, 40) })); });
+  SHELF_PL.forEach((sh) => { const pool = tracks.filter((t) => t.cat === "open" && sh.cats.includes(t.shelf))
+      .map((t) => ({ t, v: vpnOf(t) ? 1 : 0, d: t.added || "" })).sort((a, b) => a.v - b.v || (b.d > a.d ? 1 : b.d < a.d ? -1 : 0) || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
+    navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: spread(pool, 40) }); });
+  const extraLists = playlists.filter((p) => !navaLists.some((n) => n.id === p.id));   /* old-masters: Classics page */
+  playlists.length = 0; navaLists.forEach((p) => playlists.push(p));
+
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
   /* G names every genre id: the original NAVA ids first, then main genres and subgenres of the tree */
   const G = byId(GENRES);
@@ -343,7 +383,7 @@
   artists.forEach((a) => { if (!a.gs) a.gs = [...new Set(tracks.filter((t) => t.artistId === a.id && t.g).map((t) => t.g))]; });
   NV.data = {
     MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
-    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
+    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists.concat(extraLists)), extraLists,
     G, TX: byId(TAX),
     /* main genres (or one main genre's subgenres) that have at least one track, with their track ids */
     genreTree() {

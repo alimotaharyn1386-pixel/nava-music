@@ -3,6 +3,22 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "Full Voltage": "ولتاژ کامل",
+    "Slow Dance": "رقص آرام",
+    "Persian Now": "تازه‌های فارسی",
+    "Hip-hop Now": "تازه‌های هیپ‌هاپ",
+    "Funk & Soul Now": "تازه‌های فانک و سول",
+    "Electronic Now": "تازه‌های الکترونیک",
+    "Unhurried music for the last light of the day.": "موسیقی بی‌شتاب برای آخرین نور روز.",
+    "Steady, mostly wordless music that keeps the mind in one place.": "موسیقی یکنواخت و بیشتر بی‌کلام که ذهن را یک‌جا نگه می‌دارد.",
+    "Streaked glass, a warm drink and slower, sadder songs.": "شیشه‌ی باران‌خورده، یک نوشیدنی گرم و آهنگ‌های آرام‌تر و غمگین‌تر.",
+    "High-energy tracks to get moving.": "آهنگ‌های پرانرژی برای راه افتادن.",
+    "Warm, tender songs for two.": "آهنگ‌های گرم و لطیف برای دو نفر.",
+    "Low lights, long thoughts: music for the small hours.": "نور کم، فکرهای بلند: موسیقی برای ساعت‌های آخر شب.",
+    "The newest Persian rap and Persian music on NAVA.": "تازه‌ترین رپ فارسی و موسیقی فارسی در نوا.",
+    "The newest hip-hop on NAVA.": "تازه‌ترین هیپ‌هاپ در نوا.",
+    "The newest funk and soul on NAVA.": "تازه‌ترین فانک و سول در نوا.",
+    "The newest electronic and lo-fi on NAVA.": "تازه‌ترین الکترونیک و لوفای در نوا.",
     "All genres": "همه‌ی سبک‌ها",
     "Subgenres": "زیرسبک‌ها",
     "Classical era": "دوره کلاسیک",
