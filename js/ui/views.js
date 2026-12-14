@@ -171,7 +171,7 @@
   /* ---------- ALBUM ---------- */
   V.album = function ([id]) {
     const a = D().AL[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("album", id) : V.notfound();
     const art = NV.artUrl(a, "album");
     const v = ui.view(a.title, { art: a.cover, spec: a.art });
     const artist = a.artistId && D().A[a.artistId];
@@ -205,7 +205,7 @@
   /* ---------- ARTIST ---------- */
   V.artist = function ([id]) {
     const a = D().A[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("artist", id) : V.notfound();
     const albums = D().albums.filter((x) => x.artistId === id || x.tracks.some((t) => NV.track(t).artistId === id));
     const heroImg = a.img || (albums[0] && albums[0].cover) || NV.artUrl(a, "artist");
     const v = ui.view(a.name, { art: heroImg, spec: a.img ? null : (albums[0] && !albums[0].cover ? albums[0].art : null) || (a.art && !albums[0].cover ? a.art : null) });

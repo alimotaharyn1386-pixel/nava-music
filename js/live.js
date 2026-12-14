@@ -191,7 +191,37 @@
     ok.forEach((x) => { x.vpn = true; D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
     return out;
   }
-  NV.live = { more, search, state };
+  /* ---------- a shared link or reload that names an Audius album or artist (2026-12-14) ----------
+     Audius is no longer read at boot, so #/album/au-al-… and #/artist/au-… are fetched when opened: first try 4 s,
+     one retry 8 s. Tracks pass the same rules as the shelves (Persian, the uploader's own work, streamable). */
+  const resolving = {};
+  async function resolveOne(kind, id) {
+    const m = kind === "album" ? /^au-al-(\d+)$/.exec(id) : /^au-([A-Za-z0-9]+)$/.exec(id);
+    if (!m) return false;
+    const url = kind === "album" ? `https://api.audius.co/v1/playlists/${m[1]}/tracks?app_name=${APP}` : `https://api.audius.co/v1/users/${m[1]}/tracks?` + new URLSearchParams({ app_name: APP, limit: 50 });
+    let d = null;
+    for (const ms of [4000, 8000]) { try { d = await getJSON(url, ms); break; } catch (e) { d = null; } }
+    if (!d) return false;
+    const xs = ((d && d.data) || []).map((t) => fromAudius(t, null)).filter(Boolean);
+    if (kind === "album") xs.forEach((x) => { if (!x.album || x.album.id !== id) x.album = { id, title: (x.album && x.album.title) || x.title, page: x.album && x.album.page }; });
+    for (const x of xs) { if (D().T[x.id]) continue; if (!(await checkImage(x.cover))) { const path = "/" + x.cover.split("/").slice(3).join("/"); for (const mm of x.mirrors || []) { const u = mm.replace(/\/$/, "") + path; if (await checkImage(u)) { if (x.artist.img === x.cover) x.artist.img = u; x.cover = u; break; } } } x.vpn = true; D().addOpen(x); }
+    return kind === "album" ? !!D().AL[id] : !!D().A[id];
+  }
+  function resolve(kind, id) { const k = kind + ":" + id; return (resolving[k] = resolving[k] || resolveOne(kind, id).catch(() => false)); }
+  /* the view shown while it loads; re-renders the page when the data arrives, or shows Not found */
+  function pending(kind, id) {
+    if (!/^au-/.test(id)) return V.notfound();
+    const v = NV.ui.view("");
+    const msg = h("p", { class: "note", role: "status", style: { textAlign: "center", padding: "48px 0" }, text: NV.t ? NV.t("Loading…") : "Loading…" });
+    v.append(msg);
+    const key = location.hash;
+    resolve(kind, id).then((ok) => {
+      if (location.hash !== key) return;
+      if (ok) NV.rerender(); else { const nf = V.notfound(); if (v.isConnected) v.replaceWith(nf); }
+    });
+    return v;
+  }
+  NV.live = { more, search, state, resolve, pending };
 
   /* ---------- "Show all" page for a shelf: keeps loading as you scroll ---------- */
   const V = (NV.views = NV.views || {});
