@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /audio-test.html
+
+Sitemap: https://alimotaharyn1386-pixel.github.io/nava-music/sitemap.xml
