@@ -712,3 +712,10 @@ body[data-section="stats"] {
 .vpn-badge { display: inline-flex; align-items: center; font-size: 10.5px; line-height: 16px; font-weight: 800; letter-spacing: 0.02em; padding: 1px 8px; border-radius: 999px; background: rgba(12, 12, 14, 0.8); color: #ffd36b; border: 1px solid rgba(255, 211, 107, 0.6); backdrop-filter: blur(4px); pointer-events: none; white-space: nowrap; }
 .vpn-badge.inline { flex: 0 0 auto; margin-inline-end: 6px; background: transparent; color: #e0a325; border-color: currentColor; backdrop-filter: none; }
 :root[data-theme="paper"] .vpn-badge.inline { color: #9a6500; }
+
+/* 2026-12-13: compact "needs a VPN in Iran" mark (NV.trackFlags): a 12 px globe-with-slash before the artist name in
+   rows, bars, tiles and lists; the text pill stays on big cards and headers only */
+.vpn-ico { display: inline-grid; place-items: center; flex: none; width: 12px; height: 12px; margin-inline-end: 5px; vertical-align: -1px; color: #d99a1e; }
+.vpn-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+:root[data-theme="paper"] .vpn-ico { color: #9a6500; }
+.eyebrow .vpn-badge.inline, .muted .vpn-badge.inline { vertical-align: 1px; }
