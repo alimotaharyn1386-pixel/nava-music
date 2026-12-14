@@ -451,6 +451,85 @@ try {
     return { title: t || unent(raw).trim(), performer };
   }
   NV.cleanTitle = cleanTitle;
+
+  /* ---------- energy + moods (2026-12-15): a 1:1 port of mood_for() in tools/classify.py. The catalogue snapshot
+     already carries these fields; this only runs for tracks fetched live in the browser (tests/moods.py checks that
+     both give the same answer for every snapshot track). Deterministic: genre/subgenre, the source's own mood word,
+     title/text keywords and an id-seeded offset. ---------- */
+  const fnv = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  const BASE = { rap: .74, trap: .82, "boom-bap": .64, "lofi-hiphop": .34, "instrumental-beats": .56, hiphop: .7, techno: .84, trance: .84, house: .78, dnb: .9, bass: .9, ambient: .14, lofi: .3, downtempo: .4,
+    synthwave: .66, electronic: .64, funk: .7, soul: .44, rnb: .5, "funk-soul": .62, "dream-pop": .44, pop: .58, rock: .74, "indie-rock": .72, "jazz-blues": .5, "afro-jazz": .68, classical: .3,
+    "modern-classical": .14, "folk-regional": .34, cinematic: .52, experimental: .5, other: .5 };
+  const SRC_UP = new Set(["aggressive", "energizing", "fiery", "rowdy", "excited", "upbeat", "empowering", "defiant", "gritty"]);
+  const SRC_DOWN = new Set(["peaceful", "easygoing", "cool", "sophisticated", "tender", "melancholy", "sentimental", "yearning", "brooding", "romantic", "sensual"]);
+  const KW = { up: "energy|power|fire|hype|dance|party|club|drill|aggressive|banger|workout|run|rage|war|fight|انرژی|جنگ", down: "chill|relax|calm|sleep|soft|slow|ambient|piano|study|lofi|lo-fi|quiet|peace|آرام",
+    mel: "sad|lonely|alone|rain|tears?|cry|broken|lost|miss|memor(?:y|ies)|goodbye|blue|غم|دل|تنها|گریه|دلتنگ|بارون|باران", rom: "love|heart|kiss|baby|darling|romance|romantic|honey|lover|عشق|عاشق|قلب|یار|دوستت",
+    night: "night|midnight|moon|dark|late|noir|dream|shadow|neon|city|شب|ماه|تاریک", foc: "focus|study|work|instrumental|beat|piano|ambient|minimal|بی ?کلام" };
+  const KWRE = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new RegExp("(?<![a-z])(?:" + v + ")(?![a-z])")]));
+  const SRC_MOOD = { Peaceful: "Chill", Easygoing: "Chill", Cool: "Night", Sophisticated: "Focus", Stirring: "Focus", Melancholy: "Melancholy", Brooding: "Melancholy", Yearning: "Melancholy", Sentimental: "Romance",
+    Romantic: "Romance", Sensual: "Romance", Tender: "Romance", Aggressive: "Energy", Energizing: "Energy", Fiery: "Energy", Rowdy: "Energy", Excited: "Energy", Upbeat: "Energy", Empowering: "Energy", Defiant: "Night", Gritty: "Night" };
+  const FOCUS_SUB = new Set(["instrumental-beats", "modern-classical", "ambient"]), CHILL_SUB = new Set(["lofi", "downtempo", "soul", "dream-pop"]);
+  const INSTR_SUB = new Set(["lofi", "ambient", "instrumental-beats", "modern-classical", "downtempo", "lofi-hiphop"]);
+  const normT = (s) => String(s || "").normalize("NFC").replace(/\u200c/g, " ").toLowerCase();
+  function moodFor(t, g, sub, vocal) {
+    const text = normT((t.title || "") + " " + Array.from(t.text || "").slice(0, 200).join(""));
+    const src = t.mood || "", h = fnv(String(t.id) + "|mood");
+    let e = BASE[sub || ""] !== undefined ? BASE[sub || ""] : BASE[g] !== undefined ? BASE[g] : .5;
+    if (SRC_UP.has(src.toLowerCase())) e += .14;
+    if (SRC_DOWN.has(src.toLowerCase())) e -= .14;
+    const hit = {}; for (const k in KWRE) hit[k] = KWRE[k].test(text);
+    if (hit.up) e += .12;
+    if (hit.down) e -= .12;
+    e += ((h % 21) - 10) / 100;
+    e = Math.floor(Math.max(.05, Math.min(1, e)) * 100 + .5) / 100;
+    const inst = vocal === "instrumental" || INSTR_SUB.has(sub) || g === "classical" || hit.foc;
+    const sc = {}; MOODS.forEach((m) => (sc[m] = 0));
+    if (SRC_MOOD[src]) sc[SRC_MOOD[src]] += 3;
+    if (hit.mel) sc.Melancholy += 2.5;
+    if (hit.rom) sc.Romance += 2.5;
+    if (hit.night) sc.Night += 2.5;
+    sc.Energy += 3 * Math.max(0, e - .62) / .38 * 1.4;
+    sc.Chill += 3 * Math.max(0, .5 - e) / .45 * 1.2;
+    const b = (k) => (h >>> k) & 1;
+    if (inst && e >= .1 && e <= .66) sc.Focus += 1.6 + (FOCUS_SUB.has(sub) ? 1 : INSTR_SUB.has(sub) ? b(2) * .8 : 0);
+    if (CHILL_SUB.has(sub)) sc.Chill += .8;
+    if (g === "electronic" && sub !== "ambient" && sub !== "lofi" && e >= .55) sc.Night += 1.2 + b(3);
+    if (["trap", "rap", "house", "techno", "downtempo", "synthwave"].includes(sub)) sc.Night += .8 + b(4);
+    if (g === "funk-soul" || ["dream-pop", "rnb", "soul"].includes(sub) || g === "pop") sc.Romance += 1.0 + b(5) * .9;
+    if (["lofi", "lofi-hiphop", "ambient", "soul", "dream-pop"].includes(sub) || g === "folk-regional" || g === "classical") sc.Melancholy += .7 + b(6) * 1.1;
+    if (g === "hiphop" && e < .62) sc.Melancholy += .5 + b(7) * .8;
+    if (g === "funk-soul" && e >= .6) sc.Energy += .8;
+    const ranked = MOODS.slice().sort((a, c) => sc[c] - sc[a] || MOODS.indexOf(a) - MOODS.indexOf(c));
+    const top = sc[ranked[0]];
+    let out = ranked.slice(0, 2).filter((m) => sc[m] >= 1.0 && sc[m] >= top * .45);
+    if (!out.length) out = [e >= .62 ? "Energy" : e <= .45 ? "Chill" : inst ? "Focus" : "Night"];
+    return { energy: e, moods: out };
+  }
+  NV.moodFor = moodFor;
+  /* main genre + subgenre for a live track that the classifier has not seen yet (the next bot run classifies it properly) */
+  function gOf(x) {
+    const s = (x.genre || "").toLowerCase();
+    if (/trap|drill/.test(s)) return ["hiphop", "trap"];
+    if (/lo-?fi hip|chillhop/.test(s)) return ["hiphop", "lofi-hiphop"];
+    if (/hip-?hop\/rap|^rap$/.test(s) || x.cat === "persian-rap") return ["hiphop", "rap"];
+    if (/hip.?hop|rap\b/.test(s)) return ["hiphop", null];
+    if (/lo-?fi|chill/.test(s)) return ["electronic", "lofi"];
+    if (/techno/.test(s)) return ["electronic", "techno"];
+    if (/house/.test(s)) return ["electronic", "house"];
+    if (/trance/.test(s)) return ["electronic", "trance"];
+    if (/ambient/.test(s)) return ["electronic", "ambient"];
+    if (/electro|edm|dubstep|drum/.test(s)) return ["electronic", null];
+    if (/funk|disco/.test(s)) return ["funk-soul", "funk"];
+    if (/soul|r&b|rnb/.test(s)) return ["funk-soul", "soul"];
+    if (/pop/.test(s)) return ["pop", null];
+    if (/rock|alternative|metal|punk/.test(s)) return ["rock", null];
+    if (/jazz|blues/.test(s)) return ["jazz-blues", null];
+    if (/classical|orchestr/.test(s)) return ["classical", null];
+    if (/experimental/.test(s)) return ["experimental", null];
+    return ({ hiphop: ["hiphop", null], funk: ["funk-soul", "funk"], lofi: ["electronic", "lofi"], electronic: ["electronic", null] })[x.cat] || ["other", null];
+  }
+  const isOpenLic = (l) => /^\s*(CC[ -]?(BY|0)|creative ?commons|public domain)/i.test(l || "");
+  NV.isOpenLic = isOpenLic;
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
@@ -458,7 +537,12 @@ try {
       { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
         x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
         if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
-      const g = genreOf(x), rap = g === "rap";
+      const g = genreOf(x);
+      /* classified fields from tools/classify.py; a live track gets the same mood rules here */
+      let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
+      if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
+      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
+      const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
@@ -469,13 +553,10 @@ try {
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
-    const MOODMAP = { Aggressive: ["Energy"], Energizing: ["Energy"], Fiery: ["Energy"], Rowdy: ["Energy"], Excited: ["Energy"], Upbeat: ["Energy"], Empowering: ["Energy"], Defiant: ["Energy", "Night"], Gritty: ["Energy", "Night"],
-      Peaceful: ["Chill"], Easygoing: ["Chill"], Cool: ["Chill", "Night"], Sophisticated: ["Focus", "Chill"], Stirring: ["Focus"], Melancholy: ["Melancholy"], Brooding: ["Melancholy", "Night"], Yearning: ["Melancholy", "Romance"],
-      Sentimental: ["Romance", "Melancholy"], Romantic: ["Romance"], Sensual: ["Romance", "Night"] };
     const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
     const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
     const seenA = new Set(artists.map((a) => a.id));
