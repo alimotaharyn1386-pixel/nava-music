@@ -129,14 +129,33 @@
   window.addEventListener("hashchange", () => { NV.closeMenu();
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     document.documentElement.dataset.nav = dir;
-    const go = () => { render(false); if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
     const still = document.documentElement.getAttribute("data-motion") === "reduce";
-    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); return; } }
+    /* cover → album (prompt 02): the tapped cover flies to the album header (340 ms, transform only, driven below);
+       the rest of the page cross-fades. Needs View Transitions; elsewhere the page fades in as before. */
+    const cs = NV._coverSrc; NV._coverSrc = null;
+    let cover = null;
+    if (cs && !still && document.startViewTransition && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
+      const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; document.documentElement.dataset.nav = "cover"; NV._coverVT = true; }
+    }
+    const go = () => { render(false);
+      if (cover) { const ni = $("scroller").querySelector(".phead .art img"); if (ni) { cover.n = ni; ni.style.viewTransitionName = "nv-cover"; if (!ni.complete && cover.img.currentSrc) { cover.full = ni.src; ni.src = cover.img.currentSrc; } cover.r = ni.getBoundingClientRect(); } }
+      if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+    const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
+    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) NV._vt = null; };
+      const done = () => { if (NV._vt === t) NV._vt = null; endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+      if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
+        document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
+          { duration: 340, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; go(); } });
+    } catch (e) { NV._vt = null; go(); endCover(); } });
+  /* remember which cover was tapped, for the cover → album transition */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
+    const box = a.closest(".card, .lib-item, .top-result") || a, img = box.querySelector(".art img, img");
+    if (img) NV._coverSrc = { img, hash: a.getAttribute("href"), t: performance.now() };
+  }, true);
 
   /* ---------- second tap on the tab you are on (2026-12-14, prompt 02) ----------
      First tap: stays. A second tap within 400 ms goes to the previous tab (Library → Settings, tap Settings twice →

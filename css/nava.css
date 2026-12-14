@@ -2151,6 +2151,13 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 @keyframes nv-in-fade { from { opacity: 0; } }
 :root[data-motion="reduce"] .nv-in { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nv-in { animation: none; } }
+/* cover → album: app.js drives the cover group with a transform-only animation; the page itself only cross-fades */
+::view-transition-group(nv-cover) { animation: none; transform-origin: 0 0; z-index: 5; }
+::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
+:root[data-nav="cover"]::view-transition-old(nv-main) { animation: nv-vt-fade-out 160ms ease-in both; }
+:root[data-nav="cover"]::view-transition-new(nv-main) { animation: nv-vt-fade-in 260ms var(--ease-out) both; }
+@keyframes nv-vt-fade-out { to { opacity: 0; } }
+@keyframes nv-vt-fade-in { from { opacity: 0; } }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
