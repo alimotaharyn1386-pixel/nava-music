@@ -6733,8 +6733,9 @@ try {
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
-    /* a fresh visit always opens on Home; only links to a specific album, artist, playlist or search are kept */
-    if (!/^#\/(album|artist|playlist|search|liked|import)(\/|\?|$)/.test(location.hash || "")) history.replaceState(null, "", "#/home");
+    /* a link or a refresh opens the page it names (2026-12-14: #/settings, #/library, #/stats… used to fall back to Home);
+       only an unknown or empty route opens Home */
+    { const n = parse().name; if (!location.hash || !V[n] || n === "notfound") history.replaceState(null, "", "#/home"); else try { history.replaceState({ nvDepth: 0 }, ""); } catch (e) {} }
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
     backToTop();
