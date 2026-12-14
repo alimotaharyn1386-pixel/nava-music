@@ -974,3 +974,8 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .view { overflow-x: clip; }
 /* 320 px: a section's two header links (Persian: "Persian rap" / "Persian music") wrap under the title instead of running off-screen */
 @media (max-width: 359px) { .sec-head { flex-wrap: wrap; row-gap: 4px; } .sec-acts { flex-wrap: wrap; min-width: 0; } }
+/* 2026-12-15 WCAG 2.2 target size (2.5.8): the desktop bar's title link was 20 px and the artist link 14 px tall, stacked
+   3 px apart; each now gets a 24 px line. Same font sizes; the two lines sit about 7 px further apart. */
+.bar .now .t { line-height: 24px; }
+.bar .now .s { line-height: 24px; }
+.bar .now .s a { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
