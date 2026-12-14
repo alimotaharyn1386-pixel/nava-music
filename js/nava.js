@@ -801,7 +801,7 @@ try {
    is literally «ن» (bowl + dot) — and the dot doubles as a note head. The stroke is point-symmetric about the centre (24, 24) with vertical tangents at both
    stems, so it reads as crafted rather than hand-wobbled. A heavier, larger cut is used at 24 px and below.
    Wordmark: N·A·V·A as monoline strokes; its N is the same wave, and each A's crossbar is replaced by a dot. The same path strings feed the inline SVG (NV.logo.svg / .word / .lockup), the canvas renderer
-   (NV.logo.draw / .drawWord, used by the Share card) and the PNG apple-touch-icon made at runtime.
+   (NV.logo.draw / .drawWord, used by the Share card). The PNG icons in icons/ are rendered from the same geometry (tools/mkicons.py).
    Colours come from CSS custom properties (--logo-a, --logo-b, --logo-ink; see css/themes.css), so the mark follows
    each section's accent and turns monochrome in Paper and high-contrast modes.
    index.html carries static copies of this geometry for the favicon and the pre-JS splash (they must paint before JS);
@@ -935,16 +935,6 @@ try {
   NV.logo.mount = mount;
   mount();
 
-  /* apple-touch-icon: iOS ignores SVG icons, so draw a 180 px PNG once (a data URI, no file). */
-  try {
-    const link = document.querySelector('link[rel="apple-touch-icon"]');
-    if (link) {
-      const c = document.createElement("canvas"); c.width = c.height = 180;
-      const x = c.getContext("2d");
-      // iOS rounds the corners itself, so the badge fills the tile edge to edge (badge spans 46/48 of the mark)
-      if (x) { x.fillStyle = AMBER.a; x.fillRect(0, 0, 180, 180); const s = (180 * 48) / 46; draw(x, -s / 48, -s / 48, s, AMBER, true); link.href = c.toDataURL("image/png"); }
-    }
-  } catch (e) { /* the SVG favicon still stands in */ }
 
   /* html.nv-playing while audio plays: the note dot gently bobs (CSS, transform only; off under reduced motion). */
   function onState() { const p = NV.player; document.documentElement.classList.toggle("nv-playing", !!(p && p.isPlaying && p.isPlaying())); }
@@ -6789,6 +6779,14 @@ try {
     window.addEventListener("online", () => setNet(false));
     window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+    /* Service worker (sw.js): app shell only, never audio. Registered after load, when the browser is idle, so it never
+       competes with the first view. The page is network-first and every other shell file carries a ?v= build hash, so a
+       new worker takes over without reloading or interrupting playback. Only on https or localhost. */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      const reg = () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((e) => console.warn("sw", e && e.message));
+      const later = () => (window.requestIdleCallback ? requestIdleCallback(reg, { timeout: 8000 }) : setTimeout(reg, 3000));
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

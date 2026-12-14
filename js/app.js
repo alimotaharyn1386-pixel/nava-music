@@ -222,6 +222,14 @@
     window.addEventListener("online", () => setNet(false));
     window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+    /* Service worker (sw.js): app shell only, never audio. Registered after load, when the browser is idle, so it never
+       competes with the first view. The page is network-first and every other shell file carries a ?v= build hash, so a
+       new worker takes over without reloading or interrupting playback. Only on https or localhost. */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      const reg = () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((e) => console.warn("sw", e && e.message));
+      const later = () => (window.requestIdleCallback ? requestIdleCallback(reg, { timeout: 8000 }) : setTimeout(reg, 3000));
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
