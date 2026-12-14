@@ -2047,6 +2047,21 @@ body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visib
 .lyrics p { transition: color var(--t3), transform var(--t3) var(--ease); }
 .view::before, .view::after, .nv-logo, .brand .nv-slot-mark, .nv-mbrand { transition: opacity 600ms var(--ease); }
 
+/* 2026-12-14 compositor-only loops: the equaliser glyph, skeletons, Drift's aurora and the theme switch used to
+   animate height, background-position or clip-path (a repaint or relayout every frame). Same look, transform/opacity. */
+.eqg i { height: 14px; transform-origin: 50% 100%; animation-name: nv-eqb; }
+.eqg.paused i { height: 14px; transform: scaleY(0.28); }
+@keyframes nv-eqb { from { transform: scaleY(0.21); } to { transform: scaleY(1); } }
+.skel { background: var(--surface-2); animation: nv-skel 1.2s ease-in-out infinite alternate; }
+.view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { background: var(--surface-2); animation: nv-skel 0.9s ease-in-out 12 alternate; }
+@keyframes nv-skel { from { opacity: 0.55; } to { opacity: 1; } }
+body[data-section="drift"] .view::before { background-size: 100% 100%; animation: nv-aurora 40s ease-in-out infinite alternate; }
+@keyframes nv-aurora { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 1.5%, 0); } }
+@media (max-width: 699px) { body[data-section="drift"] .view::before { animation: none; } }
+:root.nv-theming::view-transition-new(root) { animation: nv-theme-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+:root.nv-theming::view-transition-old(root) { animation: none !important; }
+@keyframes nv-theme-fade { from { opacity: 0; } to { opacity: 1; } }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
