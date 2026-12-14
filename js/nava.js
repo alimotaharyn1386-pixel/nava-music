@@ -6398,8 +6398,10 @@ try {
   const OV_Q = { hiphop: ["hip hop", "rap", "boom bap"], funk: ["funk", "soul", "groove"], lofi: ["lofi", "chillhop", "lo-fi beats"], electronic: ["electronic", "synthwave", "house"] };
   const state = {};
   const st = (s) => (state[s] = state[s] || { qi: 0, page: 0, done: false, busy: null });
-  async function getJSON(url) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  /* 2026-12-14: background refreshes give up after 4 s (a slow or filtered API must not hold bandwidth on a weak line);
+     a search the user typed waits up to 8 s */
+  async function getJSON(url, ms) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 4000);
     try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
     finally { clearTimeout(to); }
   }
@@ -6464,7 +6466,7 @@ try {
     return null;
   }
   /* one more page for a shelf; resolves to the number of new tracks added */
-  function more(shelf) {
+  function more(shelf, ms) { /* ms: request timeout (background 4 s; a "Show all" page the user scrolls passes 8 s) */
     const s = st(shelf);
     if (s.done) return Promise.resolve(0);
     if (s.busy) return s.busy;
@@ -6476,12 +6478,12 @@ try {
           if (AUDIUS_Q[shelf]) {
             if (audiusDown()) { s.done = true; break; }
             const qs = AUDIUS_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
-            const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }));
+            const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }), ms);
             const list = (d && d.data) || []; if (list.length < 50) { s.qi++; s.page = 0; } else s.page++;
             raw = list.map((t) => fromAudius(t, shelf));
           } else if (OV_Q[shelf]) {
             const qs = OV_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
-            const d = await getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q: qs[s.qi], source: "jamendo", page_size: 20, page: s.page + 1 }));
+            const d = await getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q: qs[s.qi], source: "jamendo", page_size: 20, page: s.page + 1 }), ms);
             const list = (d && d.results) || []; if (!list.length || s.page + 1 >= (d.page_count || 1)) { s.qi++; s.page = 0; } else s.page++;
             raw = list.map((r) => fromOpenverse(r, shelf, shelf));
           } else { s.done = true; break; }
@@ -6500,8 +6502,8 @@ try {
   async function search(q) {
     const out = [];
     const jobs = [
-      audiusDown() ? Promise.resolve([]) : getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 })).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => { markAudiusDown(); return []; }),
-      getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 })).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
+      audiusDown() ? Promise.resolve([]) : getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 }), 8000).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => { markAudiusDown(); return []; }),
+      getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 }), 8000).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
     ];
     const lists = await Promise.all(jobs);
     const xs = lists.flat().filter(Boolean);
@@ -6528,7 +6530,7 @@ try {
     let loading = false;
     const load = async () => {
       if (loading || st(sid).done) return; loading = true; note.textContent = NV.t ? NV.t("Loading more…") : "Loading more…";
-      await more(sid); fill(); loading = false;
+      await more(sid, 8000); fill(); loading = false;
       note.textContent = st(sid).done ? (NV.t ? NV.t("That's everything the sources have for now.") : "That's everything the sources have for now.") : "";
       if (!st(sid).done && sentinel.isConnected && sentinel.getBoundingClientRect().top < innerHeight + 600) load();
     };
