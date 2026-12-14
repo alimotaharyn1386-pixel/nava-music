@@ -1,0 +1,1152 @@
+{
+ "version": 1,
+ "_doc": "NAVA taxonomy. Two-level genre tree + orthogonal facets. Read by tools/fetch_catalog.py (writes normalised genre/sub/facets into data/catalog.js) and by js/data.js (labels, browse tiles, filters). Matching: lower-cased source genre + tags + title tokens; first rule with the highest priority wins; Persian keywords matched on NFC text with ZWNJ removed. Region/language is a FACET, never a genre: a Persian techno track is genre=electronic/techno, lang=fa, region=iran.",
+ "genres": [
+  {
+   "id": "classical",
+   "en": "Classical",
+   "fa": "کلاسیک",
+   "match": [
+    "classical",
+    "orchestral",
+    "symphony",
+    "concerto",
+    "sonata",
+    "opera",
+    "chamber",
+    "baroque",
+    "romantic era"
+   ],
+   "match_fa": [
+    "کلاسیک",
+    "ارکستر",
+    "سمفونی"
+   ],
+   "sub": [
+    {
+     "id": "baroque",
+     "en": "Baroque",
+     "fa": "باروک",
+     "match": [
+      "baroque",
+      "bach",
+      "vivaldi",
+      "handel"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "classical-era",
+     "en": "Classical era",
+     "fa": "دوره کلاسیک",
+     "match": [
+      "mozart",
+      "haydn",
+      "classical era"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "romantic",
+     "en": "Romantic",
+     "fa": "رمانتیک",
+     "match": [
+      "romantic",
+      "chopin",
+      "schubert",
+      "brahms",
+      "beethoven"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "impressionist",
+     "en": "Impressionist",
+     "fa": "امپرسیونیستی",
+     "match": [
+      "impressionist",
+      "debussy",
+      "ravel",
+      "satie"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "modern-classical",
+     "en": "Modern classical",
+     "fa": "کلاسیک مدرن",
+     "match": [
+      "modern classical",
+      "neoclassical",
+      "contemporary classical",
+      "minimal piano",
+      "felt piano"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "persian-traditional",
+   "en": "Persian classical & traditional",
+   "fa": "موسیقی سنتی و دستگاهی",
+   "match": [
+    "persian classical",
+    "persian traditional",
+    "dastgah",
+    "radif",
+    "santur",
+    "setar",
+    "tar",
+    "kamancheh",
+    "ney",
+    "tombak",
+    "avaz",
+    "sonati"
+   ],
+   "match_fa": [
+    "سنتی",
+    "دستگاهی",
+    "اصیل"
+   ],
+   "sub": [
+    {
+     "id": "dastgah",
+     "en": "Dastgah & radif",
+     "fa": "دستگاهی و ردیف",
+     "match": [
+      "dastgah",
+      "radif",
+      "shur",
+      "homayoun",
+      "mahur",
+      "segah",
+      "chahargah",
+      "nava",
+      "rast-panjgah",
+      "bayat",
+      "dashti",
+      "afshari",
+      "abu-ata"
+     ],
+     "match_fa": [
+      "دستگاه",
+      "ردیف",
+      "شور",
+      "همایون",
+      "ماهور",
+      "سه‌گاه",
+      "چهارگاه",
+      "نوا",
+      "دشتی",
+      "افشاری",
+      "ابوعطا",
+      "بیات ترک",
+      "اصفهان"
+     ]
+    },
+    {
+     "id": "avaz",
+     "en": "Vocal (avaz)",
+     "fa": "آواز",
+     "match": [
+      "avaz",
+      "tasnif"
+     ],
+     "match_fa": [
+      "آواز",
+      "تصنیف"
+     ]
+    },
+    {
+     "id": "instrumental-traditional",
+     "en": "Traditional instrumental",
+     "fa": "سازی سنتی",
+     "match": [
+      "santur",
+      "setar",
+      "tar",
+      "kamancheh",
+      "ney",
+      "tombak",
+      "daf",
+      "oud",
+      "barbat"
+     ],
+     "match_fa": [
+      "سنتور",
+      "سه‌تار",
+      "تار",
+      "کمانچه",
+      "نی",
+      "تنبک",
+      "دف",
+      "عود",
+      "بربط"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "folk-regional",
+   "en": "Folk & regional",
+   "fa": "محلی و نواحی",
+   "match": [
+    "folk",
+    "regional",
+    "traditional folk"
+   ],
+   "match_fa": [
+    "محلی",
+    "فولک"
+   ],
+   "sub": [
+    {
+     "id": "kurdish",
+     "en": "Kurdish",
+     "fa": "کردی",
+     "match": [
+      "kurdish",
+      "kurdi",
+      "kurd"
+     ],
+     "match_fa": [
+      "کردی",
+      "کوردی"
+     ]
+    },
+    {
+     "id": "lori-bakhtiari",
+     "en": "Lori & Bakhtiari",
+     "fa": "لری و بختیاری",
+     "match": [
+      "lori",
+      "luri",
+      "bakhtiari"
+     ],
+     "match_fa": [
+      "لری",
+      "بختیاری"
+     ]
+    },
+    {
+     "id": "azeri",
+     "en": "Azerbaijani/Turkic",
+     "fa": "آذری و ترکی",
+     "match": [
+      "azeri",
+      "azerbaijani",
+      "turkish folk",
+      "ashiq",
+      "ashik"
+     ],
+     "match_fa": [
+      "آذری",
+      "ترکی",
+      "عاشیق"
+     ]
+    },
+    {
+     "id": "gilaki-mazani",
+     "en": "Gilaki & Mazandarani",
+     "fa": "گیلکی و مازندرانی",
+     "match": [
+      "gilaki",
+      "mazandarani",
+      "mazani"
+     ],
+     "match_fa": [
+      "گیلکی",
+      "مازندرانی",
+      "مازنی"
+     ]
+    },
+    {
+     "id": "baluchi",
+     "en": "Baluchi",
+     "fa": "بلوچی",
+     "match": [
+      "baluchi",
+      "balochi"
+     ],
+     "match_fa": [
+      "بلوچی"
+     ]
+    },
+    {
+     "id": "khorasani",
+     "en": "Khorasani",
+     "fa": "خراسانی",
+     "match": [
+      "khorasani",
+      "dotar"
+     ],
+     "match_fa": [
+      "خراسانی",
+      "دوتار"
+     ]
+    },
+    {
+     "id": "southern",
+     "en": "Southern (Bushehri, Bandari)",
+     "fa": "جنوبی (بوشهری، بندری)",
+     "match": [
+      "bandari",
+      "bushehri",
+      "jonoubi"
+     ],
+     "match_fa": [
+      "بندری",
+      "بوشهری",
+      "جنوبی"
+     ]
+    },
+    {
+     "id": "western-folk",
+     "en": "Western folk & singer-songwriter",
+     "fa": "فولک غربی",
+     "match": [
+      "folk",
+      "acoustic",
+      "singer-songwriter",
+      "americana",
+      "country"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "pop",
+   "en": "Pop",
+   "fa": "پاپ",
+   "match": [
+    "pop",
+    "dance pop",
+    "synthpop",
+    "art pop",
+    "indie pop",
+    "ballad",
+    "k-pop"
+   ],
+   "match_fa": [
+    "پاپ"
+   ],
+   "sub": [
+    {
+     "id": "persian-pop",
+     "en": "Persian pop",
+     "fa": "پاپ فارسی",
+     "match": [
+      "persian pop",
+      "iranian pop",
+      "farsi pop"
+     ],
+     "match_fa": [
+      "پاپ"
+     ]
+    },
+    {
+     "id": "dream-pop",
+     "en": "Dream pop",
+     "fa": "دریم پاپ",
+     "match": [
+      "dream pop",
+      "dreampop",
+      "shoegaze"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "indie-pop",
+     "en": "Indie pop",
+     "fa": "ایندی پاپ",
+     "match": [
+      "indie pop"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "synth-pop",
+     "en": "Synth-pop",
+     "fa": "سینث‌پاپ",
+     "match": [
+      "synthpop",
+      "synth-pop",
+      "synthwave"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "hiphop",
+   "en": "Hip-hop & rap",
+   "fa": "هیپ‌هاپ و رپ",
+   "match": [
+    "hip-hop",
+    "hip hop",
+    "hiphop",
+    "rap",
+    "trap",
+    "drill",
+    "boom bap",
+    "grime"
+   ],
+   "match_fa": [
+    "رپ",
+    "هیپ هاپ"
+   ],
+   "sub": [
+    {
+     "id": "rap",
+     "en": "Rap",
+     "fa": "رپ",
+     "match": [
+      "rap",
+      "hip-hop/rap"
+     ],
+     "match_fa": [
+      "رپ"
+     ]
+    },
+    {
+     "id": "trap",
+     "en": "Trap & drill",
+     "fa": "ترپ و دریل",
+     "match": [
+      "trap",
+      "drill"
+     ],
+     "match_fa": [
+      "ترپ"
+     ]
+    },
+    {
+     "id": "boom-bap",
+     "en": "Boom bap",
+     "fa": "بوم‌بپ",
+     "match": [
+      "boom bap",
+      "boombap",
+      "old school"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "lofi-hiphop",
+     "en": "Lo-fi hip-hop",
+     "fa": "لوفای هیپ‌هاپ",
+     "match": [
+      "lofi hip hop",
+      "lo-fi hip hop",
+      "chillhop"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "instrumental-beats",
+     "en": "Beats & instrumentals",
+     "fa": "بیت و بی‌کلام",
+     "match": [
+      "beat",
+      "instrumental hip hop",
+      "type beat"
+     ],
+     "match_fa": [
+      "بیت"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rock",
+   "en": "Rock & alternative",
+   "fa": "راک و آلترناتیو",
+   "match": [
+    "rock",
+    "alternative",
+    "alt",
+    "indie rock",
+    "punk",
+    "metal",
+    "grunge",
+    "post-rock"
+   ],
+   "match_fa": [
+    "راک",
+    "متال"
+   ],
+   "sub": [
+    {
+     "id": "indie-rock",
+     "en": "Indie & alternative",
+     "fa": "ایندی و آلترناتیو",
+     "match": [
+      "indie rock",
+      "alternative",
+      "alt rock"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "metal",
+     "en": "Metal",
+     "fa": "متال",
+     "match": [
+      "metal",
+      "metalcore"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "punk",
+     "en": "Punk",
+     "fa": "پانک",
+     "match": [
+      "punk"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "post-rock",
+     "en": "Post-rock",
+     "fa": "پست‌راک",
+     "match": [
+      "post-rock",
+      "post rock"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "jazz-blues",
+   "en": "Jazz & blues",
+   "fa": "جاز و بلوز",
+   "match": [
+    "jazz",
+    "blues",
+    "swing",
+    "bebop",
+    "fusion",
+    "afrobeat jazz"
+   ],
+   "match_fa": [
+    "جاز",
+    "بلوز"
+   ],
+   "sub": [
+    {
+     "id": "jazz",
+     "en": "Jazz",
+     "fa": "جاز",
+     "match": [
+      "jazz",
+      "bebop",
+      "swing",
+      "fusion"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "afro-jazz",
+     "en": "Afro-jazz & spiritual",
+     "fa": "افروجاز",
+     "match": [
+      "afro",
+      "afrobeat",
+      "spiritual jazz"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "blues",
+     "en": "Blues",
+     "fa": "بلوز",
+     "match": [
+      "blues"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "funk-soul",
+   "en": "Funk, soul & R&B",
+   "fa": "فانک، سول و آر‌اند‌بی",
+   "match": [
+    "funk",
+    "soul",
+    "r&b",
+    "rnb",
+    "neo-soul",
+    "neosoul",
+    "disco",
+    "motown"
+   ],
+   "match_fa": [
+    "فانک",
+    "سول"
+   ],
+   "sub": [
+    {
+     "id": "funk",
+     "en": "Funk & disco",
+     "fa": "فانک و دیسکو",
+     "match": [
+      "funk",
+      "disco",
+      "boogie"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "soul",
+     "en": "Soul & neo-soul",
+     "fa": "سول و نئوسول",
+     "match": [
+      "soul",
+      "neo-soul",
+      "neosoul"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "rnb",
+     "en": "R&B",
+     "fa": "آر‌اند‌بی",
+     "match": [
+      "r&b",
+      "rnb"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "electronic",
+   "en": "Electronic",
+   "fa": "الکترونیک",
+   "match": [
+    "electronic",
+    "electronica",
+    "edm",
+    "house",
+    "techno",
+    "trance",
+    "dubstep",
+    "drum and bass",
+    "dnb",
+    "ambient",
+    "idm",
+    "downtempo",
+    "lofi",
+    "lo-fi",
+    "chillwave",
+    "synth"
+   ],
+   "match_fa": [
+    "الکترونیک",
+    "الکترونیک"
+   ],
+   "sub": [
+    {
+     "id": "house",
+     "en": "House",
+     "fa": "هاوس",
+     "match": [
+      "house",
+      "deep house",
+      "tech house",
+      "progressive house"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "techno",
+     "en": "Techno",
+     "fa": "تکنو",
+     "match": [
+      "techno",
+      "minimal techno"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "trance",
+     "en": "Trance",
+     "fa": "ترنس",
+     "match": [
+      "trance",
+      "psytrance"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "dnb",
+     "en": "Drum & bass / breaks",
+     "fa": "درام‌اند‌بیس",
+     "match": [
+      "drum and bass",
+      "drum & bass",
+      "dnb",
+      "jungle",
+      "breakbeat"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "bass",
+     "en": "Dubstep & bass",
+     "fa": "داب‌استپ",
+     "match": [
+      "dubstep",
+      "bass music",
+      "future bass"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "ambient",
+     "en": "Ambient",
+     "fa": "امبینت",
+     "match": [
+      "ambient",
+      "drone",
+      "soundscape",
+      "new age"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "lofi",
+     "en": "Lo-fi & chill",
+     "fa": "لوفای و چیل",
+     "match": [
+      "lofi",
+      "lo-fi",
+      "chillout",
+      "chillwave",
+      "chill"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "downtempo",
+     "en": "Downtempo & trip-hop",
+     "fa": "داون‌تمپو",
+     "match": [
+      "downtempo",
+      "trip hop",
+      "trip-hop"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "synthwave",
+     "en": "Synthwave",
+     "fa": "سینث‌ویو",
+     "match": [
+      "synthwave",
+      "retrowave",
+      "outrun"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "cinematic",
+   "en": "Cinematic & soundtrack",
+   "fa": "سینمایی و موسیقی فیلم",
+   "match": [
+    "cinematic",
+    "soundtrack",
+    "score",
+    "film",
+    "trailer",
+    "epic",
+    "orchestral cinematic",
+    "game music"
+   ],
+   "match_fa": [
+    "سینمایی",
+    "موسیقی فیلم",
+    "متن"
+   ],
+   "sub": [
+    {
+     "id": "score",
+     "en": "Film & game score",
+     "fa": "موسیقی فیلم و بازی",
+     "match": [
+      "score",
+      "soundtrack",
+      "game"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "epic",
+     "en": "Epic & trailer",
+     "fa": "حماسی",
+     "match": [
+      "epic",
+      "trailer"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "en": "World",
+   "fa": "موسیقی جهان",
+   "match": [
+    "world",
+    "latin",
+    "reggae",
+    "flamenco",
+    "celtic",
+    "african",
+    "arabic",
+    "indian",
+    "balkan",
+    "bossa"
+   ],
+   "match_fa": [
+    "جهانی"
+   ],
+   "sub": [
+    {
+     "id": "latin",
+     "en": "Latin",
+     "fa": "لاتین",
+     "match": [
+      "latin",
+      "salsa",
+      "reggaeton",
+      "bossa"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "reggae",
+     "en": "Reggae & dub",
+     "fa": "رگی",
+     "match": [
+      "reggae",
+      "dub"
+     ],
+     "match_fa": []
+    },
+    {
+     "id": "middle-eastern",
+     "en": "Middle Eastern & Arabic",
+     "fa": "خاورمیانه و عربی",
+     "match": [
+      "arabic",
+      "middle eastern",
+      "turkish",
+      "oriental"
+     ],
+     "match_fa": [
+      "عربی"
+     ]
+    },
+    {
+     "id": "african",
+     "en": "African",
+     "fa": "آفریقایی",
+     "match": [
+      "african",
+      "afrobeats",
+      "highlife"
+     ],
+     "match_fa": []
+    }
+   ]
+  },
+  {
+   "id": "experimental",
+   "en": "Experimental",
+   "fa": "تجربی",
+   "match": [
+    "experimental",
+    "avant-garde",
+    "noise",
+    "sound art",
+    "field recording",
+    "glitch"
+   ],
+   "match_fa": [
+    "تجربی"
+   ],
+   "sub": []
+  },
+  {
+   "id": "spoken",
+   "en": "Spoken & other audio",
+   "fa": "گفتار و سایر",
+   "match": [
+    "spoken word",
+    "podcast",
+    "audiobook",
+    "poetry",
+    "comedy"
+   ],
+   "match_fa": [
+    "دکلمه",
+    "شعرخوانی"
+   ],
+   "sub": []
+  },
+  {
+   "id": "other",
+   "en": "Other / uncategorised",
+   "fa": "سایر / دسته‌بندی‌نشده",
+   "match": [],
+   "match_fa": [],
+   "sub": []
+  }
+ ],
+ "facets": {
+  "mood": {
+   "values": [
+    {
+     "id": "chill",
+     "en": "Chill",
+     "fa": "آرام",
+     "match": [
+      "peaceful",
+      "easygoing",
+      "calm",
+      "relaxing",
+      "chill",
+      "soft",
+      "cool",
+      "mellow"
+     ]
+    },
+    {
+     "id": "focus",
+     "en": "Focus",
+     "fa": "تمرکز",
+     "match": [
+      "sophisticated",
+      "stirring",
+      "focus",
+      "study",
+      "instrumental",
+      "minimal"
+     ]
+    },
+    {
+     "id": "melancholy",
+     "en": "Melancholy",
+     "fa": "غمگین",
+     "match": [
+      "melancholy",
+      "sad",
+      "brooding",
+      "yearning",
+      "dark",
+      "nostalgic"
+     ],
+     "match_fa": [
+      "غمگین",
+      "دلتنگی"
+     ]
+    },
+    {
+     "id": "energy",
+     "en": "Energy",
+     "fa": "پرانرژی",
+     "match": [
+      "aggressive",
+      "energizing",
+      "fiery",
+      "rowdy",
+      "excited",
+      "upbeat",
+      "empowering",
+      "energetic",
+      "party",
+      "speed_high"
+     ]
+    },
+    {
+     "id": "romance",
+     "en": "Romance",
+     "fa": "عاشقانه",
+     "match": [
+      "romantic",
+      "sensual",
+      "sentimental",
+      "tender",
+      "love"
+     ],
+     "match_fa": [
+      "عاشقانه",
+      "عشق"
+     ]
+    },
+    {
+     "id": "night",
+     "en": "Night",
+     "fa": "شب",
+     "match": [
+      "night",
+      "dark",
+      "nocturne",
+      "late",
+      "defiant",
+      "gritty"
+     ],
+     "match_fa": [
+      "شب"
+     ]
+    }
+   ],
+   "multi": true,
+   "fallback_by_genre": {
+    "hiphop": [
+     "energy",
+     "night"
+    ],
+    "electronic/ambient": [
+     "chill",
+     "focus"
+    ],
+    "electronic/lofi": [
+     "chill",
+     "focus"
+    ],
+    "classical": [
+     "focus"
+    ],
+    "*": [
+     "chill"
+    ]
+   }
+  },
+  "energy": {
+   "type": "number 0..1",
+   "derive": "source BPM/energy if given; tags speed_high=0.8, speed_low=0.3; else genre default (hiphop 0.75, electronic 0.65, ambient/lofi 0.3, classical 0.35, others 0.5)"
+  },
+  "vocal": {
+   "values": [
+    {
+     "id": "instrumental",
+     "en": "Instrumental",
+     "fa": "بی‌کلام",
+     "match": [
+      "instrumental",
+      "no vocals",
+      "beat"
+     ],
+     "match_fa": [
+      "بی کلام",
+      "بیکلام"
+     ]
+    },
+    {
+     "id": "vocal",
+     "en": "Vocal",
+     "fa": "باکلام",
+     "match": [
+      "vocal",
+      "male",
+      "female",
+      "singer",
+      "feat"
+     ]
+    }
+   ],
+   "fallback": "unknown"
+  },
+  "lang": {
+   "derive": "script detection on title/artist/description: Persian letters (پچژگ or U+0600-06FF without Arabic-only letters) -> fa; Arabic -> ar; Latin -> en/und; instrumental -> zxx",
+   "labels": {
+    "fa": [
+     "Persian",
+     "فارسی"
+    ],
+    "en": [
+     "English",
+     "انگلیسی"
+    ],
+    "ar": [
+     "Arabic",
+     "عربی"
+    ],
+    "zxx": [
+     "No lyrics",
+     "بی‌کلام"
+    ],
+    "und": [
+     "Other",
+     "سایر"
+    ]
+   }
+  },
+  "region": {
+   "values": [
+    "iran",
+    "diaspora",
+    "global"
+   ],
+   "derive": "lang=fa or artist bio/location matches Iran|Tehran|ایران|تهران -> iran"
+  },
+  "era": {
+   "derive": "year -> decade bucket ('1700s'..'2020s'); classical uses composer period from sub-genre"
+  },
+  "source": {
+   "values": [
+    "wikimedia",
+    "jamendo",
+    "audius",
+    "nava-sketch",
+    "import"
+   ]
+  },
+  "licence": {
+   "values": [
+    "pd",
+    "cc0",
+    "cc-by",
+    "cc-by-sa",
+    "cc-by-nc",
+    "cc-by-nc-sa",
+    "cc-by-nd",
+    "cc-by-nc-nd",
+    "platform-terms",
+    "all-rights-reserved"
+   ],
+   "note": "derived from licence string; drives mirror eligibility and the credit line"
+  },
+  "vpn": {
+   "type": "boolean",
+   "derive": "true when audio is not mirrored to GitHub Releases (source host blocked in Iran)"
+  }
+ },
+ "rules": {
+  "priority": [
+   "explicit source genre (exact synonym)",
+   "source tags (Openverse/Jamendo genres+tags, Audius genre+mood+tags)",
+   "title/description keywords incl. Persian",
+   "query shelf hint (only as last resort)",
+   "other"
+  ],
+  "word_boundaries": "match whole words/tokens only (e.g. 'rap' must not match 'Cinematographica' or 'graphic'); hyphen/slash split",
+  "never": [
+   "Do not map language/region to a genre ('Persian' is a facet)",
+   "Do not use the shelf query as the genre when the source gives a genre"
+  ]
+ },
+ "browse": {
+  "tiles": "one tile per top-level genre with >= 6 playable tracks; subgenres as chips inside the genre page only; moods as a separate single row of chips",
+  "persian_home": "Home keeps two Persian shelves built from facets: lang=fa & genre=hiphop ('Persian rap') and lang=fa & genre!=hiphop ('Persian music')"
+ }
+}
