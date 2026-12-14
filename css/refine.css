@@ -979,3 +979,8 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .bar .now .t { line-height: 24px; }
 .bar .now .s { line-height: 24px; }
 .bar .now .s a { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+/* 2026-12-15 Nocturne kickers (Home date, "Computed on this device", "On this device", Drift, Classics) at >= 4.5:1 on the
+   rendered section wash: amber #f5a524 measured 3.4-3.7 on Home/Stats/History (base too) and 2.06 on Classics. A light amber
+   keeps the accent feel; the Classics gold wash is dimmed so no text on it falls under 4.5. */
+:root:not([data-theme="paper"]) #scroller .eyebrow:not(.artist-hero .eyebrow) { color: #ffd9a3; }
+:root:not([data-theme="paper"]) body[data-section="classics"] .view::before { opacity: 0.6; }
