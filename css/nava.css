@@ -1362,20 +1362,7 @@ input[type="range"] { touch-action: none; }
 .tile { transition: transform 280ms var(--ease-out); }
 .tile:active, .card:active { transform: translateY(-1px) scale(0.99); transition-duration: 120ms; }
 
-/* list entrance after navigation (app.js adds .nv-enter): subtle rise with a short stagger */
-@keyframes nv-rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-.nv-enter > header, .nv-enter > .greet, .nv-enter > .phead, .nv-enter > .hero { animation: nv-rise 380ms var(--ease-out) backwards; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result) { animation: nv-rise 340ms var(--ease-out) backwards; animation-delay: 300ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(1) { animation-delay: 30ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(2) { animation-delay: 60ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(3) { animation-delay: 90ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(4) { animation-delay: 120ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(5) { animation-delay: 150ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(6) { animation-delay: 180ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(7) { animation-delay: 210ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(8) { animation-delay: 240ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(9) { animation-delay: 270ms; }
-
+/* list entrance after navigation: see "signature entrances" in Motion v2 at the end of this file */
 /* route swaps: only the main column cross-fades (sidebar, player and tab bar stay perfectly still) */
 .main { view-transition-name: nv-main; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
@@ -2141,6 +2128,29 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 @keyframes nv-breathe { 50% { transform: scale(1.04); opacity: 0.7; } }
 :root[data-motion="reduce"] .play-fab.is-playing::after { animation: none; opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) { .play-fab.is-playing::after { animation: none; opacity: 0.5; } }
+/* signature entrances: app.js marks at most 8 items (.nv-in, --i = order); 240 ms, 40 ms stagger */
+.nv-in { animation: nv-in-rise 240ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes nv-in-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+body[data-section="search"] .nv-in { animation-name: nv-in-diag; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes nv-in-diag { from { opacity: 0; transform: translate3d(-10px, 10px, 0) scale(0.96); } }
+[dir="rtl"] body[data-section="search"] .nv-in { animation-name: nv-in-diag-rtl; }
+@keyframes nv-in-diag-rtl { from { opacity: 0; transform: translate3d(10px, 10px, 0) scale(0.96); } }
+body[data-section="drift"] .nv-in { animation-name: nv-in-glide; animation-duration: 340ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes nv-in-glide { from { opacity: 0; transform: translate3d(24px, 0, 0); } }
+[dir="rtl"] body[data-section="drift"] .nv-in { animation-name: nv-in-glide-rtl; }
+@keyframes nv-in-glide-rtl { from { opacity: 0; transform: translate3d(-24px, 0, 0); } }
+body:is([data-section="library"], [data-section="liked"]) .nv-in { animation-name: nv-in-start; }
+@keyframes nv-in-start { from { opacity: 0; transform: translate3d(-16px, 0, 0); } }
+[dir="rtl"] body:is([data-section="library"], [data-section="liked"]) .nv-in { animation-name: nv-in-start-rtl; }
+@keyframes nv-in-start-rtl { from { opacity: 0; transform: translate3d(16px, 0, 0); } }
+body[data-section="stats"] .nv-in { animation-name: nv-in-grow; transform-origin: 50% 100%; }
+@keyframes nv-in-grow { from { opacity: 0; transform: scaleY(0.6); } }
+body[data-section="history"] .nv-in { animation-name: nv-in-drop; }
+@keyframes nv-in-drop { from { opacity: 0; transform: translate3d(0, -12px, 0); } }
+body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
+@keyframes nv-in-fade { from { opacity: 0; } }
+:root[data-motion="reduce"] .nv-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nv-in { animation: none; } }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.

@@ -6714,6 +6714,21 @@ try {
   }, true);
   NV.back = () => { if (depth() > 0) history.back(); else if (parse().name !== "home") NV.go("#/home"); };
   NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
+  /* per-section signature entrance (2026-12-14, DECISIONS 23:01): only the first 8 items, transform/opacity,
+     never on in-place re-renders, a hidden page, reduced motion or under the cover transition. On a phone at most
+     two things move at once: the page swap and one group (the first content block moves as a whole). */
+  const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
+    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list" };
+  function enter(view, name) {
+    const de = document.documentElement;
+    if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;
+    view.classList.add("nv-enter");
+    const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
+    if (!items.length) return;
+    if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
+    else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
+    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 900);
+  }
   function render(keepScroll) {
     const sc = $("scroller");
     if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
@@ -6734,8 +6749,8 @@ try {
         h("button", { class: "icon-btn sm x", type: "button", "aria-label": "Dismiss", onclick: (e) => { bannerHidden = true; e.currentTarget.closest("div[style]").remove(); } }, NV.icon("close")))));
     }
     const same = current === r.key;
-    if (!keepScroll && !same) view.classList.add("nv-enter"); /* list items rise in (css/motion.css); not on in-place re-renders */
     sc.appendChild(view);
+    if (!keepScroll && !same) enter(view, r.name);
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
