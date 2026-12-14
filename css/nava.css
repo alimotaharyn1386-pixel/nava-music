@@ -2065,6 +2065,43 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 /* visually hidden, still read by screen readers */
 .nv-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
+/* 2026-12-14 colour option A (owner decision): one amber accent everywhere; each section keeps only a subtle but
+ distinct background tint (OKLCH hue: home 72, search 284, drift 182, library 330, stats 130, classics 91, history 25;
+ settings/import/about none). Paper is warm everywhere. Contrast: amber #f5a524 on every dark page >= 9.2:1,
+ paper amber #a2500e on every paper page >= 5.2:1 and on its surfaces >= 4.8:1. Last block wins over the older worlds. */
+:root:not([data-theme="paper"]) body { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; }
+:root[data-theme="paper"] body { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; }
+:root:not([data-theme="paper"]) body[data-section="home"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="home"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="search"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 150, 147, 230; --bg: oklch(0.175 0.032 284); --bg-2: oklch(0.205 0.0368 284); }
+:root[data-theme="paper"] body[data-section="search"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 183, 183, 240; --bg: oklch(0.975 0.014 284); --bg-2: oklch(0.948 0.0196 284); }
+:root:not([data-theme="paper"]) body[data-section="drift"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 31, 182, 164; --bg: oklch(0.175 0.032 182); --bg-2: oklch(0.205 0.0368 182); }
+:root[data-theme="paper"] body[data-section="drift"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 129, 207, 193; --bg: oklch(0.975 0.014 182); --bg-2: oklch(0.948 0.0196 182); }
+:root:not([data-theme="paper"]) body[data-section="library"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 200, 130, 194; --bg: oklch(0.175 0.032 330); --bg-2: oklch(0.205 0.0368 330); }
+:root[data-theme="paper"] body[data-section="library"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 220, 171, 214; --bg: oklch(0.975 0.014 330); --bg-2: oklch(0.948 0.0196 330); }
+:root:not([data-theme="paper"]) body[data-section="liked"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 200, 130, 194; --bg: oklch(0.175 0.032 330); --bg-2: oklch(0.205 0.0368 330); }
+:root[data-theme="paper"] body[data-section="liked"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 220, 171, 214; --bg: oklch(0.975 0.014 330); --bg-2: oklch(0.948 0.0196 330); }
+:root:not([data-theme="paper"]) body[data-section="stats"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 133, 173, 90; --bg: oklch(0.175 0.032 130); --bg-2: oklch(0.205 0.0368 130); }
+:root[data-theme="paper"] body[data-section="stats"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 173, 201, 146; --bg: oklch(0.975 0.014 130); --bg-2: oklch(0.948 0.0196 130); }
+:root:not([data-theme="paper"]) body[data-section="classics"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 186, 155, 57; --bg: oklch(0.175 0.032 91); --bg-2: oklch(0.205 0.0368 91); }
+:root[data-theme="paper"] body[data-section="classics"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 209, 188, 130; --bg: oklch(0.975 0.014 91); --bg-2: oklch(0.948 0.0196 91); }
+:root:not([data-theme="paper"]) body[data-section="history"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 223, 127, 120; --bg: oklch(0.175 0.032 25); --bg-2: oklch(0.205 0.0368 25); }
+:root[data-theme="paper"] body[data-section="history"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 237, 170, 164; --bg: oklch(0.975 0.014 25); --bg-2: oklch(0.948 0.0196 25); }
+:root:not([data-theme="paper"]) body[data-section="settings"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="settings"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="import"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="import"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="about"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="about"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="album"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="album"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="artist"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="artist"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="playlist"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="playlist"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="playlist"] .view, :root:not([data-theme="paper"]) body[data-section="album"] .view, :root:not([data-theme="paper"]) body[data-section="artist"] .view { --accent: #f5a524; --accent-ink: #1b1006; --accent-soft: rgba(245, 165, 36, 0.16); --glow: 0 10px 32px -6px rgba(245, 165, 36, 0.55); }
+:root[data-theme="paper"] body[data-section="playlist"] .view, :root[data-theme="paper"] body[data-section="album"] .view, :root[data-theme="paper"] body[data-section="artist"] .view { --accent: #a2500e; --accent-ink: #fff; --accent-soft: rgba(162, 80, 14, 0.14); --glow: 0 10px 28px -8px rgba(162, 80, 14, 0.45); }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
