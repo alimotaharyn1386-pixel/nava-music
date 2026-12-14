@@ -1,26 +1,38 @@
 {
- "updated": "2026-12-13T11:44Z",
+ "updated": "2026-12-14T03:55Z",
  "counts": {
-  "persian-rap": 32,
-  "persian": 30,
+  "persian-rap": 17,
+  "persian": 22,
   "hiphop": 52,
   "funk": 53,
   "lofi": 52,
   "electronic": 54
  },
- "total": 273,
- "new": 73,
+ "total": 250,
+ "new": 9,
  "dropped": [
   {
-   "id": "au-qyX9JAb",
-   "title": "Rangeo>persian rap",
-   "artist": "$EJI",
+   "id": "au-rbNyO",
+   "title": "1. Adam",
+   "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-wYaZZPr",
-   "title": "Madare Adam",
-   "artist": "Mashkook",
+   "id": "au-1gqWZyQ",
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-OJpGV",
+   "title": "Tahamtan",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-o4jm2w2",
+   "title": "Bude Bad",
+   "artist": "Amir Fiend",
    "why": "audio does not stream"
   },
   {
@@ -30,32 +42,110 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-jYoyY2a",
-   "title": "FardinZelzele - Darooghe",
+   "id": "au-lZWoyoO",
+   "title": "Ghab",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Pgvj0",
+   "title": "Tahamtan - Shame Akhar",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-YJWpK",
+   "title": "Unequal War",
+   "artist": "Reduzi",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-dao6QV5",
+   "title": "Niyam-Gofatm.Gofty",
+   "artist": "NimaNiyam",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-JBao3EZ",
+   "title": "Chalam kon",
+   "artist": "SaPuya",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-A7OKv",
+   "title": "2. Salek",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-x5yAz3j",
+   "title": "Cyanide",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-5xlmAj6",
+   "title": "FardinZelzele - Lookaway",
    "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
-   "id": "au-2za8p",
-   "title": "Shezān | شیزان",
-   "artist": "Taraamoon",
+   "id": "au-OoKkmZX",
+   "title": "Yadesh Bekheir",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-y2KxP",
-   "title": "Zahāz | زَهازْ",
-   "artist": "Taraamoon",
+   "id": "au-mGgNKQ",
+   "title": "VAGHTESHE",
+   "artist": "yazdanpanah",
    "why": "audio does not stream"
   },
   {
-   "id": "au-K9r2yJy",
-   "title": "Persian Wave Music - NO NAME",
+   "id": "au-A9P3qQg",
+   "title": "FardinZelzele - Nemikardam Fekr",
+   "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-7AoR0k7",
+   "title": "Khodaye Akharam",
+   "artist": "BermudaMusic",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-N6Om0",
+   "title": "CUE",
+   "artist": "Persian Empire",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-pGKWPRY",
+   "title": "Persian Wave Music - Neon Elegance",
    "artist": "pwmbeats",
    "why": "audio does not stream"
   },
   {
-   "id": "au-K7g88Mo",
-   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
+   "id": "au-Pb2YvPN",
+   "title": "collapse",
+   "artist": "Grizzly bear",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ablKZag",
+   "title": "Persian Wave Music - الغربة Estrangement",
    "artist": "pwmbeats",
    "why": "audio does not stream"
   },
@@ -84,12 +174,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-NQgzQ",
-   "title": "SUCCUBUS",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-OGRRJdl",
    "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
    "artist": "Salahaddin Ahmad Lavasani",
@@ -114,9 +198,27 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-9Ogdw",
-   "title": "5.Saeed Dehghan - Khamideh",
+   "id": "au-QQG4V",
+   "title": "VAMPIRE BIH",
+   "artist": "FARSIDEOFMYHILL",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-549dX",
+   "title": "9.Saeed Dehghan - Bipayan",
    "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-l5rpw",
+   "title": "4.Saeed Dehghan - Too Cheshmat 3",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-PVbB9jN",
+   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
+   "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
@@ -129,6 +231,42 @@
    "id": "au-WkjXj",
    "title": "Dream Noize - Begir Dastamo (Hold My Hands)",
    "artist": "Dream Noize",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-023Bm",
+   "title": "Dj Mamsi - Divaneh",
+   "artist": "Mamsi",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Kl2Zy",
+   "title": "Dream Noize - Mibinamet (I See You)",
+   "artist": "Dream Noize",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-mvNA5",
+   "title": "Gerye Dare",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-b9M4NEK",
+   "title": "Onyx",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-1V823",
+   "title": "Tab mikonam",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KlP1Y",
+   "title": "Quantum",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   }
  ]
