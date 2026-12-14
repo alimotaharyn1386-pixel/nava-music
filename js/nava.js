@@ -424,10 +424,37 @@ try {
      source's own; audio streams from the source and is never re-hosted. ---------- */
   const openShelves = [];
   const CAT = window.NV_CATALOG;
+  /* 2026-12-14 title clean-up for source data (Audius, Jamendo): display only, the source's own words stay.
+     Decodes HTML entities, drops a leading track number ("11) ", "2.", "08_", "01 "), underscores, a leading
+     "Artist - " that repeats the uploader (also "Persian Wave Music - " on pwmbeats), a leading emoji, and a
+     "(Instrumental Version)" tail on an uploader name. The raw title is kept as origTitle (credits, search). */
+  const ENT = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+  const unent = (x) => String(x || "").replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] || m);
+  const squash = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  function cleanArtist(name) { return unent(name).replace(/\s*\((?:instrumental )?version\)\s*$/i, "").trim() || unent(name); }
+  function cleanTitle(raw, artist) {
+    let t = unent(raw).trim(), performer = null;
+    t = t.replace(/^\s*(?:\d{1,3}\s*[).]\s*-?|\d{1,3}_|0\d\s+)\s*/, "");
+    if (/_/.test(t)) t = t.replace(/_+/g, " ");
+    t = t.replace(/\s*>\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+    const m = t.match(/^(.{2,60}?)\s+-\s+(.+)$/);
+    if (m && artist) {
+      const pre = squash(m[1]), a = squash(artist), ini = m[1].trim().split(/\s+/).map((w) => w[0] || "").join("").toLowerCase();
+      if (pre === a) t = m[2];
+      else if (pre.startsWith(a) && /\s(?:x|feat\.?|ft\.?|&)\s/i.test(m[1])) { t = m[2]; performer = m[1].trim(); }
+      else if (ini.length >= 2 && a.startsWith(ini)) t = m[2];
+    }
+    t = t.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "").replace(/^[\s\-·._]+|[\s\-·._]+$/g, "").trim();
+    return { title: t || unent(raw).trim(), performer };
+  }
+  NV.cleanTitle = cleanTitle;
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
       if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
+        x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
+        if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
       const g = genreOf(x), rap = g === "rap";
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
@@ -438,7 +465,7 @@ try {
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
-      tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+      tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, page: x.page, vpn: !!x.vpn, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
@@ -2286,7 +2313,7 @@ try {
     /* in the Persian interface a name is also found by its Persian form ("بتهوون", "سونات مهتاب") */
     const norm0 = NV.norm;
     const norm = (x) => { const n = norm0(x); if (!NV.t || !x) return n; const f = NV.t(String(x)).replace(/[\u2066-\u2069\ue000\ue001]/g, ""); return f && f !== x ? n + " " + norm0(f) : n; };
-    D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "")), pop: 0 }));
+    D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "") + " " + (t.origTitle || "")), pop: 0 }));
     NV.store.imports().forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: t.artist || "Imported", n: norm(t.title), n2: norm((t.artist || "") + " " + (t.album || "")), imp: 1 }));
     D.artists.forEach((a) => out.push({ type: "artist", id: a.id, title: a.name, sub: "Artist", n: norm(a.name), n2: norm((a.short || "") + " " + a.genres.map((g) => D.G[g].name).join(" ")) }));
     D.albums.forEach((a) => out.push({ type: "album", id: a.id, title: a.title, sub: (a.artistId ? D.A[a.artistId].name : a.byline) + " · " + a.type, n: norm(a.title), n2: norm(a.artistId ? D.A[a.artistId].name : a.byline) }));
@@ -3775,6 +3802,7 @@ try {
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
+        t.origTitle ? h("p", null, h("strong", { text: "Source title  " }), h("bdi", { text: t.origTitle })) : null,
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
         h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,

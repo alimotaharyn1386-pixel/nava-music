@@ -309,6 +309,7 @@
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
+        t.origTitle ? h("p", null, h("strong", { text: "Source title  " }), h("bdi", { text: t.origTitle })) : null,
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
         h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,

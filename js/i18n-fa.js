@@ -191,6 +191,7 @@
     "Wikimedia Commons": "ویکی‌مدیا کامنز",
     "Licence": "مجوز",
     "Licence:": "مجوز:",
+    "Source title": "عنوان در منبع",
     "Performer": "اجراکننده",
     "Performer:": "اجراکننده:",
     "Title": "عنوان",
