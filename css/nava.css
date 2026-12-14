@@ -2029,6 +2029,13 @@ body[data-section="stats"] {
    (the browser keeps their last real height, so the scroll position does not jump back). */
 body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visibility: auto; contain-intrinsic-size: auto 318px; }
 
+/* 2026-12-14 shadow token: one single-layer shadow for every card cover and the small cover play button (was two
+   layers, 24 px blur, on ~144 covers per screen). Static only: shadows are never animated. */
+:root { --shadow-card: 0 6px 16px -4px rgba(0, 0, 0, 0.42); }
+:root[data-theme="paper"] { --shadow-card: 0 6px 16px -6px rgba(60, 40, 20, 0.22); }
+.card .art, .np-card .art, .top-result .art { box-shadow: var(--shadow-card); }
+@media (max-width: 699px) { .card .art-wrap > .hover-play { box-shadow: var(--shadow-card); } }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
