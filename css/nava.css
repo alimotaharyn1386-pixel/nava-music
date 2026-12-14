@@ -2244,6 +2244,9 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .nv-libtabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nv-libsearch { margin: 0 0 14px; max-width: 560px; }
 .nv-libsearch .input { width: 100%; min-height: 44px; }
+/* 2026-12-15 Stats tab hidden until 5 plays (html.nv-nostats, js/app.js) */
+.nv-nostats .tabbar a[data-route="stats"], .nv-nostats .nav-item[data-route="stats"] { display: none; }
+@media (max-width: 699px) { .nv-nostats .tabbar { grid-template-columns: repeat(4, 1fr); } }
 
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.

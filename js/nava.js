@@ -6916,6 +6916,12 @@ try {
      never on in-place re-renders, a hidden page, reduced motion or under the cover transition. On a phone at most
      two things move at once: the page swap and one group (the first content block moves as a whole). */
   /* pages that belong to a tab: the genre pages (and Classics) are part of Search */
+  /* the Stats tab appears after 5 plays (a play = finished or 30 s+), so a new listener does not open an empty page;
+     #/stats itself still opens from a link */
+  const PLAYS_FOR_STATS = 5;
+  NV.statsReady = () => NV.store.history().filter((e) => e.done || (e.secs || 0) >= 30).length >= PLAYS_FOR_STATS;
+  const syncStatsTab = () => document.documentElement.classList.toggle("nv-nostats", !NV.statsReady());
+  NV.bus.on("history", syncStatsTab);
   const TAB_OF = { genres: "search", genre: "search", classics: "search" };
   NV.tabOf = (n) => TAB_OF[n] || n;
   const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
@@ -7101,6 +7107,7 @@ try {
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
+    syncStatsTab();
     /* a link or a refresh opens the page it names (2026-12-14: #/settings, #/library, #/stats… used to fall back to Home);
        only an unknown or empty route opens Home */
     { const n = parse().name; if (!location.hash || !V[n] || n === "notfound") history.replaceState(null, "", "#/home"); else try { history.replaceState({ nvDepth: 0 }, ""); } catch (e) {} }
