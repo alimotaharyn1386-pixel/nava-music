@@ -939,3 +939,13 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .tiles .nv-tile-all { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 /* 2026-12-15 Home "For you": the mood chips sit between the heading and the mixes */
 .sec > .moods-sec { margin: 0 0 12px; }
+/* 2026-12-15 Library: one header row (title + search, sort, view, add) and four tabs */
+.nv-libhead { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.nv-libhead h1 { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-libacts { display: flex; gap: 4px; flex: none; }
+.nv-libtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.nv-libtabs [role="tab"] { min-height: 44px; border-radius: 999px; font: 600 14px/1 var(--sans, inherit); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; transition: background-color 160ms, color 160ms; }
+.nv-libtabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.nv-libtabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nv-libsearch { margin: 0 0 14px; max-width: 560px; }
+.nv-libsearch .input { width: 100%; min-height: 44px; }

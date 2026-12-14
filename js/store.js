@@ -86,7 +86,7 @@
   const DEFAULT_PREFS = {
     theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
-    libView: "list", libFilter: "all", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
+    libView: "list", libFilter: "all", libTab: "playlists", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
   /* backup values are clamped to what the UI itself can set */
@@ -107,6 +107,7 @@
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
+    libTab: (v) => (["songs", "albums", "artists", "playlists"].includes(v) ? v : "playlists"),
     eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
     panelTab: (v) => (typeof v === "string" ? v.slice(0, 20) : "queue"),
     panel: (v) => !!v,

@@ -3,6 +3,12 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "No saved albums yet": "هنوز آلبومی ذخیره نکرده‌اید",
+    "Save an album with the heart on its page and it appears here.": "آلبوم را با قلبِ صفحه‌اش ذخیره کنید تا اینجا بیاید.",
+    "No artists followed yet": "هنوز هنرمندی را دنبال نکرده‌اید",
+    "Follow an artist on their page and they appear here.": "هنرمند را در صفحه‌اش دنبال کنید تا اینجا بیاید.",
+    "No liked songs yet": "هنوز آهنگی نپسندیده‌اید",
+    "Tap the heart on any song and it is saved here, on this device.": "روی قلبِ هر آهنگ بزنید تا اینجا، روی همین دستگاه، ذخیره شود.",
     "For you": "برای شما",
     "Start listening": "شروع شنیدن",
     "Something from every genre, changes daily": "از هر سبک یکی، هر روز تازه",
