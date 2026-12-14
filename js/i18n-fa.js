@@ -3,6 +3,13 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "Profile": "نمایه",
+    "Your name": "نام شما",
+    "Choose picture": "انتخاب تصویر",
+    "Remove picture": "حذف تصویر",
+    "Picture saved on this device": "تصویر روی همین دستگاه ذخیره شد",
+    "That picture couldn't be used. Try a JPEG or PNG.": "این تصویر قابل استفاده نبود. یک JPEG یا PNG امتحان کنید.",
+    "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose.": "نمایه‌ی شما، مثل همه‌ی تنظیماتتان، روی همین دستگاه می‌ماند. نوا حساب کاربری ندارد و هیچ‌کدام از این‌ها را به جایی نمی‌فرستد. تنها راه بیرون رفتنش «خروجی پشتیبان» (پایین‌تر) است، آن هم فقط وقتی خودتان بخواهید.",
     "Collections": "مجموعه‌ها",
     "Recordings": "اجراها",
     "Periods": "دوره‌ها",

@@ -737,7 +737,7 @@ try {
   const DEFAULT_PREFS = {
     theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
-    libView: "list", libFilter: "all", libTab: "playlists", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
+    libView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
   /* backup values are clamped to what the UI itself can set */
@@ -758,6 +758,8 @@ try {
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
+    profileName: (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40) : ""),
+    profileAvatar: (v) => (typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 120000 ? v : ""),
     libTab: (v) => (["songs", "albums", "artists", "playlists"].includes(v) ? v : "playlists"),
     eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
     panelTab: (v) => (typeof v === "string" ? v.slice(0, 20) : "queue"),
@@ -4199,7 +4201,7 @@ try {
     const v = ui.view("Home", { art: feat.cover });
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
-      h("h1", { class: "display", text: greet })));
+      h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
 
     /* Home has four sections (2026-12-15, structure P3): Continue listening, For you, Persian, Discover.
        Everything else has one home of its own: NAVA playlists and artists in Search, your playlists and your own
@@ -4868,6 +4870,29 @@ try {
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
         [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+    /* local profile (2026-12-15): name and picture live only in this browser, like every other setting.
+       NAVA has no accounts; nothing here is sent anywhere. The picture is cropped and shrunk to 128 px on this device. */
+    const avatarEl = () => { const src = pr("profileAvatar"), nm = pr("profileName");
+      return src ? h("img", { class: "nv-avatar", src, alt: "", width: 72, height: 72 }) : h("span", { class: "nv-avatar nv-avatar-i", "aria-hidden": "true", translate: "no", text: (nm.trim()[0] || "") .toUpperCase() || "♪" }); };
+    const avBox = h("div", { class: "nv-avbox" }, avatarEl());
+    const redrawAv = () => { NV.clear(avBox); avBox.appendChild(avatarEl()); rmB.hidden = !pr("profileAvatar"); };
+    const pic = h("input", { type: "file", id: "nv-avatar-file", class: "sr", accept: "image/*" });
+    pic.addEventListener("change", async () => { const f = pic.files[0]; pic.value = ""; if (!f) return;
+      try { if (f.size > 15 * 1024 * 1024) throw new Error("big");
+        const bmp = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+        const sq = Math.min(bmp.width, bmp.height); g.drawImage(bmp, (bmp.width - sq) / 2, (bmp.height - sq) / 2, sq, sq, 0, 0, 128, 128); bmp.close && bmp.close();
+        let url = c.toDataURL("image/webp", 0.82); if (!/^data:image\/webp/.test(url)) url = c.toDataURL("image/jpeg", 0.82);
+        S.setPref("profileAvatar", url); redrawAv(); NV.toast("Picture saved on this device");
+      } catch (e) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); } });
+    const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
+    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
+    nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
+    const profile = h("section", { class: "sec set-list nv-profile", "aria-label": "Profile" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Profile" }),
+      h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
+        h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
+      h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
+    v.append(profile);
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));

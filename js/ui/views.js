@@ -84,7 +84,7 @@
     const v = ui.view("Home", { art: feat.cover });
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
-      h("h1", { class: "display", text: greet })));
+      h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
 
     /* Home has four sections (2026-12-15, structure P3): Continue listening, For you, Persian, Discover.
        Everything else has one home of its own: NAVA playlists and artists in Search, your playlists and your own
