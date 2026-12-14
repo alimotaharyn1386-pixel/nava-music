@@ -3,6 +3,10 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "For you": "برای شما",
+    "Start listening": "شروع شنیدن",
+    "Something from every genre, changes daily": "از هر سبک یکی، هر روز تازه",
+    "Persian rap and Persian music from independent artists": "رپ فارسی و موسیقی فارسی از هنرمندان مستقل",
     "Full Voltage": "ولتاژ کامل",
     "Slow Dance": "رقص آرام",
     "Persian Now": "تازه‌های فارسی",
