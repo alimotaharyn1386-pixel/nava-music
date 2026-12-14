@@ -8,7 +8,7 @@
 
   const ROUTES = [
     ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
-    ["library", "Your Library", "library", "playlists albums"], ["stats", "Your Sound — Stats", "stats", "statistics minutes top wrapped"],
+    ["library", "Library", "library", "playlists albums your library"], ["stats", "Stats", "stats", "statistics minutes top wrapped your sound"],
     ["history", "History", "clock", "recent plays"], ["classics", "NAVA Classics", "note", "classical composers wikimedia public domain"], ["genres", "All genres", "search", "genre browse styles"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
   ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
 
@@ -44,7 +44,7 @@
       const ic = { track: "note", album: "disc", artist: "user", playlist: "list" }[e.type];
       const sub = { track: "Track · " + e.sub, album: "Album · " + e.sub, artist: "Artist", playlist: e.sub }[e.type];
       out.push({ type: e.type, id: e.type + "-" + e.id, label: e.title, sub, icon: ic, s: e.s, run: () => {
-        if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Command palette" }); NV.toast("Playing " + t.title, { ms: 1400 }); }
+        if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Quick actions" }); NV.toast("Playing " + t.title, { ms: 1400 }); }
         else NV.go(`#/${e.type}/${e.id}`);
       } });
     });

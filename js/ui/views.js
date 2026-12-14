@@ -153,7 +153,7 @@
     const v = ui.view(a.title, { art: a.cover, spec: a.art });
     const artist = a.artistId && D().A[a.artistId];
     const saved = NV.store.has("savedAlbums", a.id);
-    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
+    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Library" : "Save to Library", title: saved ? "Remove from Library" : "Save to Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
       h("div", { class: "meta" }, h("p", { class: "eyebrow" }, a.vpn ? NV.vpnBadge(true) : null, a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : ""), a.kind === "classic" && a.cat !== "open" ? [" · ", h("a", { href: "#/classics", text: "NAVA Classics" })] : null), h("h1", { class: "display", text: a.title }),
         h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
@@ -243,7 +243,7 @@
       { label: "Duplicate", icon: "plus", fn: () => ui.duplicatePlaylist(p) },
       "-", { label: "Delete playlist", icon: "trash", fn: () => ui.deletePlaylist(id) }] : [
       { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
-      { label: "Save a copy to Your Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
+      { label: "Save a copy to Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
     v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false }), ctx.href) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
       NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));

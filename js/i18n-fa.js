@@ -3,6 +3,11 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "Save a copy to Library": "ذخیره‌ی یک نسخه در کتابخانه",
+    "Save to Library": "ذخیره در کتابخانه",
+    "Remove from Library": "حذف از کتابخانه",
+    "Saved to Library": "در کتابخانه ذخیره شد",
+    "Removed from Library": "از کتابخانه حذف شد",
     "Profile": "نمایه",
     "Your name": "نام شما",
     "Choose picture": "انتخاب تصویر",

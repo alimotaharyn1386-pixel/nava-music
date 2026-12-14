@@ -200,9 +200,9 @@
     const v = NV.ui.view("Library");
     let tab = TABS_L.some(([k]) => k === NV.store.pref("libTab")) ? NV.store.pref("libTab") : "playlists", sort = "recent", q = "";
     const out = h("div", { class: "nv-libpanel", role: "tabpanel", id: "lib-panel", tabindex: "-1" });
-    const search = h("input", { class: "input", type: "search", placeholder: "Search in Your Library", "aria-label": "Search in Your Library" });
+    const search = h("input", { class: "input", type: "search", placeholder: "Search in Library", "aria-label": "Search in Library" });
     const sRow = h("div", { class: "nv-libsearch", hidden: true }, search);
-    const sBtn = NV.iconBtn("search", "Search in Your Library", () => { sRow.hidden = !sRow.hidden; sBtn.setAttribute("aria-expanded", String(!sRow.hidden)); if (!sRow.hidden) search.focus(); else if (q) { search.value = ""; q = ""; draw(); } });
+    const sBtn = NV.iconBtn("search", "Search in Library", () => { sRow.hidden = !sRow.hidden; sBtn.setAttribute("aria-expanded", String(!sRow.hidden)); if (!sRow.hidden) search.focus(); else if (q) { search.value = ""; q = ""; draw(); } });
     sBtn.setAttribute("aria-expanded", "false");
     const sortB = NV.iconBtn("sort", "Sort", (e) => NV.menuAt(e.currentTarget, [["recent", "Recently added"], ["alpha", "Alphabetical"]].map(([k, l]) => ({ label: l, icon: sort === k ? "check" : null, fn: () => { sort = k; draw(); } }))));
     const viewB = NV.iconBtn("grid", "Toggle grid / list", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); draw(); });

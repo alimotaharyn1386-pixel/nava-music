@@ -135,7 +135,7 @@
         tool("Sleep timer", "Fade out and pause after a while", "moon", () => jump("set-sleep")),
         tool("Ambient mixer", "Rain, fire, café and more under your music", "ambience", () => NV.ambient && NV.ambient.open()),
         tool("Focus timer", "Work and break rounds with music", "clock", () => NV.go("#/focus")),
-        tool("Offline", "NAVA's sketches, your own files and the app itself work without a connection; Download in a song's menu keeps a copy", "download", () => NV.go("#/library/imports"), "Your files"),
+        tool("Offline", "NAVA's sketches, your own files and the app itself work without a connection; Download in a song's menu keeps a copy", "download", () => NV.go("#/library/imports"), "Imported music"),
         tool("Import music", "Play files from this device; they are never uploaded", "upload", () => NV.go("#/import")),
         tool("Smart playlist", "A playlist that fills itself from rules", "sparkle", () => NV.smart && NV.smart.create(), "Create"),
         tool("Quick actions", "Every page and command in one search box · Ctrl+K", "qmenu", () => NV.cmdk && NV.cmdk.open()),
