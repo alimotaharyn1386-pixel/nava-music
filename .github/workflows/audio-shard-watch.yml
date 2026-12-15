@@ -1,0 +1,32 @@
+# NAVA audio shards: once a day read the combined index published by nava-audio-1
+# (https://alimotaharyn1386-pixel.github.io/nava-audio-1/shards.json). When the allocator could not create the next
+# spare shard repo itself (no NAVA_SHARD_TOKEN secret, or the token lacks repo-create / Pages write), it sets
+# "needsRepo": N there, and this workflow opens one issue "Audio shard N needed" (never a duplicate).
+name: Audio shard watch
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch: {}
+permissions:
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check shards.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX: https://alimotaharyn1386-pixel.github.io/nava-audio-1/shards.json
+        run: |
+          curl -fsS "$INDEX" -o shards.json || { echo "::warning::shards.json not reachable"; exit 0; }
+          n=$(python3 -c "import json;print(json.load(open('shards.json')).get('needsRepo') or '')")
+          if [ -z "$n" ]; then python3 -c "import json;d=json.load(open('shards.json'));print('ok: active shard',d['active'],'spare',d['spare'])"; exit 0; fi
+          title="Audio shard ${n} needed"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "already open: $title"; exit 0; fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "NAVA's audio allocator started using the spare shard and needs **alimotaharyn1386-pixel/nava-audio-${n}** as the next spare: a public repo with Pages (Source: GitHub Actions) and the same \`.github/workflows/deploy.yml\` + \`tools/build_shard.py\` as nava-audio-2.
+
+          The nava-audio-1 workflow could not create it: it needs a secret \`NAVA_SHARD_TOKEN\` (fine-grained token, all repositories: Administration, Contents, Workflows, Pages, Actions read/write; Issues write on nava-music). Add the secret and re-run *Deploy audio shard* in nava-audio-1, or create the repo by hand.
+
+          Index: $INDEX"
