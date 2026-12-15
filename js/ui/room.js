@@ -312,10 +312,10 @@
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
         t.origTitle ? h("p", null, h("strong", { text: "Source title  " }), h("bdi", { text: t.origTitle })) : null,
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
-        h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
+        t.kind === "import" || t.kind === "gen" ? h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file") : NV.provenance(t),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,
         t.kind === "gen" ? h("p", { text: "Audio: original sketch rendered deterministically in your browser by NAVA's synth engine." }) : null,
-        t.page ? h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Source file on Wikimedia Commons", style: { textDecoration: "underline" } })) : null));
+        null));
     }
   }
 

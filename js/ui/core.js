@@ -21,7 +21,10 @@
         if (k === "src" && tag === "img" && /^https?:/.test(v)) {
           el.crossOrigin = "anonymous";
           /* 2026-12-13: some cover hosts send no CORS header; load those normally instead of losing the cover (colours then use the default) */
-          el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src; el.src = ""; el.src = u; }, true);
+          el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src;
+            /* 2026-12-16: a cover host that is gone altogether (an Audius content node answering 502) ends on a drawn tile, not a broken image */
+            el.src = ""; el.src = u;
+            el.addEventListener("error", function lost() { if (el.src !== u) return; el.removeEventListener("error", lost); el.removeAttribute("srcset"); el.src = NV.lostArt; }); }, true);
         }
         el.setAttribute(k, v);
       }
@@ -35,6 +38,7 @@
     add(el, kids);
     return el;
   }
+  NV.lostArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#15131a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="70" fill="none" stroke="#f2a541" stroke-opacity=".35" stroke-width="6"/><circle cx="200" cy="200" r="10" fill="#f2a541" fill-opacity=".5"/></svg>');
   function add(el, kids) {
     for (const c of kids) {
       if (c == null || c === false) continue;
@@ -525,6 +529,25 @@
     if (t.kind === "gen") return h("span", { class: "badge gen", title: "NAVA generative sketch — original audio rendered on your device", text: "Sketch" });
     if (t.kind === "import") return h("span", { class: "badge", title: "Imported file — stays on this device", text: "Local" });
     return null;
+  };
+
+  /* ---------- provenance (2026-12-16): licence, attribution and how the file was copied, for every open track ----------
+     ND tracks are copied byte for byte; the others say they were transcoded to 64 kbps MP3; NC tracks are marked. */
+  const SRC_PAGE = { "Wikimedia Commons": "Source page on Wikimedia Commons", "Internet Archive": "Source page on Internet Archive", Incompetech: "Source page on Incompetech",
+    ccMixter: "Source page on ccMixter", Jamendo: "Source page on Jamendo", Audius: "Source page on Audius" };
+  NV.provenance = function (t) {
+    if (!t || t.kind === "gen" || t.kind === "import") return [];
+    const a = (href, text) => h("a", { href, target: "_blank", rel: "noopener", text, style: { textDecoration: "underline" } });
+    const rows = [];
+    rows.push(h("p", null, h("strong", { text: "Licence: " }), h("span", { translate: "no", text: t.licence || "—" }), t.licenceUrl ? [" · ", a(t.licenceUrl, "Licence text")] : null));
+    if (t.nc || /-NC\b/.test(t.licence || "")) rows.push(h("p", { class: "nv-nc" }, h("strong", { text: "Non-commercial: " }), "Personal, non-commercial listening only."));
+    if (t.attribution) rows.push(h("p", null, h("strong", { text: "Attribution: " }), h("bdi", { translate: "no", text: t.attribution })));
+    const copied = t.shard || t.rel || (t.alt && t.alt.length && /github\.io\//.test(t.src || ""));
+    if (copied) rows.push(h("p", null, h("strong", { text: "Audio file: " }), t.nd || (/-ND\b/.test(t.licence || "") && !t.modified) ? "Byte-identical copy of the original (no derivatives allowed)." : t.modified ? "Copy transcoded to 64 kbps MP3." : "Copy of the original file."));
+    (t.credits || []).forEach((c) => rows.push(h("p", { dir: "auto", translate: "no", text: c })));
+    const src = t.kind === "classic" && t.cat !== "open" ? "Wikimedia Commons" : t.source;
+    if (t.page) rows.push(h("p", null, a(t.page, SRC_PAGE[src] || "Source page")));
+    return rows;
   };
 
   /* ---------- track list ---------- */

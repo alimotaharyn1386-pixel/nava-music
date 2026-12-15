@@ -234,7 +234,7 @@
     const shown = new Set();
     const fill = () => { D().albums.filter((a) => a.shelf === sid && !shown.has(a.id)).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).forEach((a) => { shown.add(a.id); grid.append(NV.ui.albumCard(a)); }); };
     v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: shelf.title }),
-      h("p", { class: "sec-sub", style: { marginBottom: "16px" }, text: AUDIUS_Q[sid] ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }), grid, note);
+      h("p", { class: "sec-sub", style: { marginBottom: "16px" }, text: AUDIUS_Q[sid] ? "Independent artists on Audius · updated live" : OV_Q[sid] ? "Creative Commons music via Openverse · updated live" : "Open-licence music from Internet Archive, Incompetech and ccMixter, played from NAVA's own copies" }), grid, note);
     fill();
     const sentinel = h("div", { style: { height: "1px" } }); v.append(sentinel);
     let loading = false;

@@ -302,10 +302,17 @@
   }
   const isOpenLic = (l) => /^\s*(CC[ -]?(BY|0)|creative ?commons|public domain)/i.test(l || "");
   NV.isOpenLic = isOpenLic;
+  /* a drawn cover for a track whose source publishes none: colours seeded by the id, same every visit */
+  const DRAWN = [["#3a1c0a", "#f2a541"], ["#13241f", "#7fc4c0"], ["#24161c", "#e8a0b0"], ["#1a1f3a", "#9fb4ff"], ["#2a2a1a", "#d9d27a"], ["#2c1a2e", "#c49af2"], ["#1d2a24", "#8fd19e"], ["#30201a", "#ef7a6a"]];
+  function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1] }; }
+  /* NAVA Classics recordings that have a copy on a NAVA audio shard play from the copy (reachable in Iran, CORS for
+     EQ); Wikimedia Commons stays as the fallback */
+  if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
-      if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      /* a track from NAVA's audio shards may have no cover from its source: it gets a drawn one (never a borrowed image) */
+      if (!x || !x.id || !x.src || !(x.cover || x.shard) || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
       { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
         x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
         if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
@@ -317,15 +324,17 @@
       const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
-        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "mono", x.artist.name.split(/\s+/).map((w) => Array.from(w)[0] || "").join("").slice(0, 3)) });
       } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : drawn(alId, "aurora", ""), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        src: x.src, alt: x.alt || undefined, attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
+        page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
@@ -333,7 +342,7 @@
     const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
     const seenA = new Set(artists.map((a) => a.id));
   /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
-  ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
+  ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }, { id: "more", title: "More open music" }]).forEach((s) => openShelves.push(s));
   if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
 
   /* ---------- the ten NAVA playlists (2026-12-15): one per mood, one per shelf, built from the catalogue on every
@@ -354,25 +363,67 @@
     { id: "funk-now", cats: ["funk"], title: "Funk & Soul Now", desc: "The newest funk and soul on NAVA." },
     { id: "electronic-now", cats: ["electronic", "lofi"], title: "Electronic Now", desc: "The newest electronic and lo-fi on NAVA." },
   ];
-  const vpnOf = (t) => !!(t.vpn || (t.albumId && albums.find((a) => a.id === t.albumId && a.vpn)));
-  function spread(list, max) {
-    const per = {}, out = [], rest = list.slice();
-    while (rest.length && out.length < max) {
-      const last = out.length ? out[out.length - 1].artistId : null;
-      const i = rest.findIndex((t) => t.artistId !== last && (per[t.artistId] || 0) < 3);
-      if (i < 0) break;
-      const t = rest.splice(i, 1)[0]; per[t.artistId] = (per[t.artistId] || 0) + 1; out.push(t);
+  const vpnOf = (t) => vpnOfT(t);
+  /* ---------- shelf balance (2026-12-16) ----------
+     Every shelf a listener browses goes through one rule set, so NAVA's own sketches and one prolific artist can no
+     longer fill the first screen and new names get seen:
+       - at most 2 items per artist on a shelf, never the same artist twice in a row;
+       - NAVA sketches and NAVA Classics each take at most 15% of a shelf (none in its first 6 places), any other
+         source at most half, while other sources still have items; sources take turns by fair share;
+       - inside each source: plays without a VPN first, then tracks added in the last 21 days, then a rotation
+         seeded by the day, so the same shelf shows different names on different days.
+     A shelf only relaxes the source caps when nothing else is left (a genre with only sketches still lists them);
+     the artist cap is never relaxed. tests/measure.py in the catalogue run records the distribution per shelf. */
+  const SRC_CAP = { "NAVA sketch": 0.15, "NAVA Classics": 0.15 }, OTHER_CAP = 0.5, HOUSE = new Set(Object.keys(SRC_CAP));
+  const srcOf = (t) => (!t ? "?" : t.kind === "gen" ? "NAVA sketch" : t.kind === "classic" && t.cat !== "open" ? "NAVA Classics" : t.source || "?");
+  NV.srcOf = srcOf;
+  const NEW_MS = 21 * 864e5, dayN = Math.floor(Date.now() / 864e5);
+  /* items: [{ id, src, artist, vpn?, added? }] in the caller's order of preference; returns the chosen items */
+  function balance(items, opts = {}) {
+    const n = Math.min(opts.n || items.length, items.length), per = opts.perArtist || 2, seed = opts.seed || "shelf", relax = opts.relax !== false;
+    const now = Date.now(), pos = new Map(items.map((x, i) => [x, i]));
+    const key = (x) => [x.vpn ? 1 : 0, opts.keepOrder ? 0 : (x.added && now - Date.parse(x.added) < NEW_MS ? 0 : 1), opts.keepOrder ? pos.get(x) : hash(seed + "|" + dayN + "|" + x.id)];
+    const cmp = (a, b) => { const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]; };
+    const buckets = new Map();
+    items.forEach((x) => { if (!buckets.has(x.src)) buckets.set(x.src, []); buckets.get(x.src).push(x); });
+    buckets.forEach((b) => b.sort(cmp));
+    const total = items.length, share = {}, cnt = {}, perA = {}, out = [];
+    buckets.forEach((b, s) => { share[s] = Math.min(SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP, b.length / total); cnt[s] = 0; });
+    const capOK = (s, i) => { const c = SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP; const lim = HOUSE.has(s) ? Math.floor((i + 1) * c) : Math.max(1, Math.floor((i + 1) * c)); return cnt[s] + 1 <= lim; };
+    let last = null;
+    const pick = (i, useCap, noRepeat) => {
+      let best = null, bestD = -Infinity;
+      buckets.forEach((b, s) => {
+        if (useCap && !capOK(s, i)) return;
+        const j = b.findIndex((x) => (perA[x.artist] || 0) < per && (!noRepeat || x.artist !== last));
+        if (j < 0) return;
+        const d = share[s] * (i + 1) - cnt[s];
+        if (d > bestD) { bestD = d; best = [s, j]; }
+      });
+      return best;
+    };
+    for (let i = 0; out.length < n; i++) {
+      const c = pick(i, true, true) || pick(i, true, false) || (relax ? pick(i, false, true) || pick(i, false, false) : null);
+      if (!c) break;
+      const x = buckets.get(c[0]).splice(c[1], 1)[0];
+      cnt[c[0]]++; perA[x.artist] = (perA[x.artist] || 0) + 1; last = x.artist; out.push(x);
     }
-    return out.map((t) => t.id);
+    return out;
   }
+  NV.balance = balance;
+  const vpnOfT = (t) => !!(t.vpn || (t.albumId && albums.find((a) => a.id === t.albumId && a.vpn)));
+  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => (NV.data ? NV.data.T[id] : tracks.find((t) => t.id === id))).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added })), opts).map((x) => x.id);
+  NV.balanceAlbums = (als, opts) => { const T = (id) => (NV.data ? NV.data.T[id] : tracks.find((t) => t.id === id));
+    return balance(als.map((a) => { const t = T(a.tracks[0]); return { id: a.id, a, src: srcOf(t), artist: a.artistId || "by:" + (a.byline || a.id), vpn: !!a.vpn, added: t && t.added }; }), opts).map((x) => x.a); };
+
   const old = Object.fromEntries(playlists.map((p) => [p.id, p]));
   const navaLists = [];
   MOOD_PL.forEach((m) => { const pool = tracks.filter((t) => t.kind !== "import" && (t.moods || []).includes(m.mood)).map((t) => ({ t, k: hash(m.id + "|" + t.id), v: vpnOf(t) ? 1 : 0 }))
     .sort((a, b) => a.v - b.v || a.k - b.k).map((x) => x.t);
-    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: spread(pool, 40) })); });
+    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: m.id }) })); });
   SHELF_PL.forEach((sh) => { const pool = tracks.filter((t) => t.cat === "open" && sh.cats.includes(t.shelf))
       .map((t) => ({ t, v: vpnOf(t) ? 1 : 0, d: t.added || "" })).sort((a, b) => a.v - b.v || (b.d > a.d ? 1 : b.d < a.d ? -1 : 0) || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
-    navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: spread(pool, 40) }); });
+    navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: sh.id, keepOrder: true }) }); });
   const extraLists = playlists.filter((p) => !navaLists.some((n) => n.id === p.id));   /* old-masters: Classics page */
   playlists.length = 0; navaLists.forEach((p) => playlists.push(p));
 
