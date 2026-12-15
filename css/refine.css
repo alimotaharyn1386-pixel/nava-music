@@ -997,3 +997,11 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .room-top .ctx2 .ctx-k { font-size: 11px; }
 .room-top .ctx2 .ctx-n { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(243, 238, 230, 0.92); }
 :root[data-theme="paper"] .room-top .ctx2 .ctx-n { color: var(--text); }
+
+/* Desktop sidebar: the four Library pills sit on one row. Tighter pills share the row (32 px tall, so targets
+   stay over 24 px); if a larger font or zoom still does not fit, the row scrolls sideways instead of wrapping. */
+/* The row is a scroll box, so it clips: 7 px of inner room on top and both ends keeps the 2 px ring + 3 px gap and
+   the 6 px soft halo of a focused pill whole; the matching negative margin leaves the row where it was. */
+.side .pills { flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 7px 7px 8px; margin: -3px -3px 0; }
+.side .pills::-webkit-scrollbar { display: none; }
+.side .pills .pill { flex: 1 0 auto; padding: 0 6px; font-size: 12px; white-space: nowrap; }
