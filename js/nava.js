@@ -3377,6 +3377,22 @@ try {
   };
 })();
 
+/* 2026-12-16 (prompt 02 #2): desktop card hover shadow tinted from the card's own cover. The colour is read once,
+   on the first hover of a card, from the cover already on screen (same-origin covers only, so no extra download;
+   others keep the accent shadow); NV.palette caches per image. Nothing animates but the existing opacity fade. */
+(function () {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  document.addEventListener("pointerover", (e) => {
+    if (!fine.matches || !NV.palette) return;
+    const card = e.target.closest && e.target.closest(".card");
+    if (!card || card.dataset.tint) return;
+    card.dataset.tint = "1";
+    const img = card.querySelector(".art img"), src = img && (img.currentSrc || img.src);
+    if (!src || new URL(src, location.href).origin !== location.origin) return;
+    NV.palette(src).then((p) => { if (p) card.style.setProperty("--card-tint", p[0]); });
+  }, { passive: true });
+})();
+
 /* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
 (function () {
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
