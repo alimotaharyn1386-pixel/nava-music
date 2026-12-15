@@ -2307,6 +2307,15 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
   .room-right > .seg[role="tablist"] button { flex: 1 1 auto; padding-inline: 4px; font-size: 13px; }
 }
 
+/* Stats on phones (DECISIONS: max 2 animations at once): the Genres and Moods bars no longer grow one by one
+   (16 staggered bars); the whole Genres-and-moods block grows in once, as one group, with the Stats signature. */
+@media (max-width: 699px) {
+  .x-hb-t i { animation: none; }
+  body[data-section="stats"] .x-two:has(.x-hbars) { animation: nv-in-grow 320ms var(--ease-out) 60ms backwards; transform-origin: 50% 100%; }
+  :root[data-motion="reduce"] body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: reduce) { body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; } }
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
