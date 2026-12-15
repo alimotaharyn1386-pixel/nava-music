@@ -6,6 +6,7 @@
   /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
+    if (tag === "img") el.decoding = "async"; /* 2026-12-14: decode off the main thread everywhere (an explicit decoding attr still wins) */
     if (attrs) for (const k in attrs) {
       const v = attrs[k];
       if (v == null || v === false) continue;
@@ -91,6 +92,7 @@
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     check: '<path d="m5 12 5 5L20 7"/>',
+    sort: '<path d="M7 4v16M4 17l3 3 3-3M13 6h8M13 12h6M13 18h4"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
@@ -497,8 +499,26 @@
   NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
   /* 2026-12-13: tracks that stream from hosts filtered in Iran (copyrighted Audius tracks we may not copy) */
-  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran", text: "VPN" });
-  NV.licenceBadge = function (t) {
+  /* the visible "VPN" is hidden from screen readers; they hear the full sentence (aria-label is not allowed on a plain span) */
+  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran" }, h("span", { "aria-hidden": "true", text: "VPN" }), h("span", { class: "nv-vh", text: "Needs a VPN in Iran" }));
+  /* One helper for every renderer: a 12 px globe-with-slash icon in compact places (rows, bars, tiles), the "VPN"
+     pill only on big cards and headers (opts.pill). Returns null when the track plays without a VPN. */
+  NV.needsVpn = (t) => !!(t && (t.vpn || (t.albumId && D().AL[t.albumId] && D().AL[t.albumId].vpn)));
+  NV.trackFlags = function (t, opts = {}) {
+    if (!NV.needsVpn(t)) return null;
+    if (opts.pill) return NV.vpnBadge(opts.inline);
+    const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("width", "12"); s.setAttribute("height", "12"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+    [["circle", { cx: 8, cy: 8, r: 6.2 }], ["path", { d: "M1.8 8h12.4M8 1.8c-2.2 2.4-2.2 10 0 12.4M8 1.8c2.2 2.4 2.2 10 0 12.4" }], ["path", { d: "M2.5 2.5l11 11", "stroke-width": 2 }]]
+      .forEach(([tag, a]) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); });
+    return h("span", { class: "vpn-ico", role: "img", title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran" }, s);
+  };
+  /* a track the source keeps all rights to (Audius "All rights reserved" / Audius terms) is always marked, even with
+     licence badges off: it streams from the artist's own Audius page through the official API and is never copied */
+  NV.isRestricted = (t) => !!(t && t.cat === "open" && (t.licenceKind ? t.licenceKind === "restricted" : !NV.isOpenLic(t.licence)));
+  NV.licenceBadge = function (t, opts = {}) {
+    if (NV.isRestricted(t)) { const why = "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
+      return h("span", { class: "badge rr", title: why }, h("span", { "aria-hidden": "true", text: opts.long ? "© All rights reserved" : "©" }), h("span", { class: "nv-vh", text: opts.long ? why : "All rights reserved" })); }
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
@@ -517,7 +537,7 @@
       const t = NV.track(id); if (!t) return null;
       const likeBtn = NV.iconBtn("heart", "Like " + t.title, (e) => { e.stopPropagation(); NV.ui.like(id); }, { cls: "sm like" + (NV.store.has("likes", id) ? " liked" : ""), attrs: { "aria-pressed": String(NV.store.has("likes", id)), "data-like": id } });
       const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
-      const by = h("span", { class: "s" }, t.vpn ? NV.vpnBadge(true) : null, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
+      const by = h("span", { class: "s" }, NV.trackFlags(t), NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
       const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
         ondblclick: () => play(i),
         onkeydown: (e) => {
@@ -586,13 +606,29 @@
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
         vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
       why ? h("button", { class: "why-btn", type: "button", onclick: why }, h("span", { text: "Why this?" })) : null);
   };
+})();
+
+/* 2026-12-16 (prompt 02 #2): desktop card hover shadow tinted from the card's own cover. The colour is read once,
+   on the first hover of a card, from the cover already on screen (same-origin covers only, so no extra download;
+   others keep the accent shadow); NV.palette caches per image. Nothing animates but the existing opacity fade. */
+(function () {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  document.addEventListener("pointerover", (e) => {
+    if (!fine.matches || !NV.palette) return;
+    const card = e.target.closest && e.target.closest(".card");
+    if (!card || card.dataset.tint) return;
+    card.dataset.tint = "1";
+    const img = card.querySelector(".art img"), src = img && (img.currentSrc || img.src);
+    if (!src || new URL(src, location.href).origin !== location.origin) return;
+    NV.palette(src).then((p) => { if (p) card.style.setProperty("--card-tint", p[0]); });
+  }, { passive: true });
 })();
 
 /* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */

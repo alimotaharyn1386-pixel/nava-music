@@ -12,6 +12,11 @@
 .ctrls .pp { width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; transition: transform var(--t1); }
 .ctrls .pp:hover { transform: scale(1.06); }
 .ctrls .pp.busy { animation: pulse 1.2s ease-in-out infinite; }
+/* "EQ off": quiet marker shown while a recording plays outside the Web Audio graph (its host sends no CORS header) */
+.eq-off { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--sans); color: var(--text-3); opacity: 0.85; white-space: nowrap; }
+.eq-off[hidden] { display: none; }
+.eq-off .i { width: 14px; height: 14px; }
+.room-eq .eq-off { margin: 0 0 8px; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 .progress { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 680px; font-size: 12px; color: var(--text-2); }
 .progress .tm { width: 42px; text-align: center; }
@@ -215,24 +220,32 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .side { display: none; }
   .app.side-open .side { display: none; }
   .main { grid-column: 1; margin: 0; border-radius: 0; }
-  .scroller { padding-bottom: calc(var(--tabbar-h) + var(--mini-h) + 16px + env(safe-area-inset-bottom)); }
+  /* bottom space: only the docked bar's real height is reserved (no mini-player space while nothing is loaded) */
+  .scroller { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px); }
+  .has-mini .scroller { padding-bottom: calc(var(--tabbar-h) + var(--mini-h) + env(safe-area-inset-bottom) + 16px); }
+  .view { padding-bottom: 0; }
   .bar { display: none; }
   .panel { bottom: 0; width: 100vw; z-index: 130; }
   .only-m { display: inline-grid; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent), var(--bg) 40%); backdrop-filter: blur(12px); }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--dock); }
   .tabbar a { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 11px; color: var(--text-2); min-height: 48px; }
   .tabbar a[aria-current="page"] { color: var(--text); }
   .tabbar a[aria-current="page"] svg { color: var(--accent); }
-  .mini { display: flex; position: fixed; left: 8px; right: 8px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 4px); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 6px 0 8px; border-radius: var(--r-s); background: color-mix(in srgb, rgb(var(--tint)) 28%, var(--surface-2)); box-shadow: var(--e2); overflow: hidden; touch-action: pan-y; }
+  /* one docked bar: the mini-player sits flush on the tab bar, same colour, no seam (audit finding 7) */
+  .mini, .tabbar { --dock: color-mix(in srgb, var(--surface-1) 94%, var(--accent) 6%); }
+  .mini { display: flex; position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 16px 16px 0 0; background: var(--dock); box-shadow: 0 -1px 0 var(--line), 0 -8px 24px -12px rgba(0, 0, 0, 0.35); overflow: hidden; touch-action: pan-y; }
+  .has-mini .tabbar { border-top-color: transparent !important; box-shadow: none; }
+  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; display: grid; align-content: center; height: 100%; }
   .mini.empty { display: none; }
   .mini .art { width: 44px; height: 44px; border-radius: 4px; }
   .mini .tt { flex: 1; min-width: 0; }
   .mini .t { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .mini .s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini .icon-btn { width: 44px; height: 44px; color: var(--text); }
-  .mini .mprog { position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.15); }
+  .mini .mprog { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); }
   .mini .mprog i { display: block; height: 100%; background: var(--text); width: 0; }
-  .toasts { bottom: calc(var(--tabbar-h) + var(--mini-h) + 16px); }
+  .toasts { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  .has-mini .toasts { bottom: calc(var(--tabbar-h) + var(--mini-h) + env(safe-area-inset-bottom) + 12px); }
   .trow, .trow.noalb { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 4px 4px; min-height: 60px; }
   .trow.with-handle, .trow.with-handle.noalb { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .trow .n, .trow .d, .trow .alb, .thead { display: none; }
@@ -249,7 +262,9 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   h1.title { font-size: var(--fs-28); }
   .shelf { grid-auto-columns: minmax(136px, 42vw); gap: 8px; }
   .card { padding: 6px; }
-  .card .hover-play { display: none; }
+  .card .art-wrap > .hover-play { display: grid; opacity: 1; transform: none; width: 36px; height: 36px; right: 6px; bottom: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .card .art-wrap > .hover-play svg.i { width: 18px; height: 18px; }
+  .card .hover-play::before { content: ""; position: absolute; inset: -4px; } /* 44 px touch target around the 36 px dot */
   .icon-btn { min-width: 44px; min-height: 44px; }
   .room-in { padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); gap: 16px; overscroll-behavior: contain; }
   .room-left { gap: 16px; }

@@ -118,7 +118,9 @@
       return ids.concat(liked).slice(0, 16);
     },
     discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
-    newForYou() { return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); return t.year && +t.year >= 2025 && t.kind === "gen"; }), 12, 2); },
+    /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
+    newForYou() { const P = profile(), now = Date.now(); return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
+      return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
     similarArtists() {
       const P = profile();
       const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);

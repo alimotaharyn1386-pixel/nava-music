@@ -29,6 +29,7 @@
       try {
         const vt = document.startViewTransition(setTheme);
         const done = () => de.classList.remove("nv-theming");
+        [vt.ready, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {})); /* skipped by a page switch: not an error */
         vt.finished.then(done, done);
       } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
     } else setTheme();
@@ -55,13 +56,46 @@
     return { name: parts[0] || "home", params: parts.slice(1), query: new URLSearchParams(qs || ""), key: raw };
   }
   NV.route = parse;
+  /* in-app history depth: every new hash entry is stamped with its depth, so "Go back" on the first screen goes Home
+     instead of leaving NAVA (audit 2026-12-13) */
+  const depth = () => (history.state && typeof history.state.nvDepth === "number" ? history.state.nvDepth : 0);
+  let lastDepth = 0;
+  try { if (!history.state || typeof history.state.nvDepth !== "number") history.replaceState(Object.assign({}, history.state, { nvDepth: 0 }), ""); lastDepth = depth(); } catch (e) {}
+  window.addEventListener("hashchange", () => {
+    try { if (history.state && typeof history.state.nvDepth === "number") lastDepth = history.state.nvDepth; else { lastDepth += 1; history.replaceState(Object.assign({}, history.state, { nvDepth: lastDepth }), ""); } } catch (e) {}
+  }, true);
+  NV.back = () => { if (depth() > 0) history.back(); else if (parse().name !== "home") NV.go("#/home"); };
   NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
+  /* per-section signature entrance (2026-12-14, DECISIONS 23:01): only the first 8 items, transform/opacity,
+     never on in-place re-renders, a hidden page, reduced motion or under the cover transition. On a phone at most
+     two things move at once: the page swap and one group (the first content block moves as a whole). */
+  /* pages that belong to a tab: the genre pages (and Classics) are part of Search */
+  /* the Stats tab appears after 5 plays (a play = finished or 30 s+), so a new listener does not open an empty page;
+     #/stats itself still opens from a link */
+  const PLAYS_FOR_STATS = 5;
+  NV.statsReady = () => NV.store.history().filter((e) => e.done || (e.secs || 0) >= 30).length >= PLAYS_FOR_STATS;
+  const syncStatsTab = () => document.documentElement.classList.toggle("nv-nostats", !NV.statsReady());
+  NV.bus.on("history", syncStatsTab);
+  const TAB_OF = { genres: "search", genre: "search", classics: "search" };
+  NV.tabOf = (n) => TAB_OF[n] || n;
+  const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
+    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow" };
+  function enter(view, name) {
+    const de = document.documentElement;
+    if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;
+    view.classList.add("nv-enter");
+    const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
+    if (!items.length) return;
+    if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
+    else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
+    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 900);
+  }
   function render(keepScroll) {
     const sc = $("scroller");
     if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
     const r = parse();
     const sx = (r.name === "album" && NV.data.AL[r.params[0]]) || (r.name === "artist" && NV.data.A[r.params[0]]);
-    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name;
+    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name === "genres" || r.name === "genre" ? "search" : r.name;
     const fn = V[r.name] || V.notfound;
     let view;
     try { view = fn(r.params, r.query); }
@@ -76,14 +110,14 @@
         h("button", { class: "icon-btn sm x", type: "button", "aria-label": "Dismiss", onclick: (e) => { bannerHidden = true; e.currentTarget.closest("div[style]").remove(); } }, NV.icon("close")))));
     }
     const same = current === r.key;
-    if (!keepScroll && !same) view.classList.add("nv-enter"); /* list items rise in (css/motion.css); not on in-place re-renders */
     sc.appendChild(view);
+    if (!keepScroll && !same) enter(view, r.name);
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
-    document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
+    { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
     NV.setSiteTitle();
@@ -105,14 +139,56 @@
   window.addEventListener("hashchange", () => { NV.closeMenu();
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     document.documentElement.dataset.nav = dir;
-    const go = () => { render(false); if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
     const still = document.documentElement.getAttribute("data-motion") === "reduce";
-    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); return; } }
+    /* cover → album (prompt 02): the tapped cover flies to the album header (340 ms, transform only, driven below);
+       the rest of the page cross-fades. Needs View Transitions; elsewhere the page fades in as before. */
+    const cs = NV._coverSrc; NV._coverSrc = null;
+    let cover = null;
+    if (cs && !still && document.startViewTransition && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
+      const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; document.documentElement.dataset.nav = "cover"; NV._coverVT = true; }
+    }
+    const go = () => { render(false);
+      if (cover) { const ni = $("scroller").querySelector(".phead .art img"); if (ni) { cover.n = ni; ni.style.viewTransitionName = "nv-cover"; if (!ni.complete && cover.img.currentSrc) { cover.full = ni.src; ni.src = cover.img.currentSrc; } cover.r = ni.getBoundingClientRect(); } }
+      if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+    const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
+    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) NV._vt = null; };
+      const done = () => { if (NV._vt === t) NV._vt = null; endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+      if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
+        document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
+          { duration: 340, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; go(); } });
+    } catch (e) { NV._vt = null; go(); endCover(); } });
+  /* remember which cover was tapped, for the cover → album transition */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
+    const box = a.closest(".card, .lib-item, .top-result") || a, img = box.querySelector(".art img, img");
+    if (img) NV._coverSrc = { img, hash: a.getAttribute("href"), t: performance.now() };
+  }, true);
+
+  /* ---------- second tap on the tab you are on (2026-12-14, prompt 02) ----------
+     First tap: stays. A second tap within 400 ms goes to the previous tab (Library → Settings, tap Settings twice →
+     Library); with no previous tab it scrolls to the top. Works for the tab bar, the sidebar and the Settings gear.
+     It navigates forward with a normal hash change, so the browser's Back still walks the real history. */
+  const TABSET = ["home", "search", "drift", "library", "stats", "settings"];
+  let curTab = TABSET.includes(parse().name) ? parse().name : null, prevTab = null, lastTap = { k: null, t: 0 };
+  NV.bus.on("route", (r) => { if (TABSET.includes(r.name) && r.name !== curTab) { if (curTab) prevTab = curTab; curTab = r.name; } });
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[data-route], a[href='#/settings']");
+    if (!a) return;
+    const k = a.dataset.route || "settings", r = parse();
+    if (r.key !== "/" + k) { lastTap = { k: null, t: 0 }; return; }
+    e.preventDefault();
+    const now = performance.now();
+    if (lastTap.k !== k || now - lastTap.t > 400) { lastTap = { k, t: now }; return; }
+    lastTap = { k: null, t: 0 };
+    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), 220); }
+    if (prevTab && prevTab !== k) { location.hash = "#/" + prevTab; return; }
+    const sc = $("scroller"), still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { sc.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); } catch (x) { sc.scrollTop = 0; }
+  }, true);
 
   /* ---------- keyboard shortcuts ---------- */
   document.addEventListener("keydown", (e) => {
@@ -172,7 +248,7 @@
   bootStep("scripts"); // app.js is the last script: everything before it has executed
   async function boot() {
     document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
-    try { await NV.store.init(); } catch (e) { console.warn(e); }
+    try { await Promise.all([NV.store.init(), NV.isFa() && NV.loadFa ? NV.loadFa() : null]); } catch (e) { console.warn(e); }
     bootStep("store");
     try { /* a session that was still running when the tab last closed */
       const pend = NV.store._raw.mem.queue.get("pendingSession");
@@ -185,8 +261,10 @@
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
-    /* a fresh visit always opens on Home; only links to a specific album, artist, playlist or search are kept */
-    if (!/^#\/(album|artist|playlist|search|liked|import)(\/|\?|$)/.test(location.hash || "")) history.replaceState(null, "", "#/home");
+    syncStatsTab();
+    /* a link or a refresh opens the page it names (2026-12-14: #/settings, #/library, #/stats… used to fall back to Home);
+       only an unknown or empty route opens Home */
+    { const n = parse().name; if (!location.hash || !V[n] || n === "notfound") history.replaceState(null, "", "#/home"); else try { history.replaceState({ nvDepth: 0 }, ""); } catch (e) {} }
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
     backToTop();
@@ -212,6 +290,18 @@
     window.addEventListener("online", () => setNet(false));
     window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+    /* 2026-12-14: screen readers hear the new song when the track changes (polite, after skips settle) */
+    { const live = h("div", { class: "nv-vh", id: "nv-now", role: "status", "aria-live": "polite", "aria-atomic": "true" }); document.body.appendChild(live);
+      let tm = 0; NV.bus.on("track", (id) => { if (!NV._booted) return; clearTimeout(tm); tm = setTimeout(() => { const t = NV.track(id); if (!t) return;
+        live.textContent = (NV.t ? NV.t("Now playing") : "Now playing") + ": \u2068" + t.title + "\u2069 \u2014 \u2068" + NV.artistName(t) + "\u2069"; }, 450); }); }
+    /* Service worker (sw.js): app shell only, never audio. Registered after load, when the browser is idle, so it never
+       competes with the first view. The page is network-first and every other shell file carries a ?v= build hash, so a
+       new worker takes over without reloading or interrupting playback. Only on https or localhost. */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      const reg = () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((e) => console.warn("sw", e && e.message));
+      const later = () => (window.requestIdleCallback ? requestIdleCallback(reg, { timeout: 8000 }) : setTimeout(reg, 3000));
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

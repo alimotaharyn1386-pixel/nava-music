@@ -61,6 +61,11 @@
   const sw = (on, label, fn) => h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(!!on), "aria-label": label, onclick: (e) => { const v = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(v)); fn(v); } });
   const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
   const row = (title, desc, ctl) => h("div", { class: "set" }, h("div", { class: "lbl" }, h("b", { text: title }), desc ? h("span", { text: desc }) : null), ctl);
+  const rowId = (id, title, desc, ctl) => { const r = row(title, desc, ctl); r.id = id; return r; };
+  let toolN = 0;
+  const tool = (title, desc, ic, fn, cta) => { const id = "nv-tool-" + (++toolN); const r = row(title, desc, h("button", { class: "btn btn-sm", type: "button", "aria-describedby": id, onclick: fn }, icon(ic), h("span", { text: cta || "Open" }))); r.querySelector("b").id = id; return r; };
+  /* scroll to a setting and move focus to its first control */
+  const jump = (id) => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ block: "center", behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" }); const c = el.querySelector("button, input, select"); if (c) c.focus({ preventScroll: true }); el.classList.add("nv-flash"); setTimeout(() => el.classList.remove("nv-flash"), 1200); };
   /* the 10-band equaliser: one control set used in Settings and in the Listening Room */
   ui.eqControls = function () {
     const pr = (k) => NV.store.pref(k);
@@ -75,6 +80,29 @@
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
         [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+    /* local profile (2026-12-15): name and picture live only in this browser, like every other setting.
+       NAVA has no accounts; nothing here is sent anywhere. The picture is cropped and shrunk to 128 px on this device. */
+    const avatarEl = () => { const src = pr("profileAvatar"), nm = pr("profileName");
+      return src ? h("img", { class: "nv-avatar", src, alt: "", width: 72, height: 72 }) : h("span", { class: "nv-avatar nv-avatar-i", "aria-hidden": "true", translate: "no", text: (nm.trim()[0] || "") .toUpperCase() || "♪" }); };
+    const avBox = h("div", { class: "nv-avbox" }, avatarEl());
+    const redrawAv = () => { NV.clear(avBox); avBox.appendChild(avatarEl()); rmB.hidden = !pr("profileAvatar"); };
+    const pic = h("input", { type: "file", id: "nv-avatar-file", class: "sr", accept: "image/*" });
+    pic.addEventListener("change", async () => { const f = pic.files[0]; pic.value = ""; if (!f) return;
+      try { if (f.size > 15 * 1024 * 1024) throw new Error("big");
+        const bmp = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+        const sq = Math.min(bmp.width, bmp.height); g.drawImage(bmp, (bmp.width - sq) / 2, (bmp.height - sq) / 2, sq, sq, 0, 0, 128, 128); bmp.close && bmp.close();
+        let url = c.toDataURL("image/webp", 0.82); if (!/^data:image\/webp/.test(url)) url = c.toDataURL("image/jpeg", 0.82);
+        S.setPref("profileAvatar", url); redrawAv(); NV.toast("Picture saved on this device");
+      } catch (e) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); } });
+    const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
+    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
+    nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
+    const profile = h("section", { class: "sec set-list nv-profile", "aria-label": "Profile" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Profile" }),
+      h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
+        h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
+      h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
+    v.append(profile);
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
@@ -99,8 +127,19 @@
         row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
         row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
-        row("Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
-        row("Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
+        rowId("set-sleep", "Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
+        rowId("set-eq", "Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
+      /* Tools (2026-12-15): one place that reaches every feature that used to be hidden behind a menu or a shortcut */
+      h("section", { class: "sec set-list nv-tools", "aria-label": "Tools" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Tools" }),
+        tool("Equaliser", "10 bands, presets", "sliders", () => jump("set-eq")),
+        tool("Sleep timer", "Fade out and pause after a while", "moon", () => jump("set-sleep")),
+        tool("Ambient mixer", "Rain, fire, café and more under your music", "ambience", () => NV.ambient && NV.ambient.open()),
+        tool("Focus timer", "Work and break rounds with music", "clock", () => NV.go("#/focus")),
+        tool("Offline", "NAVA's sketches, your own files and the app itself work without a connection; Download in a song's menu keeps a copy", "download", () => NV.go("#/library/imports"), "Imported music"),
+        tool("Import music", "Play files from this device; they are never uploaded", "upload", () => NV.go("#/import")),
+        tool("Smart playlist", "A playlist that fills itself from rules", "sparkle", () => NV.smart && NV.smart.create(), "Create"),
+        tool("Quick actions", "Every page and command in one search box · Ctrl+K", "qmenu", () => NV.cmdk && NV.cmdk.open()),
+        tool("Keyboard shortcuts", "All shortcuts on one sheet", "command", () => ui.shortcuts(), "Show")),
       h("section", { class: "sec set-list", "aria-label": "Data" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Your data" }),
         row("Storage", null, dataEst),
         row("Export backup", "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)", h("button", { class: "btn btn-sm", type: "button", onclick: () => { const blob = new Blob([JSON.stringify(S.exportJSON(), null, 1)], { type: "application/json" }); const a = h("a", { href: URL.createObjectURL(blob), download: "nava-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); NV.toast("Backup downloaded"); } }, icon("download"), "Export")),
@@ -109,7 +148,7 @@
         row("Clear history", null, h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { if (await NV.confirm("Clear history?", "All listening history on this device will be removed.", "Clear")) { await S.clearHistory(); NV.toast("History cleared"); } } })),
         row("Rendered audio", "Generated tracks are cached on this device (up to 120 MB) so they start instantly", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { await S.clearRenders(); NV.toast("Rendered audio cleared"); } })),
         row("Clear imports", NV.store.imports().length + " imported files", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Delete all", onclick: async () => { if (await NV.confirm("Delete all imports?", "Every imported file will be removed from this device.", "Delete all")) { await S.clearImports(); NV.rerender(); NV.toast("Imports cleared"); } } })),
-        row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))));
+));
     return v;
   };
 

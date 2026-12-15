@@ -1,1366 +1,3 @@
-/* ---- js/i18n-fa.js ---- */
-try {
-/* Persian (فارسی) interface strings for NAVA. Generated from nm-tools/i18n_fa_src.py: exact strings, then patterns ({n} = capture, translated in turn). */
-(function () {
-  const NV = (window.NV = window.NV || {});
-  NV.i18nFa = {
-    dict: {
-    "Home": "خانه",
-    "Search": "جستجو",
-    "Library": "کتابخانه",
-    "Your Library": "کتابخانه‌ی شما",
-    "Drift": "دریفت",
-    "Your Sound": "صدای شما",
-    "Stats": "آمار",
-    "Settings": "تنظیمات",
-    "About": "درباره",
-    "About NAVA": "درباره‌ی نوا",
-    "About & self-test": "درباره و خودآزمایی",
-    "History": "تاریخچه",
-    "Liked Songs": "آهنگ‌های پسندیده",
-    "Import": "وارد کردن",
-    "Import music": "وارد کردن موسیقی",
-    "Imported music": "موسیقی واردشده",
-    "Imported": "واردشده",
-    "NAVA": "نوا",
-    "Search NAVA": "جستجو در نوا",
-    "Skip to content": "رفتن به محتوا",
-    "Primary": "اصلی",
-    "Not found": "پیدا نشد",
-    "Go back": "برگشت",
-    "Go forward": "جلو",
-    "Go home": "رفتن به خانه",
-    "Expand library": "باز کردن کتابخانه",
-    "Browse": "مرور",
-    "Browse all": "مرور همه",
-    "Browse by genre": "مرور بر اساس سبک",
-    "Browse music": "مرور موسیقی",
-    "Something went wrong": "مشکلی پیش آمد",
-    "Nothing here": "اینجا چیزی نیست",
-    "This page doesn't exist — or it lived on another device.": "این صفحه وجود ندارد، یا روی دستگاه دیگری بوده است.",
-    "Good morning": "صبح بخیر",
-    "Good afternoon": "عصر بخیر",
-    "Good evening": "شب بخیر",
-    "Good night": "شب خوش",
-    "Loading NAVA": "در حال بارگذاری نوا",
-    "Play": "پخش",
-    "Pause": "توقف",
-    "Play / pause": "پخش / توقف",
-    "Next": "بعدی",
-    "Previous": "قبلی",
-    "Next track": "آهنگ بعدی",
-    "Previous / next track": "آهنگ قبلی / بعدی",
-    "Shuffle": "پخش تصادفی",
-    "Shuffle on": "پخش تصادفی روشن",
-    "Shuffle off": "پخش تصادفی خاموش",
-    "Turn shuffle on": "روشن کردن پخش تصادفی",
-    "Turn shuffle off": "خاموش کردن پخش تصادفی",
-    "Shuffle play": "پخش تصادفی",
-    "Repeat mode": "حالت تکرار",
-    "Repeat: off": "تکرار: خاموش",
-    "Repeat: all": "تکرار: همه",
-    "Repeat: one": "تکرار: یک آهنگ",
-    "Repeat:": "تکرار:",
-    "Mute": "بی‌صدا",
-    "Unmute": "صدادار",
-    "Volume": "صدا",
-    "Seek": "جابه‌جایی در آهنگ",
-    "Seek 5 seconds": "۵ ثانیه جلو/عقب",
-    "Now playing": "در حال پخش",
-    "Nothing playing": "چیزی پخش نمی‌شود",
-    "Nothing playing yet.": "هنوز چیزی پخش نشده.",
-    "Player": "پخش‌کننده",
-    "Playing": "در حال پخش",
-    "Queue": "صف پخش",
-    "Open queue": "باز کردن صف",
-    "Queue panel": "پنل صف",
-    "Queue and now playing": "صف و آهنگ در حال پخش",
-    "Close panel": "بستن پنل",
-    "Panel view": "نمای پنل",
-    "Up next": "بعدی‌ها",
-    "Next in queue": "بعدی در صف",
-    "End of queue": "پایان صف",
-    "Clear queue": "پاک کردن صف",
-    "Queue cleared": "صف پاک شد",
-    "Cleared upcoming tracks": "آهنگ‌های بعدی پاک شدند",
-    "Your queue is empty.": "صف شما خالی است.",
-    "Play next": "پخش بعد از این",
-    "Add to queue": "افزودن به صف",
-    "Added to queue": "به صف اضافه شد",
-    "Play something first": "اول چیزی پخش کنید",
-    "Pick something to play first": "اول آهنگی برای پخش انتخاب کنید",
-    "Pick something in NAVA": "چیزی در نوا انتخاب کنید",
-    "Play something, or use “Add to queue” from any track's ⋯ menu.": "چیزی پخش کنید، یا از منوی ⋯ هر آهنگ «افزودن به صف» را بزنید.",
-    "Nothing queued — starting will play Drift · Focus.": "چیزی در صف نیست؛ با شروع، دریفت · تمرکز پخش می‌شود.",
-    "Playback": "پخش",
-    "Playback speed": "سرعت پخش",
-    "Speed": "سرعت",
-    "Pitch is preserved": "زیر و بمی صدا حفظ می‌شود",
-    "Crossfade": "محو متقاطع",
-    "Crossfade seconds": "ثانیه‌های محو متقاطع",
-    "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.": "آهنگ‌ها تا ۸ ثانیه در هم محو می‌شوند (پیش‌فرض خاموش). فایل‌های واردشده بدون محو پخش می‌شوند.",
-    "Autoplay": "پخش خودکار",
-    "Autoplay recommendations": "پخش خودکار پیشنهادها",
-    "Keep playing similar music when your queue ends": "وقتی صف تمام شد، موسیقی مشابه پخش شود",
-    "When your queue ends, Drift keeps playing similar tracks.": "وقتی صف تمام شود، دریفت آهنگ‌های مشابه را پخش می‌کند.",
-    "Off — playback stops when the queue ends.": "خاموش: پخش با پایان صف متوقف می‌شود.",
-    "Off": "خاموش",
-    "On": "روشن",
-    "Sleep timer": "زمان‌سنج خواب",
-    "Sleep timer off": "زمان‌سنج خواب خاموش",
-    "End of track": "پایان آهنگ",
-    "Fades out, then pauses": "آرام کم می‌شود، بعد متوقف می‌شود",
-    "Sleep timer: paused. Sleep well.": "زمان‌سنج خواب: پخش متوقف شد. خوب بخوابید.",
-    "Sleep timer: stopped at end of track": "زمان‌سنج خواب: در پایان آهنگ متوقف شد",
-    "Pop out player": "پخش‌کننده‌ی شناور",
-    "Pop-out player (Document PiP)": "پخش‌کننده‌ی شناور",
-    "NAVA mini-player": "پخش‌کننده‌ی کوچک نوا",
-    "Listening Room": "اتاق شنیدن",
-    "Open Listening Room": "باز کردن اتاق شنیدن",
-    "Close Listening Room": "بستن اتاق شنیدن",
-    "Listening Room (lyrics & visualiser)": "اتاق شنیدن (متن و نمایشگر صدا)",
-    "Lyrics": "متن آهنگ",
-    "Notes": "نت‌ها",
-    "EQ": "اکولایزر",
-    "Equaliser": "اکولایزر",
-    "EQ preset": "پیش‌تنظیم اکولایزر",
-    "Presets": "پیش‌تنظیم‌ها",
-    "Artist": "هنرمند",
-    "Credits": "اعتبارات",
-    "Credits & licence": "اعتبارات و مجوز",
-    "Credits & provenance": "اعتبارات و منبع",
-    "Like": "پسندیدن",
-    "Like current track": "پسندیدن آهنگ فعلی",
-    "Save to Liked Songs": "ذخیره در آهنگ‌های پسندیده",
-    "Remove from Liked Songs": "حذف از آهنگ‌های پسندیده",
-    "Saved to Liked Songs": "در آهنگ‌های پسندیده ذخیره شد",
-    "Removed from Liked Songs": "از آهنگ‌های پسندیده حذف شد",
-    "Set loop point A": "تعیین نقطه‌ی A حلقه",
-    "Set loop point B": "تعیین نقطه‌ی B حلقه",
-    "Clear A–B loop": "پاک کردن حلقه‌ی A–B",
-    "A–B loop": "حلقه‌ی A–B",
-    "Set loop A / B": "تعیین حلقه‌ی A / B",
-    "Set loop start A ([)": "شروع حلقه A ([)",
-    "Set loop end B (])": "پایان حلقه B (])",
-    "Clear loop (\\)": "پاک کردن حلقه (\\)",
-    "Loop cleared": "حلقه پاک شد",
-    "Download": "دانلود",
-    "Share": "اشتراک‌گذاری",
-    "Share card": "کارت اشتراک",
-    "Share card…": "کارت اشتراک…",
-    "Share card for the current track": "کارت اشتراک برای آهنگ فعلی",
-    "Download PNG": "دانلود PNG",
-    "Poster": "پوستر",
-    "Minimal": "مینیمال",
-    "Card style": "سبک کارت",
-    "Drawing…": "در حال کشیدن…",
-    "Drawn in your browser from the artwork, title, licence and waveform. Nothing is uploaded.": "در مرورگر شما از روی جلد، عنوان، مجوز و موج صدا کشیده می‌شود. چیزی آپلود نمی‌شود.",
-    "More": "بیشتر",
-    "More options": "گزینه‌های بیشتر",
-    "Why this?": "چرا این؟",
-    "Why?": "چرا؟",
-    "Got it": "فهمیدم",
-    "Tap to enlarge": "برای بزرگ‌نمایی بزنید",
-    "Tap play to start the sound": "برای شروع صدا، دکمه‌ی پخش را بزنید",
-    "The audio engine starts on your first play.": "موتور صدا با اولین پخش شروع می‌شود.",
-    "No lyrics for this track.": "این آهنگ متن ندارد.",
-    "A real recording with no words, so there are no lyrics to show.": "یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد.",
-    "Paste time-synced LRC or plain lyrics. They're stored on this device only.": "متن زمان‌بندی‌شده (LRC) یا متن ساده را بچسبانید. فقط روی همین دستگاه ذخیره می‌شود.",
-    "Save lyrics": "ذخیره‌ی متن",
-    "Remove my lyrics": "حذف متن من",
-    "Lyrics saved on this device": "متن روی این دستگاه ذخیره شد",
-    "Generative sketch": "طرح تولیدی",
-    "Sketch": "طرح",
-    "Instrumental": "بی‌کلام",
-    "Vocal": "باکلام",
-    "Local": "محلی",
-    "PD": "PD",
-    "NAVA interpretation": "برداشت نوا",
-    "Open album": "باز کردن آلبوم",
-    "Go to album": "رفتن به آلبوم",
-    "Go to artist": "رفتن به هنرمند",
-    "Artist page": "صفحه‌ی هنرمند",
-    "About the artist": "درباره‌ی هنرمند",
-    "Imported track — no artist profile.": "آهنگ واردشده؛ صفحه‌ی هنرمند ندارد.",
-    "Source on Wikimedia Commons": "منبع در ویکی‌مدیا کامنز",
-    "Source file on Wikimedia Commons": "فایل منبع در ویکی‌مدیا کامنز",
-    "Open on Wikimedia Commons": "باز کردن در ویکی‌مدیا کامنز",
-    "Wikimedia Commons file page": "صفحه‌ی فایل در ویکی‌مدیا کامنز",
-    "Commons file page": "صفحه‌ی فایل در کامنز",
-    "Commons": "کامنز",
-    "Wikimedia Commons": "ویکی‌مدیا کامنز",
-    "Licence": "مجوز",
-    "Licence:": "مجوز:",
-    "Performer": "اجراکننده",
-    "Performer:": "اجراکننده:",
-    "Title": "عنوان",
-    "Title:": "عنوان:",
-    "Artist:": "هنرمند:",
-    "Album:": "آلبوم:",
-    "Label:": "ناشر:",
-    "Audio:": "صدا:",
-    "Source:": "منبع:",
-    "Genre:": "سبک:",
-    "Moods:": "حال‌وهوا:",
-    "Audio: original sketch rendered deterministically in your browser by NAVA's synth engine.": "صدا: طرح اصلی که موتور سینث نوا در مرورگر شما می‌سازد.",
-    "NAVA generative sketch — original audio rendered on your device": "طرح تولیدی نوا؛ صدای اصلی ساخته‌شده روی دستگاه شما",
-    "NAVA generative sketch — original audio rendered on your device. Artwork supplied.": "طرح تولیدی نوا؛ صدای اصلی ساخته‌شده روی دستگاه شما. جلد همراه برنامه است.",
-    "Imported file · stays on this device": "فایل واردشده · روی همین دستگاه می‌ماند",
-    "Imported file — stays on this device": "فایل واردشده؛ روی همین دستگاه می‌ماند",
-    "Your file": "فایل شما",
-    "Unknown performer (Wikimedia Commons) · Public domain": "اجراکننده‌ی ناشناس (ویکی‌مدیا کامنز) · مالکیت عمومی",
-    "Public domain": "مالکیت عمومی",
-    "No results for “": "نتیجه‌ای پیدا نشد برای “",
-    "Unknown performer": "اجراکننده‌ی ناشناس",
-    "Playlist": "پلی‌لیست",
-    "Song": "آهنگ",
-    "Track": "آهنگ",
-    "Playlists": "پلی‌لیست‌ها",
-    "Albums": "آلبوم‌ها",
-    "Album": "آلبوم",
-    "Artists": "هنرمندان",
-    "Songs": "آهنگ‌ها",
-    "Tracks": "آهنگ‌ها",
-    "All": "همه",
-    "Smart": "هوشمند",
-    "Smart playlist": "پلی‌لیست هوشمند",
-    "Create smart playlist": "ساخت پلی‌لیست هوشمند",
-    "Smart playlist rules": "قانون‌های پلی‌لیست هوشمند",
-    "New playlist": "پلی‌لیست جدید",
-    "New playlist…": "پلی‌لیست جدید…",
-    "Create playlist": "ساخت پلی‌لیست",
-    "Create": "ساختن",
-    "Name": "نام",
-    "Add to playlist": "افزودن به پلی‌لیست",
-    "Add songs": "افزودن آهنگ",
-    "Find songs": "پیدا کردن آهنگ",
-    "Search for songs to add": "جستجوی آهنگ برای افزودن",
-    "Search songs to add": "جستجوی آهنگ برای افزودن",
-    "Let's find something for your playlist": "بیایید چیزی برای پلی‌لیستتان پیدا کنیم",
-    "Search below, or use “Add to playlist” in any track's ⋯ menu.": "پایین جستجو کنید، یا از منوی ⋯ هر آهنگ «افزودن به پلی‌لیست» را بزنید.",
-    "Edit details": "ویرایش جزئیات",
-    "Edit details…": "ویرایش جزئیات…",
-    "Details saved": "جزئیات ذخیره شد",
-    "Edit rules": "ویرایش قوانین",
-    "Duplicate": "تکثیر",
-    "Delete playlist": "حذف پلی‌لیست",
-    "Delete smart playlist": "حذف پلی‌لیست هوشمند",
-    "Playlist updated": "پلی‌لیست به‌روز شد",
-    "Playlist options": "گزینه‌های پلی‌لیست",
-    "Playlist · local only": "پلی‌لیست · فقط محلی",
-    "Change cover": "تغییر جلد",
-    "Upload image": "آپلود تصویر",
-    "Remove image": "حذف تصویر",
-    "Cover colour": "رنگ جلد",
-    "Images up to 2 MB. Everything stays on this device.": "تصویر تا ۲ مگابایت. همه‌چیز روی همین دستگاه می‌ماند.",
-    "Image is larger than 2 MB.": "تصویر بزرگ‌تر از ۲ مگابایت است.",
-    "Not a PNG, JPEG or WebP image.": "تصویر PNG، JPEG یا WebP نیست.",
-    "That file isn't a PNG, JPEG, WebP or GIF image.": "این فایل تصویر PNG، JPEG، WebP یا GIF نیست.",
-    "NAVA has no server: visibility is stored on this device only": "نوا سرور ندارد: حالت نمایش فقط روی همین دستگاه ذخیره می‌شود",
-    "Save a copy to Your Library": "ذخیره‌ی یک نسخه در کتابخانه",
-    "Save to Your Library": "ذخیره در کتابخانه",
-    "Remove from Your Library": "حذف از کتابخانه",
-    "Save a snapshot as a playlist": "ذخیره‌ی وضعیت فعلی به‌صورت پلی‌لیست",
-    "Move up": "بالا بردن",
-    "Move down": "پایین بردن",
-    "Move a track in your playlist": "جابه‌جایی آهنگ در پلی‌لیست",
-    "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder.": "برای تغییر ترتیب، ردیف‌ها را بکشید، دکمه‌ی ↑ را بزنید یا روی ردیف Alt+↑/↓ را بزنید.",
-    "Drag to reorder (or Alt+↑/↓)": "برای جابه‌جایی بکشید (یا Alt+↑/↓)",
-    "Remove": "حذف",
-    "Delete": "حذف",
-    "Deleted": "حذف شد",
-    "Songs you like will appear here": "آهنگ‌هایی که می‌پسندید اینجا نمایش داده می‌شوند",
-    "Save songs by tapping the heart, or press L while something plays.": "با زدن قلب آهنگ‌ها را ذخیره کنید، یا هنگام پخش کلید L را بزنید.",
-    "Filter": "فیلتر",
-    "Filter library": "فیلتر کتابخانه",
-    "Filter results": "فیلتر نتایج",
-    "Search in Library": "جستجو در کتابخانه",
-    "Search in Your Library": "جستجو در کتابخانه‌ی شما",
-    "Nothing in your library matches.": "چیزی در کتابخانه‌ی شما پیدا نشد.",
-    "Sort": "مرتب‌سازی",
-    "Recently added": "تازه افزوده",
-    "Alphabetical": "الفبایی",
-    "Grid / list": "شبکه‌ای / فهرستی",
-    "Toggle grid / list": "تغییر نمای شبکه‌ای / فهرستی",
-    "Switch to grid view": "نمای شبکه‌ای",
-    "Switch to list view": "نمای فهرستی",
-    "Follow": "دنبال کردن",
-    "Following": "دنبال می‌کنید",
-    "Unfollow": "لغو دنبال کردن",
-    "Rules": "قوانین",
-    "Rule": "قانون",
-    "Match": "تطابق",
-    "Include tracks that match": "آهنگ‌هایی که مطابق‌اند",
-    "Add at least one rule.": "دست‌کم یک قانون اضافه کنید.",
-    "Give it a name.": "یک نام برایش بگذارید.",
-    "Nothing matches these rules yet": "هنوز چیزی با این قوانین جور نیست",
-    "Listen, like or import more — or loosen a rule.": "بیشتر گوش کنید، بپسندید یا وارد کنید، یا قانونی را ساده‌تر کنید.",
-    "“Added” means imported, or liked, on this device. Smart playlists update by themselves as you listen.": "«افزوده» یعنی روی این دستگاه وارد یا پسندیده شده. پلی‌لیست‌های هوشمند با گوش دادن شما خودشان به‌روز می‌شوند.",
-    "is": "هست",
-    "is not": "نیست",
-    "Any mood": "هر حال‌وهوایی",
-    "Genre": "سبک",
-    "Mood": "حال‌وهوا",
-    "Type": "نوع",
-    "Limit": "حداکثر",
-    "Made for you": "ساخته‌شده برای شما",
-    "Continue listening": "ادامه‌ی شنیدن",
-    "New releases": "تازه‌ها",
-    "New for you": "تازه برای شما",
-    "New to you": "برای شما تازه است",
-    "Editorial playlists": "پلی‌لیست‌های منتخب",
-    "Editor's picks": "انتخاب سردبیر",
-    "Featured release": "اثر ویژه",
-    "Recommended artists": "هنرمندان پیشنهادی",
-    "Artists for you": "هنرمندان برای شما",
-    "Discover more": "کشف بیشتر",
-    "Discover More": "کشف بیشتر",
-    "Discover": "کشف",
-    "Familiar": "آشنا",
-    "Familiar to Discover": "از آشنا تا کشف",
-    "Similar artists": "هنرمندان مشابه",
-    "Fans also like": "طرفداران این را هم دوست دارند",
-    "Discography": "آثار",
-    "Popular": "محبوب",
-    "More like this": "مشابه این",
-    "Trending on this device": "پرطرفدار روی این دستگاه",
-    "Today's blend": "ترکیب امروز",
-    "Daily Mix": "میکس روزانه",
-    "Daily Drift": "دریفت روزانه",
-    "Play Daily Mix": "پخش میکس روزانه",
-    "Your endless mix": "میکس بی‌پایان شما",
-    "Start a Drift": "شروع یک دریفت",
-    "Start Drift": "شروع دریفت",
-    "Start here": "از اینجا شروع کنید",
-    "Set the mood": "حال‌وهوا را انتخاب کنید",
-    "Genres": "سبک‌ها",
-    "Genres and moods": "سبک‌ها و حال‌وهواها",
-    "Moods": "حال‌وهواها",
-    "Top result": "بهترین نتیجه",
-    "Results": "نتایج",
-    "Suggestions": "پیشنهادها",
-    "Recent searches": "جستجوهای اخیر",
-    "What do you want to hear?": "چه می‌خواهید بشنوید؟",
-    "No matches — try fewer letters.": "چیزی پیدا نشد؛ حروف کمتری امتحان کنید.",
-    "Check the spelling, try fewer words, or browse a genre below.": "املا را بررسی کنید، کلمه‌های کمتری بنویسید یا یکی از سبک‌های پایین را مرور کنید.",
-    "Nothing here has been played or liked by you yet": "هنوز چیزی از اینجا را پخش نکرده‌اید یا نپسندیده‌اید",
-    "Tracks you haven't played yet": "آهنگ‌هایی که هنوز پخش نکرده‌اید",
-    "Not played on this device yet": "هنوز روی این دستگاه پخش نشده",
-    "No plays yet": "هنوز پخشی نیست",
-    "no play in history": "در تاریخچه پخشی نیست",
-    "No local plays yet — shown in catalogue order": "هنوز پخش محلی نیست؛ به ترتیب فهرست نمایش داده می‌شود",
-    "No play counts yet on this device — these are NAVA's picks": "هنوز روی این دستگاه پخشی شمرده نشده؛ این‌ها انتخاب نوا هستند",
-    "NAVA Classics": "کلاسیک‌های نوا",
-    "Classics from Wikimedia Commons, threaded with NAVA's original sketches.": "کلاسیک‌هایی از ویکی‌مدیا کامنز، در کنار طرح‌های اصلی نوا.",
-    "Real public-domain & Creative Commons recordings from Wikimedia Commons": "اجراهای واقعی با مالکیت عمومی و کریتیو کامنز از ویکی‌مدیا کامنز",
-    "Editorial playlist · NAVA": "پلی‌لیست منتخب · نوا",
-    "Playlist · NAVA": "پلی‌لیست · نوا",
-    "Collection · NAVA Classics": "مجموعه · کلاسیک‌های نوا",
-    "Composer · NAVA Classics": "آهنگساز · کلاسیک‌های نوا",
-    "· NAVA Classics": "· کلاسیک‌های نوا",
-    "Persian rap": "رپ فارسی",
-    "Persian music": "موسیقی فارسی",
-    "Hip-hop": "هیپ‌هاپ",
-    "Funk & soul": "فانک و سول",
-    "Lo-fi": "لوفای",
-    "Electronic": "الکترونیک",
-    "Rap & hip-hop": "رپ و هیپ‌هاپ",
-    "Persian": "فارسی",
-    "Independent artists on Audius · updated weekly": "هنرمندان مستقل در Audius · به‌روزرسانی هفتگی",
-    "Creative Commons music via Openverse · updated weekly": "موسیقی کریتیو کامنز از Openverse · به‌روزرسانی هفتگی",
-    "Single · Audius": "تک‌آهنگ · Audius",
-    "Album · Audius": "آلبوم · Audius",
-    "Album · Jamendo": "آلبوم · Jamendo",
-    "Independent artists on Audius · updated live": "هنرمندان مستقل در Audius · به‌روزرسانی زنده",
-    "Creative Commons music via Openverse · updated live": "موسیقی کریتیو کامنز از Openverse · به‌روزرسانی زنده",
-    "Loading more…": "در حال آوردن آهنگ‌های بیشتر…",
-    "That's everything the sources have for now.": "فعلاً همه‌ی آهنگ‌های منبع همین‌هاست.",
-    "From Audius and Jamendo": "از Audius و Jamendo",
-    "Single · Jamendo": "تک‌آهنگ · Jamendo",
-    "Artist · Audius": "هنرمند · Audius",
-    "Artist · Jamendo": "هنرمند · Jamendo",
-    "Open on Audius": "باز کردن در Audius",
-    "Open on Jamendo": "باز کردن در Jamendo",
-    "VPN": "فیلترشکن",
-    "Needs a VPN in Iran": "در ایران فیلترشکن لازم دارد",
-    "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly.": "از طریق API رسمی Audius پخش می‌شود. نام، کاور و متن از صفحه‌ی خود هنرمند در Audius می‌آید و هر هفته به‌روز می‌شود.",
-    "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly.": "با مجوز کریتیو کامنز همین آهنگ از Jamendo پخش می‌شود. با Openverse پیدا شده و اطلاعاتش هر هفته به‌روز می‌شود.",
-    "No lyrics or notes on the source page for this track.": "صفحه‌ی منبع برای این آهنگ متن یا توضیحی ندارد.",
-    "This artist streams on Audius only; downloads aren't offered": "این هنرمند فقط پخش در Audius را مجاز کرده؛ دانلود در دسترس نیست",
-    "Made with Openverse.": "ساخته‌شده با Openverse.",
-    "Free music": "موسیقی آزاد",
-    "Creative Commons music from Wikimedia Commons, credited on every track": "موسیقی کریتیو کامنز از ویکی‌مدیا کامنز، با نام هنرمند روی هر آهنگ",
-    "Collection · Free music": "مجموعه · موسیقی آزاد",
-    "· Free music": "· موسیقی آزاد",
-    "Composer · Free music": "آهنگساز · موسیقی آزاد",
-    "American composer (born 1972) who has released thousands of pieces under Creative Commons Attribution through his site incompetech.com. These recordings are hosted on Wikimedia Commons under CC BY 3.0; NAVA credits him on every track. Photo: Kevin MacLeod, CC BY 3.0, via Wikimedia Commons.": "آهنگساز آمریکایی (متولد ۱۹۷۲) که هزاران قطعه را با مجوز Creative Commons Attribution در سایتش incompetech.com منتشر کرده است. این اجراها روی ویکی‌مدیا کامنز با مجوز CC BY 3.0 میزبانی می‌شوند و نوا نام او را روی هر آهنگ می‌آورد. عکس: Kevin MacLeod، CC BY 3.0، از ویکی‌مدیا کامنز.",
-    "Back to top": "بازگشت به بالا",
-    "Sections": "بخش‌ها",
-    "Low lights, long thoughts. Nocturnes old and new for the small hours.": "نور کم، فکرهای بلند. شبانه‌های قدیم و جدید برای ساعت‌های آخر شب.",
-    "Steady, wordless music that keeps the mind in one place.": "موسیقی آرام و بی‌کلام که ذهن را یک‌جا نگه می‌دارد.",
-    "Warm grooves for the last light of the day.": "ریتم‌های گرم برای آخرین نور روز.",
-    "Streaked glass, a warm drink, and nowhere to be.": "شیشه‌ی باران‌خورده، یک نوشیدنی گرم و جایی برای رفتن نیست.",
-    "Music for the late hours.": "موسیقی برای ساعت‌های دیروقت.",
-    "Moody, late, unhurried": "دل‌گرفته، دیروقت، بی‌شتاب",
-    "Classical": "کلاسیک",
-    "Ambient": "امبینت",
-    "Dream pop": "دریم پاپ",
-    "Indie rock": "ایندی راک",
-    "Neo-soul": "نئوسول",
-    "Afro-jazz": "آفروجاز",
-    "Folk": "فولک",
-    "Techno": "تکنو",
-    "Modern classical": "کلاسیک مدرن",
-    "Chill": "آرام",
-    "Focus": "تمرکز",
-    "Melancholy": "غمگین",
-    "Energy": "پرانرژی",
-    "Romance": "عاشقانه",
-    "Night": "شب",
-    "Drift · Focus": "دریفت · تمرکز",
-    "Drift controls": "کنترل‌های دریفت",
-    "Up next in your Drift": "بعدی‌ها در دریفت شما",
-    "Your taste, as Drift sees it": "سلیقه‌ی شما از نگاه دریفت",
-    "How Drift recommends": "دریفت چطور پیشنهاد می‌دهد",
-    "Computed on this device": "روی همین دستگاه محاسبه می‌شود",
-    "Drift learns from what you like, finish and skip — on this device only. Start anywhere; it adapts as you listen.": "دریفت از چیزهایی که می‌پسندید، تا آخر گوش می‌دهید یا رد می‌کنید یاد می‌گیرد؛ فقط روی همین دستگاه. از هر جا شروع کنید، با شنیدن شما خودش را تنظیم می‌کند.",
-    "Plays endlessly: when the queue runs low, Drift adds more with the same settings.": "بی‌پایان پخش می‌کند: وقتی صف کم شود، دریفت با همین تنظیمات آهنگ اضافه می‌کند.",
-    "Each pick shows its strongest real signal — tap “Why?” for the full breakdown.": "هر انتخاب قوی‌ترین دلیل واقعی‌اش را نشان می‌دهد؛ برای جزئیات کامل «چرا؟» را بزنید.",
-    "No taste signals yet. Play, like or skip a few tracks and this fills in.": "هنوز نشانه‌ای از سلیقه‌تان نیست. چند آهنگ پخش کنید، بپسندید یا رد کنید تا اینجا پر شود.",
-    "Signals: likes, plays & completion, early skips, follows, genre and mood affinity, recency and your Familiar↔Discover setting. Nothing leaves your device.": "نشانه‌ها: پسندها، پخش‌ها و تا آخر شنیدن، رد کردن‌های زودهنگام، دنبال کردن‌ها، علاقه به سبک و حال‌وهوا، تازگی و تنظیم آشنا↔کشف شما. چیزی از دستگاهتان خارج نمی‌شود.",
-    "Drift mixes built on this device from your listening": "میکس‌های دریفت که روی همین دستگاه از شنیدن شما ساخته می‌شوند",
-    "Your Sound — Stats": "صدای شما · آمار",
-    "Totals": "مجموع",
-    "Top tracks": "آهنگ‌های برتر",
-    "Top artists": "هنرمندان برتر",
-    "Top tracks and artists": "آهنگ‌ها و هنرمندان برتر",
-    "Listening rhythm": "ریتم شنیدن",
-    "When you listen": "زمان شنیدن شما",
-    "Streak and memory": "پیوستگی و خاطره",
-    "Longest streak": "بیشترین روزهای پیاپی",
-    "Time range": "بازه‌ی زمانی",
-    "Show all time": "نمایش همه‌ی زمان‌ها",
-    "Your most-played genre": "سبک پرپخش شما",
-    "Your most-played tracks this week": "پرپخش‌ترین آهنگ‌های این هفته‌ی شما",
-    "Stats from history": "آمار از روی تاریخچه",
-    "Your story starts with one song": "داستان شما با یک آهنگ شروع می‌شود",
-    "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser.": "هر چیزی پخش کنید؛ دقیقه‌ها، محبوب‌ها، پیوستگی و ریتم شنیدن شما اینجا ساخته می‌شود. چیزی از این مرورگر خارج نمی‌شود.",
-    "Listening heatmap by day and hour.": "نقشه‌ی شنیدن بر اساس روز و ساعت.",
-    "minute listened": "دقیقه شنیدن",
-    "minutes listened": "دقیقه شنیدن",
-    "plays": "پخش",
-    "play": "پخش",
-    "active days": "روز فعال",
-    "active day": "روز فعال",
-    "Last 7 days": "۷ روز گذشته",
-    "Last 30 days": "۳۰ روز گذشته",
-    "All time": "همه‌ی زمان‌ها",
-    "7 days": "۷ روز",
-    "30 days": "۳۰ روز",
-    "week": "هفته",
-    "month": "ماه",
-    "Quiet week": "هفته‌ی آرام",
-    "Quiet month": "ماه آرام",
-    "Monday": "دوشنبه",
-    "Tuesday": "سه‌شنبه",
-    "Wednesday": "چهارشنبه",
-    "Thursday": "پنجشنبه",
-    "Friday": "جمعه",
-    "Saturday": "شنبه",
-    "Sunday": "یکشنبه",
-    "Mon": "دوشنبه",
-    "Tue": "سه‌شنبه",
-    "Wed": "چهارشنبه",
-    "Thu": "پنجشنبه",
-    "Fri": "جمعه",
-    "Sat": "شنبه",
-    "Sun": "یکشنبه",
-    "Today": "امروز",
-    "Yesterday": "دیروز",
-    "Clear history": "پاک کردن تاریخچه",
-    "History cleared": "تاریخچه پاک شد",
-    "Everything you listen to will appear here, grouped by day.": "هر چه گوش می‌دهید اینجا، به تفکیک روز، نمایش داده می‌شود.",
-    "Choose files": "انتخاب فایل",
-    "Drop audio files anywhere, or choose them": "فایل‌های صوتی را هر جا رها کنید، یا انتخابشان کنید",
-    "Drop audio files to import": "فایل‌های صوتی را برای وارد کردن رها کنید",
-    "Import MP3, M4A/AAC, OGG/Opus, WAV, FLAC or WebM files from your device.": "فایل‌های MP3، M4A/AAC، OGG/Opus، WAV، FLAC یا WebM را از دستگاهتان وارد کنید.",
-    "MP3, M4A/AAC, OGG/Opus, WAV, FLAC, WebM · up to 200 MB each. Files are checked by their signature bytes, de-duplicated by SHA-256 and tags (ID3v2, FLAC Vorbis comments, cover art) are read on your device.": "MP3، M4A/AAC، OGG/Opus، WAV، FLAC، WebM · هر کدام تا ۲۰۰ مگابایت. فایل‌ها با بایت‌های امضا بررسی و با SHA-256 تکراری‌زدایی می‌شوند و برچسب‌ها (ID3v2، توضیحات Vorbis در FLAC، جلد) روی دستگاه شما خوانده می‌شوند.",
-    "Imports stay on this device — they're never uploaded or synced.": "فایل‌های واردشده روی همین دستگاه می‌مانند؛ هیچ‌وقت آپلود یا همگام نمی‌شوند.",
-    "Imports don't sync between devices; clearing site data removes them.": "فایل‌های واردشده بین دستگاه‌ها همگام نمی‌شوند؛ پاک کردن داده‌های سایت آن‌ها را حذف می‌کند.",
-    "No imported files": "فایل واردشده‌ای نیست",
-    "No imports this session.": "در این نشست چیزی وارد نشده.",
-    "Play imported music": "پخش موسیقی واردشده",
-    "Your files": "فایل‌های شما",
-    "Delete file": "حذف فایل",
-    "Import deleted": "فایل واردشده حذف شد",
-    "Imports cleared": "فایل‌های واردشده پاک شدند",
-    "Clear imports": "پاک کردن فایل‌های واردشده",
-    "Delete all": "حذف همه",
-    "Stays on this device · not synced": "روی همین دستگاه می‌ماند · همگام نمی‌شود",
-    "On this device": "روی این دستگاه",
-    "Clear all": "پاک کردن همه",
-    "Appearance": "ظاهر",
-    "Theme": "پوسته",
-    "System": "سیستم",
-    "Nocturne": "شبانه",
-    "Paper": "کاغذی",
-    "Nocturne (dark), Paper (light) or follow your system": "شبانه (تیره)، کاغذی (روشن) یا مطابق سیستم",
-    "Switch to light theme (Paper)": "رفتن به پوسته‌ی روشن (کاغذی)",
-    "Switch to dark theme (Nocturne)": "رفتن به پوسته‌ی تیره (شبانه)",
-    "Motion": "حرکت",
-    "Reduced motion": "حرکت کمتر",
-    "Reduce": "کمتر",
-    "Calmer visualiser, no animated transitions": "نمایشگر آرام‌تر، بدون انیمیشن جابه‌جایی",
-    "Atmosphere intensity": "شدت فضاسازی رنگ",
-    "How strongly pages are tinted by their artwork": "چقدر رنگ صفحه‌ها از جلدشان گرفته شود",
-    "Licence badges": "نشان‌های مجوز",
-    "Show PD / CC / Sketch / Local badges on tracks": "نمایش نشان‌های PD / CC / طرح / محلی روی آهنگ‌ها",
-    "Equaliser · 10 bands, ±12 dB · applies to everything you play": "اکولایزر · ۱۰ باند، ±۱۲ دسی‌بل · روی همه‌ی پخش‌ها اعمال می‌شود",
-    "10 bands, 32 Hz – 16 kHz, ±12 dB": "۱۰ باند، ۳۲ هرتز تا ۱۶ کیلوهرتز، ±۱۲ دسی‌بل",
-    "10-band equaliser": "اکولایزر ۱۰ باند",
-    "Flat": "صاف",
-    "Bass": "بم",
-    "Warm": "گرم",
-    "Balanced": "متعادل",
-    "Vocal boost": "تقویت صدای خواننده",
-    "Treble": "زیر",
-    "Loud": "پرصدا",
-    "Night mode": "حالت شب",
-    "Custom EQ & crossfade…": "اکولایزر سفارشی و محو متقاطع…",
-    "Reset": "بازنشانی",
-    "Data": "داده‌ها",
-    "Your data": "داده‌های شما",
-    "Storage": "فضای ذخیره‌سازی",
-    "Export": "خروجی گرفتن",
-    "Export backup": "خروجی پشتیبان",
-    "Restore backup": "بازیابی پشتیبان",
-    "Choose backup…": "انتخاب پشتیبان…",
-    "Backup downloaded": "پشتیبان دانلود شد",
-    "Backup restored": "پشتیبان بازیابی شد",
-    "Validated before anything is replaced": "پیش از جایگزینی هر چیزی بررسی می‌شود",
-    "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)": "پسندها، دنبال‌شده‌ها، آلبوم‌های ذخیره‌شده، پلی‌لیست‌ها، تاریخچه و ترجیحات به‌صورت JSON (بدون صدای واردشده)",
-    "Reset taste data": "بازنشانی داده‌های سلیقه",
-    "Taste data reset": "داده‌های سلیقه بازنشانی شد",
-    "Clears likes, follows and history used by Drift": "پسندها، دنبال‌شده‌ها و تاریخچه‌ای را که دریفت استفاده می‌کند پاک می‌کند",
-    "Rendered audio": "صدای ساخته‌شده",
-    "Rendered audio cleared": "صدای ساخته‌شده پاک شد",
-    "Generated tracks are cached on this device (up to 120 MB) so they start instantly": "آهنگ‌های تولیدی روی همین دستگاه نگه داشته می‌شوند (تا ۱۲۰ مگابایت) تا فوری شروع شوند",
-    "Ask the browser to keep this data": "از مرورگر بخواهید این داده‌ها را نگه دارد",
-    "Allow": "اجازه",
-    "Clear": "پاک کردن",
-    "Keyboard shortcuts": "میان‌برهای صفحه‌کلید",
-    "Show shortcuts (?)": "نمایش میان‌برها (?)",
-    "This dialog": "همین پنجره",
-    "Sound: speed, sleep timer, EQ": "صدا: سرعت، زمان‌سنج خواب، اکولایزر",
-    "Command palette": "پالت فرمان",
-    "Command palette (Ctrl+K)": "پالت فرمان (Ctrl+K)",
-    "Quick actions": "دسترسی سریع",
-    "Quick actions (Ctrl+K)": "دسترسی سریع (Ctrl+K)",
-    "Type a command or search": "فرمانی بنویسید یا جستجو کنید",
-    "Type a command, page, track, artist…": "فرمان، صفحه، آهنگ، هنرمند…",
-    "Page": "صفحه",
-    "Action": "کار",
-    "Language": "زبان",
-    "Language / زبان": "زبان / Language",
-    "Automatic (browser)": "خودکار (مرورگر)",
-    "English": "English",
-    "فارسی": "فارسی",
-    "Interface language. Track and artist names stay as they are.": "زبان رابط کاربری. نام آهنگ‌ها و هنرمندان همان‌طور که هست می‌ماند.",
-    "Preview mode: changes won't be saved after reload — works fully when hosted (e.g., GitHub Pages).": "حالت پیش‌نمایش: تغییرات پس از بارگذاری دوباره ذخیره نمی‌شوند؛ روی هاست (مثلاً GitHub Pages) کامل کار می‌کند.",
-    "Back online": "دوباره آنلاین شدید",
-    "Offline": "آفلاین",
-    "Picked for you now": "انتخاب‌شده برای همین حالا",
-    "From what you play lately and at this time of day": "از آنچه این روزها و در همین ساعت گوش می‌دهید",
-    "You usually play music like this around now": "معمولاً همین ساعت چنین موسیقی‌ای گوش می‌دهید",
-    "Download song": "دانلود آهنگ",
-    "Preparing download…": "در حال آماده‌سازی دانلود…",
-    "Download started": "دانلود شروع شد",
-    "Opened the audio file in a new tab": "فایل صوتی در زبانه‌ی تازه باز شد",
-    "Couldn't download this track": "دانلود این آهنگ ممکن نشد",
-    "Offline · sketches and imports still play": "آفلاین · طرح‌ها و فایل‌های واردشده پخش می‌شوند",
-    "You're offline — NAVA Classics need internet; sketches and imports still play.": "آفلاین هستید؛ کلاسیک‌های نوا اینترنت لازم دارند، ولی طرح‌ها و فایل‌های واردشده پخش می‌شوند.",
-    "Playing without EQ & visualiser for this recording (CORS).": "این اجرا بدون اکولایزر و نمایشگر پخش می‌شود، چون منبعش اجازه‌ی پردازش صدا را نمی‌دهد.",
-    "Retry": "تلاش دوباره",
-    "Undo": "واگرد",
-    "Cancel": "انصراف",
-    "Close": "بستن",
-    "close": "بستن",
-    "Save": "ذخیره",
-    "Saved": "ذخیره شد",
-    "Done": "انجام شد",
-    "Open": "باز کردن",
-    "Show": "نمایش",
-    "Show all": "نمایش همه",
-    "Dismiss": "رد کردن",
-    "Yes": "بله",
-    "No": "نه",
-    "Ready": "آماده",
-    "View": "نما",
-    "Design": "طراحی",
-    "Progress": "پیشرفت",
-    "Quiet": "آرام",
-    "Enter": "Enter",
-    "Esc": "Esc",
-    "Space": "فاصله",
-    "Self-test": "خودآزمایی",
-    "Run self-test": "اجرای خودآزمایی",
-    "Architecture": "معماری",
-    "Limitations": "محدودیت‌ها",
-    "Research brief": "خلاصه‌ی پژوهش",
-    "Licences & attribution": "مجوزها و انتساب",
-    "Verified from public articles": "بررسی‌شده از مقاله‌های عمومی",
-    "NAVA is a static, serverless music app: real public-domain recordings, original sketches rendered on your device, your own files, and a recommender that explains itself.": "نوا یک برنامه‌ی موسیقی ایستا و بدون سرور است: اجراهای واقعی با مالکیت عمومی، طرح‌های اصلی ساخته‌شده روی دستگاه شما، فایل‌های خودتان و پیشنهاددهنده‌ای که دلیلش را توضیح می‌دهد.",
-    "No server and no accounts: you're a local guest, and everything lives in this browser.": "بدون سرور و بدون حساب کاربری: شما مهمان محلی هستید و همه‌چیز در همین مرورگر است.",
-    "Some browsers block storage in embedded previews; NAVA then runs in memory and says so.": "بعضی مرورگرها در پیش‌نمایش‌های جاسازی‌شده ذخیره‌سازی را می‌بندند؛ آن وقت نوا در حافظه اجرا می‌شود و این را اعلام می‌کند.",
-    "NAVA Classics stream from Wikimedia Commons: they need internet and Wikimedia may rate-limit (NAVA shows an error, skips, and lets you retry).": "کلاسیک‌های نوا از ویکی‌مدیا کامنز پخش می‌شوند: اینترنت لازم دارند و ممکن است ویکی‌مدیا محدودیت بگذارد (نوا خطا را نشان می‌دهد، رد می‌شود و امکان تلاش دوباره می‌دهد).",
-    "MP3 transcodes are used so Safari can play every Classic.": "نسخه‌های MP3 استفاده می‌شوند تا سافاری بتواند همه‌ی کلاسیک‌ها را پخش کند.",
-    "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit.": "نسخه‌ی MP3 هر فایل از ویکی‌مدیا کامنز پخش می‌شود. اینترنت لازم است و ممکن است ویکی‌مدیا محدودیت بگذارد.",
-    "Honest provenance: licence, performer and source link on every real recording; generative audio labelled as such.": "منبع شفاف: مجوز، اجراکننده و پیوند منبع روی هر اجرای واقعی؛ صدای تولیدی هم همین‌طور برچسب می‌خورد.",
-    "Catalogue B artists, labels and bios are fictional; their audio is original and generated in your browser. Artwork for them is supplied with the app. Creative Commons recordings are used under their stated licences (attribution and share-alike apply to the recordings, not to NAVA's code).": "هنرمندان، ناشران و زندگی‌نامه‌های فهرست B خیالی‌اند؛ صدایشان اصلی است و در مرورگر شما ساخته می‌شود. جلدهایشان همراه برنامه است. اجراهای کریتیو کامنز با مجوزهای اعلام‌شده‌شان استفاده می‌شوند (انتساب و اشتراک یکسان مربوط به اجراهاست، نه کد نوا).",
-    "One page, hash router (#/home, #/album/:id …). Back and forward work; the player persists across views.": "یک صفحه با مسیریاب هش (#/home، #/album/:id …). دکمه‌های عقب و جلو کار می‌کنند و پخش‌کننده بین صفحه‌ها می‌ماند.",
-    "Single AudioController: two media elements (for crossfade) → MediaElementSource → 10-band EQ → gain → analyser → output. Falls back to plain playback if Web Audio or CORS fails.": "یک AudioController: دو عنصر رسانه (برای محو متقاطع) ← MediaElementSource ← اکولایزر ۱۰ باند ← gain ← analyser ← خروجی. اگر Web Audio یا CORS کار نکند، پخش ساده جایگزین می‌شود.",
-    "Generative sketches are rendered with OfflineAudioContext (oscillators, filtered noise, Karplus–Strong plucks, drums, chord progressions), seeded by track id, encoded to WAV and cached in IndexedDB.": "طرح‌های تولیدی با OfflineAudioContext ساخته می‌شوند (نوسان‌سازها، نویز فیلترشده، زخمه‌های Karplus–Strong، درام و توالی آکورد)، با شناسه‌ی آهنگ بذرگذاری، به WAV تبدیل و در IndexedDB نگه داشته می‌شوند.",
-    "IndexedDB stores: tracksMeta, blobs, playlists, likes, follows, savedAlbums, history, prefs, queue, renders — with an in-memory fallback when storage is blocked.": "انبارهای IndexedDB: tracksMeta، blobs، playlists، likes، follows، savedAlbums، history، prefs، queue، renders؛ اگر ذخیره‌سازی بسته باشد، از حافظه استفاده می‌شود.",
-    "No innerHTML with user text; files validated by magic bytes; backups validated before restore; a Content-Security-Policy limits media to this site, blobs and upload.wikimedia.org.": "بدون innerHTML برای متن کاربر؛ فایل‌ها با بایت‌های جادویی بررسی می‌شوند؛ پشتیبان‌ها پیش از بازیابی بررسی می‌شوند؛ سیاست امنیت محتوا رسانه را به همین سایت، blobها و upload.wikimedia.org محدود می‌کند.",
-    "Runs real checks against this browser and this build — store CRUD, playlist operations, shuffle and repeat logic, search, the recommender, file signatures, IndexedDB and audio availability, and a CORS fetch of one Classic.": "بررسی‌های واقعی روی همین مرورگر و همین نسخه اجرا می‌شود: عملیات ذخیره، پلی‌لیست‌ها، منطق پخش تصادفی و تکرار، جستجو، پیشنهاددهنده، امضای فایل‌ها، IndexedDB و دسترسی صدا، و دریافت CORS یک اثر کلاسیک.",
-    "Each track's score is a sum of named signals: likes; plays weighted by completion; early skips (under 30 s) as negatives; follows; artist, genre and mood affinity learned from your history; a recency rest for tracks played in the last day; and a novelty term set by the Familiar↔Discover slider. A small date-seeded jitter keeps mixes fresh, and results are spread so one artist can't dominate. “Why this?” shows the top terms with their weights. All of it runs locally.": "امتیاز هر آهنگ جمع چند نشانه‌ی مشخص است: پسندها؛ پخش‌ها با وزن تا آخر شنیدن؛ رد کردن‌های زودهنگام (زیر ۳۰ ثانیه) به‌صورت منفی؛ دنبال کردن‌ها؛ علاقه به هنرمند، سبک و حال‌وهوا که از تاریخچه‌ی شما یاد گرفته می‌شود؛ استراحت برای آهنگ‌هایی که در روز گذشته پخش شده‌اند؛ و عامل تازگی که با لغزنده‌ی آشنا↔کشف تنظیم می‌شود. کمی تصادف بر اساس تاریخ میکس‌ها را تازه نگه می‌دارد و نتایج پخش می‌شوند تا یک هنرمند غالب نشود. «چرا این؟» مهم‌ترین عامل‌ها را با وزنشان نشان می‌دهد. همه‌ی این‌ها محلی اجرا می‌شود.",
-    "Drift: a Flow-like endless mix with a mood filter, a Familiar↔Discover slider and a “Why this?” breakdown of real signals.": "دریفت: میکسی بی‌پایان با فیلتر حال‌وهوا، لغزنده‌ی آشنا↔کشف و توضیح «چرا این؟» بر اساس نشانه‌های واقعی.",
-    "Listening Room: immersive now-playing with a real FFT visualiser and blurred, synced lyrics.": "اتاق شنیدن: نمای غوطه‌ورکننده‌ی در حال پخش با نمایشگر FFT واقعی و متن همگام.",
-    "Atmosphere: every page is tinted by colours sampled from its artwork on a canvas.": "فضاسازی رنگ: رنگ هر صفحه از جلدش روی کانواس نمونه‌برداری می‌شود.",
-    "“Nocturne Editorial”: deep warm ink, ivory text and one saffron accent, with a cool mist teal used sparingly. Serif display type for titles, system sans for controls, tabular numerals for time. A 4 px spacing grid, three radii, restrained motion that switches off with reduced-motion, and a faint grain so surfaces feel printed rather than flat.": "«شبانه‌ی ادیتوریال»: جوهری گرم و عمیق، متن عاجی و یک رنگ تأکید زعفرانی، با کمی سبز‌آبی مه‌آلود. حروف سریف برای عنوان‌ها، حروف سیستم برای کنترل‌ها و اعداد هم‌عرض برای زمان. شبکه‌ی فاصله‌ی ۴ پیکسلی، سه شعاع گوشه، حرکت ملایم که با «حرکت کمتر» خاموش می‌شود و دانه‌ای کم‌رنگ تا سطح‌ها چاپی به نظر برسند.",
-    "Ambience": "فضای صوتی",
-    "Ambience mixer": "میکسر فضای صوتی",
-    "Open Ambience mixer": "باز کردن میکسر فضای صوتی",
-    "Ambience graph (offline)": "میکسر صدای محیط (آفلاین)",
-    "Rain, fire, waves and night air, synthesised in your browser. Mix them under any track.": "باران، آتش، موج و هوای شب، ساخته‌شده در مرورگر شما. زیر هر آهنگی ترکیبشان کنید.",
-    "Rain": "باران",
-    "Fire": "آتش",
-    "Waves": "موج",
-    "Night air": "هوای شب",
-    "Wind": "باد",
-    "Birds": "پرندگان",
-    "Focus timer": "زمان‌سنج تمرکز",
-    "Focus timer phases & chime": "مراحل تایمر تمرکز و زنگ",
-    "Start focus": "شروع تمرکز",
-    "Start focus (Pomodoro)": "شروع تمرکز (پومودورو)",
-    "Stop focus timer": "توقف زمان‌سنج تمرکز",
-    "Open focus view": "باز کردن نمای تمرکز",
-    "Focus session complete": "جلسه‌ی تمرکز تمام شد",
-    "Work (min)": "کار (دقیقه)",
-    "Break (min)": "استراحت (دقیقه)",
-    "Rounds": "دورها",
-    "At break": "هنگام استراحت",
-    "Fade music low": "کم کردن صدای موسیقی",
-    "Pause music": "توقف موسیقی",
-    "Break": "استراحت",
-    "Work": "کار",
-    "Work in rounds with music, then take a real break. A soft chime marks every change.": "در دورهای کاری با موسیقی کار کنید، بعد واقعاً استراحت کنید. یک زنگ ملایم هر تغییر را اعلام می‌کند.",
-    "Share card render (PNG)": "ساخت کارت اشتراک (PNG)",
-    "Command palette fuzzy match": "جستجوی تقریبی پالت فرمان",
-    "A–B loop logic & markers": "منطق تکرار A–B و نشانگرها",
-    "Ambience graph": "نمودار فضای صوتی",
-    "Allow notifications": "اجازه‌ی اعلان",
-    "[00:12.00] First line…\nor plain lyrics": "[00:12.00] خط اول…\nیا متن ساده‌ی ترانه",
-    "EP": "EP",
-    "Single": "تک‌آهنگ",
-    "Collection": "مجموعه",
-    "Composer": "آهنگساز",
-    "Still up?": "هنوز بیدارید؟",
-    "First played": "اولین پخش",
-    "First play this week": "اولین پخش این هفته",
-    "First play this month": "اولین پخش این ماه",
-    "Nava (": "",
-    ") is Persian for melody, or voice. The mark is an N drawn as one continuous sound wave, with a single note floating over its curve — the dot of ن.": " در فارسی یعنی ملودی یا آوا. نشان نوا یک N است که با یک موج صوتی پیوسته کشیده شده و یک نت روی منحنی‌اش شناور است؛ همان نقطه‌ی «ن».",
-    "Spotify, 2023 desktop redesign": "اسپاتیفای، بازطراحی دسکتاپ ۲۰۲۳",
-    "Spotify, May 2025": "اسپاتیفای، مه ۲۰۲۵",
-    "9to5Mac on Apple Music, iOS 27": "9to5Mac درباره‌ی Apple Music، iOS 27",
-    "YouTube Music help": "راهنمای YouTube Music",
-    "Deezer Flow": "Deezer Flow",
-    ": an endless personal mix that learns from listening, with moods.": ": میکس شخصی بی‌پایان که از شنیدن یاد می‌گیرد، با حال‌وهوا.",
-    ": artwork-led colour and design changes in key areas, building on time-synced lyrics.": ": تغییر رنگ و طراحی بر اساس جلد در بخش‌های اصلی، بر پایه‌ی متن همگام.",
-    ": mood and genre chips to steer what you hear.": ": دکمه‌های حال‌وهوا و سبک برای هدایت آنچه می‌شنوید.",
-    ": more queue and discovery controls, including sleep timer, autoplay and smarter shuffle.": ": کنترل‌های بیشتر برای صف و کشف، از جمله زمان‌سنج خواب، پخش خودکار و پخش تصادفی هوشمندتر.",
-    ": persistent Your Library sidebar with filters, search and list/grid; a right-hand Now Playing view.": ": نوار کناری ثابت کتابخانه با فیلتر، جستجو و نمای فهرستی/شبکه‌ای؛ نمای «در حال پخش» در سمت راست.",
-    "Night, Romance, Chill": "شب، عاشقانه، آرام",
-    "Bach, Vivaldi": "باخ، ویوالدی",
-    "NAVA needs JavaScript to play music.": "نوا برای پخش موسیقی به جاوااسکریپت نیاز دارد.",
-    "move ·": "جابه‌جایی ·",
-    "run ·": "اجرا ·",
-    "Alt + ↑ / ↓": "Alt + ↑ / ↓",
-    "Shift + ← / →": "Shift + ← / →",
-    "Sleep timer:": "زمان‌سنج خواب:",
-    "Loading…": "در حال بارگذاری…",
-    "Rendering…": "در حال ساخت…",
-    "German composer and pianist (1770–1827), a bridge between the Classical and Romantic eras. NAVA Classics carries public-domain and Creative Commons recordings of his piano works from Wikimedia Commons.": "آهنگساز و پیانیست آلمانی (۱۷۷۰–۱۸۲۷) و پلی میان دوره‌ی کلاسیک و رمانتیک. کلاسیک‌های نوا ضبط‌های آزاد (مالکیت عمومی و کریتیو کامنز) آثار پیانوی او را از ویکی‌مدیا کامنز می‌آورد.",
-    "French composer (1862–1918) whose harmonic colour shaped Impressionism in music. Clair de lune is the third movement of the Suite bergamasque.": "آهنگساز فرانسوی (۱۸۶۲–۱۹۱۸) که رنگ‌آمیزی هارمونیک او امپرسیونیسم موسیقی را شکل داد. «مهتاب» موومان سوم سوئیت برگاماسک است.",
-    "Polish composer and virtuoso pianist (1810–1849). His 21 nocturnes made the night-piece a defining Romantic form.": "آهنگساز و پیانیست چیره‌دست لهستانی (۱۸۱۰–۱۸۴۹). ۲۱ نوکتورن او «قطعه‌ی شبانه» را به یکی از قالب‌های اصلی دوره‌ی رمانتیک تبدیل کرد.",
-    "German Baroque composer (1685–1750). The Air from Orchestral Suite No. 3 became famous as the “Air on the G String”.": "آهنگساز آلمانی دوره‌ی باروک (۱۶۸۵–۱۷۵۰). آریای سوئیت ارکسترال شماره‌ی ۳ با نام «آریا روی سیم سل» مشهور شد.",
-    "Austrian composer (1756–1791). Eine kleine Nachtmusik, K. 525 — “a little night music” — is a serenade for strings from 1787.": "آهنگساز اتریشی (۱۷۵۶–۱۷۹۱). «یک شب‌نوازی کوچک» (K. 525) سرنادی برای ارکستر زهی از سال ۱۷۸۷ است.",
-    "Venetian Baroque composer and violinist (1678–1741). The Four Seasons are four violin concertos, each paired with a sonnet.": "آهنگساز و ویولنیست ونیزی دوره‌ی باروک (۱۶۷۸–۱۷۴۱). «چهار فصل» چهار کنسرتو برای ویولن است که هر کدام با یک غزلواره همراه است.",
-    "French composer (1866–1925) of spare, unhurried piano music. The three Gymnopédies (1888) anticipate ambient music by a century.": "آهنگساز فرانسوی (۱۸۶۶–۱۹۲۵) با موسیقی پیانوی ساده و بی‌شتاب. سه «ژیمنوپدی» او (۱۸۸۸) یک قرن پیش از موسیقی امبینت، حال‌وهوای آن را داشتند.",
-    "Reykjavík producer of slow, glass-like synth worlds. Lumen Atlas records harbour hydrophones at night and then sculpts pads that move like weather over basalt. Tidal Glass is a second album about the light that lives inside cold water.": "تهیه‌کننده‌ای از ریکیاویک با دنیاهای آرام و شیشه‌ای سینتی‌سایزر. لومن اطلس شب‌ها صدای زیر آب بندر را ضبط می‌کند و از آن لایه‌هایی می‌سازد که مثل هوا روی بازالت جابه‌جا می‌شوند. «شیشه‌ی موج» آلبوم دوم او درباره‌ی نوری است که در آب سرد زندگی می‌کند.",
-    "Dream-pop songwriter who builds songs from tape-warped synths, chorus guitar and whispered harmonies. Paper Moons was written over a winter of late trains and folded letters.": "ترانه‌سرای دریم‌پاپ که آهنگ‌هایش را با سینتی‌سایزرهای نواری، گیتار کُروس و هارمونی‌های نجواگونه می‌سازد. «ماه‌های کاغذی» در زمستانی پر از قطارهای دیروقت و نامه‌های تاشده نوشته شد.",
-    "Four-piece indie rock band that writes on the road between small-town venues. Northbound Static maps a winter tour in feedback, AM radio and stubborn hope.": "گروه چهارنفره‌ی ایندی راک که در جاده‌ی میان سالن‌های شهرهای کوچک آهنگ می‌نویسد. «پارازیت رو به شمال» یک تور زمستانی را با فیدبک، رادیوی AM و امیدی سرسخت روایت می‌کند.",
-    "Neo-soul and lo-fi producer who folds Persian modes into warm, dusty grooves. Saffron Hours borrows from his grandmother's cassette collection and the long golden evenings of Shiraz.": "تهیه‌کننده‌ی نئوسول و لوفای که دستگاه‌های ایرانی را در ریتم‌های گرم و خاک‌خورده می‌بافد. «ساعت‌های زعفرانی» از نوارهای کاست مادربزرگش و غروب‌های طلایی و طولانی شیراز الهام گرفته است.",
-    "Bandleader and saxophonist blending Afrobeat polyrhythm with spiritual jazz. Copper Rain was tracked live in a single afternoon as a storm crossed the city.": "رهبر گروه و نوازنده‌ی ساکسوفون که چندریتمی افروبیت را با جز معنوی درمی‌آمیزد. «باران مسی» در یک بعدازظهر و به‌صورت زنده ضبط شد، وقتی طوفانی از شهر می‌گذشت.",
-    "Folk duo recording in a converted apple barn. Kindling is a record of small fires — songs for the hour after the house goes quiet.": "گروه دونفره‌ی فولک که در انباری قدیمی سیب ضبط می‌کند. «آتش‌گیره» آلبومی از آتش‌های کوچک است؛ آهنگ‌هایی برای ساعتی که خانه آرام می‌شود.",
-    "Berlin-adjacent techno project working with modular sequences and field recordings from flyovers and car parks. Concrete Bloom imagines plants breaking through an empty city.": "پروژه‌ی تکنو از حوالی برلین که با سکوئنس‌های ماژولار و صداهای ضبط‌شده از پل‌های روگذر و پارکینگ‌ها کار می‌کند. «شکوفه‌ی بتنی» گیاهانی را تصور می‌کند که از دل شهری خالی سر برمی‌آورند.",
-    "Modern classical pianist who records on a felt-muted upright, close-miked so you hear the hammers and the room. Quiet Rooms is a suite of small, domestic spaces.": "پیانیست کلاسیک مدرن که روی پیانوی دیواریِ نمدی ضبط می‌کند، با میکروفون نزدیک تا صدای چکش‌ها و اتاق شنیده شود. «اتاق‌های آرام» سوئیتی از فضاهای کوچک خانگی است.",
-    "estimate unavailable": "برآورد در دسترس نیست",
-    "Backup is larger than 20 MB.": "فایل پشتیبان بیشتر از ۲۰ مگابایت است.",
-    "Recently played": "اخیراً پخش‌شده",
-    "Recent favourites": "محبوب‌های اخیر",
-    "Popular on this device": "محبوب روی این دستگاه",
-    "Ranked by your local play counts": "بر اساس تعداد پخش شما روی همین دستگاه",
-    "By plays on this device": "بر اساس تعداد پخش روی این دستگاه",
-    "Classical Mix": "میکس کلاسیک",
-    "Night Drift": "دریفت شب",
-    "Finished": "کامل شنیده شد",
-    "Less": "کمتر",
-    "longest streak": "روزهای پیاپی",
-    "different tracks": "آهنگ متفاوت",
-    "Fits moods you play": "با حال‌وهوای موردعلاقه‌ی شما جور است",
-    "Familiar: you've played it before": "آشنا: قبلاً پخشش کرده‌اید",
-    "Play it again": "دوباره پخش کن",
-    "That was today.": "همین امروز بود.",
-    "That was yesterday.": "دیروز بود.",
-    "Mondays": "دوشنبه‌ها",
-    "Tuesdays": "سه‌شنبه‌ها",
-    "Wednesdays": "چهارشنبه‌ها",
-    "Thursdays": "پنجشنبه‌ها",
-    "Fridays": "جمعه‌ها",
-    "Saturdays": "شنبه‌ها",
-    "Sundays": "یکشنبه‌ها",
-    "mornings (6–12)": "صبح‌ها (۶ تا ۱۲)",
-    "afternoons (12–18)": "بعدازظهرها (۱۲ تا ۱۸)",
-    "evenings (18–24)": "عصرها و شب‌ها (۱۸ تا ۲۴)",
-    "nights (0–6)": "نیمه‌شب‌ها (۰ تا ۶)",
-    "all your history": "کل تاریخچه‌ی شما",
-    "No current streak — play something today to start one.": "فعلاً روزهای پیاپی ندارید؛ امروز چیزی پخش کنید تا شروع شود.",
-    "Ludwig van Beethoven": "لودویگ ون بتهوون",
-    "Beethoven": "بتهوون",
-    "Claude Debussy": "کلود دبوسی",
-    "Debussy": "دبوسی",
-    "Frédéric Chopin": "فردریک شوپن",
-    "Chopin": "شوپن",
-    "Johann Sebastian Bach": "یوهان سباستیان باخ",
-    "Bach": "باخ",
-    "Wolfgang Amadeus Mozart": "ولفگانگ آمادئوس موتسارت",
-    "Mozart": "موتسارت",
-    "Antonio Vivaldi": "آنتونیو ویوالدی",
-    "Vivaldi": "ویوالدی",
-    "Erik Satie": "اریک ساتی",
-    "Satie": "ساتی",
-    "Lumen Atlas": "لومن اطلس",
-    "Sora Vale": "سورا ویل",
-    "The Night Cartographers": "نقشه‌نگاران شب",
-    "Kian Rahe": "کیان راهه",
-    "Marisol Okafor": "ماریسول اوکافور",
-    "Hollow Orchard": "باغ متروک",
-    "VELD": "ولد",
-    "Ines Morrow": "اینس مورو",
-    "Debussy, Chopin, Satie, Beethoven": "دبوسی، شوپن، ساتی، بتهوون",
-    "Unknown performer (Wikimedia Commons)": "نوازنده‌ی ناشناس (ویکی‌مدیا کامنز)",
-    "John Harrison (violin)": "جان هریسون (ویولن)",
-    "JMC Han": "جی‌ام‌سی هان",
-    "Michael Laucke": "مایکل لاوکه",
-    "Air Force Strings, United States Air Force Band": "گروه زهی نیروی هوایی، ارکستر نیروی هوایی ایالات متحده",
-    "Public domain (US Government work)": "مالکیت عمومی (اثر دولت آمریکا)",
-    "Moonlight Sonata": "سونات مهتاب",
-    "Moonlight Sonata: I. Adagio sostenuto": "سونات مهتاب: موومان اول، آداجیو سوستنوتو",
-    "Moonlight Sonata: II. Allegretto": "سونات مهتاب: موومان دوم، آلگرتو",
-    "Moonlight Sonata: III. Presto agitato": "سونات مهتاب: موومان سوم، پرستو آجیتاتو",
-    "Clair de lune (Suite bergamasque)": "مهتاب (سوئیت برگاماسک)",
-    "Clair de lune": "مهتاب",
-    "Nocturne in E-flat major, Op. 9 No. 2": "نوکتورن در می‌بمل ماژور، اپوس ۹ شماره‌ی ۲",
-    "Air (Orchestral Suite No. 3, “Air on the G String”)": "آریا (سوئیت ارکسترال شماره‌ی ۳، «آریا روی سیم سل»)",
-    "Air": "آریا",
-    "Eine kleine Nachtmusik, K. 525: Romanze": "یک شب‌نوازی کوچک، K. 525: رومانس",
-    "Eine kleine Nachtmusik: I. Allegro": "یک شب‌نوازی کوچک: موومان اول، آلگرو",
-    "The Four Seasons, Spring: I. Allegro": "چهار فصل، بهار: موومان اول، آلگرو",
-    "The Four Seasons, Spring: II. Largo": "چهار فصل، بهار: موومان دوم، لارگو",
-    "Für Elise": "برای الیزه",
-    "Gymnopédie No. 2": "ژیمنوپدی شماره‌ی ۲",
-    "Nocturnes & Moonlight": "نوکتورن‌ها و مهتاب",
-    "Baroque Light": "نور باروک",
-    "Night Serenades": "سرنادهای شب",
-    "Tidal Glass": "شیشه‌ی موج",
-    "Basalt Light": "نور بازالت",
-    "Hafgufa": "هافگوفا",
-    "Slow Aurora": "شفق آرام",
-    "Salt on the Lens": "نمک روی لنز",
-    "Harbour at 4 A.M.": "بندر، ساعت ۴ صبح",
-    "Paper Moons": "ماه‌های کاغذی",
-    "Fold Me Softly": "آرام تایم کن",
-    "Neon Origami": "اوریگامی نئونی",
-    "Static Valentine": "ولنتاین پارازیتی",
-    "Lantern Weather": "هوای فانوسی",
-    "Northbound Static": "پارازیت رو به شمال",
-    "Mile Marker Hymn": "سرود تابلوی جاده",
-    "Radio Ghosts": "ارواح رادیو",
-    "Compass Rose": "گل‌باد",
-    "Overpass Lights": "چراغ‌های روگذر",
-    "Saffron Hours": "ساعت‌های زعفرانی",
-    "Tea at Dusk": "چای غروب",
-    "Shiraz Tape": "نوار شیراز",
-    "Rosewater Loop": "حلقه‌ی گلاب",
-    "Golden Balcony": "بالکن طلایی",
-    "Copper Rain": "باران مسی",
-    "Lagos Drizzle": "نم‌نم لاگوس",
-    "Brass Umbrella": "چتر برنجی",
-    "Market Light": "نور بازار",
-    "Ochre": "اُخرایی",
-    "Kindling": "آتش‌گیره",
-    "Orchard Gate": "دروازه‌ی باغ",
-    "Woodsmoke Letter": "نامه‌ی دود هیزم",
-    "Low Field Hymn": "سرود دشت",
-    "Concrete Bloom": "شکوفه‌ی بتنی",
-    "Rebar Garden": "باغ میلگرد",
-    "Sodium": "سدیم",
-    "Underpass 130": "زیرگذر ۱۳۰",
-    "Pollen Siren": "آژیر گرده",
-    "Quiet Rooms": "اتاق‌های آرام",
-    "The Second Window": "پنجره‌ی دوم",
-    "Felt Hammers": "چکش‌های نمدی",
-    "Dust in Morning": "غبار صبحگاه",
-    "Hallway Light": "نور راهرو",
-    "After Midnight": "بعد از نیمه‌شب",
-    "Deep Focus": "تمرکز عمیق",
-    "Golden Hour": "ساعت طلایی",
-    "Rainy Window": "پنجره‌ی بارانی",
-    "Old Masters, New Night": "استادان کهن، شب نو",
-    "Nocturnes": "نوکتورن",
-    "Baroque": "باروک",
-    "Elise": "الیزه",
-    "AM": "نیمه‌شب",
-    "Gold": "طلایی",
-    "OM": "استادان",
-    "LvB": "بتهوون",
-    "CD": "دبوسی",
-    "FC": "شوپن",
-    "JSB": "باخ",
-    "WAM": "موتسارت",
-    "AV": "ویوالدی",
-    "ES": "ساتی",
-    "Import files": "وارد کردن فایل",
-    "Cover artwork": "طرح جلد",
-    "Next up": "بعدی‌ها در صف",
-    "Full queue": "کل صف",
-    "Mixes for you": "میکس‌های شما",
-    "Pick a mood": "یک حال‌وهوا انتخاب کنید",
-    "Mixes to start with, they learn from what you play": "میکس‌هایی برای شروع؛ با شنیدن شما بهتر می‌شوند",
-    "Built on this device from your listening": "روی همین دستگاه از شنیده‌های شما ساخته شده",
-    "Your playlists": "پلی‌لیست‌های شما",
-    "Playlists from NAVA": "پلی‌لیست‌های نوا",
-    "New from NAVA": "تازه‌های نوا",
-    "Original albums made by NAVA": "آلبوم‌های اختصاصی ساخت نوا",
-    "Artists to know": "هنرمندانی برای شناختن",
-    "Real public-domain recordings from Wikimedia Commons": "اجراهای واقعی با مالکیت عمومی از ویکی‌مدیا کامنز",
-    "Play your own music": "موسیقی خودتان را پخش کنید",
-    "Add files from your device. They stay on this device and are never uploaded.": "فایل‌ها را از دستگاهتان اضافه کنید. روی همین دستگاه می‌مانند و هیچ‌جا آپلود نمی‌شوند.",
-    "Add files": "افزودن فایل",
-    "Add your music": "افزودن موسیقی خودتان",
-    "Free music in your browser: classical recordings, NAVA originals and your own files.": "موسیقی رایگان در مرورگر: اجراهای کلاسیک، آثار اختصاصی نوا و فایل‌های خودتان.",
-    "Welcome": "خوش آمدید",
-    "Ctrl K": "Ctrl K",
-    "Paused": "مکث‌شده",
-    "You might also like": "شاید این‌ها را هم بپسندید",
-    "Your own music": "موسیقی خودتان",
-    "Play mix": "پخش میکس",
-    "Nothing here yet": "هنوز چیزی اینجا نیست",
-    "Like songs, save albums, follow artists, create playlists or import your own files.": "آهنگ‌ها را بپسندید، آلبوم ذخیره کنید، هنرمندان را دنبال کنید، پلی‌لیست بسازید یا فایل‌های خودتان را وارد کنید.",
-    "Built from your likes, plays and skips, re-seeded every day.": "ساخته‌شده از پسندها، پخش‌ها و ردکردن‌های شما؛ هر روز از نو چیده می‌شود.",
-    "You have no listening history yet, so this mixes NAVA's catalogue evenly. It adapts as you play, like and skip.": "هنوز سابقه‌ی شنیدن ندارید، پس این میکس از همه‌ی آهنگ‌های نوا به یک اندازه انتخاب می‌کند. با پخش، پسندیدن و رد کردن شما تغییر می‌کند.",
-    "Only tracks with no plays or likes from you, ranked by how well they fit your genres and moods.": "فقط آهنگ‌هایی که هنوز پخش نکرده‌اید یا نپسندیده‌اید، به ترتیب هم‌خوانی با سبک‌ها و حال‌وهوای شما.",
-    "Tracks tagged Night, ranked with your taste signals.": "آهنگ‌های با برچسب شب، مرتب‌شده با نشانه‌های سلیقه‌ی شما.",
-    "Listen on two days in a row to start a streak.": "دو روز پشت سر هم گوش دهید تا رکورد روزهای پیاپی شروع شود.",
-    "Buffering…": "در حال بارگیری…",
-    "Failed to load because no supported source was found.": "منبع قابل پخشی پیدا نشد.",
-    "The element has no supported sources.": "منبع قابل پخشی پیدا نشد.",
-    "Ambience master volume": "صدای کلی صداهای محیطی",
-    "Ambience master": "صدای کلی",
-    "Ocean waves": "موج دریا",
-    "Cozy": "دنج",
-    "Seaside": "کنار دریا",
-    "Storm": "طوفان",
-    "Start": "شروع",
-    "Stop": "توقف",
-    "Silent. Pick a preset or raise a layer.": "بی‌صدا. یک حالت آماده انتخاب کنید یا صدای یکی از لایه‌ها را بالا ببرید.",
-    "Paused. Press Start, pick a preset or move a slider.": "مکث شده. «شروع» را بزنید، حالت آماده انتخاب کنید یا یک لغزنده را جابه‌جا کنید.",
-    "Playing — generated live on this device and mixed under the music.": "در حال پخش؛ همین حالا روی این دستگاه ساخته می‌شود و زیر صدای آهنگ پخش می‌شود.",
-    "New smart playlist": "پلی‌لیست هوشمند جدید",
-    "Add rule": "افزودن قانون",
-    "Added in last": "افزوده‌شده در روزهای اخیر",
-    "Liked": "پسندیده",
-    "Source": "منبع",
-    "Play count ≥": "تعداد پخش ≥",
-    "Limit (0 = none)": "حداکثر (۰ یعنی بدون محدودیت)",
-    "Sort by": "مرتب‌سازی",
-    "Most played": "بیشترین پخش",
-    "Never played": "هرگز پخش‌نشده",
-    "Random": "تصادفی",
-    "all rules": "همه‌ی قانون‌ها",
-    "any rule": "دست‌کم یک قانون",
-    "Smart playlist options": "گزینه‌های پلی‌لیست هوشمند",
-    "Imported (no genre)": "واردشده (بدون سبک)",
-    "NAVA Sketch": "طرح نوا",
-    "Year": "سال",
-    "Unknown artist": "هنرمند ناشناس",
-    "Saved to Your Library": "در کتابخانه‌ی شما ذخیره شد",
-    "Removed from Your Library": "از کتابخانه‌ی شما حذف شد",
-    "You liked this track": "این آهنگ را پسندیده‌اید",
-    "Pause timer": "توقف زمان‌سنج",
-    "Remove from queue": "حذف از صف",
-    "Edit details & cover": "ویرایش جزئیات و جلد",
-    "Resume": "ادامه",
-    "Turn off": "خاموش کردن",
-    "Skip break": "رد کردن استراحت",
-    "Skip to break": "رفتن به استراحت",
-    "Tap to shrink": "برای کوچک شدن بزنید",
-    "Cover preview": "پیش‌نمایش جلد",
-    "Clear listening history?": "تاریخچه‌ی شنیدن پاک شود؟",
-    "This also resets Drift's play-count signals.": "این کار نشانه‌های تعداد پخش دریفت را هم صفر می‌کند.",
-    "Removes the file from this device.": "فایل از این دستگاه حذف می‌شود.",
-    "Restore failed": "بازیابی انجام نشد",
-    "Restore failed: not enough storage space.": "بازیابی انجام نشد: فضای ذخیره‌سازی کافی نیست.",
-    "A playlist in the backup is malformed.": "یکی از پلی‌لیست‌های فایل پشتیبان خراب است.",
-    "Not a NAVA backup file (version 1).": "این فایل پشتیبان نوا (نسخه‌ی ۱) نیست.",
-    "Could not prepare audio.": "آماده‌سازی صدا ممکن نشد.",
-    "B must be after A": "نقطه‌ی B باید بعد از A باشد",
-    "Web Audio is not available in this browser.": "این مرورگر پردازش صدا (Web Audio) ندارد.",
-    "Web Audio is not supported here.": "پردازش صدا (Web Audio) اینجا پشتیبانی نمی‌شود.",
-    "Web Audio unavailable, plain playback": "پردازش صدا در دسترس نیست؛ پخش ساده",
-    "1 hour": "یک ساعت",
-    "My playlist": "پلی‌لیست من",
-    "fiddle, harmonium": "ویولن محلی، هارمونیوم",
-    "bass": "باس",
-    "double bass": "کنترباس",
-    "piano, composition": "پیانو، آهنگسازی",
-    "vocals, guitar": "خوانندگی، گیتار",
-    "keys, production": "کیبورد، تهیه‌کنندگی",
-    "synthesisers, production": "سینتی‌سایزر، تهیه‌کنندگی",
-    "tenor saxophone, composition": "ساکسوفون تنور، آهنگسازی",
-    "guitars": "گیتار",
-    "keys": "کیبورد",
-    "tar (samples)": "تار (نمونه‌صدا)",
-    "vocals, synths, production": "خوانندگی، سینتی‌سایزر، تهیه‌کنندگی",
-    "drums": "درامز",
-    "percussion": "سازهای کوبه‌ای",
-    "modular, drum machines, production": "سینتی‌سایزر ماژولار، درام‌ماشین، تهیه‌کنندگی",
-    "Sleep timer: on": "زمان‌سنج خواب: روشن",
-    "Rendering sketch on your device…": "در حال ساخت طرح روی دستگاه شما…",
-    "Energy difference": "تفاوت انرژی",
-    "New release": "انتشار تازه",
-    "Played in the last day — giving it a rest": "در یک روز گذشته پخش شده؛ کمی استراحت می‌کند",
-    "Played recently": "به‌تازگی پخش شده",
-    "hydrophone recordings": "ضبط‌های زیرآبی (هیدروفون)",
-    "Ásta Jónsdóttir — hydrophone recordings": "Ásta Jónsdóttir — ضبط‌های زیرآبی (هیدروفون)",
-    "Muted": "بی‌صدا شد",
-    "Unmuted": "صدا برگشت",
-    "Focus timer stopped.": "تایمر تمرکز متوقف شد.",
-    "Focus timer resumed.": "تایمر تمرکز ادامه پیدا کرد.",
-    "Focus timer: on": "تایمر تمرکز: روشن",
-    "Could not read file": "فایل خوانده نشد",
-    "Timed out while checking the audio.": "بررسی صدا بیش از حد طول کشید.",
-    "The file looks like audio but couldn't be decoded.": "فایل شبیه فایل صوتی است، اما باز نشد.",
-    "Queued": "در صف",
-    "Larger than 200 MB.": "حجم فایل بیشتر از ۲۰۰ مگابایت است.",
-    "File is too small to be audio.": "فایل کوچک‌تر از آن است که فایل صوتی باشد.",
-    "Not a supported audio file (unrecognised file signature).": "این فایل صوتیِ پشتیبانی‌شده نیست (قالب فایل شناخته نشد).",
-    "Hashing…": "در حال بررسی یکتایی فایل…",
-    "Reading tags…": "در حال خواندن مشخصات…",
-    "Checking playback…": "در حال بررسی پخش…",
-    "Drawing waveform…": "در حال رسم موج صدا…",
-    "Saving to this device…": "در حال ذخیره روی این دستگاه…",
-    "Your file — stays on this device": "فایل خودتان؛ فقط روی همین دستگاه می‌ماند",
-    "Your file — stays on this device, not synced": "فایل خودتان؛ فقط روی همین دستگاه می‌ماند و همگام نمی‌شود",
-    "Close pop-out player": "بستن پخش‌کننده‌ی شناور",
-    "The imported file is missing from this device.": "فایل واردشده دیگر روی این دستگاه نیست.",
-    "Unknown track": "آهنگ ناشناخته",
-    "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.": "این اجرا بدون پردازش صدا پخش می‌شود (سرور اجازه‌ی دسترسی نداد)، برای همین اکولایزر و نمایشگر برای آن خاموش‌اند.",
-    "Playback aborted.": "پخش متوقف شد.",
-    "Network error — check your connection (Wikimedia may also be rate-limiting).": "خطای شبکه؛ اتصال اینترنت را بررسی کنید یا کمی بعد دوباره امتحان کنید.",
-    "The audio could not be decoded.": "فایل صوتی باز نشد.",
-    "This source is unavailable or blocked.": "این منبع در دسترس نیست یا مسدود است.",
-    "Audio error.": "خطای صدا.",
-    "The browser couldn't play this audio.": "مرورگر نتوانست این صدا را پخش کند.",
-    "The connection was interrupted.": "اتصال قطع شد.",
-    "Playback was interrupted. Press play again.": "پخش قطع شد. دوباره پخش را بزنید.",
-    "Tap play to start the sound.": "برای شروع صدا، دکمه‌ی پخش را بزنید.",
-    "Custom": "سفارشی",
-    "Your playlist": "پلی‌لیست شما",
-    "NAVA sketch · original audio": "طرح نوا · صدای اصلی",
-    "Local file": "فایل محلی",
-    "No track": "آهنگی نیست",
-    "Listening on NAVA": "در حال شنیدن در نوا",
-    "Export failed": "ساخت تصویر ناموفق بود",
-    "is liked": "پسندیده شده",
-    "is not liked": "پسندیده نشده",
-    "Every track": "همه‌ی آهنگ‌ها",
-    "Rules updated": "قانون‌ها به‌روز شد",
-    "Edit smart playlist": "ویرایش پلی‌لیست هوشمند",
-    "Save rules": "ذخیره‌ی قانون‌ها",
-    "Delete smart playlist?": "پلی‌لیست هوشمند حذف شود؟",
-    "Auto-updating · local only": "به‌روزرسانی خودکار · فقط روی همین دستگاه",
-    "Couldn't save the file: this browser has no storage space left for it.": "فایل ذخیره نشد: این مرورگر فضای خالی برای آن ندارد.",
-    "Couldn't save the file's details on this device.": "مشخصات فایل روی این دستگاه ذخیره نشد.",
-    "OfflineAudioContext is not available in this browser.": "این مرورگر امکان ساخت صدا را ندارد.",
-    "Render skipped (track changed).": "ساخت صدا رد شد (آهنگ عوض شد).",
-    "Audio": "صدا",
-    "Collapse library": "جمع کردن کتابخانه",
-    "Confirm": "تأیید",
-    "No results": "نتیجه‌ای نیست",
-    "Recommendations appear as the queue ends.": "پیشنهادها وقتی صف تمام شود ظاهر می‌شوند.",
-    "Storage marked persistent": "ذخیره‌سازی ماندگار شد",
-    "The browser declined persistent storage (it may still keep it)": "مرورگر ذخیره‌سازی ماندگار را نپذیرفت (شاید باز هم داده‌ها را نگه دارد)",
-    "Delete import?": "فایل واردشده حذف شود؟",
-    "Reset taste data?": "داده‌های سلیقه بازنشانی شود؟",
-    "Likes, follows and listening history will be cleared.": "پسندها، دنبال‌شده‌ها و تاریخچه‌ی شنیدن پاک می‌شوند.",
-    "Clear history?": "تاریخچه پاک شود؟",
-    "All listening history on this device will be removed.": "همه‌ی تاریخچه‌ی شنیدن روی این دستگاه حذف می‌شود.",
-    "Delete all imports?": "همه‌ی فایل‌های واردشده حذف شوند؟",
-    "Every imported file will be removed from this device.": "همه‌ی فایل‌های واردشده از این دستگاه حذف می‌شوند.",
-    "All imports deleted": "همه‌ی فایل‌های واردشده حذف شدند",
-    "Delete playlist?": "پلی‌لیست حذف شود؟",
-    "Description": "توضیحات",
-    "Add": "افزودن",
-    "Added": "اضافه شد",
-    "Artwork": "تصویر",
-    "No matches": "موردی پیدا نشد",
-    "Try another search.": "جستجوی دیگری امتحان کنید.",
-    "The file will be removed from this device.": "فایل از این دستگاه حذف می‌شود.",
-    "Mostly familiar": "بیشتر آشنا",
-    "Mostly discovery": "بیشتر کشف",
-    "Clears likes, follows and listening history on this device. Playlists and imports stay.": "پسندها، دنبال‌شده‌ها و تاریخچه‌ی شنیدن روی این دستگاه پاک می‌شوند. پلی‌لیست‌ها و فایل‌های واردشده می‌مانند.",
-    "Delete from this device": "حذف از این دستگاه",
-    "Recommended for this playlist": "پیشنهاد برای این پلی‌لیست",
-    "Other": "سایر",
-    "No listening in this range.": "در این بازه چیزی گوش نداده‌اید.",
-    "You're offline": "اتصال اینترنت قطع است",
-    "You're offline. NAVA sketches and imported files still play.": "اتصال اینترنت قطع است. طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند.",
-    "No connection": "اتصال برقرار نیست",
-    "Check your connection": "اتصال اینترنت را بررسی کنید",
-    "PASS": "موفق",
-    "FAIL": "ناموفق",
-    "Running…": "در حال اجرا…",
-    "Passed": "موفق",
-    "Failed": "ناموفق",
-    "All checks passed": "همه‌ی بررسی‌ها موفق بود",
-    "Store CRUD": "ذخیره، خواندن و حذف داده",
-    "write → read from IndexedDB → delete": "نوشتن ← خواندن از پایگاه داده‌ی مرورگر ← حذف",
-    "memory store (IndexedDB unavailable)": "ذخیره در حافظه (پایگاه داده‌ی مرورگر در دسترس نیست)",
-    "Playlist operations": "کار با پلی‌لیست‌ها",
-    "create, add, reorder, remove, delete": "ساختن، افزودن، جابه‌جایی، برداشتن، حذف",
-    "Shuffle & repeat logic": "منطق پخش تصادفی و تکرار",
-    "Recommender": "پیشنهاددهنده",
-    "8 picks, all Night, each with reasons": "۸ پیشنهاد، همه با حال‌وهوای شب، هر کدام با دلیل",
-    "File signatures": "تشخیص قالب فایل",
-    "IndexedDB": "پایگاه داده‌ی مرورگر",
-    "available and open": "در دسترس و باز",
-    "present but blocked here (preview mode)": "وجود دارد اما اینجا مسدود است (حالت پیش‌نمایش)",
-    "Web Audio": "پردازش صدای مرورگر",
-    "AudioContext + offline render OK": "پردازش صدا و ساخت آفلاین سالم است",
-    "CORS fetch (Wikimedia)": "دریافت از ویکی‌مدیا",
-    "search ranking": "رتبه‌بندی جستجو",
-    "exact, diacritics, typo": "دقیق، اعراب، غلط تایپی",
-    "IndexedDB round-trip failed": "نوشتن و خواندن پایگاه داده ناموفق بود",
-    "AudioContext missing": "پردازش صدا در دسترس نیست",
-    "offline render silent": "ساخت آفلاین صدایی نداشت",
-    "phase order, countdown, Web Audio chime, view, palette": "ترتیب مراحل، شمارش معکوس، زنگ، نما، فرمان‌ها",
-    "segment rules, clamping, jump check, markers, palette": "قانون بازه، محدودسازی، پرش، نشانگرها، فرمان‌ها",
-    "Document Picture-in-Picture not supported here — button hidden, as intended": "پخش‌کننده‌ی شناور اینجا پشتیبانی نمی‌شود؛ دکمه طبق انتظار پنهان است",
-    "supported and open right now": "پشتیبانی می‌شود و الان باز است",
-    "supported: entries shown, styles copied, controls built (open it from the ⋯ menu)": "پشتیبانی می‌شود: گزینه‌ها، ظاهر و کنترل‌ها آماده‌اند (از منوی ⋯ بازش کنید)",
-    "OfflineAudioContext missing": "ساخت آفلاین صدا در دسترس نیست",
-    "expected 4 layers": "۴ لایه انتظار می‌رفت",
-    "Couldn't pop out the player. This browser blocked the window.": "پخش‌کننده‌ی شناور باز نشد؛ این مرورگر پنجره را مسدود کرد.",
-    "Couldn't draw this card. Try again.": "کارت ساخته نشد. دوباره امتحان کنید.",
-    "Sharing didn't work on this device. Try saving the image instead.": "اشتراک‌گذاری روی این دستگاه انجام نشد. به‌جایش تصویر را ذخیره کنید.",
-    "Couldn't restore: this file isn't a NAVA backup.": "بازیابی انجام نشد: این فایل، فایل پشتیبان نوا نیست.",
-    "Fisher–Yates keeps current; repeat one/all; queue first": "آهنگ فعلی در پخش تصادفی می‌ماند؛ تکرار یکی/همه؛ اولویت صف",
-    "ID3, FFFB, fLaC, OggS, RIFF/WAVE, ftyp, EBML; SHA-256": "MP3، FLAC، Ogg، WAV، M4A و WebM؛ بررسی یکتایی فایل",
-    "Failed to fetch": "دریافت ناموفق بود (اتصال یا اجازه‌ی دسترسی)",
-    "all/any, genre, mood, source, liked, plays ≥ n, never, added N days, sort, limit": "همه/هر کدام، سبک، حال‌وهوا، منبع، پسند، تعداد پخش، پخش‌نشده، تاریخ افزودن، ترتیب، سقف",
-    "duration format (<1 min / nearest minute)": "قالب مدت (کمتر از ۱ دقیقه / گرد به نزدیک‌ترین دقیقه)",
-    "routes, actions, typos, tracks and artists": "صفحه‌ها، فرمان‌ها، غلط تایپی، آهنگ‌ها و هنرمندان",
-    "MP3, M4A, OGG, WAV, FLAC and WebM, up to 200 MB each. NAVA checks each file, skips duplicates, and reads its title, artist and cover on your device.": "قالب‌های MP3، M4A، OGG، WAV، FLAC و WebM، هر فایل تا ۲۰۰ مگابایت. نوا هر فایل را بررسی می‌کند، تکراری‌ها را کنار می‌گذارد و نام آهنگ، هنرمند و کاور را روی همین دستگاه می‌خواند.",
-    "You're offline. Sketches and your own files still play.": "آفلاین شدید؛ طرح‌های نوا و فایل‌های خودتان همچنان پخش می‌شوند.",
-    "Protected: the browser won't clear your files and playlists to free up space.": "محافظت‌شده: مرورگر برای آزاد کردن فضا، فایل‌ها و پلی‌لیست‌های شما را پاک نمی‌کند."
-    },
-    patterns: [
-      [/^✕ (.+)$/, "✕ {1}"],
-      [/^✓ (.+)$/, "✓ {1}"],
-      [/^poster (\d+) KB, minimal (\d+) KB; menu \+ palette$/, "پوستر {1} کیلوبایت، ساده {2} کیلوبایت؛ منو و فرمان‌ها"],
-      [/^Backup section “(.+)” is malformed\.$/, "بخش «{1}» در فایل پشتیبان خراب است."],
-      [/^Couldn't restore: (.+)$/, "بازیابی انجام نشد: {1}"],
-      [/^Break: (\d+) minutes\. Music paused\.$/, "استراحت: {1} دقیقه. موسیقی متوقف شد."],
-      [/^Break: (\d+) minutes\. Music turned down\.$/, "استراحت: {1} دقیقه. صدای موسیقی کم شد."],
-      [/^Round (\d+) of (\d+)$/, "دور {1} از {2}"],
-      [/^Music: (.+) — (.+)$/, "موسیقی: {1} — {2}"],
-      [/^Imported (\d+) files?$/, "{1} فایل وارد شد"],
-      [/^Reading (.+)…$/, "در حال خواندن {1}…"],
-      [/^Imported · (.+?) · (.+?) · tags read$/, "وارد شد · {1} · {2} · مشخصات خوانده شد"],
-      [/^Imported · (.+?) · (.+)$/, "وارد شد · {1} · {2}"],
-      [/^Looping (.+) – (.+)$/, "تکرار از {1} تا {2}"],
-      [/^Loop B (.+)$/, "پایان تکرار B: {1}"],
-      [/^Loop start A: (.+) \(press to move\)$/, "شروع تکرار A: {1} (برای جابه‌جایی بزنید)"],
-      [/^Loop end B: (.+) \(press to move\)$/, "پایان تکرار B: {1} (برای جابه‌جایی بزنید)"],
-      [/^played (\d+)\+ times$/, "{1} بار یا بیشتر پخش شده"],
-      [/^Any of: (.+)$/, "هر کدام از: {1}"],
-      [/^All of: (.+)$/, "همه‌ی: {1}"],
-      [/^(\d+) tracks? match — try loosening a rule\.$/, "{1} آهنگ می‌خواند؛ یکی از قانون‌ها را بازتر کنید."],
-      [/^(\d+) tracks? match — (.+)$/, "{1} آهنگ می‌خواند — {2}"],
-      [/^(\d+) tracks? match$/, "{1} آهنگ می‌خواند"],
-      [/^Created smart playlist (.+)$/, "پلی‌لیست هوشمند {1} ساخته شد"],
-      [/^Created (.+)$/, "{1} ساخته شد"],
-      [/^Key: (.+?)\. A real recording with no words, so there are no lyrics to show\.$/, "گام: {1}. یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد."],
-      [/^Preview mode: imports last until reload\. Storage estimate unavailable\.$/, "حالت پیش‌نمایش: فایل‌های واردشده تا بارگذاری دوباره می‌مانند. برآورد فضا در دسترس نیست."],
-      [/^Saved in IndexedDB\. Storage estimate unavailable\.$/, "در حافظه‌ی مرورگر ذخیره شده. برآورد فضا در دسترس نیست."],
-      [/^Playback failed: (.+)$/, "پخش ناموفق بود: {1}"],
-      [/^Web Audio graph unavailable \((.+)\)\. Plain playback: EQ, visualiser and crossfade are off\.$/, "پردازش صدا در دسترس نیست. پخش ساده: اکولایزر، نمایشگر و محو متقاطع خاموش‌اند."],
-      [/^render silent or invalid \(rms (.+)\)$/, "صدای ساخته‌شده خالی یا نامعتبر بود"],
-      [/^(\d+) layers, (\d+) nodes, rms (.+)$/, "{1} لایه، {2} گره"],
-      [/^(.+): got (.+)$/, "{1}: نتیجه {2}"],
-      [/^Shares the (.+) & (.+) mood$/, "حال‌وهوای {1} و {2} را دارد"],
-      [/^(.+) · You liked this track$/, "{1} · این آهنگ را پسندیده‌اید"],
-      [/^Following (.+)$/, "{1} را دنبال می‌کنید"],
-      [/^Unavailable — (.*)$/, "در دسترس نیست — {1}"],
-      [/^(.+) is your strongest genre signal \((\d+)% of your top genre weight\)\.$/, "{1} قوی‌ترین نشانه‌ی سبک شماست ({2}٪ از وزن سبک‌های برترتان)."],
-      [/^© (\d{4}) (.+)\. Artist and label are fictional\.$/, "© {1} {2}. هنرمند و ناشر خیالی‌اند."],
-      [/^· (\d+) min$/, "· {1} دقیقه"],
-      [/^([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)?) — ([a-z][a-z (),]*)$/, "{1} — {2}"],
-      [/^Playback failed: (.+)$/, "پخش ممکن نشد: {1}"],
-      [/^(.+) volume$/, "صدای {1}"],
-      [/^Speed: (.+)$/, "سرعت: {1}"],
-      [/^Remove rule (\d+)$/, "حذف قانون {1}"],
-      [/^Rule (\d+) condition$/, "شرط قانون {1}"],
-      [/^Rule (\d+) days$/, "تعداد روزهای قانون {1}"],
-      [/^Rule (\d+) minimum plays$/, "حداقل پخش در قانون {1}"],
-      [/^Loop A set at (.+) — now set B$/, "نقطه‌ی A روی {1} گذاشته شد؛ حالا B را بگذارید"],
-      [/^Loop A set at (.+)$/, "نقطه‌ی A روی {1} گذاشته شد"],
-      [/^Web Audio graph unavailable \((.+)\)\. Plain playback: EQ, visualiser and crossfade are off\.$/, "پردازش صدا در دسترس نیست ({1}). پخش ساده: اکولایزر، نمایشگر و محو متقاطع خاموش‌اند."],
-      [/^Added (\d+) tracks? to queue$/, "{1} آهنگ به صف اضافه شد"],
-      [/^Unfollowed (.+)$/, "دنبال کردن {1} لغو شد"],
-      [/^My playlist #(\d+)$/, "پلی‌لیست من #{1}"],
-      [/^Equaliser: (.+)$/, "اکولایزر: {1}"],
-      [/^History · (.+)$/, "تاریخچه · {1}"],
-      [/^Because you listened to (.+)$/, "چون {1} گوش دادید"],
-      [/^More by (.+)$/, "بیشتر از {1}"],
-      [/^Smart · (\d+) tracks? · auto-updating$/, "هوشمند · {1} آهنگ · به‌روزرسانی خودکار"],
-      [/^Artwork (\d+)$/, "طرح {1}"],
-      [/^You · (\d+) tracks? · about (\d+) min\+?$/, "شما · {1} آهنگ · حدود {2} دقیقه"],
-      [/^You · (\d+) tracks? · (\d+) hr (\d+) min\+?$/, "شما · {1} آهنگ · {2} ساعت و {3} دقیقه"],
-      [/^You · (\d+) tracks?$/, "شما · {1} آهنگ"],
-      [/^NAVA Editors · (\d+) tracks?$/, "سردبیران نوا · {1} آهنگ"],
-      [/^Playlist · (\d+) tracks? · local only$/, "پلی‌لیست · {1} آهنگ · فقط محلی"],
-      [/^Private \(local only\)$/, "خصوصی (فقط محلی)"],
-      [/^Public \(local only\)$/, "عمومی (فقط محلی)"],
-      [/^(.+) · (.+) — NAVA$/, "{1} · {2} — نوا"],
-      [/^(.+?) · (.+), ([\d۰-۹]{1,2}:[\d۰-۹]{2}(?: ?[AP]M)?)$/, "{1} · {2}، {3}"],
-      [/^Preview mode: imports last until reload\. Using (.+) of about (.+) available to this site\.$/, "حالت پیش‌نمایش: فایل‌های واردشده تا بارگذاری دوباره می‌مانند. {1} از حدود {2} فضای این سایت استفاده شده."],
-      [/^(\d+) plays?$/, "{1} پخش"],
-      [/^(\d+) plays? on this device$/, "{1} پخش روی این دستگاه"],
-      [/^(\d+)× · (.+)$/, "{1} بار · {2}"],
-      [/^(.+) min · (\d+)%$/, "{1} دقیقه · {2}٪"],
-      [/^(<?\d+) min$/, "{1} دقیقه"],
-      [/^(\d+) hr (\d+) min$/, "{1} ساعت و {2} دقیقه"],
-      [/^(\d+) days?$/, "{1} روز"],
-      [/^Listened (\d+:\d+)$/, "شنیده‌شده: {1}"],
-      [/^Because you play (.+)$/, "چون {1} گوش می‌دهید"],
-      [/^Related to (.+)$/, "مرتبط با {1}"],
-      [/^You often play (.+)$/, "زیاد {1} گوش می‌دهید"],
-      [/^Matches your taste for (.+)$/, "مطابق سلیقه‌ی شما در {1}"],
-      [/^(.+) · (Fits moods you play|Matches your taste for .+|You often play .+)$/, "{1} · {2}"],
-      [/^Played (\d+)× · finished (\d+)%$/, "{1} بار پخش‌شده · {2}٪ کامل"],
-      [/^That was (\d+) days ago\.$/, "{1} روز پیش بود."],
-      [/^Mostly (.+) \((\d+)%\), then (.+) \((\d+)%\) and (.+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)، بعد {3} ({4}٪) و {5} ({6}٪)."],
-      [/^Mostly (.+) \((\d+)%\), then (.+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)، بعد {3} ({4}٪)."],
-      [/^Mostly ([^(]+) \((\d+)%\)\.$/, "بیشتر {1} ({2}٪)."],
-      [/^Busiest slot: (.+) around (\d\d:\d\d) \((.+)\)\. (\d+)% of your listening happens in the (.+)\.$/, "شلوغ‌ترین زمان: {1} حدود ساعت {2} ({3}). {4}٪ از شنیدن شما در {5} است."],
-      [/^Listening heatmap by day and hour\. (.+)$/, "نقشه‌ی شنیدن بر اساس روز و ساعت. {1}"],
-      [/^In (.+) you listened for (.+) across (\d+) days?, and you're on a (\d+)-day streak\.$/, "در {1}، {2} موسیقی گوش دادید، در {3} روز؛ و {4} روز پیاپی شنیده‌اید."],
-      [/^In (.+) you listened for (.+) across (\d+) days?\.$/, "در {1}، {2} موسیقی گوش دادید، در {3} روز."],
-      [/^the last (.+)$/, "{1} گذشته"],
-      [/^(\d+) days in a row, ending (.+)\.$/, "{1} روز پشت سر هم، تا {2}."],
-      [/^Current streak: (\d+) days?\.$/, "روزهای پیاپی فعلی: {1} روز."],
-      [/^Current streak: (\d+) days? — listen today to keep it going\.$/, "روزهای پیاپی فعلی: {1} روز. امروز هم گوش بدهید تا ادامه پیدا کند."],
-      [/^Learning from (\d+) signals on this device — likes, plays, completions, early skips and follows\.$/, "یادگیری از {1} نشانه روی همین دستگاه: پسندها، پخش‌ها، کامل‌شنیدن‌ها، ردکردن‌های زود و دنبال‌کردن‌ها."],
-      [/^(\d+) tracks, re-seeded each day from the date and your taste\.$/, "{1} آهنگ، که هر روز از روی تاریخ و سلیقه‌ی شما تازه می‌شود."],
-      [/^Saved in IndexedDB\. Using (.+) of about (.+) available to this site\.$/, "در IndexedDB ذخیره می‌شود. {1} از حدود {2} فضای این سایت استفاده شده."],
-      [/^(.+) MB$/, "{1} مگابایت"],
-      [/^(\d+) (?:tracks?|songs?)$/, "{1} آهنگ"],
-      [/^· (\d+) (?:tracks?|songs?)$/, "· {1} آهنگ"],
-      [/^— (.+); performed by (.+)\. (.+)\.$/, "— {1}؛ اجرا: {2}. {3}."],
-      [/^— (.+); (.+)\. (.+)\.$/, "— {1}؛ {2}. {3}."],
-      [/^ — (.+); performed by (.+)\. (.+)\. $/, " — {1}؛ اجرا: {2}. {3}. "],
-      [/^(.+) — NAVA$/, "{1} — نوا"],
-      [/^(.+) · (.+) — NAVA$/, "{1} · {2} — نوا"],
-      [/^Play (.+) by (.+)$/, "پخش {1} از {2}"],
-      [/^Play (.+)$/, "پخش {1}"],
-      [/^Pause (.+)$/, "توقف {1}"],
-      [/^Start (.+)$/, "شروع {1}"],
-      [/^Like (.+)$/, "پسندیدن {1}"],
-      [/^Unlike (.+)$/, "نپسندیدن {1}"],
-      [/^More options for (.+)$/, "گزینه‌های بیشتر برای {1}"],
-      [/^Share card for (.+) by (.+)$/, "کارت اشتراک {1} از {2}"],
-      [/^Share card for (.+)$/, "کارت اشتراک {1}"],
-      [/^Scroll (.+) left$/, "موارد قبلی {1}"],
-      [/^Scroll (.+) right$/, "موارد بعدی {1}"],
-      [/^(.+) by (.+)$/, "{1} از {2}"],
-      [/^(.+) cover$/, "جلد {1}"],
-      [/^(.+) artwork$/, "تصویر {1}"],
-      [/^(.+) tracks$/, "آهنگ‌های {1}"],
-      [/^(\d+) tracks?$/, "{1} آهنگ"],
-      [/^· (\d+) tracks?$/, "· {1} آهنگ"],
-      [/^(\d+) songs?$/, "{1} آهنگ"],
-      [/^(\d+) results?$/, "{1} نتیجه"],
-      [/^(\d+) imported files?$/, "{1} فایل واردشده"],
-      [/^(\d+) files? · this device$/, "{1} فایل · این دستگاه"],
-      [/^(Songs|Albums|Artists|Playlists) \((\d+)\)$/, "{1} ({2})"],
-      [/^(Album|EP|Single|Collection|Track|Playlist|Composer) · (.+)$/, "{1} · {2}"],
-      [/^Playlist · (\d+) (?:songs?|tracks?)$/, "پلی‌لیست · {1} آهنگ"],
-      [/^Playlist · (\d+) tracks · local only$/, "پلی‌لیست · {1} آهنگ · فقط محلی"],
-      [/^(Public|Private) playlist · local only$/, "پلی‌لیست {1} · فقط محلی"],
-      [/^Public$/, "عمومی"],
-      [/^Private$/, "خصوصی"],
-      [/^NAVA artist · (.+)$/, "هنرمند نوا · {1}"],
-      [/^NAVA Editors · (\d+) tracks · about (\d+) min\+?$/, "سردبیران نوا · {1} آهنگ · حدود {2} دقیقه"],
-      [/^(.+) · New to you$/, "{1} · برای شما تازه است"],
-      [/^Featured · (Album|EP|Single) · (\d+)$/, "ویژه · {1} · {2}"],
-      [/^This is (.+)$/, "بهترین‌های {1}"],
-      [/^The essential (.+), in one place\.$/, "گزیده‌ی آثار {1}، یک‌جا."],
-      [/^More by (.+)$/, "آثار دیگر {1}"],
-      [/^Go to (.+)$/, "رفتن به {1}"],
-      [/^Jump to (.+)$/, "پرش به {1}"],
-      [/^A fresh blend for (.+)$/, "ترکیبی تازه برای {1}"],
-      [/^Daily Mix · (.+)$/, "میکس روزانه · {1}"],
-      [/^History · (.+)$/, "تاریخچه · {1}"],
-      [/^Autoplay · (.+)$/, "پخش خودکار · {1}"],
-      [/^Next from: (.+)$/, "بعدی از: {1}"],
-      [/^Playing from (.+)$/, "در حال پخش از {1}"],
-      [/^Playing next: (.+)$/, "پخش بعدی: {1}"],
-      [/^Playing (.+)$/, "در حال پخش {1}"],
-      [/^Added (\d+) tracks to queue$/, "{1} آهنگ به صف اضافه شد"],
-      [/^Added to (.+)$/, "به {1} اضافه شد"],
-      [/^Already in (.+)$/, "از قبل در {1} هست"],
-      [/^Removed from (.+)$/, "از {1} حذف شد"],
-      [/^Deleted (.+)$/, "{1} حذف شد"],
-      [/^Unfollowed (.+)$/, "دنبال کردن {1} لغو شد"],
-      [/^Followed (.+)$/, "{1} را دنبال می‌کنید"],
-      [/^Saved “(.+)”$/, "«{1}» ذخیره شد"],
-      [/^Saved (.+)$/, "{1} ذخیره شد"],
-      [/^Why “(.+)”\?$/, "چرا «{1}»؟"],
-      [/^“(.+)” will be removed from this device\.$/, "«{1}» از این دستگاه حذف می‌شود."],
-      [/^“(.+)” and its rules will be removed\. Your tracks stay where they are\.$/, "«{1}» و قوانینش حذف می‌شوند. آهنگ‌هایتان سر جایشان می‌مانند."],
-      [/^Couldn't play “(.+)”: (.+)$/, "پخش «{1}» ممکن نشد: {2}"],
-      [/^This source is unavailable or blocked\.$/, "این منبع در دسترس نیست یا مسدود است."],
-      [/^Couldn't restore: (.+)$/, "بازیابی ممکن نشد: {1}"],
-      [/^Couldn't draw this card: (.+)$/, "کشیدن این کارت ممکن نشد: {1}"],
-      [/^Couldn't pop out the player: (.+)$/, "باز کردن پخش‌کننده‌ی شناور ممکن نشد: {1}"],
-      [/^Share failed: (.+)$/, "اشتراک‌گذاری ناموفق بود: {1}"],
-      [/^Search: (.+)$/, "جستجو: {1}"],
-      [/^No results for “(.+)”$/, "نتیجه‌ای برای «{1}» نیست"],
-      [/^Remove (.+) from recent searches$/, "حذف {1} از جستجوهای اخیر"],
-      [/^Remove (.+)$/, "حذف {1}"],
-      [/^Speed (.+)×$/, "سرعت {1}×"],
-      [/^Volume (\d+)%$/, "صدا {1}٪"],
-      [/^Sleep timer: (\d+) minutes$/, "زمان‌سنج خواب: {1} دقیقه"],
-      [/^Sleep timer: (.+)$/, "زمان‌سنج خواب: {1}"],
-      [/^Sleep (.+)$/, "خواب {1}"],
-      [/^Sleep: end of track$/, "خواب: پایان آهنگ"],
-      [/^Pauses at (.+)$/, "توقف در {1}"],
-      [/^(\d+) min$/, "{1} دقیقه"],
-      [/^(\d+) minutes$/, "{1} دقیقه"],
-      [/^(\d+) hr (\d+) min$/, "{1} ساعت و {2} دقیقه"],
-      [/^(\d+) min (\d+) sec$/, "{1} دقیقه و {2} ثانیه"],
-      [/^Equaliser: (.+)$/, "اکولایزر: {1}"],
-      [/^EQ: (.+) \(inactive: Web Audio unavailable\)$/, "اکولایزر: {1} (غیرفعال: Web Audio در دسترس نیست)"],
-      [/^EQ: (.+)$/, "اکولایزر: {1}"],
-      [/^(\d+(?:\.\d+)?) (k?Hz) gain$/, "بهره‌ی {1} {2}"],
-      [/^Hz$/, "هرتز"],
-      [/^kHz$/, "کیلوهرتز"],
-      [/^([+-]?\d+(?:\.\d+)?) dB$/, "{1} دسی‌بل"],
-      [/^(\d+:\d+) of (\d+:\d+)$/, "{1} از {2}"],
-      [/^Loop A set at (.+) — now set B$/, "نقطه‌ی A در {1} تعیین شد؛ حالا B را تعیین کنید"],
-      [/^Loop A set at (.+)$/, "نقطه‌ی A در {1} تعیین شد"],
-      [/^Loop: (.+) \(A is (.+)\)$/, "حلقه: {1} (A در {2} است)"],
-      [/^Loop A–B: (.+)$/, "حلقه‌ی A–B: {1}"],
-      [/^Smart playlist #(\d+)$/, "پلی‌لیست هوشمند #{1}"],
-      [/^Rule (\d+) field$/, "فیلد قانون {1}"],
-      [/^Rule (\d+) condition$/, "شرط قانون {1}"],
-      [/^Rule (\d+) value$/, "مقدار قانون {1}"],
-      [/^(\d+) tracks? match$/, "{1} آهنگ جور است"],
-      [/^added in the last (\d+) days$/, "افزوده‌شده در {1} روز گذشته"],
-      [/^Colour (\d+)$/, "رنگ {1}"],
-      [/^No (.+)s match\.$/, "هیچ {1} پیدا نشد."],
-      [/^Instrumental · (.+) · (\d+) BPM$/, "بی‌کلام · {1} · {2} BPM"],
-      [/^(.+) \(fictional\)$/, "{1} (خیالی)"],
-      [/^Saved in IndexedDB\. Using (.+) of about (.+) available to this site\.$/, "در IndexedDB ذخیره می‌شود. {1} از حدود {2} فضای این سایت استفاده شده."],
-      [/^Using (.+) of about (.+) available to this site\.$/, "{1} از حدود {2} فضای این سایت استفاده شده."],
-      [/^IndexedDB · (.+) used$/, "IndexedDB · {1} استفاده‌شده"],
-      [/^(\d+(?:\.\d+)?) MB$/, "{1} مگابایت"],
-      [/^(\d+) × (\d+) min focus, (\d+) min breaks$/, "{1} × {2} دقیقه تمرکز، {3} دقیقه استراحت"],
-      [/^(\d+) rounds? complete$/, "{1} دور کامل شد"],
-      [/^Focus session complete: (\d+) rounds?\. Nice work\.$/, "جلسه‌ی تمرکز تمام شد: {1} دور. آفرین."],
-      [/^Focus started: (\d+) minutes, round 1 of (\d+)\.$/, "تمرکز شروع شد: {1} دقیقه، دور ۱ از {2}."],
-      [/^Back to focus: round (\d+) of (\d+), (\d+) minutes\.$/, "برگشت به تمرکز: دور {1} از {2}، {3} دقیقه."],
-      [/^Focus timer paused with (.+) left\.$/, "زمان‌سنج تمرکز با {1} باقی‌مانده متوقف شد."],
-      [/^(Focus|Break)( \(paused\))?: (.+) left, round (\d+) of (\d+)\. Open focus view$/, "{1}{2}: {3} مانده، دور {4} از {5}. باز کردن نمای تمرکز"],
-      [/^ \(paused\)$/, " (متوقف)"],
-      [/^Already imported as “(.+)”\.$/, "قبلاً با نام «{1}» وارد شده."],
-      [/^This browser can't play (.+) files\.$/, "این مرورگر نمی‌تواند فایل‌های {1} را پخش کند."],
-      [/^Backup section “(.+)” is malformed\.$/, "بخش «{1}» پشتیبان خراب است."],
-      [/^(.+) is related to (.+)$/, "{1} با {2} مرتبط است"],
-      [/^(.+) is your strongest genre signal \((\d+)% of your top genre weight\)\.$/, "{1} قوی‌ترین نشانه‌ی سبک شماست ({2}٪ از وزن سبک‌های برترتان)."],
-      [/^Fits the mood: (.+)$/, "با حال‌وهوا جور است: {1}"],
-      [/^Off-mood for (.+)$/, "با حال‌وهوای {1} جور نیست"],
-      [/^Matches your taste for (.+)$/, "با علاقه‌ی شما به {1} جور است"],
-      [/^Same artist as “(.+)”$/, "همان هنرمندِ «{1}»"],
-      [/^Same genre as “(.+)”$/, "هم‌سبکِ «{1}»"],
-      [/^Shares the (.+) mood$/, "حال‌وهوای {1} را دارد"],
-      [/^Skipped in under 30s (\d+)×$/, "{1} بار زیر ۳۰ ثانیه رد شده"],
-      [/^You follow (.+)$/, "{1} را دنبال می‌کنید"],
-      [/^You often play (.+)$/, "اغلب {1} را پخش می‌کنید"],
-      [/^You liked (.+)$/, "{1} را پسندیده‌اید"],
-      [/^Drift scored “(.+)” from these signals on this device:$/, "دریفت به «{1}» با این نشانه‌ها روی همین دستگاه امتیاز داده:"],
-      [/^(Poster|Minimal) card ready · 1080 × 1350 PNG$/, "کارت {1} آماده است · ۱۰۸۰ × ۱۳۵۰ PNG"],
-      [/^(\d+) tracks, re-seeded each day from the date and your taste\.$/, "{1} آهنگ، هر روز از روی تاریخ و سلیقه‌ی شما تازه می‌شود."],
-      [/^Learning from (\d+) signals on this device — likes, plays, completions, early skips and follows\.$/, "یادگیری از {1} نشانه روی همین دستگاه: پسندها، پخش‌ها، تا آخر شنیدن‌ها، رد کردن‌های زودهنگام و دنبال کردن‌ها."],
-      [/^(\d+) plays? on this device$/, "{1} پخش روی این دستگاه"],
-      [/^(\d+) days in a row, ending (.+)$/, "{1} روز پشت سر هم، تا {2}"],
-      [/^That was (\d+) days ago\.$/, "یعنی {1} روز پیش."],
-      [/^No plays in the last (.+)\.$/, "در {1} گذشته پخشی نبوده."],
-      [/^No (.+) data in this range\.$/, "در این بازه داده‌ای برای {1} نیست."],
-      [/^Current streak: (\d+) days?(.*)$/, "پیوستگی فعلی: {1} روز{2}"],
-      [/^\. ?$/, "."],
-      [/^ — listen today to keep it going\.$/, "؛ امروز هم گوش دهید تا ادامه پیدا کند."],
-      [/^Busiest slot: (.+) around (.+) \((.+)\)\. (\d+)% of your listening happens (.+)\.$/, "شلوغ‌ترین زمان: {1} حدود {2} ({3}). {4}٪ از شنیدن شما {5} است."],
-      [/^In (all your history|the last (?:.+)) you listened for (.+) across (\d+) days?\.(.*)$/, "در {1} {2} در {3} روز گوش داده‌اید.{4}"],
-      [/^all your history$/, "همه‌ی تاریخچه‌تان"],
-      [/^the last (.+)$/, "{1} گذشته"],
-      [/^(\d+) days$/, "{1} روز"],
-      [/^(\d+) day$/, "{1} روز"],
-      [/^Quiet (week|month)$/, "{1} آرام"],
-      [/^([^ ]+) mood$/, "حال‌وهوای {1}"],
-      [/^HTTP (\d+), (.+), first (\d+) bytes readable$/, "HTTP {1}، {2}، {3} بایت اول خواندنی"],
-      [/^Public domain \(US Government work\)$/, "مالکیت عمومی (اثر دولت آمریکا)"],
-      [/^(.+) \(Wikimedia Commons\)$/, "{1} (ویکی‌مدیا کامنز)"],
-      [/^Unknown performer$/, "اجراکننده‌ی ناشناس"],
-      [/^· (.+) · (\d+)$/, "· {1} · {2}"],
-      [/^(\d+)% match$/, "{1}٪ تطابق"],
-      [/^— (.+)$/, "— {1}"],
-      [/^(\d+)m$/, "{1} دقیقه"],
-      [/^(\d+) s$/, "{1} ثانیه"],
-      [/^(\d+) seconds?$/, "{1} ثانیه"],
-      [/^(\d+(?:\.\d+)?)×$/, "{1}×"],
-      [/^Preview mode \(memory only\) · (.+)$/, "حالت پیش‌نمایش (فقط حافظه) · {1}"],
-      [/^(\d+(?:\.\d+)?)%$/, "{1}٪"],
-      [/^([^·]+) · ([^·]+)$/, "{1} · {2}"],
-    ],
-  };
-})();
-
-} catch (e) { console.error('[NAVA] i18n-fa', e); (window.__navaFailed = window.__navaFailed || []).push('i18n-fa'); }
 /* ---- js/i18n.js ---- */
 try {
 /* NAVA — two languages: English and Persian (فارسی).
@@ -1387,6 +24,18 @@ try {
 
   /* ---------- translation ---------- */
   const FA = () => NV.i18nFa || { dict: {}, patterns: [] };
+  /* The Persian strings ship as data/i18n-fa.json (built from js/i18n-fa.js) and load only for Persian; the
+     language script in index.html starts that fetch before the bundle. Nothing is translated until they arrive,
+     so no English text is mistaken for a name. If they cannot load, this visit falls back to English. */
+  let faState = NV.i18nFa ? "ready" : "none", faP = null;
+  const faVer = () => { try { return JSON.parse(document.querySelector('meta[name="nava-build"]').content).fa || ""; } catch (e) { return ""; } };
+  NV.loadFa = function () {
+    if (NV.i18nFa) { faState = "ready"; return Promise.resolve(true); }
+    if (!faP) faP = (window.NVFaP || Promise.reject(0)).catch(() => fetch("data/i18n-fa.json?v=" + faVer()).then((r) => { if (!r.ok) throw r.status; return r.json(); }))
+      .then((j) => { NV.i18nFa = { dict: j.dict, patterns: (j.patterns || []).map((p) => [j.regex ? new RegExp(p[0]) : p[0], p[1]]) }; faState = "ready"; return true; })
+      .catch((e) => { console.warn("[NAVA] Persian strings did not load", e); faState = "failed"; faP = null; return false; });
+    return faP;
+  };
   const LAT = /[A-Za-z]/;
   const DIG = "۰۱۲۳۴۵۶۷۸۹";
   /* Persian digits, but not inside Latin tokens such as MP3, ID3v2 or SHA-256 */
@@ -1396,6 +45,8 @@ try {
      Text with no translation (a track, artist or playlist name) is marked with U+E000…U+E001 so its digits
      stay as written ("Harbour at 4 A.M.", "Suite No. 3"); bare numbers are not names and do become Persian. */
   const KEEP_A = "\uE000", KEEP_B = "\uE001";
+  let GN = null;
+  const genreName = (n) => { if (!GN) { const G = NV.data && NV.data.G; if (!G) return false; GN = new Set(Object.values(G).map((g) => g && g.name).filter(Boolean)); } return GN.has(n); };
   const NUMERIC = /^[\d\s.,:\/%+\-–×]+$/;
   function core(c, depth) {
     const fa = FA();
@@ -1404,6 +55,9 @@ try {
     if (/[\u06f0-\u06f9]/.test(c)) c = c.replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/(\d)\u066b(\d)/g, "$1.$2");
     if (Object.prototype.hasOwnProperty.call(fa.dict, c)) return fa.dict[c];
     if (NUMERIC.test(c)) return c;
+    /* NAVA's generated genre mixes ("Ambient Mix", recommend.madeForYou) are NAVA names, not track names: only
+       "<a NAVA genre name> Mix" is translated, so a track called "Tehran (Night Mix)" keeps its own title. */
+    if (/ Mix$/.test(c)) { const g = c.slice(0, -4); if (genreName(g) && Object.prototype.hasOwnProperty.call(fa.dict, g)) return "میکس " + fa.dict[g]; }
     if (depth <= 3) {
       for (const [re, tpl] of fa.patterns) {
         const m = re.exec(c);
@@ -1453,6 +107,9 @@ try {
     /* an English name left as it is (a track, artist, album) is isolated left-to-right, so in the right-to-left
        layout "Harbour at 4 A.M." keeps its full stop and brackets where they belong */
     if (lang === "fa" && want === rec.o && /^[^\u0590-\u08ff]*[A-Za-z]/.test(want) && !/[\u0600-\u06ff]/.test(want) && want.trim()) want = "\u2066" + want + "\u2069";
+    /* a name that mixes scripts ("TAHAMTAN | تهمتن") is isolated with its own first-strong direction (like <bdi>), so it
+       reads in its written order inside the right-to-left layout instead of being reordered or split */
+    else if (lang === "fa" && want === rec.o && /[A-Za-z]/.test(want) && /[\u0600-\u06ff]/.test(want) && !/^[\u2066-\u2069]/.test(want)) want = "\u2068" + want + "\u2069";
     rec.t = want;
     if (n.nodeValue !== want) n.nodeValue = want;
     /* a cut-off one-line row runs left-to-right only when all of it is English (a bare name); a row that mixes in
@@ -1576,6 +233,7 @@ try {
     try { localStorage.setItem(KEY, choice); } catch (e) {}
     const next = resolve(choice);
     if (next === lang) return;
+    if (next === "fa" && faState !== "ready") { NV.loadFa().then((ok) => { if (ok) NV.setLang(c); }); return; }
     lang = next;
     applyDoc();
     busy = true; try { walk(document.body); titleSync(); } finally { mo.takeRecords(); busy = false; }
@@ -1587,7 +245,11 @@ try {
   };
 
   applyDoc();
-  const start = () => { busy = true; try { walk(document.body); titleSync(); } finally { busy = false; } observe(); };
+  const start = () => {
+    if (lang === "fa" && faState !== "ready") { NV.loadFa().then((ok) => { if (!ok) { lang = "en"; applyDoc(); } start0(); }); return; }
+    start0();
+  };
+  const start0 = () => { busy = true; try { walk(document.body); titleSync(); } finally { busy = false; } observe(); };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 
@@ -1614,6 +276,29 @@ try {
     { id: "rap", name: "Rap & hip-hop", hue: "#7a2e4a" },
     { id: "persian", name: "Persian", hue: "#2e6a5a" },
   ];
+
+  /* Genre tree (2026-12-15): main genres and subgenres, the same ids and English names as data/taxonomy.json
+     (tools/classify.py writes g/sub onto every catalogue track; tests/genres.py checks the two lists agree).
+     Persian names come from js/i18n-fa.js. Region is never a genre: Persian music has its own Home section. */
+  const TAX = [
+    { id: "classical", name: "Classical", hue: "#6f5a8a", sub: [["baroque", "Baroque"], ["classical-era", "Classical era"], ["romantic", "Romantic"], ["impressionist", "Impressionist"], ["modern-classical", "Modern classical"]] },
+    { id: "persian-traditional", name: "Persian classical & traditional", hue: "#6a4a2e", sub: [["dastgah", "Dastgah & radif"], ["avaz", "Vocal (avaz)"], ["instrumental-traditional", "Traditional instrumental"]] },
+    { id: "folk-regional", name: "Folk & regional", hue: "#5a6a2e", sub: [["kurdish", "Kurdish"], ["lori-bakhtiari", "Lori & Bakhtiari"], ["azeri", "Azerbaijani/Turkic"], ["gilaki-mazani", "Gilaki & Mazandarani"], ["baluchi", "Baluchi"], ["khorasani", "Khorasani"], ["southern", "Southern (Bushehri, Bandari)"], ["western-folk", "Western folk & singer-songwriter"]] },
+    { id: "pop", name: "Pop", hue: "#8a5a7a", sub: [["persian-pop", "Persian pop"], ["dream-pop", "Dream pop"], ["indie-pop", "Indie pop"], ["synth-pop", "Synth-pop"]] },
+    { id: "hiphop", name: "Hip-hop & rap", hue: "#7a2e4a", sub: [["rap", "Rap"], ["trap", "Trap & drill"], ["boom-bap", "Boom bap"], ["lofi-hiphop", "Lo-fi hip-hop"], ["instrumental-beats", "Beats & instrumentals"]] },
+    { id: "rock", name: "Rock & alternative", hue: "#7a3d2e", sub: [["indie-rock", "Indie & alternative"], ["metal", "Metal"], ["punk", "Punk"], ["post-rock", "Post-rock"]] },
+    { id: "jazz-blues", name: "Jazz & blues", hue: "#9a4a1a", sub: [["jazz", "Jazz"], ["afro-jazz", "Afro-jazz & spiritual"], ["blues", "Blues"]] },
+    { id: "funk-soul", name: "Funk, soul & R&B", hue: "#a06a1c", sub: [["funk", "Funk & disco"], ["soul", "Soul & neo-soul"], ["rnb", "R&B"]] },
+    { id: "electronic", name: "Electronic", hue: "#3a3f55", sub: [["house", "House"], ["techno", "Techno"], ["trance", "Trance"], ["dnb", "Drum & bass / breaks"], ["bass", "Dubstep & bass"], ["ambient", "Ambient"], ["lofi", "Lo-fi & chill"], ["downtempo", "Downtempo & trip-hop"], ["synthwave", "Synthwave"]] },
+    { id: "cinematic", name: "Cinematic & soundtrack", hue: "#2f4f6a", sub: [["score", "Film & game score"], ["epic", "Epic & trailer"]] },
+    { id: "world", name: "World", hue: "#2e6a5a", sub: [["latin", "Latin"], ["reggae", "Reggae & dub"], ["middle-eastern", "Middle Eastern & Arabic"], ["african", "African"]] },
+    { id: "experimental", name: "Experimental", hue: "#4a4a4a", sub: [] },
+    { id: "other", name: "Other / uncategorised", hue: "#444444", sub: [] },
+  ];
+  /* NAVA originals and Classics in the same tree (their own genre ids stay for the sketch synthesiser) */
+  const GEN_TAX = { ambient: ["electronic", "ambient"], dreampop: ["pop", "dream-pop"], indierock: ["rock", "indie-rock"], neosoul: ["funk-soul", "soul"], afrojazz: ["jazz-blues", "afro-jazz"],
+    folk: ["folk-regional", "western-folk"], techno: ["electronic", "techno"], piano: ["classical", "modern-classical"] };
+  const COMPOSER_SUB = { bach: "baroque", vivaldi: "baroque", mozart: "classical-era", beethoven: "romantic", chopin: "romantic", debussy: "impressionist", satie: "impressionist" };
 
   /* ---------- Artists ---------- */
   const artists = [
@@ -1750,6 +435,8 @@ try {
     albums.push({ id: g.id, title: g.title, artistId: g.a, kind: "gen", type: g.t.length < 5 ? "EP" : "Album", year: g.date, label: g.label, cover: g.cover, genre: g.genre, tracks: ids, credits: credMap[g.a] });
   });
 
+  tracks.forEach((t) => { if (t.kind === "classic") { t.g = "classical"; t.sub = COMPOSER_SUB[t.artistId] || null; } else if (GEN_TAX[t.genre]) { t.g = GEN_TAX[t.genre][0]; t.sub = GEN_TAX[t.genre][1]; } });
+
   const playlists = [
     { id: "after-midnight", cover: "cover_after_midnight.webp", title: "After Midnight", desc: "Low lights, long thoughts. Nocturnes old and new for the small hours.", art: { k: "moon", t: "AM", c1: "#0f1630", c2: "#9fb4ff" }, tracks: ["c04", "tidal-glass-6", "c05", "paper-moons-1", "concrete-bloom-3", "c13", "quiet-rooms-2", "saffron-hours-3", "c01"] },
     { id: "deep-focus", cover: "cover_deep_focus.webp", title: "Deep Focus", desc: "Steady, wordless music that keeps the mind in one place.", art: { k: "rings", t: "Focus", c1: "#13241f", c2: "#7fc4c0" }, tracks: ["tidal-glass-1", "c06", "quiet-rooms-3", "concrete-bloom-2", "c11", "tidal-glass-4", "saffron-hours-4", "quiet-rooms-5", "c13"] },
@@ -1770,28 +457,136 @@ try {
      source's own; audio streams from the source and is never re-hosted. ---------- */
   const openShelves = [];
   const CAT = window.NV_CATALOG;
+  /* 2026-12-14 title clean-up for source data (Audius, Jamendo): display only, the source's own words stay.
+     Decodes HTML entities, drops a leading track number ("11) ", "2.", "08_", "01 "), underscores, a leading
+     "Artist - " that repeats the uploader (also "Persian Wave Music - " on pwmbeats), a leading emoji, and a
+     "(Instrumental Version)" tail on an uploader name. The raw title is kept as origTitle (credits, search). */
+  const ENT = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+  const unent = (x) => String(x || "").replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] || m);
+  const squash = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  function cleanArtist(name) { return unent(name).replace(/\s*\((?:instrumental )?version\)\s*$/i, "").trim() || unent(name); }
+  function cleanTitle(raw, artist) {
+    let t = unent(raw).trim(), performer = null;
+    t = t.replace(/^\s*(?:\d{1,3}\s*[).]\s*-?|\d{1,3}_|0\d\s+)\s*/, "");
+    if (/_/.test(t)) t = t.replace(/_+/g, " ");
+    t = t.replace(/\s*>\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+    const m = t.match(/^(.{2,60}?)\s+-\s+(.+)$/);
+    if (m && artist) {
+      const pre = squash(m[1]), a = squash(artist), ini = m[1].trim().split(/\s+/).map((w) => w[0] || "").join("").toLowerCase();
+      if (pre === a) t = m[2];
+      else if (pre.startsWith(a) && /\s(?:x|feat\.?|ft\.?|&)\s/i.test(m[1])) { t = m[2]; performer = m[1].trim(); }
+      else if (ini.length >= 2 && a.startsWith(ini)) t = m[2];
+    }
+    t = t.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "").replace(/^[\s\-·._]+|[\s\-·._]+$/g, "").trim();
+    return { title: t || unent(raw).trim(), performer };
+  }
+  NV.cleanTitle = cleanTitle;
+
+  /* ---------- energy + moods (2026-12-15): a 1:1 port of mood_for() in tools/classify.py. The catalogue snapshot
+     already carries these fields; this only runs for tracks fetched live in the browser (tests/moods.py checks that
+     both give the same answer for every snapshot track). Deterministic: genre/subgenre, the source's own mood word,
+     title/text keywords and an id-seeded offset. ---------- */
+  const fnv = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  const BASE = { rap: .74, trap: .82, "boom-bap": .64, "lofi-hiphop": .34, "instrumental-beats": .56, hiphop: .7, techno: .84, trance: .84, house: .78, dnb: .9, bass: .9, ambient: .14, lofi: .3, downtempo: .4,
+    synthwave: .66, electronic: .64, funk: .7, soul: .44, rnb: .5, "funk-soul": .62, "dream-pop": .44, pop: .58, rock: .74, "indie-rock": .72, "jazz-blues": .5, "afro-jazz": .68, classical: .3,
+    "modern-classical": .14, "folk-regional": .34, cinematic: .52, experimental: .5, other: .5 };
+  const SRC_UP = new Set(["aggressive", "energizing", "fiery", "rowdy", "excited", "upbeat", "empowering", "defiant", "gritty"]);
+  const SRC_DOWN = new Set(["peaceful", "easygoing", "cool", "sophisticated", "tender", "melancholy", "sentimental", "yearning", "brooding", "romantic", "sensual"]);
+  const KW = { up: "energy|power|fire|hype|dance|party|club|drill|aggressive|banger|workout|run|rage|war|fight|انرژی|جنگ", down: "chill|relax|calm|sleep|soft|slow|ambient|piano|study|lofi|lo-fi|quiet|peace|آرام",
+    mel: "sad|lonely|alone|rain|tears?|cry|broken|lost|miss|memor(?:y|ies)|goodbye|blue|غم|دل|تنها|گریه|دلتنگ|بارون|باران", rom: "love|heart|kiss|baby|darling|romance|romantic|honey|lover|عشق|عاشق|قلب|یار|دوستت",
+    night: "night|midnight|moon|dark|late|noir|dream|shadow|neon|city|شب|ماه|تاریک", foc: "focus|study|work|instrumental|beat|piano|ambient|minimal|بی ?کلام" };
+  const KWRE = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new RegExp("(?<![a-z])(?:" + v + ")(?![a-z])")]));
+  const SRC_MOOD = { Peaceful: "Chill", Easygoing: "Chill", Cool: "Night", Sophisticated: "Focus", Stirring: "Focus", Melancholy: "Melancholy", Brooding: "Melancholy", Yearning: "Melancholy", Sentimental: "Romance",
+    Romantic: "Romance", Sensual: "Romance", Tender: "Romance", Aggressive: "Energy", Energizing: "Energy", Fiery: "Energy", Rowdy: "Energy", Excited: "Energy", Upbeat: "Energy", Empowering: "Energy", Defiant: "Night", Gritty: "Night" };
+  const FOCUS_SUB = new Set(["instrumental-beats", "modern-classical", "ambient"]), CHILL_SUB = new Set(["lofi", "downtempo", "soul", "dream-pop"]);
+  const INSTR_SUB = new Set(["lofi", "ambient", "instrumental-beats", "modern-classical", "downtempo", "lofi-hiphop"]);
+  const normT = (s) => String(s || "").normalize("NFC").replace(/\u200c/g, " ").toLowerCase();
+  function moodFor(t, g, sub, vocal) {
+    const text = normT((t.title || "") + " " + Array.from(t.text || "").slice(0, 200).join(""));
+    const src = t.mood || "", h = fnv(String(t.id) + "|mood");
+    let e = BASE[sub || ""] !== undefined ? BASE[sub || ""] : BASE[g] !== undefined ? BASE[g] : .5;
+    if (SRC_UP.has(src.toLowerCase())) e += .14;
+    if (SRC_DOWN.has(src.toLowerCase())) e -= .14;
+    const hit = {}; for (const k in KWRE) hit[k] = KWRE[k].test(text);
+    if (hit.up) e += .12;
+    if (hit.down) e -= .12;
+    e += ((h % 21) - 10) / 100;
+    e = Math.floor(Math.max(.05, Math.min(1, e)) * 100 + .5) / 100;
+    const inst = vocal === "instrumental" || INSTR_SUB.has(sub) || g === "classical" || hit.foc;
+    const sc = {}; MOODS.forEach((m) => (sc[m] = 0));
+    if (SRC_MOOD[src]) sc[SRC_MOOD[src]] += 3;
+    if (hit.mel) sc.Melancholy += 2.5;
+    if (hit.rom) sc.Romance += 2.5;
+    if (hit.night) sc.Night += 2.5;
+    sc.Energy += 3 * Math.max(0, e - .62) / .38 * 1.4;
+    sc.Chill += 3 * Math.max(0, .5 - e) / .45 * 1.2;
+    const b = (k) => (h >>> k) & 1;
+    if (inst && e >= .1 && e <= .66) sc.Focus += 1.6 + (FOCUS_SUB.has(sub) ? 1 : INSTR_SUB.has(sub) ? b(2) * .8 : 0);
+    if (CHILL_SUB.has(sub)) sc.Chill += .8;
+    if (g === "electronic" && sub !== "ambient" && sub !== "lofi" && e >= .55) sc.Night += 1.2 + b(3);
+    if (["trap", "rap", "house", "techno", "downtempo", "synthwave"].includes(sub)) sc.Night += .8 + b(4);
+    if (g === "funk-soul" || ["dream-pop", "rnb", "soul"].includes(sub) || g === "pop") sc.Romance += 1.0 + b(5) * .9;
+    if (["lofi", "lofi-hiphop", "ambient", "soul", "dream-pop"].includes(sub) || g === "folk-regional" || g === "classical") sc.Melancholy += .7 + b(6) * 1.1;
+    if (g === "hiphop" && e < .62) sc.Melancholy += .5 + b(7) * .8;
+    if (g === "funk-soul" && e >= .6) sc.Energy += .8;
+    const ranked = MOODS.slice().sort((a, c) => sc[c] - sc[a] || MOODS.indexOf(a) - MOODS.indexOf(c));
+    const top = sc[ranked[0]];
+    let out = ranked.slice(0, 2).filter((m) => sc[m] >= 1.0 && sc[m] >= top * .45);
+    if (!out.length) out = [e >= .62 ? "Energy" : e <= .45 ? "Chill" : inst ? "Focus" : "Night"];
+    return { energy: e, moods: out };
+  }
+  NV.moodFor = moodFor;
+  /* main genre + subgenre for a live track that the classifier has not seen yet (the next bot run classifies it properly) */
+  function gOf(x) {
+    const s = (x.genre || "").toLowerCase();
+    if (/trap|drill/.test(s)) return ["hiphop", "trap"];
+    if (/lo-?fi hip|chillhop/.test(s)) return ["hiphop", "lofi-hiphop"];
+    if (/hip-?hop\/rap|^rap$/.test(s) || x.cat === "persian-rap") return ["hiphop", "rap"];
+    if (/hip.?hop|rap\b/.test(s)) return ["hiphop", null];
+    if (/lo-?fi|chill/.test(s)) return ["electronic", "lofi"];
+    if (/techno/.test(s)) return ["electronic", "techno"];
+    if (/house/.test(s)) return ["electronic", "house"];
+    if (/trance/.test(s)) return ["electronic", "trance"];
+    if (/ambient/.test(s)) return ["electronic", "ambient"];
+    if (/electro|edm|dubstep|drum/.test(s)) return ["electronic", null];
+    if (/funk|disco/.test(s)) return ["funk-soul", "funk"];
+    if (/soul|r&b|rnb/.test(s)) return ["funk-soul", "soul"];
+    if (/pop/.test(s)) return ["pop", null];
+    if (/rock|alternative|metal|punk/.test(s)) return ["rock", null];
+    if (/jazz|blues/.test(s)) return ["jazz-blues", null];
+    if (/classical|orchestr/.test(s)) return ["classical", null];
+    if (/experimental/.test(s)) return ["experimental", null];
+    return ({ hiphop: ["hiphop", null], funk: ["funk-soul", "funk"], lofi: ["electronic", "lofi"], electronic: ["electronic", null] })[x.cat] || ["other", null];
+  }
+  const isOpenLic = (l) => /^\s*(CC[ -]?(BY|0)|creative ?commons|public domain)/i.test(l || "");
+  NV.isOpenLic = isOpenLic;
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
       if (!x || !x.id || !x.src || !x.cover || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
-      const g = genreOf(x), rap = g === "rap";
+      { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
+        x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
+        if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
+      const g = genreOf(x);
+      /* classified fields from tools/classify.py; a live track gets the same mood rules here */
+      let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
+      if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
+      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
+      const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
-        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
-      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); }
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover, bio: x.artist.bio || "" });
+      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover, title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
-      tracks.push({ id: x.id, title: x.title, artistId: x.artist.id, albumId: alId, performer: x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, page: x.page, vpn: !!x.vpn, genre: g, moods: (MOODMAP[x.mood] || (rap ? ["Energy", "Night"] : ["Chill"])), energy: rap ? 0.75 : 0.45, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+      tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+        src: x.src, page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
-    const MOODMAP = { Aggressive: ["Energy"], Energizing: ["Energy"], Fiery: ["Energy"], Rowdy: ["Energy"], Excited: ["Energy"], Upbeat: ["Energy"], Empowering: ["Energy"], Defiant: ["Energy", "Night"], Gritty: ["Energy", "Night"],
-      Peaceful: ["Chill"], Easygoing: ["Chill"], Cool: ["Chill", "Night"], Sophisticated: ["Focus", "Chill"], Stirring: ["Focus"], Melancholy: ["Melancholy"], Brooding: ["Melancholy", "Night"], Yearning: ["Melancholy", "Romance"],
-      Sentimental: ["Romance", "Melancholy"], Romantic: ["Romance"], Sensual: ["Romance", "Night"] };
     const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
     const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
     const seenA = new Set(artists.map((a) => a.id));
@@ -1799,11 +594,60 @@ try {
   ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }]).forEach((s) => openShelves.push(s));
   if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
 
+  /* ---------- the ten NAVA playlists (2026-12-15): one per mood, one per shelf, built from the catalogue on every
+     load, so they follow the bot's updates. Fixed names and order; tracks in a fixed, seeded order: plays without a
+     VPN first, at most 3 tracks per artist and never the same artist twice in a row. Four keep the ids (and painted
+     covers) of NAVA's first playlists, so old links still open. "Old Masters, New Night" stays on the Classics page. ---------- */
+  const MOOD_PL = [
+    { id: "golden-hour", mood: "Chill", title: "Golden Hour", desc: "Unhurried music for the last light of the day." },
+    { id: "deep-focus", mood: "Focus", title: "Deep Focus", desc: "Steady, mostly wordless music that keeps the mind in one place." },
+    { id: "rainy-window", mood: "Melancholy", title: "Rainy Window", desc: "Streaked glass, a warm drink and slower, sadder songs." },
+    { id: "full-voltage", mood: "Energy", title: "Full Voltage", desc: "High-energy tracks to get moving." },
+    { id: "slow-dance", mood: "Romance", title: "Slow Dance", desc: "Warm, tender songs for two." },
+    { id: "after-midnight", mood: "Night", title: "After Midnight", desc: "Low lights, long thoughts: music for the small hours." },
+  ];
+  const SHELF_PL = [
+    { id: "persian-now", cats: ["persian-rap", "persian"], title: "Persian Now", desc: "The newest Persian rap and Persian music on NAVA." },
+    { id: "hiphop-now", cats: ["hiphop"], title: "Hip-hop Now", desc: "The newest hip-hop on NAVA." },
+    { id: "funk-now", cats: ["funk"], title: "Funk & Soul Now", desc: "The newest funk and soul on NAVA." },
+    { id: "electronic-now", cats: ["electronic", "lofi"], title: "Electronic Now", desc: "The newest electronic and lo-fi on NAVA." },
+  ];
+  const vpnOf = (t) => !!(t.vpn || (t.albumId && albums.find((a) => a.id === t.albumId && a.vpn)));
+  function spread(list, max) {
+    const per = {}, out = [], rest = list.slice();
+    while (rest.length && out.length < max) {
+      const last = out.length ? out[out.length - 1].artistId : null;
+      const i = rest.findIndex((t) => t.artistId !== last && (per[t.artistId] || 0) < 3);
+      if (i < 0) break;
+      const t = rest.splice(i, 1)[0]; per[t.artistId] = (per[t.artistId] || 0) + 1; out.push(t);
+    }
+    return out.map((t) => t.id);
+  }
+  const old = Object.fromEntries(playlists.map((p) => [p.id, p]));
+  const navaLists = [];
+  MOOD_PL.forEach((m) => { const pool = tracks.filter((t) => t.kind !== "import" && (t.moods || []).includes(m.mood)).map((t) => ({ t, k: hash(m.id + "|" + t.id), v: vpnOf(t) ? 1 : 0 }))
+    .sort((a, b) => a.v - b.v || a.k - b.k).map((x) => x.t);
+    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: spread(pool, 40) })); });
+  SHELF_PL.forEach((sh) => { const pool = tracks.filter((t) => t.cat === "open" && sh.cats.includes(t.shelf))
+      .map((t) => ({ t, v: vpnOf(t) ? 1 : 0, d: t.added || "" })).sort((a, b) => a.v - b.v || (b.d > a.d ? 1 : b.d < a.d ? -1 : 0) || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
+    navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: spread(pool, 40) }); });
+  const extraLists = playlists.filter((p) => !navaLists.some((n) => n.id === p.id));   /* old-masters: Classics page */
+  playlists.length = 0; navaLists.forEach((p) => playlists.push(p));
+
   const byId = (arr) => Object.fromEntries(arr.map((x) => [x.id, x]));
+  /* G names every genre id: the original NAVA ids first, then main genres and subgenres of the tree */
+  const G = byId(GENRES);
+  TAX.forEach((m) => { if (!G[m.id]) G[m.id] = { id: m.id, name: m.name, hue: m.hue }; m.sub.forEach(([id, name]) => { if (!G[id]) G[id] = { id, name, hue: m.hue, parent: m.id }; }); });
+  artists.forEach((a) => { if (!a.gs) a.gs = [...new Set(tracks.filter((t) => t.artistId === a.id && t.g).map((t) => t.g))]; });
   NV.data = {
-    MOODS, GENRES, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
-    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists),
-    G: byId(GENRES),
+    MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
+    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists.concat(extraLists)), extraLists,
+    G, TX: byId(TAX),
+    /* main genres (or one main genre's subgenres) that have at least one track, with their track ids */
+    genreTree() {
+      const by = {}; NV.data.tracks.forEach((t) => { if (!t.g) return; (by[t.g] = by[t.g] || { ids: [], sub: {} }).ids.push(t.id); if (t.sub) (by[t.g].sub[t.sub] = by[t.g].sub[t.sub] || []).push(t.id); });
+      return TAX.filter((m) => by[m.id]).map((m) => ({ id: m.id, name: m.name, hue: m.hue, ids: by[m.id].ids, subs: m.sub.filter(([id]) => by[m.id].sub[id]).map(([id, name]) => ({ id, name, ids: by[m.id].sub[id] })) }));
+    },
   };
 })();
 
@@ -1898,7 +742,7 @@ try {
   const DEFAULT_PREFS = {
     theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
-    libView: "list", libFilter: "all", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
+    libView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
   /* backup values are clamped to what the UI itself can set */
@@ -1919,6 +763,9 @@ try {
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
+    profileName: (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40) : ""),
+    profileAvatar: (v) => (typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 120000 ? v : ""),
+    libTab: (v) => (["songs", "albums", "artists", "playlists"].includes(v) ? v : "playlists"),
     eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
     panelTab: (v) => (typeof v === "string" ? v.slice(0, 20) : "queue"),
     panel: (v) => !!v,
@@ -2120,7 +967,7 @@ try {
    is literally «ن» (bowl + dot) — and the dot doubles as a note head. The stroke is point-symmetric about the centre (24, 24) with vertical tangents at both
    stems, so it reads as crafted rather than hand-wobbled. A heavier, larger cut is used at 24 px and below.
    Wordmark: N·A·V·A as monoline strokes; its N is the same wave, and each A's crossbar is replaced by a dot. The same path strings feed the inline SVG (NV.logo.svg / .word / .lockup), the canvas renderer
-   (NV.logo.draw / .drawWord, used by the Share card) and the PNG apple-touch-icon made at runtime.
+   (NV.logo.draw / .drawWord, used by the Share card). The PNG icons in icons/ are rendered from the same geometry (tools/mkicons.py).
    Colours come from CSS custom properties (--logo-a, --logo-b, --logo-ink; see css/themes.css), so the mark follows
    each section's accent and turns monochrome in Paper and high-contrast modes.
    index.html carries static copies of this geometry for the favicon and the pre-JS splash (they must paint before JS);
@@ -2254,16 +1101,6 @@ try {
   NV.logo.mount = mount;
   mount();
 
-  /* apple-touch-icon: iOS ignores SVG icons, so draw a 180 px PNG once (a data URI, no file). */
-  try {
-    const link = document.querySelector('link[rel="apple-touch-icon"]');
-    if (link) {
-      const c = document.createElement("canvas"); c.width = c.height = 180;
-      const x = c.getContext("2d");
-      // iOS rounds the corners itself, so the badge fills the tile edge to edge (badge spans 46/48 of the mark)
-      if (x) { x.fillStyle = AMBER.a; x.fillRect(0, 0, 180, 180); const s = (180 * 48) / 46; draw(x, -s / 48, -s / 48, s, AMBER, true); link.href = c.toDataURL("image/png"); }
-    }
-  } catch (e) { /* the SVG favicon still stands in */ }
 
   /* html.nv-playing while audio plays: the note dot gently bobs (CSS, transform only; off under reduced motion). */
   function onState() { const p = NV.player; document.documentElement.classList.toggle("nv-playing", !!(p && p.isPlaying && p.isPlaying())); }
@@ -2814,7 +1651,7 @@ try {
       /* level: evens out quiet sources (NAVA sketches, old recordings) against your own files; a soft limiter after it stops peaks clipping */
       this.level = ac.createGain(); this.level.gain.value = 1;
       const lim = (this.limiter = ac.createDynamicsCompressor()); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.2;
-      this.eq[this.eq.length - 1].connect(this.level); this.level.connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(lim); lim.connect(this.analyser); this.analyser.connect(ac.destination);
+      this.eq[this.eq.length - 1].connect(this.level); this.level.connect(this.master); this.master.connect(this.sleepGain); this.sleepGain.connect(lim); lim.connect(this.analyser); this.pauseGain = ac.createGain(); this.analyser.connect(this.pauseGain); this.pauseGain.connect(ac.destination);
       this.els.forEach((el) => {
         const src = ac.createMediaElementSource(el); const g = ac.createGain(); g.gain.value = el === this.el ? 1 : 0;
         src.connect(g); g.connect(this.eq[0]); this.elGains.set(el, g); el.volume = 1;
@@ -2894,7 +1731,9 @@ try {
     const t = NV.track(id);
     if (!t) return;
     if (!el && this._xf) this.cutCrossfade();
+    if (!el) this.cancelFade(true);
     const token = ++this.token;
+    if (!el) this.restoreAt = at || 0;
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
@@ -3093,8 +1932,9 @@ try {
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
-    // Classic: retry once without CORS on a plain element outside the graph (no EQ/visualiser)
-    if (t && t.kind === "classic" && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
+    // Classic and catalogue (e.g. Audius content nodes that drop CORS): retry once on a plain element outside the graph
+    // (no EQ/visualiser), so the first tap plays instead of needing a second one
+    if (t && (t.kind === "classic" || t.cat === "open") && t.src && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
       this._plainTried = id;
       if (!this.plain) { this.plain = new Audio(); this.plain.preload = "auto"; bindEl(this.plain); }
       const at = this.el.currentTime || 0;
@@ -3143,7 +1983,12 @@ try {
   P.isPlaying = function () { return this.state === "playing" || this.state === "buffering"; };
   P.time = function () {
     if (this.liveId && this.liveId === this.cur) return this.live ? this.live.from + Math.max(0, this.ac.currentTime - this.live.base) : this.liveAt || 0;
-    return this.seekWait ? this.seekWait.s : this.el.currentTime || 0; };
+    if (this.seekWait) return this.seekWait.s;
+    if (this._fade && this._fade.out) return this._fade.at;
+    /* restored or still loading: report the saved position, not 0, so it survives a reload and an early save */
+    if (this.cur && this.loadedId !== this.cur && this.restoreAt) return this.restoreAt;
+    if (this.pendingSeek && this.loadedId === this.cur && this.el.readyState < 1) return this.pendingSeek;
+    return this.el.currentTime || 0; };
   P.duration = function () { if (this.liveId && this.liveId === this.cur) return this.durationOf(this.cur); if (this.previewing && this.previewing === this.cur) return this.durationOf(this.cur); const d = this.el.duration; return isFinite(d) && d > 0 && this.loadedId === this.cur ? d : this.durationOf(this.cur); };
 
   let lastPersist = 0;
@@ -3278,11 +2123,57 @@ try {
     if (!this.cur) { const ids = NV.data.playlists[0].tracks; this.playList(ids, 0, { label: NV.data.playlists[0].title, href: "#/playlist/" + NV.data.playlists[0].id }); return; }
     this.ensureGraph();
     if (this.liveId && this.liveId === this.cur) { if (!this.live) this.liveStart(this.liveAt || 0); return; }
-    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); this.restoreAt = 0; return; }
+    if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); return; }
+    if (this._fade && this._fade.out) { const lv = this._fade.level(); this._fade.out = false; this.cancelFade(); this.setState("playing"); this.fadeIn(this.fadeEl(), Math.max(0, Math.min(1, lv))); return; }
+    const fe = this.fadeEl(), soft = !document.hidden && fe && fe.paused && fe.currentTime > 0;
+    if (soft) { if (this.viaGraph()) { try { this.pauseGain.gain.cancelScheduledValues(this.ac.currentTime); this.pauseGain.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} } else fe.volume = 0;
+      const fn = () => { this._fadeInL = null; this.fadeIn(fe, 0); }; this._fadeInL = { el: fe, fn }; fe.addEventListener("playing", fn, { once: true });
+      setTimeout(() => { if (!this._fade && fe.paused === false && ((this.pauseGain && this.pauseGain.gain.value < 1 && this.viaGraph()) || (!this.viaGraph() && fe.volume === 0))) this.fadeIn(fe, 0); }, 800); }
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
-  P.pause = function () { if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  P.hardPause = function () { this.cancelFade(true); if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
+  /* ---------- soft pause (2026-12-14, prompt 02): pause fades out in 220 ms, play fades in over 260 ms ----------
+     With the Web Audio graph: a separate gain after the analyser ramps (EQ, level and visualiser untouched).
+     Without it (or a recording playing outside the graph): the element volume in 12 steps of 18 ms (14 steps on the way up).
+     The reported position stays where pause was pressed and the element is put back there; the volume setting never changes.
+     Next/previous are instant (load() cancels a fade); a hidden page, live synth or a sleep-timer stop pause at once. */
+  const FADE_OUT = 0.22, FADE_IN = 0.26, STEP = 18;
+  P.fadeEl = function () { return this.usingPlain && this.plain ? this.plain : this.el; };
+  P.viaGraph = function () { return !!(this.graphOK && this.pauseGain && !this.usingPlain && this.ac && this.ac.state === "running"); };
+  P.cancelFade = function (force) {
+    if (force && this._fadeInL) { try { this._fadeInL.el.removeEventListener("playing", this._fadeInL.fn); } catch (e) {} this._fadeInL = null; }
+    const f = this._fade || (force ? { plain: true } : null); if (!f) return; this._fade = null;
+    clearTimeout(f.timer); clearInterval(f.iv);
+    if (this.pauseGain) { try { const now = this.ac.currentTime; this.pauseGain.gain.cancelScheduledValues(now); this.pauseGain.gain.setValueAtTime(1, now); } catch (e) { this.pauseGain.gain.value = 1; } }
+    if (f.plain) this.applyVolume();
+  };
+  P.pause = function (o) {
+    const el = this.fadeEl();
+    if ((o && o.hard) || document.hidden || this.live || this.liveId === this.cur || this.state !== "playing" || !el || el.paused) return this.hardPause();
+    if (this._fade && this._fade.out) return;
+    const level = this._fade ? this._fade.level() : 1; this.cancelFade();
+    const at = el.currentTime, f = (this._fade = { out: true, at, plain: !this.viaGraph() });
+    this.previewEnded = false; this.seekWait = null;
+    this.setState("paused"); bus().emit("time", at);
+    const finish = () => { if (this._fade !== f) return; clearInterval(f.iv); try { el.pause(); if (this.plain && this.plain !== el) this.plain.pause(); if (Math.abs(el.currentTime - at) < 1) el.currentTime = at; } catch (e) {}
+      this._fade = null; if (this.pauseGain) { try { this.pauseGain.gain.cancelScheduledValues(this.ac.currentTime); this.pauseGain.gain.setValueAtTime(1, this.ac.currentTime); } catch (e) {} } if (f.plain) this.applyVolume(); this.persist(); };
+    if (!f.plain) { const g = this.pauseGain.gain, now = this.ac.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(level, now); g.linearRampToValueAtTime(0, now + FADE_OUT * level);
+      f.level = () => g.value; f.timer = setTimeout(finish, FADE_OUT * level * 1000 + 15); }
+    else { const v0 = el.volume; let k = 0; const n = Math.max(1, Math.round(12 * level));
+      f.level = () => (v0 ? el.volume / v0 : 0);
+      f.iv = setInterval(() => { k++; el.volume = Math.max(0, v0 * (1 - k / n)); if (k >= n) finish(); }, STEP); f.timer = setTimeout(finish, n * STEP + 60); }
+  };
+  /* fade in after play starts; from the current level when pause was still fading (no restart) */
+  P.fadeIn = function (el, from) {
+    if (document.hidden) return;
+    const f = (this._fade = { out: false, plain: !this.viaGraph() });
+    if (!f.plain) { const g = this.pauseGain.gain, now = this.ac.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(from, now); g.linearRampToValueAtTime(1, now + FADE_IN * (1 - from));
+      f.level = () => g.value; f.timer = setTimeout(() => { if (this._fade === f) this._fade = null; }, FADE_IN * 1000 + 30); return; }
+    this.applyVolume(); const v1 = el.volume, n = 14; let k = Math.round(from * n); el.volume = v1 * (k / n);
+    f.level = () => (v1 ? el.volume / v1 : 1);
+    f.iv = setInterval(() => { k++; el.volume = Math.min(v1, v1 * (k / n)); if (k >= n) { clearInterval(f.iv); if (this._fade === f) this._fade = null; this.applyVolume(); } }, STEP);
+  };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
     if (this.xfading) { if (!this._xf) { this._xfNext = true; return; } this.cutCrossfade(); }
@@ -3363,7 +2254,7 @@ try {
     if (this.graphOK && this.sleepGain) {
       const now = this.ac.currentTime; this.sleepGain.gain.cancelScheduledValues(now); this.sleepGain.gain.setValueAtTime(1, now); this.sleepGain.gain.linearRampToValueAtTime(0.0001, now + fade);
     } else { const v0 = this.el.volume; let k = 0; const iv = setInterval(() => { k++; this.el.volume = v0 * Math.max(0, 1 - k / 20); if (k >= 20) clearInterval(iv); }, fade * 50); }
-    setTimeout(() => { this.pause(); this.cancelSleep(); NV.toast && NV.toast("Sleep timer: paused. Sleep well."); }, fade * 1000);
+    setTimeout(() => { this.pause({ hard: true }); this.cancelSleep(); NV.toast && NV.toast("Sleep timer: paused. Sleep well."); }, fade * 1000);
   };
   P.cancelSleep = function (silent) {
     if (this.sleep && this.sleep.t) clearTimeout(this.sleep.t);
@@ -3541,7 +2432,9 @@ try {
       return ids.concat(liked).slice(0, 16);
     },
     discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
-    newForYou() { return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); return t.year && +t.year >= 2025 && t.kind === "gen"; }), 12, 2); },
+    /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
+    newForYou() { const P = profile(), now = Date.now(); return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
+      return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
     similarArtists() {
       const P = profile();
       const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
@@ -3626,7 +2519,7 @@ try {
     /* in the Persian interface a name is also found by its Persian form ("بتهوون", "سونات مهتاب") */
     const norm0 = NV.norm;
     const norm = (x) => { const n = norm0(x); if (!NV.t || !x) return n; const f = NV.t(String(x)).replace(/[\u2066-\u2069\ue000\ue001]/g, ""); return f && f !== x ? n + " " + norm0(f) : n; };
-    D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "")), pop: 0 }));
+    D.tracks.forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: NV.artistName(t), n: norm(t.title), n2: norm(NV.artistName(t) + " " + NV.albumTitle(t) + " " + (t.performer || "") + " " + (t.origTitle || "")), pop: 0 }));
     NV.store.imports().forEach((t) => out.push({ type: "track", id: t.id, title: t.title, sub: t.artist || "Imported", n: norm(t.title), n2: norm((t.artist || "") + " " + (t.album || "")), imp: 1 }));
     D.artists.forEach((a) => out.push({ type: "artist", id: a.id, title: a.name, sub: "Artist", n: norm(a.name), n2: norm((a.short || "") + " " + a.genres.map((g) => D.G[g].name).join(" ")) }));
     D.albums.forEach((a) => out.push({ type: "album", id: a.id, title: a.title, sub: (a.artistId ? D.A[a.artistId].name : a.byline) + " · " + a.type, n: norm(a.title), n2: norm(a.artistId ? D.A[a.artistId].name : a.byline) }));
@@ -3875,6 +2768,7 @@ try {
   /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
+    if (tag === "img") el.decoding = "async"; /* 2026-12-14: decode off the main thread everywhere (an explicit decoding attr still wins) */
     if (attrs) for (const k in attrs) {
       const v = attrs[k];
       if (v == null || v === false) continue;
@@ -3960,6 +2854,7 @@ try {
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     check: '<path d="m5 12 5 5L20 7"/>',
+    sort: '<path d="M7 4v16M4 17l3 3 3-3M13 6h8M13 12h6M13 18h4"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
@@ -4366,8 +3261,26 @@ try {
   NV.artistName = (t) => { const a = t && D().A[t.artistId]; return a ? a.name : (t && t.artist) || "Unknown artist"; };
   NV.albumTitle = (t) => { const a = t && D().AL[t.albumId]; return a ? a.title : (t && t.album) || ""; };
   /* 2026-12-13: tracks that stream from hosts filtered in Iran (copyrighted Audius tracks we may not copy) */
-  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran", text: "VPN" });
-  NV.licenceBadge = function (t) {
+  /* the visible "VPN" is hidden from screen readers; they hear the full sentence (aria-label is not allowed on a plain span) */
+  NV.vpnBadge = (inline) => h("span", { class: "vpn-badge" + (inline ? " inline" : ""), title: "Needs a VPN in Iran" }, h("span", { "aria-hidden": "true", text: "VPN" }), h("span", { class: "nv-vh", text: "Needs a VPN in Iran" }));
+  /* One helper for every renderer: a 12 px globe-with-slash icon in compact places (rows, bars, tiles), the "VPN"
+     pill only on big cards and headers (opts.pill). Returns null when the track plays without a VPN. */
+  NV.needsVpn = (t) => !!(t && (t.vpn || (t.albumId && D().AL[t.albumId] && D().AL[t.albumId].vpn)));
+  NV.trackFlags = function (t, opts = {}) {
+    if (!NV.needsVpn(t)) return null;
+    if (opts.pill) return NV.vpnBadge(opts.inline);
+    const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("width", "12"); s.setAttribute("height", "12"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+    [["circle", { cx: 8, cy: 8, r: 6.2 }], ["path", { d: "M1.8 8h12.4M8 1.8c-2.2 2.4-2.2 10 0 12.4M8 1.8c2.2 2.4 2.2 10 0 12.4" }], ["path", { d: "M2.5 2.5l11 11", "stroke-width": 2 }]]
+      .forEach(([tag, a]) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); });
+    return h("span", { class: "vpn-ico", role: "img", title: "Needs a VPN in Iran", "aria-label": "Needs a VPN in Iran" }, s);
+  };
+  /* a track the source keeps all rights to (Audius "All rights reserved" / Audius terms) is always marked, even with
+     licence badges off: it streams from the artist's own Audius page through the official API and is never copied */
+  NV.isRestricted = (t) => !!(t && t.cat === "open" && (t.licenceKind ? t.licenceKind === "restricted" : !NV.isOpenLic(t.licence)));
+  NV.licenceBadge = function (t, opts = {}) {
+    if (NV.isRestricted(t)) { const why = "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
+      return h("span", { class: "badge rr", title: why }, h("span", { "aria-hidden": "true", text: opts.long ? "© All rights reserved" : "©" }), h("span", { class: "nv-vh", text: opts.long ? why : "All rights reserved" })); }
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });
     if (t.kind === "classic") return h("span", { class: "badge cc", title: t.licence, text: /CC/.test(t.licence) ? t.licence.replace("CC ", "CC ") : "PD" });
@@ -4386,7 +3299,7 @@ try {
       const t = NV.track(id); if (!t) return null;
       const likeBtn = NV.iconBtn("heart", "Like " + t.title, (e) => { e.stopPropagation(); NV.ui.like(id); }, { cls: "sm like" + (NV.store.has("likes", id) ? " liked" : ""), attrs: { "aria-pressed": String(NV.store.has("likes", id)), "data-like": id } });
       const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
-      const by = h("span", { class: "s" }, t.vpn ? NV.vpnBadge(true) : null, NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
+      const by = h("span", { class: "s" }, NV.trackFlags(t), NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
       const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
         ondblclick: () => play(i),
         onkeydown: (e) => {
@@ -4455,13 +3368,29 @@ try {
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
         vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
       why ? h("button", { class: "why-btn", type: "button", onclick: why }, h("span", { text: "Why this?" })) : null);
   };
+})();
+
+/* 2026-12-16 (prompt 02 #2): desktop card hover shadow tinted from the card's own cover. The colour is read once,
+   on the first hover of a card, from the cover already on screen (same-origin covers only, so no extra download;
+   others keep the accent shadow); NV.palette caches per image. Nothing animates but the existing opacity fade. */
+(function () {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  document.addEventListener("pointerover", (e) => {
+    if (!fine.matches || !NV.palette) return;
+    const card = e.target.closest && e.target.closest(".card");
+    if (!card || card.dataset.tint) return;
+    card.dataset.tint = "1";
+    const img = card.querySelector(".art img"), src = img && (img.currentSrc || img.src);
+    if (!src || new URL(src, location.href).origin !== location.origin) return;
+    NV.palette(src).then((p) => { if (p) card.style.setProperty("--card-tint", p[0]); });
+  }, { passive: true });
 })();
 
 /* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
@@ -4490,7 +3419,7 @@ try {
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
-  ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Your Library" : "Removed from Your Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
+  ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Library" : "Removed from Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
   ui.newPlaylist = function (ids = []) {
     const input = h("input", { class: "input", id: "np-name", maxlength: 100, value: (NV.t ? NV.t("My playlist #" + (NV.store.playlists().length + 1)) : "My playlist #" + (NV.store.playlists().length + 1)) });
     const create = () => {
@@ -4659,12 +3588,15 @@ try {
     NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));
     const moreB = NV.iconBtn("sliders", "Sound: speed, sleep timer, EQ", (e) => NV.menuAt(e.currentTarget, soundMenu()), { cls: "hide-t" });
     const muteB = NV.iconBtn("vol", "Mute", () => P().toggleMute());
+    const eqOff = h("span", { class: "eq-off", hidden: true, title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, icon("sliders"), h("span", { text: "EQ off" }));
+    const syncEq = () => { eqOff.hidden = !P().usingPlain; };
+    NV.bus.on("plain", syncEq); NV.bus.on("track", () => setTimeout(syncEq, 0)); NV.bus.on("state", syncEq);
     const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
     NV.clear(bar);
     bar.append(
       h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub)),
       h("div", { class: "center" }, h("div", { class: "ctrls" }, h("span", { class: "ctrl-pad", "aria-hidden": "true" }), shuffle, prev, pp, next, repeat, like), h("div", { class: "progress" }, tCur, seek, tDur)),
-      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
+      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, eqOff, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
 
     /* mini player (mobile) */
     const mini = $("mini");
@@ -4674,10 +3606,11 @@ try {
     const mNext = NV.iconBtn("next", "Next", (e) => { e.stopPropagation(); P().next(); }, { cls: "x-mnext" });
     const mProg = h("i");
     NV.clear(mini);
-    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
-    mini.setAttribute("role", "button"); mini.tabIndex = 0;
-    mini.addEventListener("click", () => { if (mini._swiped && Date.now() - mini._swiped < 500) return; ui.openRoom(); });
-    mini.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === mini) ui.openRoom(); });
+    /* the title area is the one control that opens the Room; the bar itself is not a button, so no control sits inside
+       another (axe nested-interactive). A tap anywhere else on the bar that is not a button still opens it. */
+    mini.append(mArt, h("button", { class: "tt", type: "button", "aria-label": "Open Listening Room" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
+    mini.removeAttribute("role"); mini.removeAttribute("tabindex");
+    mini.addEventListener("click", (e) => { if (mini._swiped && Date.now() - mini._swiped < 500) return; if (e.target.closest("button:not(.tt)")) return; ui.openRoom(); });
     let sx = null;
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
     mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
@@ -4688,9 +3621,9 @@ try {
       if (!t) return;
       NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
-      NV.clear(sub); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
+      NV.clear(sub); const fl = NV.trackFlags(t); if (fl) sub.append(fl); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
-      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty");
+      mT.textContent = t.title; NV.clear(mS); { const mf = NV.trackFlags(t); if (mf) mS.append(mf); } mS.append(NV.artistName(t)); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
       tDur.textContent = NV.fmt(P().duration());
       ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
       seek.setPeaks(ui.wavePeaks);
@@ -4720,7 +3653,8 @@ try {
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
     NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
     NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, key: "trackerror", action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
-    NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
+    /* no toast: a small "EQ off" marker in the bar (and a note in the Room's EQ tab) says the host of this recording
+       does not allow audio processing (no CORS header), so EQ and visualiser are off for it */
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
     onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
@@ -4742,22 +3676,26 @@ try {
   }
 
   /* ---------- sidebar library ---------- */
-  const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
+  /* the same four filters as the Library tabs; none pressed = everything (2026-12-15) */
+  const FILTERS = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
+  const OLD_F = { imports: "songs", smart: "playlists" };
   ui.libItems = function (filter, q) {
     const items = [];
     const likes = NV.store.list("likes").length;
-    if (filter === "all" || filter === "playlists") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
+    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
     if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
     if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
     if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
-    if ((filter === "all" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
     const nq = NV.norm(q);
     return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
   };
   function buildSide() {
     const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
     let filter = NV.store.pref("libFilter") || "all";
-    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k && k !== "all" ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
+    if (OLD_F[filter]) filter = OLD_F[filter];
+    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
     function render() {
       NV.clear(list);
       const grid = NV.store.pref("libView") === "grid";
@@ -4803,7 +3741,7 @@ try {
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
       h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
-        h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+        h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
     if (draggable) {
@@ -4857,7 +3795,7 @@ try {
     return h("div", { class: "np-card" },
       NV.artEl(t, "track", { size: 300, alt: NV.albumTitle(t) + " artwork" }),
       h("div", null, h("h3", { class: "serif", style: { fontSize: "22px" }, text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
-      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
+      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t, { long: true }), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
       a ? h("div", { class: "box", style: { background: "var(--surface-2)", display: "grid", gap: "8px" } },
         h("p", { class: "eyebrow", text: "About the artist" }), h("p", { class: "note", text: a.bio }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Artist page" }),
@@ -4935,7 +3873,7 @@ try {
     els.pp = pp;
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
-    const prov = h("p", { class: "prov" }, NV.licenceBadge(t) || null,
+    const prov = h("p", { class: "prov" }, NV.licenceBadge(t, { long: true }) || null,
       t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: t.source || "Commons" })] : null,
       t.kind === "gen" ? h("span", { text: "NAVA generative sketch — original audio rendered on your device" }) : null,
       t.kind === "import" ? h("span", { text: "Imported file · stays on this device" }) : null);
@@ -4943,7 +3881,7 @@ try {
       h("div", { class: "stage" }, cv, art),
       h("div", { class: "meta" },
         h("h1", { text: t.title }),
-        h("p", { class: "by" }, t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
+        h("p", { class: "by" }, NV.trackFlags(t), t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
         prov,
         h("div", { class: "progress" }, tCur, seek, tDur),
         h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
@@ -4973,7 +3911,8 @@ try {
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
     room.append(amb, h("div", { class: "room-in" },
-      h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
+      h("div", { class: "room-top" }, els.close, (() => { const l = P().ctx.label; /* "Playing from" kicker over the full context name; the name ellipsises only when it truly does not fit (full text in its title) */
+        return l ? h("p", { class: "ctx ctx2" }, h("span", { class: "ctx-k", text: "Playing from" }), h("span", { class: "ctx-n", title: l, dir: "auto", text: l })) : h("p", { class: "ctx", text: "Listening Room" }); })(), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
       left, right));
     els.cv = cv; els.stage = cv.parentNode; vizKey = "";
     NV.tint(room, artUrl, (al || {}).art);
@@ -5063,6 +4002,7 @@ try {
       const { eqSeg, eqBox } = ui.eqControls();
       const note = P().graphOK === false ? P().graphNote : "";
       box.append(h("div", { class: "room-eq" },
+        P().usingPlain ? h("p", { class: "eq-off", title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, NV.icon("sliders"), h("span", { text: "EQ off" })) : null,
         h("p", { class: "note", text: "Equaliser · 10 bands, ±12 dB · applies to everything you play" }),
         note ? h("p", { class: "note", text: note }) : null,
         h("div", { class: "room-eq-presets" }, eqSeg), eqBox));
@@ -5097,6 +4037,7 @@ try {
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
+        t.origTitle ? h("p", null, h("strong", { text: "Source title  " }), h("bdi", { text: t.origTitle })) : null,
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
         h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,
@@ -5209,11 +4150,14 @@ try {
   const V = (NV.views = NV.views || {});
 
   /* ---------- shared view chrome ---------- */
+  /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
+  let brandNode = null;
+  const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
-      NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
-      NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      mbrand(),
+      (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
       h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));
@@ -5256,10 +4200,10 @@ try {
     }
     return h("section", { class: "sec", "aria-label": title },
       h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null),
-        (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
+        (opts.more || opts.links || nav) ? h("div", { class: "sec-acts" }, (opts.links || []).map(([href, l]) => h("a", { class: "lnk", href, text: l })), opts.more ? h("a", { class: "lnk", href: opts.more, text: opts.moreLabel || "Show all" }) : null, nav) : null),
       row);
   };
-  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, track: a.tracks.length === 1 ? a.tracks[0] : undefined, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
   const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: t.vpn, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
@@ -5283,101 +4227,78 @@ try {
     const v = ui.view("Home", { art: feat.cover });
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
-      h("h1", { class: "display", text: greet })));
+      h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
 
-    // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
+    /* Home has four sections (2026-12-15, structure P3): Continue listening, For you, Persian, Discover.
+       Everything else has one home of its own: NAVA playlists and artists in Search, your playlists and your own
+       files in Library, genres on the genre pages, Classics on #/classics, discovery lists in Drift. */
     const hist = NV.store.history(); const seen = new Set(), recent = [];
-    for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
+    for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 6) break; }
+    const first = !recent.length;
     /* every tile works the same way: tap the tile to open it, tap the round play button to play it */
     const tile = (href, artNode, title, playLabel, onPlay, extra, dataPlay) => h("div", { class: "cont nv-qt" },
-      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t", text: title })),
+      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t" }, title)),
       h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
-    const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
-      const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
-      const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
-      return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), t.title, "Play " + t.title,
-        () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
-        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
-    const mixList = NV.recommend.madeForYou();
-    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(tile("#/playlist/" + p.id, NV.artEl(p, "playlist", { size: 64 }), p.title, "Play " + p.title,
-      () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }), null, { "data-play-ctx": "#/playlist/" + p.id })); });
-    mixList.forEach((m) => { if (quick.length < 8) quick.push(tile("#/drift?mix=" + m.id, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), m.title, "Play " + m.title,
-      () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), null, { "data-play-ctx": "#/drift?mix=" + m.id })); });
-    if (recent.length) v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } }, h("div", { class: "continue" }, quick)));
 
-    const mixList2 = NV.recommend.madeForYou();
-    const newRel = albums.slice().sort((a, b) => b.year.localeCompare(a.year));
-    const first = !recent.length;
-    /* Home follows the order the big music apps share: pick up where you left off, then mixes made for you, then new music, then browsing.
-       A first visit gets one clear line about NAVA and one obvious way to start. Fixed order, clear titles, "Show all" where there is more. */
-    if (first) {
-      v.append(h("section", { class: "sec nv-intro", "aria-label": "Welcome" },
-        h("p", { class: "lede", text: "Free music in your browser: classical recordings, NAVA originals and your own files." }),
+    // 1. Continue listening: where you left off (first visit: one obvious way to start instead)
+    if (!first) {
+      const quick = recent.map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
+        const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
+        const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
+        return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), [NV.trackFlags(t), t.title], "Play " + t.title, qp,
+          pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
+      v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } },
+        h("div", { class: "sec-head" }, h("h2", { text: "Continue listening" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/history", text: "History" }))),
+        h("div", { class: "continue" }, quick)));
+    } else {
+      v.append(h("section", { class: "sec nv-intro", "aria-label": "Start listening" },
         h("div", { class: "actions" },
           h("button", { class: "btn btn-primary nv-start", type: "button", "data-play-src": "drift", onclick: () => {
             const ids = NV.recommend.mix({ discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
             P().drift = { mood: null, discover: NV.store.pref("discover") }; if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
-            P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"),
-          h("a", { class: "btn", href: "#/import", text: "Add your music" }))));
+            P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"))));
     }
 
-    // 2. moods: one tap starts Drift in that mood
-    v.append(h("section", { class: "sec moods-sec", "aria-label": "Moods" }, h("div", { class: "sec-head" }, h("h2", { text: "Pick a mood" })),
-      h("div", { class: "moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m })))));
-
-    // 3. made for you
-    v.append(ui.shelf("Made for you", mixList2.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
-      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" }));
-
-    // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
+    // 2. For you: a mood starts Drift in that mood; mixes learned on this device (first visit: NAVA's mood playlists)
+    const mixList = NV.recommend.madeForYou();
+    const forYou = mixList.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
+      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) }));
     if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
-      if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
-        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id,
-          onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
-          why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
+      now.slice(0, 8).forEach((r, i) => { const t = NV.track(r.id); forYou.push(NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: NV.needsVpn(t),
+        onPlay: () => P().playList(now.map((x) => x.id), i, { label: "For you", href: "#/home" }), why: () => NV.ui.why(r.id, { discover: 0.35 }) })); }); }
+    else D().playlists.filter((p) => p.mood).forEach((p) => forYou.push(plCard(p)));
+    const fy = ui.shelf("For you", forYou, { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" });
+    const moodRow = h("div", { class: "moods-sec" }, h("div", { class: "moods", role: "group", "aria-label": "Moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m }))));
+    const fyHead = fy.querySelector && fy.querySelector(".sec-head");
+    if (fyHead) fyHead.after(moodRow); else v.append(moodRow);
+    v.append(fy);
 
-    // 4. your playlists (returning) or NAVA's playlists (first visit)
-    const mine = NV.store.playlists();
-    if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
-    else v.append(ui.shelf("Playlists from NAVA", D().playlists.map(plCard)));
+    // 3. Persian: Persian rap and Persian music from the sources, plays without a VPN first
+    const persian = D().albums.filter((a) => a.shelf === "persian-rap" || a.shelf === "persian").sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || (a.shelf === b.shelf ? 0 : a.shelf === "persian-rap" ? -1 : 1));
+    const pr = persian.filter((a) => a.shelf === "persian-rap"), pm = persian.filter((a) => a.shelf === "persian"), mixP = [];
+    for (let k = 0; mixP.length < 24 && (k < pr.length || k < pm.length); k++) { if (pr[k]) mixP.push(pr[k]); if (pm[k]) mixP.push(pm[k]); }
+    mixP.sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0));
+    v.append(ui.shelf("Persian", mixP.map(albumCard), { links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], sub: "Persian rap and Persian music from independent artists" }));
 
-    // 5. new NAVA originals, with the featured one first
-    v.append(ui.shelf("New from NAVA", newRel.map(albumCard), { sub: "Original albums made by NAVA" }));
-
-    // 6. because you listened (returning) / artists to know (first visit)
-    const sim = NV.recommend.similarArtists().slice(0, 8);
-    const because = sim.find((x) => x.because);
-    v.append(ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => artistCard(D().A[x.id], "Artist"))));
-
-    // 7. classics
-    // 6b. open catalogue: one shelf per source category, refreshed weekly from the sources
-    (D().openShelves || []).forEach((s) => {
-      const als = D().albums.filter((a) => a.shelf === s.id).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)); // plays without a VPN first
-      if (!als.length) return;
-      const srcs = [...new Set(als.map((a) => NV.track(a.tracks[0]).source))];
-      v.append(ui.shelf(s.title, als.slice(0, 20).map(albumCard), { more: "#/open/" + s.id, sub: srcs.includes("Audius") ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }));
-    });
-    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic" && a.cat !== "open").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
-
-
-    // bring your own music: a quiet card at the end
-    v.append(h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
-      h("div", null, h("h2", { text: "Play your own music" }), h("p", { class: "sec-sub", text: "Add files from your device. They stay on this device and are never uploaded." })),
-      h("a", { class: "btn", href: "#/import", text: "Add files" })));
+    // 4. Discover: one pick from each genre, NAVA originals and Classics, newest first; the genre pages hold the rest
+    const pools = D().genreTree().map((g) => { const set = new Set(g.ids); return D().albums.filter((a) => a.shelf !== "persian-rap" && a.shelf !== "persian" && a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || NV.hash(a.id + day) - NV.hash(b.id + day)); });
+    const disc = [], used = new Set();
+    for (let k = 0; disc.length < 20 && pools.some((p) => p[k]); k++) pools.forEach((p) => { const a = p[k]; if (a && !used.has(a.id) && disc.length < 20) { used.add(a.id); disc.push(a); } });
+    v.append(ui.shelf("Discover", disc.map(albumCard), { more: "#/genres", moreLabel: "All genres", sub: "Something from every genre, changes daily" }));
     return v;
   };
 
   /* ---------- ALBUM ---------- */
   V.album = function ([id]) {
     const a = D().AL[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("album", id) : V.notfound();
     const art = NV.artUrl(a, "album");
     const v = ui.view(a.title, { art: a.cover, spec: a.art });
     const artist = a.artistId && D().A[a.artistId];
     const saved = NV.store.has("savedAlbums", a.id);
-    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
+    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Library" : "Save to Library", title: saved ? "Remove from Library" : "Save to Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : a.kind === "classic" ? " · NAVA Classics" : "") }), h("h1", { class: "display", text: a.title }),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow" }, a.vpn ? NV.vpnBadge(true) : null, a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : ""), a.kind === "classic" && a.cat !== "open" ? [" · ", h("a", { href: "#/classics", text: "NAVA Classics" })] : null), h("h1", { class: "display", text: a.title }),
         h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
           h("span", { text: "· " + (a.kind === "gen" ? new Date(a.year).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : a.year) }),
           h("span", { text: `· ${a.tracks.length} track${a.tracks.length > 1 ? "s" : ""}` }), h("span", { "data-total": "1", text: totalDur(a.tracks) ? "· " + totalDur(a.tracks) : "" })))));
@@ -5404,7 +4325,7 @@ try {
   /* ---------- ARTIST ---------- */
   V.artist = function ([id]) {
     const a = D().A[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("artist", id) : V.notfound();
     const albums = D().albums.filter((x) => x.artistId === id || x.tracks.some((t) => NV.track(t).artistId === id));
     const heroImg = a.img || (albums[0] && albums[0].cover) || NV.artUrl(a, "artist");
     const v = ui.view(a.name, { art: heroImg, spec: a.img ? null : (albums[0] && !albums[0].cover ? albums[0].art : null) || (a.art && !albums[0].cover ? a.art : null) });
@@ -5412,7 +4333,7 @@ try {
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
     v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
-      h("div", null, h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
+      h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
         h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
     const fol = NV.store.has("follows", id);
@@ -5425,8 +4346,10 @@ try {
     v.append(ui.shelf("Discography", albums.map(albumCard)));
     const thisIs = { id: "this-" + id, title: "This is " + (a.short || a.name), desc: "The essential " + (a.short || a.name) + ", in one place.", tracks: ids, art: { k: "mono", t: (a.short || a.name).slice(0, 10), c1: (a.art && a.art.c1) || "#2a1d10", c2: (a.art && a.art.c2) || "#f2a541" } };
     v.append(h("section", { class: "sec split", "aria-label": "About" },
-      h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
-        h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
+      /* About shows only the source's own text; an artist without one gets no empty box (2026-12-15), just the genre links */
+      (() => { const bio = String(a.bio || "").trim(), tags = h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, (a.gs && a.gs.length ? a.gs : a.genres).map((g) => h("a", { class: "tag", href: NV.ui.genreHref(g), text: D().G[g].name })));
+        return bio ? h("div", { class: "box nv-about", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: bio }), tags)
+          : h("div", { class: "nv-about-tags", style: { alignSelf: "start" } }, tags); })(),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
         NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.artUrl(a, "artist"), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
     v.append(ui.shelf("Fans also like", (a.related || []).map((r) => D().A[r]).filter(Boolean).map((r) => artistCard(r))));
@@ -5463,7 +4386,7 @@ try {
       { label: "Duplicate", icon: "plus", fn: () => ui.duplicatePlaylist(p) },
       "-", { label: "Delete playlist", icon: "trash", fn: () => ui.deletePlaylist(id) }] : [
       { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
-      { label: "Save a copy to Your Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
+      { label: "Save a copy to Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
     v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false }), ctx.href) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
       NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
@@ -5483,7 +4406,7 @@ try {
       NV.clear(out);
       const ids = q.value.trim() ? NV.search.query(q.value).track.map((r) => r.id) : NV.recommend.autoplay(p.tracks[p.tracks.length - 1] || "c04", p.tracks, 6);
       out.append(h("p", { class: "note", style: { margin: "6px 0" }, text: q.value.trim() ? (ids.length ? "" : "No songs match.") : "Recommended for this playlist" }));
-      ids.slice(0, 10).forEach((id) => { const t = NV.track(id); out.append(h("div", { class: "qrow", role: "listitem" }, NV.artEl(t, "track", { size: 40 }), h("div", { style: { minWidth: 0 } }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+      ids.slice(0, 10).forEach((id) => { const t = NV.track(id); out.append(h("div", { class: "qrow", role: "listitem" }, NV.artEl(t, "track", { size: 40 }), h("div", { style: { minWidth: 0 } }, h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
         h("button", { class: "btn btn-sm", type: "button", text: p.tracks.includes(id) ? "Added" : "Add", disabled: p.tracks.includes(id), onclick: () => { ui.addToPlaylist(p.id, [id]); NV.rerender(); } }))); });
     };
     q.addEventListener("input", NV.debounce(run, 200));
@@ -5552,9 +4475,13 @@ try {
     const r = NV.store.pref("recentSearches").filter((x) => NV.norm(x) !== NV.norm(q));
     r.unshift(q.slice(0, 80)); NV.store.setPref("recentSearches", r.slice(0, 10));
   }
+  /* an old genre link (#/search?genre=rap) opens the genre page it became */
+  const LEGACY_G = { classical: ["classical"], ambient: ["electronic", "ambient"], dreampop: ["pop", "dream-pop"], indierock: ["rock", "indie-rock"], neosoul: ["funk-soul", "soul"], afrojazz: ["jazz-blues", "afro-jazz"],
+    folk: ["folk-regional", "western-folk"], techno: ["electronic", "techno"], piano: ["classical", "modern-classical"], rap: ["hiphop"] };
+  NV.ui.genreHref = (gid) => { const G = D().G[gid]; if (G && G.parent) return "#/genre/" + G.parent + "?sub=" + gid; if (D().TX[gid]) return "#/genre/" + gid; const L = LEGACY_G[gid]; return L ? "#/genre/" + L[0] + (L[1] ? "?sub=" + L[1] : "") : "#/genres"; };
   V.search = function (params, query) {
     const genre = query.get("genre");
-    if (genre && D().G[genre]) return genreView(genre);
+    if (genre) { const to = genre === "persian" ? "#/open/persian" : NV.ui.genreHref(genre); history.replaceState(history.state, "", to); return NV.route().name === "open" ? V.open(["persian"], new URLSearchParams()) : V.genre([NV.route().params[0]], NV.route().query); }
     const v = NV.ui.view("Search");
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
@@ -5599,7 +4526,7 @@ try {
       if (filter === "all") {
         const top = r.top;
         const topEl = h("a", { class: "top-result", href: top.type === "track" ? "#/album/" + (NV.track(top.id).albumId || "") : `#/${top.type}/${top.id}`, onclick: click },
-          (() => { const ar = h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })); return top.type === "track" ? NV.coverPlay(ar, top.id, () => { click(); playEntity(top); }) : ar; })(), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
+          (() => { const ar = h("div", { class: "art" + (top.type === "artist" ? " round" : "") }, h("img", { src: artFor(top), alt: "", width: 96, height: 96 })); return top.type === "track" ? NV.coverPlay(ar, top.id, () => { click(); playEntity(top); }) : ar; })(), h("p", { class: "t", text: top.title }), h("p", { class: "muted" }, top.type === "track" ? NV.trackFlags(NV.track(top.id), { pill: true, inline: true }) : null, h("span", { class: "tag", text: top.type === "track" ? "Song" : top.type[0].toUpperCase() + top.type.slice(1) }), " ", top.sub),
           h("button", { class: "play-fab", type: "button", "aria-label": "Play " + top.title, onclick: (e) => { e.preventDefault(); click(); playEntity(top); } }, icon("play")));
         results.append(h("div", { class: "split" }, h("section", { "aria-label": "Top result" }, h("div", { class: "sec-head" }, h("h2", { text: "Top result" })), topEl),
           r.track.length ? h("section", { "aria-label": "Songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(r.track.slice(0, 4).map((x) => x.id), { header: false, album: false, ctx: { label: "Search: " + q } })) : h("div")));
@@ -5627,16 +4554,19 @@ try {
         const rec = NV.store.pref("recentSearches");
         if (rec.length) wrap.append(h("section", { class: "sec", "aria-label": "Recent searches", style: { marginTop: "16px" } }, h("div", { class: "sec-head" }, h("h2", { text: "Recent searches" }), h("button", { class: "lnk", type: "button", text: "Clear all", onclick: () => { NV.store.setPref("recentSearches", []); run(); } })),
           h("div", { class: "recent" }, rec.map((q) => h("span", { class: "chip" }, h("button", { type: "button", text: q, onclick: () => { input.value = q; run(); } }), h("button", { class: "icon-btn sm", type: "button", "aria-label": "Remove " + q, onclick: () => { NV.store.setPref("recentSearches", NV.store.pref("recentSearches").filter((x) => x !== q)); run(); } }, icon("close")))))));
-        const week = Date.now() - 7 * 86400000, cnt = {};
-        NV.store.history().forEach((e) => { if (e.at > week && NV.track(e.id)) cnt[e.id] = (cnt[e.id] || 0) + 1; });
-        const trend = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5);
-        if (trend.length) wrap.append(h("section", { class: "sec", "aria-label": "Trending on this device" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Trending on this device" }), h("p", { class: "sec-sub", text: "Your most-played tracks this week" }))), NV.trackList(trend, { header: false, ctx: { label: "Trending on this device" } })));
       }
-      wrap.append(h("section", { class: "sec", "aria-label": "Browse all" }, h("div", { class: "sec-head" }, h("h2", { text: "Browse all" })),
-        h("h3", { class: "tiles-sub", text: "Genres" }),
-        h("div", { class: "tiles" }, D().GENRES.map((g) => tileIcon(h("a", { class: "tile", href: "#/search?genre=" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), g.id))),
-        h("h3", { class: "tiles-sub", text: "Moods" }),
+      /* fixed order (2026-12-15): recent searches, genres, moods, playlists, artists */
+      const sec = (label, ...kids) => h("section", { class: "sec", "aria-label": label }, ...kids);
+      wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
+        h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
+      wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
         h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
+      if (compact) return wrap;
+      wrap.append(NV.ui.shelf("NAVA playlists", D().playlists.map(NV.ui.plCard)) || "");
+      const sim = NV.recommend.similarArtists().map((x) => x.id), seenA = new Set(sim);
+      const cnt = {}; D().tracks.forEach((t) => { if (t.artistId) cnt[t.artistId] = (cnt[t.artistId] || 0) + 1; });
+      const more = D().artists.filter((a) => !seenA.has(a.id) && a.img && !(NV.data.tracks.find((t) => t.artistId === a.id) || {}).vpn).sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.name.localeCompare(b.name)).map((a) => a.id);
+      wrap.append(NV.ui.shelf("Artists", sim.concat(more).slice(0, 16).map((id) => NV.ui.artistCard(D().A[id]))) || "");
       return wrap;
     }
   };
@@ -5672,43 +4602,116 @@ try {
     else if (e.type === "album") { const a = D().AL[e.id]; P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }); }
     else { const p = NV.store.playlist(e.id) || D().P[e.id]; P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }); }
   }
-  function genreView(gid) {
-    const g = D().G[gid];
-    const v = NV.ui.view(g.name, { spec: { c1: g.hue, c2: g.hue } });
-    const ids = D().tracks.filter((t) => t.genre === gid).map((t) => t.id);
-    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Genre" }), h("h1", { class: "display", text: g.name })));
-    v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + g.name, "data-play-ctx": "#/search?genre=" + gid, onclick: () => P().playList(ids, 0, { label: g.name, href: "#/search?genre=" + gid }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: g.name }, { shuffle: true, random: true }))));
-    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.genre === gid || (gid === "classical" && a.kind === "classic" && a.cat !== "open")).map(NV.ui.albumCard)) || "");
-    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Tracks" })), NV.trackList(ids, { ctx: { label: g.name, href: "#/search?genre=" + gid } })));
+  /* ---------- GENRES (2026-12-15) ----------
+     #/genres: every main genre that has tracks, with its subgenres; #/genre/<id>[?sub=<id>]: one genre, a chip per
+     subgenre that has tracks, then its albums and tracks. Built from the catalogue each time, so it follows bot updates. */
+  const G_ICON = { classical: "classical", electronic: "techno", pop: "dreampop", rock: "indierock", "jazz-blues": "afrojazz", "funk-soul": "neosoul", "folk-regional": "folk", experimental: "ambient", hiphop: "hiphop" };
+  NV.ui.genreTile = (g, href) => tileIcon(h("a", { class: "tile", href: href || "#/genre/" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), G_ICON[g.id] || g.id);
+  V.genres = function () {
+    const v = NV.ui.view("All genres");
+    const tree = D().genreTree();
+    v.append(h("h1", { class: "title", style: { margin: "4px 0 12px" }, text: "All genres" }),
+      h("div", { class: "nv-genres" }, tree.map((g) => h("section", { class: "nv-genre", "aria-label": g.name },
+        NV.ui.genreTile(g),
+        h("p", { class: "note nv-genre-n", text: g.ids.length + (g.ids.length === 1 ? " track" : " tracks") }),
+        g.subs.length ? h("div", { class: "moods nv-subs" }, g.subs.map((x) => h("a", { class: "chip", href: "#/genre/" + g.id + "?sub=" + x.id, text: x.name }))) : null))));
     return v;
-  }
+  };
+  V.genre = function ([gid], query) {
+    const g = D().genreTree().find((x) => x.id === gid);
+    if (!g) return V.notfound();
+    const sub = g.subs.find((x) => x.id === query.get("sub")) || null;
+    const ids = sub ? sub.ids : g.ids, name = sub ? sub.name : g.name, href = "#/genre/" + gid + (sub ? "?sub=" + sub.id : "");
+    const v = NV.ui.view(name, { spec: { c1: g.hue, c2: g.hue } });
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow" }, h("a", { href: "#/genres", text: "All genres" }), sub ? [" · ", h("a", { href: "#/genre/" + gid, text: g.name })] : null), h("h1", { class: "display", text: name })));
+    if (g.subs.length) v.append(h("div", { class: "moods nv-subs", role: "group", "aria-label": "Subgenres" },
+      h("a", { class: "chip", href: "#/genre/" + gid, "aria-current": sub ? null : "true", text: "All " + g.name }),
+      g.subs.map((x) => h("a", { class: "chip", href: "#/genre/" + gid + "?sub=" + x.id, "aria-current": sub && sub.id === x.id ? "true" : null, text: x.name }))));
+    if (gid === "classical") v.append(h("p", { class: "note" }, h("a", { class: "lnk", href: "#/classics", text: "NAVA Classics: the recordings, composers and collections" })));
+    v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + name, "data-play-ctx": href, onclick: () => P().playList(ids, 0, { label: name, href }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: name, href }, { shuffle: true, random: true }))));
+    const set = new Set(ids);
+    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).slice(0, 30).map(NV.ui.albumCard)) || "");
+    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(ids.slice(0, 200), { ctx: { label: name, href } })));
+    return v;
+  };
+
+  /* ---------- CLASSICS (2026-12-15): NAVA Classics on one page, real public-domain and Creative Commons recordings
+     from Wikimedia Commons (performer and licence on every track). Uses the gold Classics styling. ---------- */
+  V.classics = function () {
+    const tr = D().tracks.filter((t) => t.kind === "classic" && t.cat !== "open"), ids = tr.map((t) => t.id);
+    const albums = D().albums.filter((a) => a.kind === "classic" && a.cat !== "open");
+    const composers = D().artists.filter((a) => a.kind === "classic" && a.cat !== "open" && tr.some((t) => t.artistId === a.id));
+    const v = NV.ui.view("NAVA Classics", { art: albums[0] && albums[0].cover });
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Public domain & Creative Commons · Wikimedia Commons" }), h("h1", { class: "display", text: "NAVA Classics" })),
+      h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play NAVA Classics", "data-play-ctx": "#/classics", onclick: () => P().playList(ids, 0, { label: "NAVA Classics", href: "#/classics" }) }, icon("play")),
+        NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: "NAVA Classics", href: "#/classics" }, { shuffle: true, random: true }))));
+    const cl = D().genreTree().find((g) => g.id === "classical");
+    if (cl && cl.subs.length) v.append(h("div", { class: "moods nv-subs", role: "group", "aria-label": "Periods" }, cl.subs.filter((x) => x.ids.some((id) => ids.includes(id))).map((x) => h("a", { class: "chip", href: "#/genre/classical?sub=" + x.id, text: x.name }))));
+    v.append(NV.ui.shelf("Collections", albums.map(NV.ui.albumCard)) || "");
+    v.append(NV.ui.shelf("Composers", composers.map((a) => NV.ui.artistCard(a, "Composer"))) || "");
+    const om = D().P["old-masters"];
+    if (om) v.append(NV.ui.shelf("Playlist", [NV.ui.plCard(om)]) || "");
+    v.append(h("section", { class: "sec", "aria-label": "Recordings" }, h("div", { class: "sec-head" }, h("h2", { text: "Recordings" })), NV.trackList(ids, { ctx: { label: "NAVA Classics", href: "#/classics" } })));
+    return v;
+  };
 
   /* ---------- LIBRARY ---------- */
   V.library = function (params) {
     if (params[0] === "imports") return importsView();
-    const v = NV.ui.view("Your Library", { tools: [h("button", { class: "btn btn-sm", type: "button", "aria-label": "Smart playlist", title: "Smart playlist", onclick: () => NV.smart && NV.smart.create() }, icon("sparkle"), h("span", { class: "lbl", text: "Smart playlist" })), h("button", { class: "btn btn-sm", type: "button", "aria-label": "New playlist", title: "New playlist", onclick: () => NV.ui.newPlaylist() }, icon("plus"), h("span", { class: "lbl", text: "New playlist" }))] });
-    let filter = "all", sort = "recent", q = "";
-    const out = h("div");
-    const seg = h("div", { class: "seg", role: "group", "aria-label": "Filter" });
-    const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
-    const sel = h("select", { class: "select", "aria-label": "Sort", style: { width: "auto", minHeight: "40px" } }, [["recent", "Recently added"], ["alpha", "Alphabetical"], ["kind", "Type"]].map(([k, l]) => h("option", { value: k, text: l })));
-    const search = h("input", { class: "input", type: "search", placeholder: "Search in Your Library", "aria-label": "Search in Your Library", style: { maxWidth: "260px", minHeight: "40px" } });
+    /* one header row (title + search, sort, view, add) and four tabs: Songs, Albums, Artists, Playlists (2026-12-15) */
+    const TABS_L = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
+    const v = NV.ui.view("Library");
+    let tab = TABS_L.some(([k]) => k === NV.store.pref("libTab")) ? NV.store.pref("libTab") : "playlists", sort = "recent", q = "";
+    const out = h("div", { class: "nv-libpanel", role: "tabpanel", id: "lib-panel", tabindex: "-1" });
+    const search = h("input", { class: "input", type: "search", placeholder: "Search in Library", "aria-label": "Search in Library" });
+    const sRow = h("div", { class: "nv-libsearch", hidden: true }, search);
+    const sBtn = NV.iconBtn("search", "Search in Library", () => { sRow.hidden = !sRow.hidden; sBtn.setAttribute("aria-expanded", String(!sRow.hidden)); if (!sRow.hidden) search.focus(); else if (q) { search.value = ""; q = ""; draw(); } });
+    sBtn.setAttribute("aria-expanded", "false");
+    const sortB = NV.iconBtn("sort", "Sort", (e) => NV.menuAt(e.currentTarget, [["recent", "Recently added"], ["alpha", "Alphabetical"]].map(([k, l]) => ({ label: l, icon: sort === k ? "check" : null, fn: () => { sort = k; draw(); } }))));
     const viewB = NV.iconBtn("grid", "Toggle grid / list", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); draw(); });
-    v.append(h("h1", { class: "title", style: { margin: "8px 0 16px" }, text: "Your Library" }), h("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center", marginBottom: "18px" } }, seg, search, sel, viewB), out);
-    FILTERS.forEach(([k, l]) => seg.appendChild(h("button", { type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = k; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === k))); draw(); } })));
-    sel.addEventListener("change", () => { sort = sel.value; draw(); });
+    const addB = NV.iconBtn("plus", "Add", (e) => NV.menuAt(e.currentTarget, [
+      { label: "New playlist", icon: "plus", fn: () => NV.ui.newPlaylist() },
+      { label: "Smart playlist", icon: "sparkle", fn: () => NV.smart && NV.smart.create() },
+      { label: "Import music", icon: "upload", fn: () => NV.go("#/import") }]));
+    const tabs = h("div", { class: "nv-libtabs", role: "tablist", "aria-label": "Library" });
+    TABS_L.forEach(([k, l]) => tabs.appendChild(h("button", { type: "button", role: "tab", id: "lib-tab-" + k, "aria-controls": "lib-panel", "aria-selected": String(k === tab), tabindex: k === tab ? "0" : "-1", "data-t": k, text: l, onclick: () => pick(k) })));
+    tabs.addEventListener("keydown", (e) => { const i = TABS_L.findIndex(([k]) => k === tab); const rtl = getComputedStyle(tabs).direction === "rtl";
+      const d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -99, End: 99 }[e.key]; if (d === undefined) return; e.preventDefault();
+      const n = Math.max(0, Math.min(TABS_L.length - 1, d === -99 ? 0 : d === 99 ? TABS_L.length - 1 : i + d)); pick(TABS_L[n][0]); tabs.querySelector('[data-t="' + TABS_L[n][0] + '"]').focus(); });
+    function pick(k) { tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
+    out.setAttribute("aria-labelledby", "lib-tab-" + tab);
+    v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out,
+      /* bring your own music (moved here from Home, 2026-12-15) */
+      h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
+        h("div", null, h("h2", { text: "Play your own music" }), h("p", { class: "sec-sub", text: "Add files from your device. They stay on this device and are never uploaded." })),
+        h("a", { class: "btn", href: "#/import", text: "Add files" })));
     search.addEventListener("input", NV.debounce(() => { q = search.value; draw(); }, 150));
+    const empty = (ic, title, text) => h("div", { class: "empty" }, icon(ic), h("h2", { text: title }), h("p", { text }), h("div", { class: "links", style: { display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/search", text: "Browse" })));
     function draw() {
       NV.clear(out);
-      let items = NV.ui.libItems(filter, q);
-      if (sort === "alpha") items.sort((a, b) => a.title.localeCompare(b.title));
-      if (sort === "kind") items.sort((a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title));
-      if (!items.length) { out.append(h("div", { class: "empty" }, icon("library"), h("h2", { text: q ? "No matches" : "Nothing here yet" }), h("p", { text: q ? "Try another search." : "Like songs, save albums, follow artists, create playlists or import your own files." }), h("div", { class: "links", style: { display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" } }, h("a", { class: "btn btn-primary", href: "#/search", text: "Browse" }), h("a", { class: "btn", href: "#/import", text: "Import music" })))); return; }
       const grid = NV.store.pref("libView") === "grid";
+      viewB.setAttribute("aria-label", grid ? "Switch to list view" : "Switch to grid view"); NV.clear(viewB); viewB.appendChild(icon(grid ? "list" : "grid"));
+      if (tab === "songs") return drawSongs();
+      let items = NV.ui.libItems(tab, q);
+      if (sort === "alpha") items.sort((a, b) => (a.href === "#/liked" ? -1 : b.href === "#/liked" ? 1 : a.title.localeCompare(b.title)));
+      if (!items.length) { out.append(q ? h("div", { class: "empty" }, icon("library"), h("h2", { text: "No matches" }), h("p", { text: "Try another search." }))
+        : tab === "albums" ? empty("disc", "No saved albums yet", "Save an album with the heart on its page and it appears here.")
+        : empty("user", "No artists followed yet", "Follow an artist on their page and they appear here.")); return; }
       if (grid) out.append(h("div", { class: "cardgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round }))));
       else out.append(h("div", { style: { display: "grid", gap: "2px", maxWidth: "860px" } }, items.map((i) => h("a", { class: "lib-item", href: i.href }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub }))))));
-      const recent = NV.store.history().slice(0, 30); const seen = new Set(); const rids = recent.map((e) => e.id).filter((id) => !seen.has(id) && seen.add(id) && NV.track(id)).slice(0, 8);
-      if (filter === "all" && rids.length) out.append(NV.ui.shelf("Recently played", rids.map((id, i) => NV.ui.trackCard(NV.track(id), rids, i)), { more: "#/history" }));
+    }
+    function drawSongs() {
+      const nq = NV.norm(q);
+      const match = (t) => !nq || NV.norm(t.title + " " + NV.artistName(t)).includes(nq);
+      let liked = NV.store.list("likes").slice().sort((a, b) => b.at - a.at).map((x) => x.id).filter((id) => NV.track(id) && match(NV.track(id)));
+      if (sort === "alpha") liked.sort((a, b) => NV.track(a).title.localeCompare(NV.track(b).title));
+      const imp = NV.store.imports().filter(match).map((t) => t.id);
+      if (liked.length) out.append(h("section", { class: "sec", "aria-label": "Liked Songs" }, h("div", { class: "sec-head" }, h("h2", { text: "Liked Songs" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/liked", text: "Show all" }))),
+        NV.trackList(liked.slice(0, 50), { header: false, ctx: { label: "Liked Songs", href: "#/liked" } })));
+      if (imp.length) out.append(h("section", { class: "sec", "aria-label": "Imported music" }, h("div", { class: "sec-head" }, h("h2", { text: "Imported music" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/library/imports", text: "Show all" }))),
+        NV.trackList(imp.slice(0, 50), { header: false, ctx: { label: "Imported music", href: "#/library/imports" } })));
+      if (!liked.length && !imp.length) out.append(q ? h("div", { class: "empty" }, icon("library"), h("h2", { text: "No matches" }), h("p", { text: "Try another search." }))
+        : empty("heart", "No liked songs yet", "Tap the heart on any song and it is saved here, on this device."));
     }
     draw();
     return v;
@@ -5761,26 +4764,21 @@ try {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
           return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" })),
             h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
-              h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) }), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
+              h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t)), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
             h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
     }
     drawList();
     v.append(out);
-    const daily = NV.recommend.dailyMix().map((r) => r.id);
-    v.append(h("section", { class: "sec split", "aria-label": "Daily Mix" },
-      h("div", { class: "hero", style: { gridTemplateColumns: "1fr" } }, h("p", { class: "eyebrow", text: "Daily Mix · " + new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) }), h("h2", { class: "serif", style: { fontSize: "32px" }, text: "Today's blend" }),
-        h("p", { class: "note", text: `${daily.length} tracks, re-seeded each day from the date and your taste.` }),
-        h("div", { class: "actions" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play Daily Mix", onclick: () => P().playList(daily, 0, { label: "Daily Mix", href: "#/drift" }) }, icon("play")))),
-      h("div", { class: "box", style: { display: "grid", gap: "10px", padding: "20px" } }, h("h3", { text: "Your taste, as Drift sees it" }), tasteBars(prof),
-        h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
-    const favs = NV.recommend.recentFavs();
-    v.append(NV.ui.shelf("Recent favourites", favs.map((id, i) => NV.ui.trackCard(NV.track(id), favs, i, "Recent favourites"))) || "");
-    const dm = NV.recommend.discoverMore().map((r) => r.id);
-    v.append(NV.ui.shelf("Discover more", dm.map((id, i) => NV.ui.trackCard(NV.track(id), dm, i, "Discover more")), { sub: "Nothing here has been played or liked by you yet" }) || "");
-    v.append(NV.ui.shelf("Similar artists", NV.recommend.similarArtists().map((s) => NV.ui.artistCard(D().A[s.id], s.because ? "Related to " + D().A[s.because].name : "Artist"))) || "");
+    /* Drift is for discovery only (2026-12-15): the daily mix, recent favourites and "Discover more" are on Home
+       (For you / Continue listening), so Drift keeps what Home does not have: new music, artists you don't know yet
+       and how Drift reads your taste. */
     const nf = NV.recommend.newForYou().map((r) => r.id);
-    v.append(NV.ui.shelf("New for you", nf.map((id, i) => NV.ui.trackCard(NV.track(id), nf, i, "New for you"))) || "");
+    v.append(NV.ui.shelf("New for you", nf.map((id, i) => NV.ui.trackCard(NV.track(id), nf, i, "New for you")), { sub: "Recently added, not played by you yet" }) || "");
+    v.append(NV.ui.shelf("Similar artists", NV.recommend.similarArtists().map((s) => NV.ui.artistCard(D().A[s.id], s.because ? "Related to " + D().A[s.because].name : "Artist"))) || "");
+    v.append(h("section", { class: "sec", "aria-label": "Your taste" },
+      h("div", { class: "box", style: { display: "grid", gap: "10px", padding: "20px", maxWidth: "640px" } }, h("h2", { text: "Your taste, as Drift sees it" }), tasteBars(prof),
+        h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
     return v;
   };
   function tasteBars(prof) {
@@ -5806,7 +4804,7 @@ try {
       v.append(h("section", { class: "sec", "aria-label": label }, h("div", { class: "sec-head" }, h("h2", { text: label })),
         h("div", { role: "list", style: { display: "grid", gap: "2px", maxWidth: "860px" } }, list.map((e, i) => { const t = NV.track(e.id);
           return h("div", { class: "qrow", role: "listitem", style: { gridTemplateColumns: "56px 40px minmax(0,1fr) auto" } }, h("span", { class: "mono faint", style: { fontSize: "12px" }, text: new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), NV.coverPlay(NV.artEl(t, "track", { size: 40 }), e.id, () => P().playList(ids, i, { label: "History · " + label, href: "#/history" })),
-            h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+            h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "44px" }, "aria-label": "Play " + t.title, onclick: () => P().playList(ids, i, { label: "History · " + label, href: "#/history" }) }, h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
             h("span", { class: "tag", text: e.done ? "Finished" : e.skip ? "Skipped · " + NV.fmt(e.secs) : "Listened " + NV.fmt(e.secs) })); }))));
     });
     return v;
@@ -5879,6 +4877,11 @@ try {
   const sw = (on, label, fn) => h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(!!on), "aria-label": label, onclick: (e) => { const v = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(v)); fn(v); } });
   const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
   const row = (title, desc, ctl) => h("div", { class: "set" }, h("div", { class: "lbl" }, h("b", { text: title }), desc ? h("span", { text: desc }) : null), ctl);
+  const rowId = (id, title, desc, ctl) => { const r = row(title, desc, ctl); r.id = id; return r; };
+  let toolN = 0;
+  const tool = (title, desc, ic, fn, cta) => { const id = "nv-tool-" + (++toolN); const r = row(title, desc, h("button", { class: "btn btn-sm", type: "button", "aria-describedby": id, onclick: fn }, icon(ic), h("span", { text: cta || "Open" }))); r.querySelector("b").id = id; return r; };
+  /* scroll to a setting and move focus to its first control */
+  const jump = (id) => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ block: "center", behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" }); const c = el.querySelector("button, input, select"); if (c) c.focus({ preventScroll: true }); el.classList.add("nv-flash"); setTimeout(() => el.classList.remove("nv-flash"), 1200); };
   /* the 10-band equaliser: one control set used in Settings and in the Listening Room */
   ui.eqControls = function () {
     const pr = (k) => NV.store.pref(k);
@@ -5893,6 +4896,29 @@ try {
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
         [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
+    /* local profile (2026-12-15): name and picture live only in this browser, like every other setting.
+       NAVA has no accounts; nothing here is sent anywhere. The picture is cropped and shrunk to 128 px on this device. */
+    const avatarEl = () => { const src = pr("profileAvatar"), nm = pr("profileName");
+      return src ? h("img", { class: "nv-avatar", src, alt: "", width: 72, height: 72 }) : h("span", { class: "nv-avatar nv-avatar-i", "aria-hidden": "true", translate: "no", text: (nm.trim()[0] || "") .toUpperCase() || "♪" }); };
+    const avBox = h("div", { class: "nv-avbox" }, avatarEl());
+    const redrawAv = () => { NV.clear(avBox); avBox.appendChild(avatarEl()); rmB.hidden = !pr("profileAvatar"); };
+    const pic = h("input", { type: "file", id: "nv-avatar-file", class: "sr", accept: "image/*" });
+    pic.addEventListener("change", async () => { const f = pic.files[0]; pic.value = ""; if (!f) return;
+      try { if (f.size > 15 * 1024 * 1024) throw new Error("big");
+        const bmp = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+        const sq = Math.min(bmp.width, bmp.height); g.drawImage(bmp, (bmp.width - sq) / 2, (bmp.height - sq) / 2, sq, sq, 0, 0, 128, 128); bmp.close && bmp.close();
+        let url = c.toDataURL("image/webp", 0.82); if (!/^data:image\/webp/.test(url)) url = c.toDataURL("image/jpeg", 0.82);
+        S.setPref("profileAvatar", url); redrawAv(); NV.toast("Picture saved on this device");
+      } catch (e) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); } });
+    const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
+    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
+    nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
+    const profile = h("section", { class: "sec set-list nv-profile", "aria-label": "Profile" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Profile" }),
+      h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
+        h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
+        h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
+      h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
+    v.append(profile);
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
@@ -5917,8 +4943,19 @@ try {
         row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
         row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
-        row("Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
-        row("Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
+        rowId("set-sleep", "Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
+        rowId("set-eq", "Equaliser", "10 bands, 32 Hz – 16 kHz, ±12 dB", eqSeg), eqBox),
+      /* Tools (2026-12-15): one place that reaches every feature that used to be hidden behind a menu or a shortcut */
+      h("section", { class: "sec set-list nv-tools", "aria-label": "Tools" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Tools" }),
+        tool("Equaliser", "10 bands, presets", "sliders", () => jump("set-eq")),
+        tool("Sleep timer", "Fade out and pause after a while", "moon", () => jump("set-sleep")),
+        tool("Ambient mixer", "Rain, fire, café and more under your music", "ambience", () => NV.ambient && NV.ambient.open()),
+        tool("Focus timer", "Work and break rounds with music", "clock", () => NV.go("#/focus")),
+        tool("Offline", "NAVA's sketches, your own files and the app itself work without a connection; Download in a song's menu keeps a copy", "download", () => NV.go("#/library/imports"), "Imported music"),
+        tool("Import music", "Play files from this device; they are never uploaded", "upload", () => NV.go("#/import")),
+        tool("Smart playlist", "A playlist that fills itself from rules", "sparkle", () => NV.smart && NV.smart.create(), "Create"),
+        tool("Quick actions", "Every page and command in one search box · Ctrl+K", "qmenu", () => NV.cmdk && NV.cmdk.open()),
+        tool("Keyboard shortcuts", "All shortcuts on one sheet", "command", () => ui.shortcuts(), "Show")),
       h("section", { class: "sec set-list", "aria-label": "Data" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Your data" }),
         row("Storage", null, dataEst),
         row("Export backup", "Likes, follows, saved albums, playlists, history and preferences as JSON (imported audio not included)", h("button", { class: "btn btn-sm", type: "button", onclick: () => { const blob = new Blob([JSON.stringify(S.exportJSON(), null, 1)], { type: "application/json" }); const a = h("a", { href: URL.createObjectURL(blob), download: "nava-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); NV.toast("Backup downloaded"); } }, icon("download"), "Export")),
@@ -5927,7 +4964,7 @@ try {
         row("Clear history", null, h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { if (await NV.confirm("Clear history?", "All listening history on this device will be removed.", "Clear")) { await S.clearHistory(); NV.toast("History cleared"); } } })),
         row("Rendered audio", "Generated tracks are cached on this device (up to 120 MB) so they start instantly", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Clear", onclick: async () => { await S.clearRenders(); NV.toast("Rendered audio cleared"); } })),
         row("Clear imports", NV.store.imports().length + " imported files", h("button", { class: "btn btn-sm btn-danger", type: "button", text: "Delete all", onclick: async () => { if (await NV.confirm("Delete all imports?", "Every imported file will be removed from this device.", "Delete all")) { await S.clearImports(); NV.rerender(); NV.toast("Imports cleared"); } } })),
-        row("Keyboard shortcuts", null, h("button", { class: "btn btn-sm", type: "button", text: "Show", onclick: () => ui.shortcuts() }))));
+));
     return v;
   };
 
@@ -6077,7 +5114,8 @@ try {
   const HAS_OP = { genre: 1, mood: 1, artist: 1, source: 1 };
 
   function universe() { return D().tracks.concat(NV.store.imports()); }
-  function genreOpts() { const o = D().GENRES.map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
+  /* main genres that have tracks (the genre tree); a rule saved with an older genre id still matches */
+  function genreOpts() { const o = D().genreTree().map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
   function artistOpts() { const s = new Set(); universe().forEach((t) => s.add(NV.artistName(t))); return [...s].sort((a, b) => a.localeCompare(b)).map((n) => [n, n]); }
   function valueOpts(f) {
     if (f === "genre") return genreOpts();
@@ -6105,7 +5143,7 @@ try {
     const st = c.stats[t.id];
     let ok;
     switch (r.f) {
-      case "genre": ok = t.genre === r.v; break;
+      case "genre": ok = t.genre === r.v || t.g === r.v || t.sub === r.v; break;
       case "mood": ok = (t.moods || []).includes(r.v); break;
       case "artist": ok = NV.artistName(t) === r.v; break;
       case "source": ok = t.kind === r.v; break;
@@ -6289,7 +5327,7 @@ try {
     const c = { tracks, now, stats: { c01: { plays: 3, last: now - 1000 }, c04: { plays: 1, last: now } }, likes: new Map([["c05", now - 2 * DAY], ["c12", now - 40 * DAY]]) };
     const eq = (a, b, m) => { if (a.slice().sort().join() !== b.slice().sort().join()) throw new Error(m + ": got " + a.join(",")); };
     eq(evaluate({ match: "all", rules: [{ f: "genre", op: "is", v: "classical" }, { f: "mood", op: "is", v: "Night" }] }, c),
-      tracks.filter((t) => t.genre === "classical" && t.moods.includes("Night")).map((t) => t.id), "all: genre ∧ mood");
+      tracks.filter((t) => (t.genre === "classical" || t.g === "classical") && t.moods.includes("Night")).map((t) => t.id), "all: genre ∧ mood");
     eq(evaluate({ match: "any", rules: [{ f: "plays", v: 2 }, { f: "liked", v: "yes" }] }, c), ["c01", "c05", "c12"], "any: plays ∨ liked");
     eq(evaluate({ match: "all", rules: [{ f: "liked", v: "yes" }, { f: "added", v: 7 }] }, c), ["c05"], "added in 7 days");
     const nev = evaluate({ match: "all", rules: [{ f: "source", op: "is", v: "classic" }, { f: "never" }] }, c);
@@ -6641,15 +5679,15 @@ try {
     return h("ol", { class: "x-top" }, rows.map((r, i) => {
       const t = kind === "track" ? NV.track(r.id) : null;
       const a = kind === "artist" && r.id ? D().A[r.id] : null;
-      const art = kind === "track" ? NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => NV.player.playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" })) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
+      const art = kind === "track" ? NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => NV.player.playList(rows.map((x) => x.id), i, { label: "Stats", href: "#/stats" })) : a ? NV.artEl(a, "artist", { size: 48, round: true }) : h("div", { class: "art round x-ph" }, icon("user"));
       const title = kind === "track" ? t.title : r.name;
       const sub = kind === "track" ? NV.artistName(t) : `${r.plays} play${r.plays === 1 ? "" : "s"}`;
       const href = kind === "track" ? (t.albumId ? "#/album/" + t.albumId : "#/library/imports") : a ? "#/artist/" + a.id : null;
       return h("li", null, h("span", { class: "x-rank", text: String(i + 1) }), art,
-        h("div", { class: "x-tt" }, href ? h("a", { class: "t", href, text: title }) : h("span", { class: "t", text: title }), h("span", { class: "s", text: sub }),
+        h("div", { class: "x-tt" }, href ? h("a", { class: "t", href, text: title }) : h("span", { class: "t", text: title }), h("span", { class: "s" }, t ? NV.trackFlags(t) : null, sub),
           h("span", { class: "x-mini", "aria-hidden": "true" }, h("i", { style: { width: (r.plays / max) * 100 + "%" } }))),
         h("span", { class: "x-val", text: `${r.plays}× · ${mins(r.secs)}` }),
-        kind === "track" ? NV.iconBtn("play", "Play " + title, () => P().playList(rows.map((x) => x.id), i, { label: "Your Sound", href: "#/stats" }), { cls: "sm", attrs: { "data-play-track": r.id } }) : null);
+        kind === "track" ? NV.iconBtn("play", "Play " + title, () => P().playList(rows.map((x) => x.id), i, { label: "Stats", href: "#/stats" }), { cls: "sm", attrs: { "data-play-track": r.id } }) : null);
     }));
   }
 
@@ -6657,9 +5695,9 @@ try {
   V.stats = function () {
     let range = String(NV.store.pref("statsRange") || "30");
     if (!RANGES.some((r) => r[0] === range)) range = "30";
-    const v = NV.ui.view("Your Sound");
+    const v = NV.ui.view("Stats");
     const all = NV.store.history();
-    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Your Sound" })));
+    v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Stats" })));
     if (!all.some((e) => NV.track(e.id))) {
       v.append(h("div", { class: "empty x-empty" }, icon("stats"), h("h2", { text: "Your story starts with one song" }),
         h("p", { text: "Play anything — minutes, favourites, streaks and your listening rhythm will build up here. Nothing leaves this browser." }),
@@ -6697,7 +5735,7 @@ try {
         h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
           h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),
           h("p", { class: "x-ago", text: ago === 0 ? "That was today." : ago === 1 ? "That was yesterday." : `That was ${ago} days ago.` }),
-          h("button", { class: "btn btn-sm", type: "button", "data-play-track": ft.id, onclick: () => P().playList([ft.id], 0, { label: "Your Sound", href: "#/stats" }) }, icon("play"), "Play it again"))) : null));
+          h("button", { class: "btn btn-sm", type: "button", "data-play-track": ft.id, onclick: () => P().playList([ft.id], 0, { label: "Stats", href: "#/stats" }) }, icon("play"), "Play it again"))) : null));
     return v;
   };
   NV.bus.on("history", NV.debounce(() => { if (NV.route().name === "stats") NV.rerender(); }, 400));
@@ -6739,8 +5777,8 @@ try {
 
   const ROUTES = [
     ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
-    ["library", "Your Library", "library", "playlists albums"], ["stats", "Your Sound — Stats", "stats", "statistics minutes top wrapped"],
-    ["history", "History", "clock", "recent plays"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
+    ["library", "Library", "library", "playlists albums your library"], ["stats", "Stats", "stats", "statistics minutes top wrapped your sound"],
+    ["history", "History", "clock", "recent plays"], ["classics", "NAVA Classics", "note", "classical composers wikimedia public domain"], ["genres", "All genres", "search", "genre browse styles"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
   ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
 
   const act = (id, label, ic, kw, run, sub) => ({ type: "action", id: "act-" + id, label, sub: sub || "Action", icon: ic, kw, run });
@@ -6775,7 +5813,7 @@ try {
       const ic = { track: "note", album: "disc", artist: "user", playlist: "list" }[e.type];
       const sub = { track: "Track · " + e.sub, album: "Album · " + e.sub, artist: "Artist", playlist: e.sub }[e.type];
       out.push({ type: e.type, id: e.type + "-" + e.id, label: e.title, sub, icon: ic, s: e.s, run: () => {
-        if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Command palette" }); NV.toast("Playing " + t.title, { ms: 1400 }); }
+        if (e.type === "track") { const t = NV.track(e.id); P().playList([e.id], 0, { label: "Quick actions" }); NV.toast("Playing " + t.title, { ms: 1400 }); }
         else NV.go(`#/${e.type}/${e.id}`);
       } });
     });
@@ -7698,8 +6736,10 @@ try {
   const OV_Q = { hiphop: ["hip hop", "rap", "boom bap"], funk: ["funk", "soul", "groove"], lofi: ["lofi", "chillhop", "lo-fi beats"], electronic: ["electronic", "synthwave", "house"] };
   const state = {};
   const st = (s) => (state[s] = state[s] || { qi: 0, page: 0, done: false, busy: null });
-  async function getJSON(url) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  /* 2026-12-14: background refreshes give up after 4 s (a slow or filtered API must not hold bandwidth on a weak line);
+     a search the user typed waits up to 8 s */
+  async function getJSON(url, ms) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 4000);
     try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
     finally { clearTimeout(to); }
   }
@@ -7740,6 +6780,13 @@ try {
     if (bad[src]) return Promise.resolve(false);
     if (audOk.has(src)) return audOk.get(src);
     const ctl = new AbortController(); let to;
+    /* 2026-12-14: hosts that send no CORS header (Jamendo storage, GitHub Releases) are checked with the audio element
+       straight away; a scripted fetch with a Range header only produced a refused preflight and a console error per track */
+    let host = ""; try { host = new URL(src).hostname; } catch (e) {}
+    if (/(^|\.)jamendo\.com$|^github\.com$|githubusercontent\.com$/.test(host)) {
+      const q = slot().then(() => viaAudio(src)).then((ok) => { free(); if (!ok) markBad(src); return ok; });
+      audOk.set(src, q); return q;
+    }
     const p = slot().then(() => { to = setTimeout(() => ctl.abort(), 9000); return fetch(src, { headers: { Range: "bytes=0-1" }, mode: "cors", signal: ctl.signal, cache: "no-store" })
       .then((r) => { const ct = (r.headers.get("content-type") || "").toLowerCase(); try { ctl.abort(); } catch (e) {} return (r.ok || r.status === 206) && (/^audio\//.test(ct) || ct === "application/octet-stream" || ct === "binary/octet-stream"); })
       .catch(() => null); })
@@ -7757,7 +6804,7 @@ try {
     return null;
   }
   /* one more page for a shelf; resolves to the number of new tracks added */
-  function more(shelf) {
+  function more(shelf, ms) { /* ms: request timeout (background 4 s; a "Show all" page the user scrolls passes 8 s) */
     const s = st(shelf);
     if (s.done) return Promise.resolve(0);
     if (s.busy) return s.busy;
@@ -7767,17 +6814,18 @@ try {
         let raw = [];
         try {
           if (AUDIUS_Q[shelf]) {
+            if (audiusDown()) { s.done = true; break; }
             const qs = AUDIUS_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
-            const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }));
+            const d = await getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: qs[s.qi], app_name: APP, limit: 50, offset: s.page * 50 }), ms);
             const list = (d && d.data) || []; if (list.length < 50) { s.qi++; s.page = 0; } else s.page++;
             raw = list.map((t) => fromAudius(t, shelf));
           } else if (OV_Q[shelf]) {
             const qs = OV_Q[shelf]; if (s.qi >= qs.length) { s.done = true; break; }
-            const d = await getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q: qs[s.qi], source: "jamendo", page_size: 20, page: s.page + 1 }));
+            const d = await getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q: qs[s.qi], source: "jamendo", page_size: 20, page: s.page + 1 }), ms);
             const list = (d && d.results) || []; if (!list.length || s.page + 1 >= (d.page_count || 1)) { s.qi++; s.page = 0; } else s.page++;
             raw = list.map((r) => fromOpenverse(r, shelf, shelf));
           } else { s.done = true; break; }
-        } catch (e) { s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
+        } catch (e) { if (AUDIUS_Q[shelf]) { markAudiusDown(); s.done = true; } s.fail = (s.fail || 0) + 1; if (s.fail > 2) s.done = true; break; }
         const fresh = raw.filter((x) => x && !D().T[x.id]);
         const ok = (await Promise.all(fresh.map(withCover))).filter(Boolean);
         ok.forEach((x) => { x.vpn = true; if (D().addOpen(x)) added++; });
@@ -7792,8 +6840,8 @@ try {
   async function search(q) {
     const out = [];
     const jobs = [
-      getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 })).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => []),
-      getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 })).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
+      audiusDown() ? Promise.resolve([]) : getJSON("https://api.audius.co/v1/tracks/search?" + new URLSearchParams({ query: q, app_name: APP, limit: 50 }), 8000).then((d) => ((d && d.data) || []).map((t) => fromAudius(t, null))).catch(() => { markAudiusDown(); return []; }),
+      getJSON("https://api.openverse.org/v1/audio/?" + new URLSearchParams({ q, source: "jamendo", page_size: 20 }), 8000).then((d) => ((d && d.results) || []).map((r) => fromOpenverse(r, "search", "Electronic"))).catch(() => []),
     ];
     const lists = await Promise.all(jobs);
     const xs = lists.flat().filter(Boolean);
@@ -7801,7 +6849,37 @@ try {
     ok.forEach((x) => { x.vpn = true; D().addOpen(x); const t = D().T[x.id]; if (t && !out.includes(t.albumId)) out.push(t.albumId); });
     return out;
   }
-  NV.live = { more, search, state };
+  /* ---------- a shared link or reload that names an Audius album or artist (2026-12-14) ----------
+     Audius is no longer read at boot, so #/album/au-al-… and #/artist/au-… are fetched when opened: first try 4 s,
+     one retry 8 s. Tracks pass the same rules as the shelves (Persian, the uploader's own work, streamable). */
+  const resolving = {};
+  async function resolveOne(kind, id) {
+    const m = kind === "album" ? /^au-al-(\d+)$/.exec(id) : /^au-([A-Za-z0-9]+)$/.exec(id);
+    if (!m) return false;
+    const url = kind === "album" ? `https://api.audius.co/v1/playlists/${m[1]}/tracks?app_name=${APP}` : `https://api.audius.co/v1/users/${m[1]}/tracks?` + new URLSearchParams({ app_name: APP, limit: 50 });
+    let d = null;
+    for (const ms of [4000, 8000]) { try { d = await getJSON(url, ms); break; } catch (e) { d = null; } }
+    if (!d) return false;
+    const xs = ((d && d.data) || []).map((t) => fromAudius(t, null)).filter(Boolean);
+    if (kind === "album") xs.forEach((x) => { if (!x.album || x.album.id !== id) x.album = { id, title: (x.album && x.album.title) || x.title, page: x.album && x.album.page }; });
+    for (const x of xs) { if (D().T[x.id]) continue; if (!(await checkImage(x.cover))) { const path = "/" + x.cover.split("/").slice(3).join("/"); for (const mm of x.mirrors || []) { const u = mm.replace(/\/$/, "") + path; if (await checkImage(u)) { if (x.artist.img === x.cover) x.artist.img = u; x.cover = u; break; } } } x.vpn = true; D().addOpen(x); }
+    return kind === "album" ? !!D().AL[id] : !!D().A[id];
+  }
+  function resolve(kind, id) { const k = kind + ":" + id; return (resolving[k] = resolving[k] || resolveOne(kind, id).catch(() => false)); }
+  /* the view shown while it loads; re-renders the page when the data arrives, or shows Not found */
+  function pending(kind, id) {
+    if (!/^au-/.test(id)) return V.notfound();
+    const v = NV.ui.view("");
+    const msg = h("p", { class: "note", role: "status", style: { textAlign: "center", padding: "48px 0" }, text: NV.t ? NV.t("Loading…") : "Loading…" });
+    v.append(msg);
+    const key = location.hash;
+    resolve(kind, id).then((ok) => {
+      if (location.hash !== key) return;
+      if (ok) NV.rerender(); else { const nf = V.notfound(); if (v.isConnected) v.replaceWith(nf); }
+    });
+    return v;
+  }
+  NV.live = { more, search, state, resolve, pending };
 
   /* ---------- "Show all" page for a shelf: keeps loading as you scroll ---------- */
   const V = (NV.views = NV.views || {});
@@ -7820,7 +6898,7 @@ try {
     let loading = false;
     const load = async () => {
       if (loading || st(sid).done) return; loading = true; note.textContent = NV.t ? NV.t("Loading more…") : "Loading more…";
-      await more(sid); fill(); loading = false;
+      await more(sid, 8000); fill(); loading = false;
       note.textContent = st(sid).done ? (NV.t ? NV.t("That's everything the sources have for now.") : "That's everything the sources have for now.") : "";
       if (!st(sid).done && sentinel.isConnected && sentinel.getBoundingClientRect().top < innerHeight + 600) load();
     };
@@ -7829,16 +6907,27 @@ try {
     return v;
   };
 
-  /* ---------- on every visit: read the newest page of each shelf, then refresh the view in place ---------- */
+  /* ---------- after load, only when needed: the weekly snapshot is old or a shelf is thin ----------
+     Audius is skipped in Persian (it answers 403 from Iran) and for a day after it failed, so a visit does not
+     wait on requests that cannot succeed. Runs when the browser is idle and refreshes the view in place. */
+  const AU_KEY = "nava.audiusDown";
+  function audiusDown() { try { return Date.now() - (+localStorage.getItem(AU_KEY) || 0) < 864e5; } catch (e) { return false; } }
+  function markAudiusDown() { try { localStorage.setItem(AU_KEY, String(Date.now())); } catch (e) {} }
   function boot() {
-    const shelves = (D().openShelves || []).map((s) => s.id);
+    const m = /\d{4}-\d{2}-\d{2}/.exec(D().catalogUpdated || ""), age = m ? Date.now() - Date.parse(m[0]) : Infinity;
+    const thin = (id) => D().albums.filter((a) => a.shelf === id).length < 12;
+    const conn = navigator.connection || {};
+    if (conn.saveData) return;
+    const shelves = (D().openShelves || []).map((s) => s.id).filter((s) => (age > 8 * 864e5 || thin(s)) && !(AUDIUS_Q[s] && (NV.isFa() || audiusDown())));
+    if (!shelves.length) return;
     let changed = false;
     Promise.all(shelves.map((s) => more(s).then((n) => { if (n) changed = true; }))).then(() => {
       const r = NV.route && NV.route();
       if (changed && r && ["home", "open", "search", "artist", "genre"].includes(r.name) && !document.querySelector("input:focus")) NV.rerender();
     });
   }
-  if (document.readyState === "complete") setTimeout(boot, 1200); else window.addEventListener("load", () => setTimeout(boot, 1200));
+  const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(boot, { timeout: 8000 }) : boot()), 3000);
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
 })();
 
 } catch (e) { console.error('[NAVA] live', e); (window.__navaFailed = window.__navaFailed || []).push('live'); }
@@ -7875,6 +6964,7 @@ try {
       try {
         const vt = document.startViewTransition(setTheme);
         const done = () => de.classList.remove("nv-theming");
+        [vt.ready, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {})); /* skipped by a page switch: not an error */
         vt.finished.then(done, done);
       } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
     } else setTheme();
@@ -7901,13 +6991,46 @@ try {
     return { name: parts[0] || "home", params: parts.slice(1), query: new URLSearchParams(qs || ""), key: raw };
   }
   NV.route = parse;
+  /* in-app history depth: every new hash entry is stamped with its depth, so "Go back" on the first screen goes Home
+     instead of leaving NAVA (audit 2026-12-13) */
+  const depth = () => (history.state && typeof history.state.nvDepth === "number" ? history.state.nvDepth : 0);
+  let lastDepth = 0;
+  try { if (!history.state || typeof history.state.nvDepth !== "number") history.replaceState(Object.assign({}, history.state, { nvDepth: 0 }), ""); lastDepth = depth(); } catch (e) {}
+  window.addEventListener("hashchange", () => {
+    try { if (history.state && typeof history.state.nvDepth === "number") lastDepth = history.state.nvDepth; else { lastDepth += 1; history.replaceState(Object.assign({}, history.state, { nvDepth: lastDepth }), ""); } } catch (e) {}
+  }, true);
+  NV.back = () => { if (depth() > 0) history.back(); else if (parse().name !== "home") NV.go("#/home"); };
   NV.go = (hash) => { if (location.hash === hash) NV.rerender(); else location.hash = hash; };
+  /* per-section signature entrance (2026-12-14, DECISIONS 23:01): only the first 8 items, transform/opacity,
+     never on in-place re-renders, a hidden page, reduced motion or under the cover transition. On a phone at most
+     two things move at once: the page swap and one group (the first content block moves as a whole). */
+  /* pages that belong to a tab: the genre pages (and Classics) are part of Search */
+  /* the Stats tab appears after 5 plays (a play = finished or 30 s+), so a new listener does not open an empty page;
+     #/stats itself still opens from a link */
+  const PLAYS_FOR_STATS = 5;
+  NV.statsReady = () => NV.store.history().filter((e) => e.done || (e.secs || 0) >= 30).length >= PLAYS_FOR_STATS;
+  const syncStatsTab = () => document.documentElement.classList.toggle("nv-nostats", !NV.statsReady());
+  NV.bus.on("history", syncStatsTab);
+  const TAB_OF = { genres: "search", genre: "search", classics: "search" };
+  NV.tabOf = (n) => TAB_OF[n] || n;
+  const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
+    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow" };
+  function enter(view, name) {
+    const de = document.documentElement;
+    if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;
+    view.classList.add("nv-enter");
+    const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
+    if (!items.length) return;
+    if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
+    else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
+    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 900);
+  }
   function render(keepScroll) {
     const sc = $("scroller");
     if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
     const r = parse();
     const sx = (r.name === "album" && NV.data.AL[r.params[0]]) || (r.name === "artist" && NV.data.A[r.params[0]]);
-    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name;
+    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name === "genres" || r.name === "genre" ? "search" : r.name;
     const fn = V[r.name] || V.notfound;
     let view;
     try { view = fn(r.params, r.query); }
@@ -7922,14 +7045,14 @@ try {
         h("button", { class: "icon-btn sm x", type: "button", "aria-label": "Dismiss", onclick: (e) => { bannerHidden = true; e.currentTarget.closest("div[style]").remove(); } }, NV.icon("close")))));
     }
     const same = current === r.key;
-    if (!keepScroll && !same) view.classList.add("nv-enter"); /* list items rise in (css/motion.css); not on in-place re-renders */
     sc.appendChild(view);
+    if (!keepScroll && !same) enter(view, r.name);
     current = r.key;
     sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
     if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
-    document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === r.name ? "page" : "false"));
+    { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
     document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
     NV.setSiteTitle();
@@ -7951,14 +7074,56 @@ try {
   window.addEventListener("hashchange", () => { NV.closeMenu();
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     document.documentElement.dataset.nav = dir;
-    const go = () => { render(false); if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
     const still = document.documentElement.getAttribute("data-motion") === "reduce";
-    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); return; } }
+    /* cover → album (prompt 02): the tapped cover flies to the album header (340 ms, transform only, driven below);
+       the rest of the page cross-fades. Needs View Transitions; elsewhere the page fades in as before. */
+    const cs = NV._coverSrc; NV._coverSrc = null;
+    let cover = null;
+    if (cs && !still && document.startViewTransition && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
+      const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; document.documentElement.dataset.nav = "cover"; NV._coverVT = true; }
+    }
+    const go = () => { render(false);
+      if (cover) { const ni = $("scroller").querySelector(".phead .art img"); if (ni) { cover.n = ni; ni.style.viewTransitionName = "nv-cover"; if (!ni.complete && cover.img.currentSrc) { cover.full = ni.src; ni.src = cover.img.currentSrc; } cover.r = ni.getBoundingClientRect(); } }
+      if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+    const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
+    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) NV._vt = null; };
+      const done = () => { if (NV._vt === t) NV._vt = null; endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+      if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
+        document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
+          { duration: 340, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; go(); } });
+    } catch (e) { NV._vt = null; go(); endCover(); } });
+  /* remember which cover was tapped, for the cover → album transition */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
+    const box = a.closest(".card, .lib-item, .top-result") || a, img = box.querySelector(".art img, img");
+    if (img) NV._coverSrc = { img, hash: a.getAttribute("href"), t: performance.now() };
+  }, true);
+
+  /* ---------- second tap on the tab you are on (2026-12-14, prompt 02) ----------
+     First tap: stays. A second tap within 400 ms goes to the previous tab (Library → Settings, tap Settings twice →
+     Library); with no previous tab it scrolls to the top. Works for the tab bar, the sidebar and the Settings gear.
+     It navigates forward with a normal hash change, so the browser's Back still walks the real history. */
+  const TABSET = ["home", "search", "drift", "library", "stats", "settings"];
+  let curTab = TABSET.includes(parse().name) ? parse().name : null, prevTab = null, lastTap = { k: null, t: 0 };
+  NV.bus.on("route", (r) => { if (TABSET.includes(r.name) && r.name !== curTab) { if (curTab) prevTab = curTab; curTab = r.name; } });
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[data-route], a[href='#/settings']");
+    if (!a) return;
+    const k = a.dataset.route || "settings", r = parse();
+    if (r.key !== "/" + k) { lastTap = { k: null, t: 0 }; return; }
+    e.preventDefault();
+    const now = performance.now();
+    if (lastTap.k !== k || now - lastTap.t > 400) { lastTap = { k, t: now }; return; }
+    lastTap = { k: null, t: 0 };
+    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), 220); }
+    if (prevTab && prevTab !== k) { location.hash = "#/" + prevTab; return; }
+    const sc = $("scroller"), still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { sc.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); } catch (x) { sc.scrollTop = 0; }
+  }, true);
 
   /* ---------- keyboard shortcuts ---------- */
   document.addEventListener("keydown", (e) => {
@@ -8018,7 +7183,7 @@ try {
   bootStep("scripts"); // app.js is the last script: everything before it has executed
   async function boot() {
     document.querySelectorAll("i[data-icon]").forEach((i) => i.replaceWith(NV.icon(i.dataset.icon)));
-    try { await NV.store.init(); } catch (e) { console.warn(e); }
+    try { await Promise.all([NV.store.init(), NV.isFa() && NV.loadFa ? NV.loadFa() : null]); } catch (e) { console.warn(e); }
     bootStep("store");
     try { /* a session that was still running when the tab last closed */
       const pend = NV.store._raw.mem.queue.get("pendingSession");
@@ -8031,8 +7196,10 @@ try {
     P().restore();
     NV.ui.buildBar();
     NV.ui.buildSide();
-    /* a fresh visit always opens on Home; only links to a specific album, artist, playlist or search are kept */
-    if (!/^#\/(album|artist|playlist|search|liked|import)(\/|\?|$)/.test(location.hash || "")) history.replaceState(null, "", "#/home");
+    syncStatsTab();
+    /* a link or a refresh opens the page it names (2026-12-14: #/settings, #/library, #/stats… used to fall back to Home);
+       only an unknown or empty route opens Home */
+    { const n = parse().name; if (!location.hash || !V[n] || n === "notfound") history.replaceState(null, "", "#/home"); else try { history.replaceState({ nvDepth: 0 }, ""); } catch (e) {} }
     try { render(false); } finally { bootStep("view"); } // first view is in the DOM: fade the splash out
     NV._booted = true;
     backToTop();
@@ -8058,6 +7225,18 @@ try {
     window.addEventListener("online", () => setNet(false));
     window.addEventListener("offline", () => setNet(false));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) NV.bus.emit("time", P().time()); });
+    /* 2026-12-14: screen readers hear the new song when the track changes (polite, after skips settle) */
+    { const live = h("div", { class: "nv-vh", id: "nv-now", role: "status", "aria-live": "polite", "aria-atomic": "true" }); document.body.appendChild(live);
+      let tm = 0; NV.bus.on("track", (id) => { if (!NV._booted) return; clearTimeout(tm); tm = setTimeout(() => { const t = NV.track(id); if (!t) return;
+        live.textContent = (NV.t ? NV.t("Now playing") : "Now playing") + ": \u2068" + t.title + "\u2069 \u2014 \u2068" + NV.artistName(t) + "\u2069"; }, 450); }); }
+    /* Service worker (sw.js): app shell only, never audio. Registered after load, when the browser is idle, so it never
+       competes with the first view. The page is network-first and every other shell file carries a ?v= build hash, so a
+       new worker takes over without reloading or interrupting playback. Only on https or localhost. */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      const reg = () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((e) => console.warn("sw", e && e.message));
+      const later = () => (window.requestIdleCallback ? requestIdleCallback(reg, { timeout: 8000 }) : setTimeout(reg, 3000));
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

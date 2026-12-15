@@ -60,27 +60,14 @@
 /* cards: lift with transform; the hover shadow is a pre-rendered layer that only fades */
 .card { transition: transform 280ms var(--ease-out), background-color 220ms var(--ease-out); }
 .card:hover { box-shadow: none; }
-.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 18px 40px -18px rgba(var(--a1), 0.55), inset 0 0 0 1px var(--hair); opacity: 0; transition: opacity 280ms var(--ease-out); }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 18px 40px -18px rgba(var(--card-tint, var(--a1)), 0.55), inset 0 0 0 1px var(--hair); opacity: 0; transition: opacity 280ms var(--ease-out); }
 .card:hover::before { opacity: 1; }
 .card .art img { transition: transform 420ms var(--ease-out); }
 .card .hover-play { transition: opacity 180ms var(--ease-out), transform 280ms var(--ease-out); }
 .tile { transition: transform 280ms var(--ease-out); }
 .tile:active, .card:active { transform: translateY(-1px) scale(0.99); transition-duration: 120ms; }
 
-/* list entrance after navigation (app.js adds .nv-enter): subtle rise with a short stagger */
-@keyframes nv-rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-.nv-enter > header, .nv-enter > .greet, .nv-enter > .phead, .nv-enter > .hero { animation: nv-rise 380ms var(--ease-out) backwards; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result) { animation: nv-rise 340ms var(--ease-out) backwards; animation-delay: 300ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(1) { animation-delay: 30ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(2) { animation-delay: 60ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(3) { animation-delay: 90ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(4) { animation-delay: 120ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(5) { animation-delay: 150ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(6) { animation-delay: 180ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(7) { animation-delay: 210ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(8) { animation-delay: 240ms; }
-.nv-enter :is(.trow, .card, .cont, .tile, .top-result):nth-child(9) { animation-delay: 270ms; }
-
+/* list entrance after navigation: see "signature entrances" in Motion v2 at the end of this file */
 /* route swaps: only the main column cross-fades (sidebar, player and tab bar stay perfectly still) */
 .main { view-transition-name: nv-main; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
@@ -217,7 +204,7 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 .to-top:hover { background: color-mix(in srgb, var(--surface-3, #333) 90%, transparent); }
 .to-top:active { transform: scale(0.94); }
 .to-top svg { width: 20px; height: 20px; }
-@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
+@media (max-width: 699px) { .to-top { position: fixed; right: 14px; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); } .has-mini .to-top { bottom: calc(var(--tabbar-h) + var(--mini-h) + 18px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .to-top { transition: opacity 150ms linear, visibility 0s linear 150ms; transform: none; } }
 
 /* Smoother scrolling and motion */
@@ -296,18 +283,30 @@ body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); }
 .room-tab { scrollbar-width: none; } .room-tab::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* NAVA cursor set: desktop mouse only, phones and touch unaffected */
-:root { --cur-default: default; --cur-pointer: pointer; --cur-grab: grab; --cur-disabled: not-allowed; }
+:root { --cur-default: default; --cur-pointer: pointer; --cur-link: pointer; --cur-text: text; --cur-grab: grab; --cur-grabbing: grabbing; --cur-progress: progress; --cur-wait: wait; --cur-disabled: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --cur-default: url("../cursors/default.svg") 3 3, default;
-    --cur-pointer: url("../cursors/pointer.svg") 9 9, pointer;
-    --cur-link: url("../cursors/link.svg") 16 16, pointer;
-    --cur-text: url("../cursors/text.svg") 16 16, text;
-    --cur-grab: url("../cursors/grab.svg") 16 16, ew-resize;
-    --cur-grabbing: url("../cursors/grabbing.svg") 16 16, grabbing;
-    --cur-progress: url("../cursors/progress.svg") 16 16, progress;
-    --cur-wait: url("../cursors/wait.svg") 16 16, wait;
-    --cur-disabled: url("../cursors/disabled.svg") 16 16, not-allowed;
+    --cur-default: url("../cursors/default.svg") 2 2, default;
+    --cur-pointer: url("../cursors/pointer.svg") 8 2, pointer;
+    --cur-link: url("../cursors/link.svg") 8 2, pointer;
+    --cur-text: url("../cursors/text.svg") 12 12, text;
+    --cur-grab: url("../cursors/grab.svg") 12 10, grab;
+    --cur-grabbing: url("../cursors/grabbing.svg") 12 10, grabbing;
+    --cur-progress: url("../cursors/progress.svg") 12 12, progress;
+    --cur-wait: url("../cursors/wait.svg") 12 12, wait;
+    --cur-disabled: url("../cursors/disabled.svg") 12 12, not-allowed;
+  }
+  /* Paper: cream body, dark-brown edge (amber vanished on cream). 24x24 set from tools/mkcursors.py; if a file fails the keyword after it is used */
+  :root[data-theme="paper"] {
+    --cur-default: url("../cursors/paper/default.svg") 2 2, default;
+    --cur-pointer: url("../cursors/paper/pointer.svg") 8 2, pointer;
+    --cur-link: url("../cursors/paper/link.svg") 8 2, pointer;
+    --cur-text: url("../cursors/paper/text.svg") 12 12, text;
+    --cur-grab: url("../cursors/paper/grab.svg") 12 10, grab;
+    --cur-grabbing: url("../cursors/paper/grabbing.svg") 12 10, grabbing;
+    --cur-progress: url("../cursors/paper/progress.svg") 12 12, progress;
+    --cur-wait: url("../cursors/paper/wait.svg") 12 12, wait;
+    --cur-disabled: url("../cursors/paper/disabled.svg") 12 12, not-allowed;
   }
   html, body { cursor: var(--cur-default); }
   a[href], button, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="option"], summary, label[for], select, input[type="checkbox"], input[type="radio"], input[type="color"], input[type="file"], .card, .tile, .chip, .pill { cursor: var(--cur-pointer); }
@@ -563,43 +562,41 @@ body[data-section="stats"] {
 /* 2026-12-12: no empty slot beside the A–B buttons; the loop time shows only once A is set, so the row stays centred */
 .x-ab-st:empty { display: none; }
 .x-room-ext { justify-content: center; align-items: center; }
-/* 2026-12-12: while a song loads, renders or buffers, a ring turns around the play button so it never looks stuck.
-   It shows only after 250 ms, so a quick start does not flash it. */
+
+/* Loading ring (one rule set; replaces five stacked layers). While a song loads, renders or buffers, a ring turns
+   around the play button so it never looks stuck. It fades in after 250 ms, so a quick start does not flash it.
+   Base selectors sit in :where() (specificity 0), so no generic rule can paint over the play-button variants:
+   that is how a stray border arc showed on the phone mini-player (audit 2026-12-13, finding 2). */
 @keyframes nv-spin { to { transform: rotate(360deg); } }
 @keyframes nv-fadein { from { opacity: 0; } to { opacity: 1; } }
 .pp.busy, .ctrls .pp.busy, .mini .busy, button.busy[aria-busy] { position: relative; animation: none; }
-.pp.busy::after, button.busy[aria-busy]::after {
+:where(.pp.busy, button.busy[aria-busy])::after {
   content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
   border: 2.5px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent);
   opacity: 0; animation: nv-fadein 200ms 250ms forwards, nv-spin 0.85s linear infinite;
 }
-.room .pp.busy::after { inset: -7px; border-width: 3px; border-top-color: #f3eee6; border-right-color: rgba(243, 238, 230, 0.55); }
-.bar .ctrls .pp.busy::after { border-top-color: var(--text); border-right-color: color-mix(in oklab, var(--text) 50%, transparent); }
-/* 2026-12-12 (Ali): one bold arc only, coloured from the song's own art, lifted bright so it always stands out
-   from the dark, tinted background (never the same shade as it) */
-.room .pp.busy::after { border-top-color: #f3eee6; border-right-color: #f3eee6; }
-.mini .busy::after { border-top-color: var(--accent); border-right-color: var(--accent); }
-@supports (color: oklch(from red l c h)) {
-  .room .pp.busy::after, .mini .busy::after {
-    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
-    border-top-color: var(--ring); border-right-color: var(--ring);
-    filter: drop-shadow(0 0 4px oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 0.15 h / 0.45));
-  }
-}
-/* 2026-12-12 (Ali): the loading ring is a single comet arc: a tail in the song's own colour that brightens to a
-   near-white head, so it matches the art yet never melts into the tinted background */
+.room .pp.busy::after { inset: -7px; border-width: 3px; border-top-color: #f3eee6; border-right-color: #f3eee6; }
+.bar .ctrls .pp.busy::after { border-top-color: var(--text); border-right-color: var(--text); }
+/* Modern browsers: one solid colour all the way round, taken from the song's art: a faint full track with a solid
+   arc of the same colour turning on it (no gap, no change of shade at the end of a turn). */
 @supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  .room .pp.busy::after, .mini .busy::after, .bar .ctrls .pp.busy::after {
+  :where(.pp.busy, button.busy[aria-busy])::after, .room .pp.busy::after, .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h / 0.28);
     border: 0; filter: none;
-    background: conic-gradient(from 0deg,
-      transparent 0 38%,
-      oklch(from rgb(var(--tint, 243, 238, 230)) 0.78 clamp(0.12, calc(c * 1.4), 0.2) h / 0.35) 52%,
-      oklch(from rgb(var(--tint-2, var(--tint, 243, 238, 230))) 0.86 clamp(0.1, calc(c * 1.3), 0.18) h) 82%,
-      oklch(from rgb(var(--tint, 243, 238, 230)) 0.97 0.04 h) 99%, transparent 100%);
+    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+  /* Paper: a darker shade of the song's colour, a little thicker, so it reads on light pages */
+  :root[data-theme="paper"] :where(.pp.busy, button.busy[aria-busy])::after, :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
+    --ring: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h);
+    --ring-track: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h / 0.22);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
   }
-  .mini .busy::after, .bar .ctrls .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+  :root[data-theme="paper"] .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
 }
 
 /* ===== 2026-12-12 (Ali): Paper (light) everywhere ===== */
@@ -651,24 +648,8 @@ body[data-section="stats"] {
 :root[data-theme="paper"] .lyrics.notes .nt-mel { color: var(--text-2); }
 :root[data-theme="paper"] .lyrics.notes p.on .nt-mel { color: var(--rk); }
 
-/* Loading ring on Paper: a dark comet in the song's colour, never pale on the light page */
-:root[data-theme="paper"] .pp.busy::after, :root[data-theme="paper"] .mini .busy::after { border-top-color: var(--accent); border-right-color: var(--accent); }
-@supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
-    background: conic-gradient(from 0deg,
-      transparent 0 38%,
-      oklch(from rgb(var(--tint, 162, 80, 14)) 0.7 clamp(0.1, calc(c * 1.3), 0.19) h / 0.35) 52%,
-      oklch(from rgb(var(--tint-2, var(--tint, 162, 80, 14))) 0.55 clamp(0.1, calc(c * 1.3), 0.19) h) 82%,
-      oklch(from rgb(var(--tint, 162, 80, 14)) 0.36 clamp(0.08, c, 0.15) h) 99%, transparent 100%);
-  }
-}
 /* desktop player bar: Like sits beside Repeat; an equal spacer on the other side keeps Play centred */
 .bar .ctrls .ctrl-pad { width: 40px; height: 40px; flex: none; }
-/* Paper ring: a little thicker so the dark comet reads clearly on light pages */
-@supports ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  :root[data-theme="paper"] .room .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
-  :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after { -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
-}
 
 /* 2026-12-12: mouse-drag shelves stay exactly where they are let go (no snap jump after release) */
 @media (hover: hover) and (pointer: fine) { .shelf, .rnx-row { scroll-snap-type: none; } }
@@ -724,23 +705,337 @@ body[data-section="stats"] {
 }
 @keyframes nv-theme-old { from { opacity: 1; transform: scale(1); } to { opacity: 0.85; transform: scale(0.985); } }
 
-/* 2026-12-13 (Ali): the loading ring is one solid colour all the way round: a faint full track in the song's colour
-   with a solid arc of the same colour turning on it, so there is no empty gap and no shift of shade at the end of a turn */
-@supports (color: oklch(from red l c h)) and ((mask: radial-gradient(red, red)) or (-webkit-mask: radial-gradient(red, red))) {
-  .room .pp.busy::after, .mini .busy::after, .bar .ctrls .pp.busy::after {
-    --ring: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h);
-    --ring-track: oklch(from rgb(var(--tint, 243, 238, 230)) 0.86 clamp(0.11, calc(c * 1.3), 0.19) h / 0.28);
-    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
-  }
-  :root[data-theme="paper"] .room .pp.busy::after, :root[data-theme="paper"] .mini .busy::after, :root[data-theme="paper"] .bar .ctrls .pp.busy::after {
-    --ring: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h);
-    --ring-track: oklch(from rgb(var(--tint, 162, 80, 14)) 0.5 clamp(0.1, calc(c * 1.3), 0.19) h / 0.22);
-    background: conic-gradient(var(--ring) 0 32%, var(--ring-track) 32% 100%);
-  }
-}
 
 /* 2026-12-13: "Needs VPN" label for tracks streamed from hosts filtered in Iran */
 .card .art-wrap .vpn-badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 3; }
-.vpn-badge { display: inline-flex; align-items: center; font-size: 10.5px; line-height: 16px; font-weight: 800; letter-spacing: 0.02em; padding: 1px 8px; border-radius: 999px; background: rgba(12, 12, 14, 0.8); color: #ffd36b; border: 1px solid rgba(255, 211, 107, 0.6); backdrop-filter: blur(4px); pointer-events: none; white-space: nowrap; }
+.vpn-badge { display: inline-flex; align-items: center; font-size: 10.5px; line-height: 16px; font-weight: 800; letter-spacing: 0.02em; padding: 1px 8px; border-radius: 999px; background: rgba(12, 12, 14, 0.88); color: #ffd36b; border: 1px solid rgba(255, 211, 107, 0.6); pointer-events: none; white-space: nowrap; }
 .vpn-badge.inline { flex: 0 0 auto; margin-inline-end: 6px; background: transparent; color: #e0a325; border-color: currentColor; backdrop-filter: none; }
 :root[data-theme="paper"] .vpn-badge.inline { color: #9a6500; }
+
+/* 2026-12-13: compact "needs a VPN in Iran" mark (NV.trackFlags): a 12 px globe-with-slash before the artist name in
+   rows, bars, tiles and lists; the text pill stays on big cards and headers only */
+.vpn-ico { display: inline-grid; place-items: center; flex: none; width: 12px; height: 12px; margin-inline-end: 5px; vertical-align: -1px; color: #d99a1e; }
+.vpn-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+:root[data-theme="paper"] .vpn-ico { color: #9a6500; }
+.eyebrow .vpn-badge.inline, .muted .vpn-badge.inline { vertical-align: 1px; }
+
+/* 2026-12-14 blur budget: frosted glass only on the bottom player bar, the queue panel and the mini-player, and only
+   from 700 px up. Everything else gets an opaque (or near-opaque) fill: fewer composited blur layers, same look. */
+.topbar.solid, .to-top, .nv-netpill, .menu, .dialog, .sugg, .x-cmdk, .side .box { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar.solid { background: color-mix(in srgb, var(--bg-2) 96%, transparent); }
+.to-top, .nv-netpill, .menu, .sugg, .x-cmdk { background: var(--surface-2); }
+.side .box { background: var(--surface); }
+@media (max-width: 699px) {
+  .bar, .panel, .mini { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* 2026-12-14: Home sections below the first screen skip layout and paint until they come near the viewport
+   (the browser keeps their last real height, so the scroll position does not jump back). */
+body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visibility: auto; contain-intrinsic-size: auto 318px; }
+
+/* 2026-12-14 shadow token: one single-layer shadow for every card cover and the small cover play button (was two
+   layers, 24 px blur, on ~144 covers per screen). Static only: shadows are never animated. */
+:root { --shadow-card: 0 6px 16px -4px rgba(0, 0, 0, 0.42); }
+:root[data-theme="paper"] { --shadow-card: 0 6px 16px -6px rgba(60, 40, 20, 0.22); }
+.card .art, .np-card .art, .top-result .art { box-shadow: var(--shadow-card); }
+@media (max-width: 699px) { .card .art-wrap > .hover-play { box-shadow: var(--shadow-card); } }
+
+/* 2026-12-14 motion guardrail: nothing animates box-shadow or filter (blur, brightness). Hover shadows and
+   filters still change, at once; the movement itself stays transform/opacity. */
+.play-fab { transition: transform 260ms var(--ease-out); }
+.bar .ctrls .pp { transition: transform 300ms var(--spring); }
+.card { transition: transform 360ms var(--spring), background-color 240ms var(--ease); }
+.tile { transition: transform 360ms var(--spring); }
+.btn { transition: transform var(--t1) var(--ease-out), background-color var(--t1) var(--ease-out); }
+.cover-play { transition: transform 160ms var(--ease); }
+.lyrics p { transition: color var(--t3), transform var(--t3) var(--ease); }
+.view::before, .view::after, .nv-logo, .brand .nv-slot-mark, .nv-mbrand { transition: opacity 600ms var(--ease); }
+
+/* 2026-12-14 compositor-only loops: the equaliser glyph, skeletons, Drift's aurora and the theme switch used to
+   animate height, background-position or clip-path (a repaint or relayout every frame). Same look, transform/opacity. */
+.eqg i { height: 14px; transform-origin: 50% 100%; animation-name: nv-eqb; }
+.eqg.paused i { height: 14px; transform: scaleY(0.28); }
+@keyframes nv-eqb { from { transform: scaleY(0.21); } to { transform: scaleY(1); } }
+.skel { background: var(--surface-2); animation: nv-skel 1.2s ease-in-out infinite alternate; }
+.view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { background: var(--surface-2); animation: nv-skel 0.9s ease-in-out 12 alternate; }
+@keyframes nv-skel { from { opacity: 0.55; } to { opacity: 1; } }
+body[data-section="drift"] .view::before { background-size: 100% 100%; animation: nv-aurora 40s ease-in-out infinite alternate; }
+@keyframes nv-aurora { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 1.5%, 0); } }
+@media (max-width: 699px) { body[data-section="drift"] .view::before { animation: none; } }
+:root.nv-theming::view-transition-new(root) { animation: nv-theme-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+:root.nv-theming::view-transition-old(root) { animation: none !important; }
+@keyframes nv-theme-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* visually hidden, still read by screen readers */
+.nv-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* 2026-12-14 colour option A (owner decision): one amber accent everywhere; each section keeps only a subtle but
+ distinct background tint (OKLCH hue: home 72, search 284, drift 182, library 330, stats 130, classics 91, history 25;
+ settings/import/about none). Paper is warm everywhere. Contrast: amber #f5a524 on every dark page >= 9.2:1,
+ paper amber #a2500e on every paper page >= 5.2:1 and on its surfaces >= 4.8:1. Last block wins over the older worlds. */
+:root:not([data-theme="paper"]) body { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; }
+:root[data-theme="paper"] body { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; }
+:root:not([data-theme="paper"]) body[data-section="home"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="home"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="search"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 150, 147, 230; --bg: oklch(0.175 0.032 284); --bg-2: oklch(0.205 0.0368 284); }
+:root[data-theme="paper"] body[data-section="search"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 183, 183, 240; --bg: oklch(0.975 0.014 284); --bg-2: oklch(0.948 0.0196 284); }
+:root:not([data-theme="paper"]) body[data-section="drift"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 31, 182, 164; --bg: oklch(0.175 0.032 182); --bg-2: oklch(0.205 0.0368 182); }
+:root[data-theme="paper"] body[data-section="drift"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 129, 207, 193; --bg: oklch(0.975 0.014 182); --bg-2: oklch(0.948 0.0196 182); }
+:root:not([data-theme="paper"]) body[data-section="library"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 200, 130, 194; --bg: oklch(0.175 0.032 330); --bg-2: oklch(0.205 0.0368 330); }
+:root[data-theme="paper"] body[data-section="library"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 220, 171, 214; --bg: oklch(0.975 0.014 330); --bg-2: oklch(0.948 0.0196 330); }
+:root:not([data-theme="paper"]) body[data-section="liked"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 200, 130, 194; --bg: oklch(0.175 0.032 330); --bg-2: oklch(0.205 0.0368 330); }
+:root[data-theme="paper"] body[data-section="liked"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 220, 171, 214; --bg: oklch(0.975 0.014 330); --bg-2: oklch(0.948 0.0196 330); }
+:root:not([data-theme="paper"]) body[data-section="stats"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 133, 173, 90; --bg: oklch(0.175 0.032 130); --bg-2: oklch(0.205 0.0368 130); }
+:root[data-theme="paper"] body[data-section="stats"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 173, 201, 146; --bg: oklch(0.975 0.014 130); --bg-2: oklch(0.948 0.0196 130); }
+:root:not([data-theme="paper"]) body[data-section="classics"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 186, 155, 57; --bg: oklch(0.175 0.032 91); --bg-2: oklch(0.205 0.0368 91); }
+:root[data-theme="paper"] body[data-section="classics"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 209, 188, 130; --bg: oklch(0.975 0.014 91); --bg-2: oklch(0.948 0.0196 91); }
+:root:not([data-theme="paper"]) body[data-section="history"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 223, 127, 120; --bg: oklch(0.175 0.032 25); --bg-2: oklch(0.205 0.0368 25); }
+:root[data-theme="paper"] body[data-section="history"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 237, 170, 164; --bg: oklch(0.975 0.014 25); --bg-2: oklch(0.948 0.0196 25); }
+:root:not([data-theme="paper"]) body[data-section="settings"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="settings"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="import"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="import"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="about"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
+:root[data-theme="paper"] body[data-section="about"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+:root:not([data-theme="paper"]) body[data-section="album"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="album"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="artist"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="artist"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="playlist"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 204, 145, 64; --bg: oklch(0.175 0.032 72); --bg-2: oklch(0.205 0.0368 72); }
+:root[data-theme="paper"] body[data-section="playlist"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 222, 182, 132; --bg: oklch(0.975 0.014 72); --bg-2: oklch(0.948 0.0196 72); }
+:root:not([data-theme="paper"]) body[data-section="playlist"] .view, :root:not([data-theme="paper"]) body[data-section="album"] .view, :root:not([data-theme="paper"]) body[data-section="artist"] .view { --accent: #f5a524; --accent-ink: #1b1006; --accent-soft: rgba(245, 165, 36, 0.16); --glow: 0 10px 32px -6px rgba(245, 165, 36, 0.55); }
+:root[data-theme="paper"] body[data-section="playlist"] .view, :root[data-theme="paper"] body[data-section="album"] .view, :root[data-theme="paper"] body[data-section="artist"] .view { --accent: #a2500e; --accent-ink: #fff; --accent-soft: rgba(162, 80, 14, 0.14); --glow: 0 10px 28px -8px rgba(162, 80, 14, 0.45); }
+
+/* 2026-12-14 run 2: Paper eyebrows (Home date, page kickers) at >= 4.5:1 against the rendered section gradient
+   (amber #a2500e measured 2.96–4.10:1; this deeper amber of the same hue measures >= 4.88:1). */
+:root[data-theme="paper"] #scroller .eyebrow { color: #703709; }
+:root[data-theme="paper"] #scroller .artist-hero .eyebrow { color: rgba(243, 238, 230, 0.8); }
+
+/* second tap on the active tab: the icon gives a small turn (180 ms, transform only) as it returns to the previous tab */
+@keyframes nv-tabspin { 50% { transform: rotate(-16deg) scale(0.92); } }
+.nv-tabspin { animation: nv-tabspin 180ms ease-out; transform-origin: 50% 50%; }
+.tabbar a, .nav-item { touch-action: manipulation; }
+:root[data-motion="reduce"] .nv-tabspin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nv-tabspin { animation: none; } }
+
+/* ======================================================================
+   Motion v2 (2026-12-14 run 2, prompt 02 + DECISIONS): transform/opacity only, reduced motion honoured
+   ====================================================================== */
+/* press: buttons 0.97 in 120 ms, back in 160 ms; play buttons 0.92 */
+.btn, .chip, .pill, .icon-btn, .cover-play, .ctrls .pp, .to-top { transition-property: transform, opacity, background-color, color, border-color; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+.btn:active:not([disabled]), .chip:active, .pill:active, .icon-btn:active:not([disabled]), .to-top:active { transform: scale(0.97); transition-duration: 120ms; }
+.play-fab:active, .cover-play:active, .ctrls .pp:active, .bar .pp:active { transform: scale(0.92); transition-duration: 120ms; }
+:root[data-motion="reduce"] :is(.btn, .chip, .pill, .icon-btn, .to-top, .play-fab, .cover-play, .pp):active { transform: none; }
+/* playing: a thin amber ring breathes around the page play button (3.6 s, scale + opacity on a pseudo-element; gone on pause) */
+.play-fab:not(.hover-play) { position: relative; }
+.play-fab.is-playing:not(.hover-play)::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--accent); pointer-events: none;
+  opacity: 0.35; animation: nv-breathe 3.6s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes nv-breathe { 50% { transform: scale(1.04); opacity: 0.7; } }
+:root[data-motion="reduce"] .play-fab.is-playing::after { animation: none; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .play-fab.is-playing::after { animation: none; opacity: 0.5; } }
+/* signature entrances: app.js marks at most 8 items (.nv-in, --i = order); 240 ms, 40 ms stagger */
+.nv-in { animation: nv-in-rise 240ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes nv-in-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+body[data-section="search"] .nv-in { animation-name: nv-in-diag; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes nv-in-diag { from { opacity: 0; transform: translate3d(-10px, 10px, 0) scale(0.96); } }
+[dir="rtl"] body[data-section="search"] .nv-in { animation-name: nv-in-diag-rtl; }
+@keyframes nv-in-diag-rtl { from { opacity: 0; transform: translate3d(10px, 10px, 0) scale(0.96); } }
+body[data-section="drift"] .nv-in { animation-name: nv-in-glide; animation-duration: 340ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes nv-in-glide { from { opacity: 0; transform: translate3d(24px, 0, 0); } }
+[dir="rtl"] body[data-section="drift"] .nv-in { animation-name: nv-in-glide-rtl; }
+@keyframes nv-in-glide-rtl { from { opacity: 0; transform: translate3d(-24px, 0, 0); } }
+body:is([data-section="library"], [data-section="liked"]) .nv-in { animation-name: nv-in-start; }
+@keyframes nv-in-start { from { opacity: 0; transform: translate3d(-16px, 0, 0); } }
+[dir="rtl"] body:is([data-section="library"], [data-section="liked"]) .nv-in { animation-name: nv-in-start-rtl; }
+@keyframes nv-in-start-rtl { from { opacity: 0; transform: translate3d(16px, 0, 0); } }
+body[data-section="stats"] .nv-in { animation-name: nv-in-grow; transform-origin: 50% 100%; }
+@keyframes nv-in-grow { from { opacity: 0; transform: scaleY(0.6); } }
+body[data-section="history"] .nv-in { animation-name: nv-in-drop; }
+@keyframes nv-in-drop { from { opacity: 0; transform: translate3d(0, -12px, 0); } }
+body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
+@keyframes nv-in-fade { from { opacity: 0; } }
+:root[data-motion="reduce"] .nv-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nv-in { animation: none; } }
+/* cover → album: app.js drives the cover group with a transform-only animation; the page itself only cross-fades */
+::view-transition-group(nv-cover) { animation: none; transform-origin: 0 0; z-index: 5; }
+::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
+:root[data-nav="cover"]::view-transition-old(nv-main) { animation: nv-vt-fade-out 160ms ease-in both; }
+:root[data-nav="cover"]::view-transition-new(nv-main) { animation: nv-vt-fade-in 260ms var(--ease-out) both; }
+@keyframes nv-vt-fade-out { to { opacity: 0; } }
+@keyframes nv-vt-fade-in { from { opacity: 0; } }
+
+/* ======================================================================
+   P2 layout (2026-12-14 run 2)
+   ====================================================================== */
+/* phones: no back/forward arrows in the top bar (the system Back gesture and the tabs do this) */
+@media (max-width: 699px) { .topbar .nv-histbtn { display: none; } }
+/* phones: section subtitles on Home and Library go (they pushed the first covers below y 420); desktop keeps them */
+@media (max-width: 699px) { body:is([data-section="home"], [data-section="library"]) .sec-head .sec-sub { display: none; } }
+/* touch targets on phones and touch screens: 44 px (chips, mood pills, buttons, filter segments, small buttons) */
+@media (max-width: 699px), (pointer: coarse) {
+  .chip, .pill, .pills button, .btn, .btn-sm, .seg button { min-height: 44px; }
+  .btn-sm { min-width: 44px; }
+  .card .why-btn { position: relative; }
+  .card .why-btn::before { content: ""; position: absolute; inset: -8px 0; } /* 28 px link, 44 px tap area */
+}
+/* phones: Library filters on one row (scrolls sideways when they do not fit) */
+@media (max-width: 699px) {
+  body:is([data-section="library"], [data-section="liked"]) .seg { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
+  body:is([data-section="library"], [data-section="liked"]) .seg button { flex: 0 0 auto; white-space: nowrap; }
+}
+/* Room on phones (P2): one screen. Cover min(46vw, 180px) (the stage around it is 1/0.72 of that), 44 px tabs,
+   the tab content scrolls inside the remaining space. Shorter phones (< 700 px tall) keep the scrolling Room
+   but the tabs stay pinned to the bottom edge until their place is reached. */
+@media (max-width: 699px) and (min-height: 700px) {
+  .room-in { overflow: hidden; gap: 10px; }
+  .room-left { gap: 10px; }
+  .room .stage { width: calc(min(46vw, 180px) / 0.72); margin-top: 0; }
+  .room .meta { gap: 6px; }
+  .room-right { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .room-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; }
+}
+@media (max-width: 699px) and (max-height: 699px) and (orientation: portrait) {
+  .room-right { display: contents; } /* so the tab row can stick inside the scrolling Room, not only inside its own column */
+  .room-right > .seg { align-self: stretch; position: sticky; bottom: 0; z-index: 3; background: rgba(14, 13, 18, 0.94); }
+  :root[data-theme="paper"] .room-right > .seg { background: rgba(255, 250, 243, 0.96); }
+}
+/* landscape phones: cover and controls on the left, tabs on the right, each column scrolls on its own */
+@media (max-height: 500px) and (orientation: landscape) {
+  .room-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px 24px; overflow: hidden;
+    padding: 6px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left)); }
+  .room-in > * { flex: initial; }
+  .room-left { min-height: 0; overflow-y: auto; align-content: start; gap: 10px; overscroll-behavior: contain; }
+  .room .stage { width: min(124px, 32vh); margin-top: 0; }
+  .room .meta h1 { font-size: 22px; }
+  .room .prov { display: none; } /* source line lives in the Credits tab; keeps the controls on screen */
+  .room .ctrls { gap: 4px; }
+  .room-right { min-height: 0; display: flex; flex-direction: column; }
+  .room-tab { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; }
+}
+/* landscape phones (≤500 px tall): no history arrows, compact greeting, no first-visit intro row,
+   so the first covers show above the player bar (was y 476 on 844×390, under the 302 px content area) */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .topbar .nv-histbtn { display: none; }
+  body[data-section="home"] .greet { padding-top: 0; padding-bottom: 4px; margin-bottom: 0; }
+  body[data-section="home"] .greet h1 { font-size: 24px; line-height: 1.15; }
+  body[data-section="home"] .nv-intro { display: none; }
+  body[data-section="home"] .greet .eyebrow, body[data-section="home"] .moods-sec > .sec-head { display: none; }
+  body[data-section="home"] .view > .sec { margin-top: 16px; }
+  body:is([data-section="home"], [data-section="library"]) .sec-head .sec-sub { display: none; }
+}
+/* touch screens of any width: 44 px icon buttons (shelf arrows .sm excepted) and small top-bar buttons */
+@media (pointer: coarse) { .icon-btn:not(.sm) { min-width: 44px; min-height: 44px; } .topbar .btn.btn-sm { min-width: 44px; } }
+
+/* 2026-12-15 restricted-licence mark (All rights reserved / Audius terms): outlined, neutral, never hidden */
+.badge.rr { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px currentColor; text-transform: none; letter-spacing: 0.02em; }
+
+/* 2026-12-15 All genres: one tile per main genre with its subgenre chips underneath */
+.nv-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px 16px; }
+.nv-genre { display: grid; gap: 8px; align-content: start; }
+.nv-genre .tile { aspect-ratio: auto; height: 96px; min-height: 0; }
+.nv-genre-n { margin: 0; }
+.nv-subs { flex-wrap: wrap; }
+.nv-subs .chip[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
+.tiles .nv-tile-all { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+/* 2026-12-15 Home "For you": the mood chips sit between the heading and the mixes */
+.sec > .moods-sec { margin: 0 0 12px; }
+/* 2026-12-15 Library: one header row (title + search, sort, view, add) and four tabs */
+.nv-libhead { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.nv-libhead h1 { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-libacts { display: flex; gap: 4px; flex: none; }
+.nv-libtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.nv-libtabs [role="tab"] { min-height: 44px; border-radius: 999px; font: 600 14px/1 var(--sans, inherit); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; transition: background-color 160ms, color 160ms; }
+.nv-libtabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.nv-libtabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nv-libsearch { margin: 0 0 14px; max-width: 560px; }
+.nv-libsearch .input { width: 100%; min-height: 44px; }
+/* 2026-12-15 Stats tab hidden until 5 plays (html.nv-nostats, js/app.js) */
+.nv-nostats .tabbar a[data-route="stats"], .nv-nostats .nav-item[data-route="stats"] { display: none; }
+@media (max-width: 699px) { .nv-nostats .tabbar { grid-template-columns: repeat(4, 1fr); } }
+/* 2026-12-15 Settings › Tools: a jump from Tools briefly marks the setting it lands on (opacity only) */
+.set.nv-flash { position: relative; }
+.set.nv-flash::after { content: ""; position: absolute; inset: -4px -8px; border-radius: 12px; background: rgba(var(--a1), 0.14); pointer-events: none; animation: nv-flash 1.2s ease-out forwards; }
+@keyframes nv-flash { from { opacity: 1; } to { opacity: 0; } }
+:root[data-motion="reduce"] .set.nv-flash::after { animation: none; opacity: 0.6; }
+.nv-tools .set .btn-sm { gap: 6px; }
+/* 2026-12-15 local profile (Settings) */
+.nv-prof-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 8px 0; }
+.nv-avbox { flex: none; }
+.nv-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
+.nv-avatar-i { background: rgba(var(--a1), 0.18); color: var(--accent); font: 600 30px/1 var(--serif); box-shadow: inset 0 0 0 1px rgba(var(--a1), 0.4); }
+.nv-prof-ctl { display: grid; gap: 8px; flex: 1; min-width: 200px; }
+.nv-prof-lbl { font-weight: 600; font-size: 14px; }
+.nv-profile .note { max-width: 62ch; }
+
+/* 2026-12-15: the view's decorative wash (::before, inset -72px; Drift's glides sideways) reached past the
+   right edge, so the scroller could be shifted sideways by focus or scrollIntoView (overflow-x: hidden still
+   scrolls programmatically). clip cuts it at the view's own edge, which is the scroller's edge, so nothing
+   visible changes, and unlike hidden it makes no scroll container, so sticky headers keep working. */
+.view { overflow-x: clip; }
+/* 320 px: a section's two header links (Persian: "Persian rap" / "Persian music") wrap under the title instead of running off-screen */
+@media (max-width: 359px) { .sec-head { flex-wrap: wrap; row-gap: 4px; } .sec-acts { flex-wrap: wrap; min-width: 0; } }
+/* 2026-12-15 WCAG 2.2 target size (2.5.8): the desktop bar's title link was 20 px and the artist link 14 px tall, stacked
+   3 px apart; each now gets a 24 px line. Same font sizes; the two lines sit about 7 px further apart. */
+.bar .now .t { line-height: 24px; }
+.bar .now .s { line-height: 24px; }
+.bar .now .s a { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+/* 2026-12-15 Nocturne kickers (Home date, "Computed on this device", "On this device", Drift, Classics) at >= 4.5:1 on the
+   rendered section wash: amber #f5a524 measured 3.4-3.7 on Home/Stats/History (base too) and 2.06 on Classics. A light amber
+   keeps the accent feel; the Classics gold wash is dimmed so no text on it falls under 4.5. */
+:root:not([data-theme="paper"]) #scroller .eyebrow:not(.artist-hero .eyebrow) { color: #ffd9a3; }
+:root:not([data-theme="paper"]) body[data-section="classics"] .view::before { opacity: 0.6; }
+/* 2026-12-15 Paper contrast found by tests/contrast2.py: the Sketch badge (amber on its amber tint, 4.25:1) and the white
+   genre/mood tile labels on the lighter tiles (Funk 3.68, Pop 4.11, Classical 4.34). The badge text is a deeper amber;
+   tile labels are bold (22 px bold counts as large text, 3:1) and the tile's white sheen is lighter. */
+:root[data-theme="paper"] .badge.gen { color: #7f3e0a; }
+:root[data-theme="paper"] .tile { font-weight: 700; background-image: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(0,0,0,0.26)) !important; }
+
+/* Listening Room header: "PLAYING FROM" kicker over the context name in normal case, one line each; the name
+   ellipsises only when it does not fit between the two 44 px buttons (title attribute carries the full name). */
+.room-top .ctx { min-width: 0; }
+.room-top .ctx2 { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25; }
+.room-top .ctx2 .ctx-k { font-size: 11px; }
+.room-top .ctx2 .ctx-n { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(243, 238, 230, 0.92); }
+:root[data-theme="paper"] .room-top .ctx2 .ctx-n { color: var(--text); }
+
+/* Desktop sidebar: the four Library pills sit on one row. Tighter pills share the row (32 px tall, so targets
+   stay over 24 px); if a larger font or zoom still does not fit, the row scrolls sideways instead of wrapping. */
+/* The row is a scroll box, so it clips: 7 px of inner room on top and both ends keeps the 2 px ring + 3 px gap and
+   the 6 px soft halo of a focused pill whole; the matching negative margin leaves the row where it was. */
+.side .pills { flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 7px 7px 8px; margin: -3px -3px 0; }
+.side .pills::-webkit-scrollbar { display: none; }
+.side .pills .pill { flex: 1 0 auto; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+
+/* Room on narrow phones (≤ 360 px): the five tabs share the row instead of scrolling it ("Credits" was cut at 320 px) */
+@media (max-width: 360px) {
+  .room-right > .seg[role="tablist"] { align-self: stretch; }
+  .room-right > .seg[role="tablist"] button { flex: 1 1 auto; padding-inline: 4px; font-size: 13px; }
+}
+
+/* Stats on phones (DECISIONS: max 2 animations at once): the Genres and Moods bars no longer grow one by one
+   (16 staggered bars); the whole Genres-and-moods block grows in once, as one group, with the Stats signature. */
+@media (max-width: 699px) {
+  .x-hb-t i { animation: none; }
+  body[data-section="stats"] .x-two:has(.x-hbars) { animation: nv-in-grow 320ms var(--ease-out) 60ms backwards; transform-origin: 50% 100%; }
+  :root[data-motion="reduce"] body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: reduce) { body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; } }
+
+/* Listening Room (prompt 02 #7): while a song plays the cover drifts 1 → 1.03 over 20 s and back (transform only,
+   its own compositor layer); on pause it holds where it is (animation paused, no snap back). Off with reduced motion. */
+.room .stage .art { animation: nv-cover-drift 40s ease-in-out infinite; animation-play-state: paused; will-change: transform; }
+.room:has(.ctrls .pp.is-playing) .stage .art { animation-play-state: running; }
+@keyframes nv-cover-drift { 50% { transform: scale(1.03); } }
+:root[data-motion="reduce"] .room .stage .art { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room .stage .art { animation: none; } }
+
+/* Room on tall phones (one screen): more room for the tab content (was ~110 px at 390×844 EN). The licence line
+   stays (badge, source link) but on one line — its text ends in an ellipsis when long (the full text and licence
+   are in the Credits tab); 8 px gaps in the left column; 12 px bottom padding plus the safe area. */
+@media (max-width: 699px) and (min-height: 700px) {
+  .room-in { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .room-left { gap: 8px; }
+  .room .prov { flex-wrap: nowrap; min-width: 0; }
+  .room .prov > * { flex: none; }
+  .room .prov > span:not(.badge) { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}

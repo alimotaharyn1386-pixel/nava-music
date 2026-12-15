@@ -16,7 +16,8 @@
   const HAS_OP = { genre: 1, mood: 1, artist: 1, source: 1 };
 
   function universe() { return D().tracks.concat(NV.store.imports()); }
-  function genreOpts() { const o = D().GENRES.map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
+  /* main genres that have tracks (the genre tree); a rule saved with an older genre id still matches */
+  function genreOpts() { const o = D().genreTree().map((g) => [g.id, g.name]); if (NV.store.imports().length) o.push(["imported", "Imported (no genre)"]); return o; }
   function artistOpts() { const s = new Set(); universe().forEach((t) => s.add(NV.artistName(t))); return [...s].sort((a, b) => a.localeCompare(b)).map((n) => [n, n]); }
   function valueOpts(f) {
     if (f === "genre") return genreOpts();
@@ -44,7 +45,7 @@
     const st = c.stats[t.id];
     let ok;
     switch (r.f) {
-      case "genre": ok = t.genre === r.v; break;
+      case "genre": ok = t.genre === r.v || t.g === r.v || t.sub === r.v; break;
       case "mood": ok = (t.moods || []).includes(r.v); break;
       case "artist": ok = NV.artistName(t) === r.v; break;
       case "source": ok = t.kind === r.v; break;
@@ -228,7 +229,7 @@
     const c = { tracks, now, stats: { c01: { plays: 3, last: now - 1000 }, c04: { plays: 1, last: now } }, likes: new Map([["c05", now - 2 * DAY], ["c12", now - 40 * DAY]]) };
     const eq = (a, b, m) => { if (a.slice().sort().join() !== b.slice().sort().join()) throw new Error(m + ": got " + a.join(",")); };
     eq(evaluate({ match: "all", rules: [{ f: "genre", op: "is", v: "classical" }, { f: "mood", op: "is", v: "Night" }] }, c),
-      tracks.filter((t) => t.genre === "classical" && t.moods.includes("Night")).map((t) => t.id), "all: genre ∧ mood");
+      tracks.filter((t) => (t.genre === "classical" || t.g === "classical") && t.moods.includes("Night")).map((t) => t.id), "all: genre ∧ mood");
     eq(evaluate({ match: "any", rules: [{ f: "plays", v: 2 }, { f: "liked", v: "yes" }] }, c), ["c01", "c05", "c12"], "any: plays ∨ liked");
     eq(evaluate({ match: "all", rules: [{ f: "liked", v: "yes" }, { f: "added", v: 7 }] }, c), ["c05"], "added in 7 days");
     const nev = evaluate({ match: "all", rules: [{ f: "source", op: "is", v: "classic" }, { f: "never" }] }, c);

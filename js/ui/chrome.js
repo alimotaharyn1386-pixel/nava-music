@@ -14,7 +14,7 @@
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
-  ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Your Library" : "Removed from Your Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
+  ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Library" : "Removed from Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
   ui.newPlaylist = function (ids = []) {
     const input = h("input", { class: "input", id: "np-name", maxlength: 100, value: (NV.t ? NV.t("My playlist #" + (NV.store.playlists().length + 1)) : "My playlist #" + (NV.store.playlists().length + 1)) });
     const create = () => {
@@ -183,12 +183,15 @@
     NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));
     const moreB = NV.iconBtn("sliders", "Sound: speed, sleep timer, EQ", (e) => NV.menuAt(e.currentTarget, soundMenu()), { cls: "hide-t" });
     const muteB = NV.iconBtn("vol", "Mute", () => P().toggleMute());
+    const eqOff = h("span", { class: "eq-off", hidden: true, title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, icon("sliders"), h("span", { text: "EQ off" }));
+    const syncEq = () => { eqOff.hidden = !P().usingPlain; };
+    NV.bus.on("plain", syncEq); NV.bus.on("track", () => setTimeout(syncEq, 0)); NV.bus.on("state", syncEq);
     const vol = rangeSlider("Volume", 0, 1, 0.01, NV.store.pref("volume"), (v) => P().setVolume(v), (v) => Math.round(v * 100) + "%");
     NV.clear(bar);
     bar.append(
       h("div", { class: "now" }, art, h("div", { class: "tt" }, title, sub)),
       h("div", { class: "center" }, h("div", { class: "ctrls" }, h("span", { class: "ctrl-pad", "aria-hidden": "true" }), shuffle, prev, pp, next, repeat, like), h("div", { class: "progress" }, tCur, seek, tDur)),
-      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
+      h("div", { class: "right" }, h("span", { id: "bar-ext", class: "x-bar-ext" }), sleepInd, eqOff, room, ambB, moreB, queue, h("div", { class: "vol" }, muteB, vol)));
 
     /* mini player (mobile) */
     const mini = $("mini");
@@ -198,10 +201,11 @@
     const mNext = NV.iconBtn("next", "Next", (e) => { e.stopPropagation(); P().next(); }, { cls: "x-mnext" });
     const mProg = h("i");
     NV.clear(mini);
-    mini.append(mArt, h("div", { class: "tt" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
-    mini.setAttribute("role", "button"); mini.tabIndex = 0;
-    mini.addEventListener("click", () => { if (mini._swiped && Date.now() - mini._swiped < 500) return; ui.openRoom(); });
-    mini.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === mini) ui.openRoom(); });
+    /* the title area is the one control that opens the Room; the bar itself is not a button, so no control sits inside
+       another (axe nested-interactive). A tap anywhere else on the bar that is not a button still opens it. */
+    mini.append(mArt, h("button", { class: "tt", type: "button", "aria-label": "Open Listening Room" }, mT, mS), mLike, mPP, mNext, h("div", { class: "mprog", "aria-hidden": "true" }, mProg));
+    mini.removeAttribute("role"); mini.removeAttribute("tabindex");
+    mini.addEventListener("click", (e) => { if (mini._swiped && Date.now() - mini._swiped < 500) return; if (e.target.closest("button:not(.tt)")) return; ui.openRoom(); });
     let sx = null;
     mini.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
     mini.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { mini._swiped = Date.now(); dx < 0 ? P().next() : P().prev(); } });
@@ -212,9 +216,9 @@
       if (!t) return;
       NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
-      NV.clear(sub); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
+      NV.clear(sub); const fl = NV.trackFlags(t); if (fl) sub.append(fl); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
-      mT.textContent = t.title; mS.textContent = NV.artistName(t); mini.classList.remove("empty");
+      mT.textContent = t.title; NV.clear(mS); { const mf = NV.trackFlags(t); if (mf) mS.append(mf); } mS.append(NV.artistName(t)); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
       tDur.textContent = NV.fmt(P().duration());
       ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
       seek.setPeaks(ui.wavePeaks);
@@ -244,7 +248,8 @@
     NV.bus.on("dur", () => { tDur.textContent = NV.fmt(P().duration()); document.querySelectorAll("[data-dur]").forEach((d) => (d.textContent = NV.fmt(P().durationOf(d.dataset.dur) || NaN))); });
     NV.bus.on("time", (t) => { seek.update(t); tCur.textContent = NV.fmt(t); const d = P().duration(); tDur.textContent = NV.fmt(d); mProg.style.width = (d ? (t / d) * 100 : 0) + "%"; ui.rowProgress(t, d); if (t > 0.75 && P().cur) ui.waveLock = P().cur; });
     NV.bus.on("trackerror", ({ id, msg }) => { const t = NV.track(id); NV.toast(`Couldn't play “${t ? t.title : id}”: ${msg}`, { err: true, key: "trackerror", action: { label: "Retry", fn: () => { delete P().errors[id]; P().load(id); } } }); ui.markPlaying(); });
-    NV.bus.on("plain", () => NV.toast("Playing without EQ & visualiser for this recording (CORS)."));
+    /* no toast: a small "EQ off" marker in the bar (and a note in the Room's EQ tab) says the host of this recording
+       does not allow audio processing (no CORS header), so EQ and visualiser are off for it */
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
     onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
@@ -266,22 +271,26 @@
   }
 
   /* ---------- sidebar library ---------- */
-  const FILTERS = [["all", "All"], ["playlists", "Playlists"], ["albums", "Albums"], ["artists", "Artists"], ["imports", "Imported"], ["smart", "Smart"]];
+  /* the same four filters as the Library tabs; none pressed = everything (2026-12-15) */
+  const FILTERS = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
+  const OLD_F = { imports: "songs", smart: "playlists" };
   ui.libItems = function (filter, q) {
     const items = [];
     const likes = NV.store.list("likes").length;
-    if (filter === "all" || filter === "playlists") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
+    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
     if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
     if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
     if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
-    if ((filter === "all" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
     const nq = NV.norm(q);
     return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
   };
   function buildSide() {
     const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
     let filter = NV.store.pref("libFilter") || "all";
-    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k && k !== "all" ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
+    if (OLD_F[filter]) filter = OLD_F[filter];
+    if (!FILTERS.some(([k]) => k === filter)) filter = "all";
+    FILTERS.forEach(([k, l]) => pills.appendChild(h("button", { class: "pill", type: "button", "aria-pressed": String(k === filter), "data-f": k, text: l, onclick: () => { filter = filter === k ? "all" : k; NV.store.setPref("libFilter", filter); pills.querySelectorAll(".pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.f === filter))); render(); } })));
     function render() {
       NV.clear(list);
       const grid = NV.store.pref("libView") === "grid";

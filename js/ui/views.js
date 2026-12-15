@@ -7,11 +7,14 @@
   const V = (NV.views = NV.views || {});
 
   /* ---------- shared view chrome ---------- */
+  /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
+  let brandNode = null;
+  const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
-      NV.logo ? h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)) : null,
-      NV.iconBtn("left", "Go back", () => history.back()), NV.iconBtn("right", "Go forward", () => history.forward()), ttl, h("span", { class: "sp" }),
+      mbrand(),
+      (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
       h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));
@@ -54,10 +57,10 @@
     }
     return h("section", { class: "sec", "aria-label": title },
       h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), opts.sub ? h("p", { class: "sec-sub", text: opts.sub }) : null),
-        (opts.more || nav) ? h("div", { class: "sec-acts" }, opts.more ? h("a", { class: "lnk", href: opts.more, text: "Show all" }) : null, nav) : null),
+        (opts.more || opts.links || nav) ? h("div", { class: "sec-acts" }, (opts.links || []).map(([href, l]) => h("a", { class: "lnk", href, text: l })), opts.more ? h("a", { class: "lnk", href: opts.more, text: opts.moreLabel || "Show all" }) : null, nav) : null),
       row);
   };
-  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
+  const albumCard = (a) => NV.card({ href: "#/album/" + a.id, title: a.title, sub: `${a.type} · ${a.artistId ? D().A[a.artistId].name : a.byline}`, art: NV.artUrl(a, "album"), vpn: a.vpn, track: a.tracks.length === 1 ? a.tracks[0] : undefined, onPlay: () => P().playList(a.tracks, 0, { label: a.title, href: "#/album/" + a.id }) });
   const plCard = (p) => NV.card({ href: "#/playlist/" + p.id, title: p.title, sub: p.desc || (p.tracks.length + " tracks"), art: NV.artUrl(p, "playlist"), onPlay: () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }) });
   const artistCard = (a, sub) => NV.card({ href: "#/artist/" + a.id, title: a.name, sub: sub || "Artist", art: NV.artUrl(a, "artist"), round: true, onPlay: () => playArtist(a.id) });
   const trackCard = (t, ctxIds, i, label) => NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/library/imports", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: t.vpn, onPlay: () => P().playList(ctxIds, i, { label: label || "Recently played" }) });
@@ -81,101 +84,78 @@
     const v = ui.view("Home", { art: feat.cover });
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
-      h("h1", { class: "display", text: greet })));
+      h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
 
-    // quick picks: a tidy 2-column grid (recent tracks first, then playlists and mixes), like the top of other music apps
+    /* Home has four sections (2026-12-15, structure P3): Continue listening, For you, Persian, Discover.
+       Everything else has one home of its own: NAVA playlists and artists in Search, your playlists and your own
+       files in Library, genres on the genre pages, Classics on #/classics, discovery lists in Drift. */
     const hist = NV.store.history(); const seen = new Set(), recent = [];
-    for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 8) break; }
+    for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 6) break; }
+    const first = !recent.length;
     /* every tile works the same way: tap the tile to open it, tap the round play button to play it */
     const tile = (href, artNode, title, playLabel, onPlay, extra, dataPlay) => h("div", { class: "cont nv-qt" },
-      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t", text: title })),
+      h("a", { class: "nv-qt-open", href }, artNode, h("span", { class: "t" }, title)),
       h("button", Object.assign({ class: "icon-btn sm nv-qt-play", type: "button", "aria-label": playLabel, onclick: onPlay }, dataPlay || {}), icon("play")), extra || null);
-    const quick = recent.slice(0, 4).map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
-      const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
-      const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
-      return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), t.title, "Play " + t.title,
-        () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 }),
-        pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
-    const mixList = NV.recommend.madeForYou();
-    D().playlists.forEach((p) => { if (quick.length < 8) quick.push(tile("#/playlist/" + p.id, NV.artEl(p, "playlist", { size: 64 }), p.title, "Play " + p.title,
-      () => P().playList(p.tracks, 0, { label: p.title, href: "#/playlist/" + p.id }), null, { "data-play-ctx": "#/playlist/" + p.id })); });
-    mixList.forEach((m) => { if (quick.length < 8) quick.push(tile("#/drift?mix=" + m.id, h("div", { class: "art" }, h("img", { src: NV.mixArt(m), alt: "", width: 64, height: 64, loading: "lazy", decoding: "async", draggable: "false" })), m.title, "Play " + m.title,
-      () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), null, { "data-play-ctx": "#/drift?mix=" + m.id })); });
-    if (recent.length) v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } }, h("div", { class: "continue" }, quick)));
 
-    const mixList2 = NV.recommend.madeForYou();
-    const newRel = albums.slice().sort((a, b) => b.year.localeCompare(a.year));
-    const first = !recent.length;
-    /* Home follows the order the big music apps share: pick up where you left off, then mixes made for you, then new music, then browsing.
-       A first visit gets one clear line about NAVA and one obvious way to start. Fixed order, clear titles, "Show all" where there is more. */
-    if (first) {
-      v.append(h("section", { class: "sec nv-intro", "aria-label": "Welcome" },
-        h("p", { class: "lede", text: "Free music in your browser: classical recordings, NAVA originals and your own files." }),
+    // 1. Continue listening: where you left off (first visit: one obvious way to start instead)
+    if (!first) {
+      const quick = recent.map((e, i) => { const t = NV.track(e.id); const at = e.pos != null ? e.pos : e.secs; /* where playback stopped (older entries only know listening time) */ const pct = e.dur ? Math.min(100, (at / e.dur) * 100) : 0;
+        const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/history";
+        const qp = () => P().playList(recent.map((x) => x.id), i, { label: "Continue listening" }, { at: !e.done && e.dur && at > 5 && at < e.dur - 10 ? at : 0 });
+        return tile(href, NV.coverPlay(NV.artEl(t, "track", { size: 64 }), t.id, qp), [NV.trackFlags(t), t.title], "Play " + t.title, qp,
+          pct > 0 && !e.done ? h("i", { class: "prog", style: { width: pct + "%" }, "aria-hidden": "true" }) : null, { "data-play-track": t.id }); });
+      v.append(h("section", { class: "sec quick", "aria-label": "Continue listening", style: { marginTop: "4px" } },
+        h("div", { class: "sec-head" }, h("h2", { text: "Continue listening" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/history", text: "History" }))),
+        h("div", { class: "continue" }, quick)));
+    } else {
+      v.append(h("section", { class: "sec nv-intro", "aria-label": "Start listening" },
         h("div", { class: "actions" },
           h("button", { class: "btn btn-primary nv-start", type: "button", "data-play-src": "drift", onclick: () => {
             const ids = NV.recommend.mix({ discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
             P().drift = { mood: null, discover: NV.store.pref("discover") }; if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
-            P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"),
-          h("a", { class: "btn", href: "#/import", text: "Add your music" }))));
+            P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"))));
     }
 
-    // 2. moods: one tap starts Drift in that mood
-    v.append(h("section", { class: "sec moods-sec", "aria-label": "Moods" }, h("div", { class: "sec-head" }, h("h2", { text: "Pick a mood" })),
-      h("div", { class: "moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m })))));
-
-    // 3. made for you
-    v.append(ui.shelf("Made for you", mixList2.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
-      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) })), { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" }));
-
-    // 3b. picked for you right now (returning listeners): learned from what you play, lately and at this time of day
+    // 2. For you: a mood starts Drift in that mood; mixes learned on this device (first visit: NAVA's mood playlists)
+    const mixList = NV.recommend.madeForYou();
+    const forYou = mixList.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
+      onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) }));
     if (!first) { const now = NV.recommend.forNow ? NV.recommend.forNow() : [];
-      if (now.length >= 4) v.append(ui.shelf("Picked for you now", now.map((r, i) => { const t = NV.track(r.id);
-        return NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id,
-          onPlay: () => P().playList(now.map((x) => x.id), i, { label: "Picked for you now", href: "#/home" }),
-          why: () => NV.ui.why(r.id, { discover: 0.35 }) }); }), { sub: "From what you play lately and at this time of day" })); }
+      now.slice(0, 8).forEach((r, i) => { const t = NV.track(r.id); forYou.push(NV.card({ href: t.albumId ? "#/album/" + t.albumId : "#/drift", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: NV.needsVpn(t),
+        onPlay: () => P().playList(now.map((x) => x.id), i, { label: "For you", href: "#/home" }), why: () => NV.ui.why(r.id, { discover: 0.35 }) })); }); }
+    else D().playlists.filter((p) => p.mood).forEach((p) => forYou.push(plCard(p)));
+    const fy = ui.shelf("For you", forYou, { sub: first ? "Mixes to start with, they learn from what you play" : "Built on this device from your listening" });
+    const moodRow = h("div", { class: "moods-sec" }, h("div", { class: "moods", role: "group", "aria-label": "Moods" }, D().MOODS.map((m) => h("a", { class: "chip", href: "#/drift?mood=" + m, text: m }))));
+    const fyHead = fy.querySelector && fy.querySelector(".sec-head");
+    if (fyHead) fyHead.after(moodRow); else v.append(moodRow);
+    v.append(fy);
 
-    // 4. your playlists (returning) or NAVA's playlists (first visit)
-    const mine = NV.store.playlists();
-    if (!first && mine.length) v.append(ui.shelf("Your playlists", mine.map(plCard), { more: "#/library" }));
-    else v.append(ui.shelf("Playlists from NAVA", D().playlists.map(plCard)));
+    // 3. Persian: Persian rap and Persian music from the sources, plays without a VPN first
+    const persian = D().albums.filter((a) => a.shelf === "persian-rap" || a.shelf === "persian").sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || (a.shelf === b.shelf ? 0 : a.shelf === "persian-rap" ? -1 : 1));
+    const pr = persian.filter((a) => a.shelf === "persian-rap"), pm = persian.filter((a) => a.shelf === "persian"), mixP = [];
+    for (let k = 0; mixP.length < 24 && (k < pr.length || k < pm.length); k++) { if (pr[k]) mixP.push(pr[k]); if (pm[k]) mixP.push(pm[k]); }
+    mixP.sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0));
+    v.append(ui.shelf("Persian", mixP.map(albumCard), { links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], sub: "Persian rap and Persian music from independent artists" }));
 
-    // 5. new NAVA originals, with the featured one first
-    v.append(ui.shelf("New from NAVA", newRel.map(albumCard), { sub: "Original albums made by NAVA" }));
-
-    // 6. because you listened (returning) / artists to know (first visit)
-    const sim = NV.recommend.similarArtists().slice(0, 8);
-    const because = sim.find((x) => x.because);
-    v.append(ui.shelf(because ? "Because you listened to " + D().A[because.because].name : "Artists to know", sim.map((x) => artistCard(D().A[x.id], "Artist"))));
-
-    // 7. classics
-    // 6b. open catalogue: one shelf per source category, refreshed weekly from the sources
-    (D().openShelves || []).forEach((s) => {
-      const als = D().albums.filter((a) => a.shelf === s.id).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)); // plays without a VPN first
-      if (!als.length) return;
-      const srcs = [...new Set(als.map((a) => NV.track(a.tracks[0]).source))];
-      v.append(ui.shelf(s.title, als.slice(0, 20).map(albumCard), { more: "#/open/" + s.id, sub: srcs.includes("Audius") ? "Independent artists on Audius · updated live" : "Creative Commons music via Openverse · updated live" }));
-    });
-    v.append(ui.shelf("NAVA Classics", D().albums.filter((a) => a.kind === "classic" && a.cat !== "open").map(albumCard), { sub: "Real public-domain recordings from Wikimedia Commons" }));
-
-
-    // bring your own music: a quiet card at the end
-    v.append(h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
-      h("div", null, h("h2", { text: "Play your own music" }), h("p", { class: "sec-sub", text: "Add files from your device. They stay on this device and are never uploaded." })),
-      h("a", { class: "btn", href: "#/import", text: "Add files" })));
+    // 4. Discover: one pick from each genre, NAVA originals and Classics, newest first; the genre pages hold the rest
+    const pools = D().genreTree().map((g) => { const set = new Set(g.ids); return D().albums.filter((a) => a.shelf !== "persian-rap" && a.shelf !== "persian" && a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || NV.hash(a.id + day) - NV.hash(b.id + day)); });
+    const disc = [], used = new Set();
+    for (let k = 0; disc.length < 20 && pools.some((p) => p[k]); k++) pools.forEach((p) => { const a = p[k]; if (a && !used.has(a.id) && disc.length < 20) { used.add(a.id); disc.push(a); } });
+    v.append(ui.shelf("Discover", disc.map(albumCard), { more: "#/genres", moreLabel: "All genres", sub: "Something from every genre, changes daily" }));
     return v;
   };
 
   /* ---------- ALBUM ---------- */
   V.album = function ([id]) {
     const a = D().AL[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("album", id) : V.notfound();
     const art = NV.artUrl(a, "album");
     const v = ui.view(a.title, { art: a.cover, spec: a.art });
     const artist = a.artistId && D().A[a.artistId];
     const saved = NV.store.has("savedAlbums", a.id);
-    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Your Library" : "Save to Your Library", title: saved ? "Remove from Your Library" : "Save to Your Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
+    const saveB = h("button", { class: "icon-btn" + (saved ? " liked" : ""), type: "button", "aria-pressed": String(saved), "aria-label": saved ? "Remove from Library" : "Save to Library", title: saved ? "Remove from Library" : "Save to Library", onclick: () => { ui.saveAlbum(a.id); NV.rerender(); } }, icon(saved ? "check" : "plus"));
     v.append(h("header", { class: "phead" }, h("div", { class: "art" }, h("img", { src: art, alt: a.title + " cover", width: 232, height: 232 })),
-      h("div", { class: "meta" }, h("p", { class: "eyebrow", text: a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : a.kind === "classic" ? " · NAVA Classics" : "") }), h("h1", { class: "display", text: a.title }),
+      h("div", { class: "meta" }, h("p", { class: "eyebrow" }, a.vpn ? NV.vpnBadge(true) : null, a.type + (a.cat === "open" ? " · " + NV.track(a.tracks[0]).source : ""), a.kind === "classic" && a.cat !== "open" ? [" · ", h("a", { href: "#/classics", text: "NAVA Classics" })] : null), h("h1", { class: "display", text: a.title }),
         h("p", { class: "byline" }, artist ? [h("img", { src: NV.artUrl(artist, "artist"), alt: "", width: 24, height: 24, style: { width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover" } }), h("a", { href: "#/artist/" + artist.id, text: artist.name })] : h("span", { text: a.byline }),
           h("span", { text: "· " + (a.kind === "gen" ? new Date(a.year).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : a.year) }),
           h("span", { text: `· ${a.tracks.length} track${a.tracks.length > 1 ? "s" : ""}` }), h("span", { "data-total": "1", text: totalDur(a.tracks) ? "· " + totalDur(a.tracks) : "" })))));
@@ -202,7 +182,7 @@
   /* ---------- ARTIST ---------- */
   V.artist = function ([id]) {
     const a = D().A[id];
-    if (!a) return V.notfound();
+    if (!a) return NV.live && NV.live.pending ? NV.live.pending("artist", id) : V.notfound();
     const albums = D().albums.filter((x) => x.artistId === id || x.tracks.some((t) => NV.track(t).artistId === id));
     const heroImg = a.img || (albums[0] && albums[0].cover) || NV.artUrl(a, "artist");
     const v = ui.view(a.name, { art: heroImg, spec: a.img ? null : (albums[0] && !albums[0].cover ? albums[0].art : null) || (a.art && !albums[0].cover ? a.art : null) });
@@ -210,7 +190,7 @@
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
     v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
-      h("div", null, h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : a.kind === "classic" ? "Composer · NAVA Classics" : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
+      h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
         h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
     const fol = NV.store.has("follows", id);
@@ -223,8 +203,10 @@
     v.append(ui.shelf("Discography", albums.map(albumCard)));
     const thisIs = { id: "this-" + id, title: "This is " + (a.short || a.name), desc: "The essential " + (a.short || a.name) + ", in one place.", tracks: ids, art: { k: "mono", t: (a.short || a.name).slice(0, 10), c1: (a.art && a.art.c1) || "#2a1d10", c2: (a.art && a.art.c2) || "#f2a541" } };
     v.append(h("section", { class: "sec split", "aria-label": "About" },
-      h("div", { class: "box", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: a.bio }),
-        h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, a.genres.map((g) => h("a", { class: "tag", href: "#/search?genre=" + g, text: D().G[g].name })))),
+      /* About shows only the source's own text; an artist without one gets no empty box (2026-12-15), just the genre links */
+      (() => { const bio = String(a.bio || "").trim(), tags = h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, (a.gs && a.gs.length ? a.gs : a.genres).map((g) => h("a", { class: "tag", href: NV.ui.genreHref(g), text: D().G[g].name })));
+        return bio ? h("div", { class: "box nv-about", style: { padding: "24px", display: "grid", gap: "12px" } }, h("p", { class: "eyebrow", text: "About" }), h("p", { class: "serif", style: { fontSize: "20px", lineHeight: 1.5 }, text: bio }), tags)
+          : h("div", { class: "nv-about-tags", style: { alignSelf: "start" } }, tags); })(),
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: thisIs.title })), h("div", { class: "cardgrid", style: { gridTemplateColumns: "minmax(0, 220px)" } },
         NV.card({ href: "#/artist/" + id, title: thisIs.title, sub: ids.length + " tracks", art: NV.artUrl(a, "artist"), onPlay: () => P().playList(ids, 0, { label: thisIs.title, href: "#/artist/" + id }) })))));
     v.append(ui.shelf("Fans also like", (a.related || []).map((r) => D().A[r]).filter(Boolean).map((r) => artistCard(r))));
@@ -261,7 +243,7 @@
       { label: "Duplicate", icon: "plus", fn: () => ui.duplicatePlaylist(p) },
       "-", { label: "Delete playlist", icon: "trash", fn: () => ui.deletePlaylist(id) }] : [
       { label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(ids); NV.toast("Added to queue"); } },
-      { label: "Save a copy to Your Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
+      { label: "Save a copy to Library", icon: "plus", fn: () => ui.duplicatePlaylist(p) }];
     v.append(h("div", { class: "actions-row" }, ids.length ? playFab("Play " + p.title, () => P().playList(ids, 0, ctx, { shuffle: false }), ctx.href) : null, ids.length ? shuffleBtn(() => P().playList(ids, 0, ctx, { shuffle: true, random: true })) : null,
       user ? h("button", { class: "btn", type: "button", "aria-pressed": String(p.visibility === "public"), title: "NAVA has no server: visibility is stored on this device only", text: p.visibility === "public" ? "Public (local only)" : "Private (local only)", onclick: () => { p.visibility = p.visibility === "public" ? "private" : "public"; NV.store.savePlaylist(p); NV.rerender(); } }) : null,
       NV.iconBtn("more", "Playlist options", (e) => NV.menuAt(e.currentTarget, menu))));
@@ -281,7 +263,7 @@
       NV.clear(out);
       const ids = q.value.trim() ? NV.search.query(q.value).track.map((r) => r.id) : NV.recommend.autoplay(p.tracks[p.tracks.length - 1] || "c04", p.tracks, 6);
       out.append(h("p", { class: "note", style: { margin: "6px 0" }, text: q.value.trim() ? (ids.length ? "" : "No songs match.") : "Recommended for this playlist" }));
-      ids.slice(0, 10).forEach((id) => { const t = NV.track(id); out.append(h("div", { class: "qrow", role: "listitem" }, NV.artEl(t, "track", { size: 40 }), h("div", { style: { minWidth: 0 } }, h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+      ids.slice(0, 10).forEach((id) => { const t = NV.track(id); out.append(h("div", { class: "qrow", role: "listitem" }, NV.artEl(t, "track", { size: 40 }), h("div", { style: { minWidth: 0 } }, h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
         h("button", { class: "btn btn-sm", type: "button", text: p.tracks.includes(id) ? "Added" : "Add", disabled: p.tracks.includes(id), onclick: () => { ui.addToPlaylist(p.id, [id]); NV.rerender(); } }))); });
     };
     q.addEventListener("input", NV.debounce(run, 200));

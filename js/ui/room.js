@@ -14,7 +14,7 @@
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
       h("button", { type: "button", style: { textAlign: "start", minWidth: 0, minHeight: "40px" }, "aria-label": `Play ${t.title} by ${NV.artistName(t)}`, onclick: onPlay, ondblclick: onPlay },
-        h("span", { class: "t", text: t.title }), h("span", { class: "s", text: NV.artistName(t) })),
+        h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
     if (draggable) {
@@ -68,7 +68,7 @@
     return h("div", { class: "np-card" },
       NV.artEl(t, "track", { size: 300, alt: NV.albumTitle(t) + " artwork" }),
       h("div", null, h("h3", { class: "serif", style: { fontSize: "22px" }, text: t.title }), h("p", { class: "muted", text: NV.artistName(t) })),
-      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
+      h("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, NV.licenceBadge(t, { long: true }), (t.moods || []).map((m) => h("span", { class: "tag", text: m }))),
       a ? h("div", { class: "box", style: { background: "var(--surface-2)", display: "grid", gap: "8px" } },
         h("p", { class: "eyebrow", text: "About the artist" }), h("p", { class: "note", text: a.bio }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("a", { class: "btn btn-sm", href: "#/artist/" + a.id, text: "Artist page" }),
@@ -146,7 +146,7 @@
     els.pp = pp;
     const liked = NV.store.has("likes", t.id);
     const al = NV.data.AL[t.albumId];
-    const prov = h("p", { class: "prov" }, NV.licenceBadge(t) || null,
+    const prov = h("p", { class: "prov" }, NV.licenceBadge(t, { long: true }) || null,
       t.kind === "classic" ? [h("span", { text: (t.performer || "") + " · " + t.licence }), h("a", { href: t.page, target: "_blank", rel: "noopener", text: t.source || "Commons" })] : null,
       t.kind === "gen" ? h("span", { text: "NAVA generative sketch — original audio rendered on your device" }) : null,
       t.kind === "import" ? h("span", { text: "Imported file · stays on this device" }) : null);
@@ -154,7 +154,7 @@
       h("div", { class: "stage" }, cv, art),
       h("div", { class: "meta" },
         h("h1", { text: t.title }),
-        h("p", { class: "by" }, t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
+        h("p", { class: "by" }, NV.trackFlags(t), t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: () => ui.closeRoom(true) }) : NV.artistName(t), al ? [" · ", h("a", { href: "#/album/" + al.id, text: al.title, onclick: () => ui.closeRoom(true) })] : null),
         prov,
         h("div", { class: "progress" }, tCur, seek, tDur),
         h("div", { class: "ctrls", style: { justifyContent: "center", marginTop: "6px" } },
@@ -184,7 +184,8 @@
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
     room.append(amb, h("div", { class: "room-in" },
-      h("div", { class: "room-top" }, els.close, h("p", { class: "ctx", text: P().ctx.label ? "Playing from " + P().ctx.label : "Listening Room" }), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
+      h("div", { class: "room-top" }, els.close, (() => { const l = P().ctx.label; /* "Playing from" kicker over the full context name; the name ellipsises only when it truly does not fit (full text in its title) */
+        return l ? h("p", { class: "ctx ctx2" }, h("span", { class: "ctx-k", text: "Playing from" }), h("span", { class: "ctx-n", title: l, dir: "auto", text: l })) : h("p", { class: "ctx", text: "Listening Room" }); })(), NV.iconBtn("queue", "Open queue", () => { ui.closeRoom(); ui.togglePanel("queue"); })),
       left, right));
     els.cv = cv; els.stage = cv.parentNode; vizKey = "";
     NV.tint(room, artUrl, (al || {}).art);
@@ -274,6 +275,7 @@
       const { eqSeg, eqBox } = ui.eqControls();
       const note = P().graphOK === false ? P().graphNote : "";
       box.append(h("div", { class: "room-eq" },
+        P().usingPlain ? h("p", { class: "eq-off", title: "EQ and visualiser are off for this recording: its host doesn't allow audio processing." }, NV.icon("sliders"), h("span", { text: "EQ off" })) : null,
         h("p", { class: "note", text: "Equaliser · 10 bands, ±12 dB · applies to everything you play" }),
         note ? h("p", { class: "note", text: note }) : null,
         h("div", { class: "room-eq-presets" }, eqSeg), eqBox));
@@ -308,6 +310,7 @@
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },
         h("p", null, h("strong", { text: "Title  " }), t.title), h("p", null, h("strong", { text: "Artist  " }), NV.artistName(t)),
+        t.origTitle ? h("p", null, h("strong", { text: "Source title  " }), h("bdi", { text: t.origTitle })) : null,
         t.performer ? h("p", null, h("strong", { text: "Performer  " }), t.performer) : null,
         h("p", null, h("strong", { text: "Licence  " }), t.licence || "Your file"),
         al && al.credits ? al.credits.map((c) => h("p", { text: c })) : null,
