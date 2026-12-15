@@ -1028,3 +1028,14 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 @keyframes nv-cover-drift { 50% { transform: scale(1.03); } }
 :root[data-motion="reduce"] .room .stage .art { animation: none; }
 @media (prefers-reduced-motion: reduce) { .room .stage .art { animation: none; } }
+
+/* Room on tall phones (one screen): more room for the tab content (was ~110 px at 390×844 EN). The licence line
+   stays (badge, source link) but on one line — its text ends in an ellipsis when long (the full text and licence
+   are in the Credits tab); 8 px gaps in the left column; 12 px bottom padding plus the safe area. */
+@media (max-width: 699px) and (min-height: 700px) {
+  .room-in { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .room-left { gap: 8px; }
+  .room .prov { flex-wrap: nowrap; min-width: 0; }
+  .room .prov > * { flex: none; }
+  .room .prov > span:not(.badge) { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
