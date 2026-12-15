@@ -91,7 +91,8 @@ def main():
         x = m.get(t["id"])
         t["origSrc"], t["origCover"] = t.get("origSrc") or t["src"], t.get("origCover") or t["cover"]
         if x and os.path.exists(os.path.join(ROOT, x["cover"])):
-            t["src"], t["cover"] = x["audio"], x["cover"]
+            if "/nava-audio-" not in (t.get("src") or ""): t["src"] = x["audio"]   # a shard copy stays first
+            t["cover"] = x["cover"]
             covers[t["origCover"]] = x["cover"]
             t.pop("vpn", None)
         else:

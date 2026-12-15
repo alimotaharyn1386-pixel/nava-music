@@ -325,25 +325,30 @@ BLOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "
 def apply_shard_src(d, mirror=None):
     """last step of every run (tools/mirror_audio.py calls it again after it points tracks at their Releases copies):
     a track with a copy on a NAVA audio shard plays from the shard (GitHub Pages sends CORS headers, so EQ and the
-    visualiser work); the Releases copy and the source's own stream stay as fallbacks in 'alt'. Idempotent."""
+    visualiser work); its Releases copy goes in 'alt' and the source's own stream stays in 'origSrc' (the site tries
+    both, in that order, when the shard copy does not play). Idempotent; working keys are not written out, to keep
+    data/catalog.js small (it loads before the first screen)."""
     for t in d["tracks"]:
+        for k in ("nd", "nc", "modified") if not t.get("shard") else ():
+            t.pop(k, None)                                 # Jamendo: the site reads ND/NC from the licence name
         if t.get("shard"):
-            for k in ("vpn", "origSrc", "origCover", "alt", "rel"): t.pop(k, None)
+            for k in ("vpn", "origSrc", "origCover", "alt", "rel", "shardSrc"): t.pop(k, None)
             continue
-        if t.get("shardSrc"):
+        sh = t.pop("shardSrc", None) or (t["src"] if "/nava-audio-" in (t.get("src") or "") else None)
+        rel = ((mirror or {}).get(t["id"]) or {}).get("audio") or t.pop("rel", None) or next((u for u in (t.get("alt") or []) if "releases/download" in u), None) \
+            or next(("https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/%s/%s.mp3" % (u[1:], t["id"]) for u in (t.get("alt") or []) if u.startswith("@")), None)
+        t.pop("rel", None)
+        if sh:
             cur = t.get("src") or ""
-            if cur != t["shardSrc"] and "releases/download" not in cur: t["origSrc"] = t.get("origSrc") or cur
-            rel = ((mirror or {}).get(t["id"]) or {}).get("audio") or t.get("rel") or (cur if "releases/download" in cur else None)
-            if rel: t["rel"] = rel
-            t["alt"] = [u for u in dict.fromkeys([rel, t.get("origSrc")]) if u and u != t["shardSrc"]]
-            t["src"] = t["shardSrc"]; t.pop("vpn", None)
+            if "releases/download" in cur: rel = rel or cur
+            elif cur != sh: t["origSrc"] = t.get("origSrc") or cur
+            t["src"] = sh; t.pop("vpn", None)
+            # "@audio-1" = this repo's Releases copy <tag>/<id>.mp3 (js/data.js expands it): 211 full URLs cost 20 KB
+            m_ = re.match(r"https://github\.com/alimotaharyn1386-pixel/nava-music/releases/download/([\w.-]+)/" + re.escape(t["id"]) + r"\.mp3$", rel or "")
+            t["alt"] = ["@" + m_.group(1)] if m_ else [rel] if rel else []
+            if not t["alt"]: t.pop("alt")
         else:
             t.pop("alt", None)
-        if t.get("source") == "Jamendo":
-            lic = t.get("licence") or ""
-            t["nd"] = bool(re.search(r"-ND\b", lic)); t["nc"] = bool(re.search(r"-NC\b", lic))
-            if t.get("shardSrc") or t.get("rel"):
-                t["modified"] = None if t["nd"] else "transcoded to 64 kbps MP3"   # tools/mirror_audio.py: ND byte for byte, others 64 kbps
 
 def write(data, counts, dropped, prev_ids, today):
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -400,6 +405,7 @@ def main():
         except Exception as e:
             print("could not read previous catalogue:", e, file=sys.stderr)
     for t in prev:   # mirror_audio.py points tracks at their copies; check the source itself again
+        if "/nava-audio-" in (t.get("src") or ""): t["shardSrc"] = t["src"]   # kept if shards.json is unreachable this run
         if t.get("origSrc"): t["src"] = t.pop("origSrc")
         if t.get("origCover"): t["cover"] = t.pop("origCover")
         t.pop("vpn", None)

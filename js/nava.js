@@ -591,7 +591,7 @@ try {
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : drawn(alId, "aurora", ""), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
-        src: x.src, alt: x.alt || undefined, attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
+        src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
@@ -3400,7 +3400,9 @@ try {
     if (t.nc || /-NC\b/.test(t.licence || "")) rows.push(h("p", { class: "nv-nc" }, h("strong", { text: "Non-commercial: " }), "Personal, non-commercial listening only."));
     if (t.attribution) rows.push(h("p", null, h("strong", { text: "Attribution: " }), h("bdi", { translate: "no", text: t.attribution })));
     const copied = t.shard || t.rel || (t.alt && t.alt.length && /github\.io\//.test(t.src || ""));
-    if (copied) rows.push(h("p", null, h("strong", { text: "Audio file: " }), t.nd || (/-ND\b/.test(t.licence || "") && !t.modified) ? "Byte-identical copy of the original (no derivatives allowed)." : t.modified ? "Copy transcoded to 64 kbps MP3." : "Copy of the original file."));
+    /* the shard manifest says how each file was made; Jamendo copies (tools/mirror_audio.py) are byte for byte when ND, else 64 kbps */
+    const nd = t.nd || /-ND\b/.test(t.licence || "");
+    if (copied) rows.push(h("p", null, h("strong", { text: "Audio file: " }), t.modified ? "Copy transcoded to 64 kbps MP3." : nd ? "Byte-identical copy of the original (no derivatives allowed)." : t.source === "Jamendo" ? "Copy transcoded to 64 kbps MP3." : "Copy of the original file."));
     (t.credits || []).forEach((c) => rows.push(h("p", { dir: "auto", translate: "no", text: c })));
     const src = t.kind === "classic" && t.cat !== "open" ? "Wikimedia Commons" : t.source;
     if (t.page) rows.push(h("p", null, a(t.page, SRC_PAGE[src] || "Source page")));

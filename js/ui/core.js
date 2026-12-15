@@ -543,7 +543,9 @@
     if (t.nc || /-NC\b/.test(t.licence || "")) rows.push(h("p", { class: "nv-nc" }, h("strong", { text: "Non-commercial: " }), "Personal, non-commercial listening only."));
     if (t.attribution) rows.push(h("p", null, h("strong", { text: "Attribution: " }), h("bdi", { translate: "no", text: t.attribution })));
     const copied = t.shard || t.rel || (t.alt && t.alt.length && /github\.io\//.test(t.src || ""));
-    if (copied) rows.push(h("p", null, h("strong", { text: "Audio file: " }), t.nd || (/-ND\b/.test(t.licence || "") && !t.modified) ? "Byte-identical copy of the original (no derivatives allowed)." : t.modified ? "Copy transcoded to 64 kbps MP3." : "Copy of the original file."));
+    /* the shard manifest says how each file was made; Jamendo copies (tools/mirror_audio.py) are byte for byte when ND, else 64 kbps */
+    const nd = t.nd || /-ND\b/.test(t.licence || "");
+    if (copied) rows.push(h("p", null, h("strong", { text: "Audio file: " }), t.modified ? "Copy transcoded to 64 kbps MP3." : nd ? "Byte-identical copy of the original (no derivatives allowed)." : t.source === "Jamendo" ? "Copy transcoded to 64 kbps MP3." : "Copy of the original file."));
     (t.credits || []).forEach((c) => rows.push(h("p", { dir: "auto", translate: "no", text: c })));
     const src = t.kind === "classic" && t.cat !== "open" ? "Wikimedia Commons" : t.source;
     if (t.page) rows.push(h("p", null, a(t.page, SRC_PAGE[src] || "Source page")));
