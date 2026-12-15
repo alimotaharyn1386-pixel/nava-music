@@ -2301,6 +2301,12 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .side .pills::-webkit-scrollbar { display: none; }
 .side .pills .pill { flex: 1 0 auto; padding: 0 6px; font-size: 12px; white-space: nowrap; }
 
+/* Room on narrow phones (≤ 360 px): the five tabs share the row instead of scrolling it ("Credits" was cut at 320 px) */
+@media (max-width: 360px) {
+  .room-right > .seg[role="tablist"] { align-self: stretch; }
+  .room-right > .seg[role="tablist"] button { flex: 1 1 auto; padding-inline: 4px; font-size: 13px; }
+}
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts
