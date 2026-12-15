@@ -9,7 +9,7 @@
   const ROUTES = [
     ["home", "Home", "home", "start"], ["search", "Search", "search", "find browse"], ["drift", "Drift", "drift", "mix flow radio"],
     ["library", "Library", "library", "playlists albums your library"], ["stats", "Stats", "stats", "statistics minutes top wrapped your sound"],
-    ["history", "History", "clock", "recent plays"], ["classics", "NAVA Classics", "note", "classical composers wikimedia public domain"], ["genres", "All genres", "search", "genre browse styles"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
+    ["history", "History", "clock", "recent plays"], ["classics", "NAVA Classics", "note", "classical composers wikimedia public domain"], ["genres", "All genres", "search", "genre browse styles"], ["artists", "Artists", "user", "all artists a-z browse"], ["albums", "Albums", "disc", "all albums eps singles browse"], ["settings", "Settings", "gear", "preferences options eq"], ["about", "About", "about", "self-test help licences"],
   ].map(([r, label, ic, kw]) => ({ type: "route", id: "route-" + r, label: "Go to " + label, sub: "Page", icon: ic, kw, run: () => NV.go("#/" + r) }));
 
   const act = (id, label, ic, kw, run, sub) => ({ type: "action", id: "act-" + id, label, sub: sub || "Action", icon: ic, kw, run });

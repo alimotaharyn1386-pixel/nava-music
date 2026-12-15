@@ -76,10 +76,10 @@
   NV.statsReady = () => NV.store.history().filter((e) => e.done || (e.secs || 0) >= 30).length >= PLAYS_FOR_STATS;
   const syncStatsTab = () => document.documentElement.classList.toggle("nv-nostats", !NV.statsReady());
   NV.bus.on("history", syncStatsTab);
-  const TAB_OF = { genres: "search", genre: "search", classics: "search" };
+  const TAB_OF = { genres: "search", genre: "search", classics: "search", artists: "search", albums: "search" };
   NV.tabOf = (n) => TAB_OF[n] || n;
   const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
-    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow" };
+    liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow", artists: ".card", albums: ".card" };
   function enter(view, name) {
     const de = document.documentElement;
     if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;
@@ -95,7 +95,7 @@
     if (current && !keepScroll) scrollMem.set(current, sc.scrollTop);
     const r = parse();
     const sx = (r.name === "album" && NV.data.AL[r.params[0]]) || (r.name === "artist" && NV.data.A[r.params[0]]);
-    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : r.name === "genres" || r.name === "genre" ? "search" : r.name;
+    document.body.dataset.section = sx && sx.kind === "classic" && sx.cat !== "open" ? "classics" : ["genres", "genre", "artists", "albums"].includes(r.name) ? "search" : r.name;
     const fn = V[r.name] || V.notfound;
     let view;
     try { view = fn(r.params, r.query); }

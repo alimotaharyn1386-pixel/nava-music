@@ -91,11 +91,20 @@
     for (const r of ranked) { const a = NV.track(r.id).artistId || r.id; if ((cnt[a] = (cnt[a] || 0) + 1) > perArtist) continue; out.push(r); if (out.length >= n) break; }
     return out;
   }
+  /* ranked order is the preference; NV.balance keeps it within each source (keepOrder) */
+  function fair(ranked, n, perArtist = 2) {
+    if (!NV.balance) return diversify(ranked, n, perArtist);
+    const by = new Map(ranked.map((r) => [r.id, r]));
+    const items = ranked.slice(0, Math.max(n * 6, 120)).map((r) => { const t = NV.track(r.id); return { id: r.id, src: NV.srcOf(t), artist: t.artistId || r.id }; });
+    return NV.balance(items, { n, perArtist, keepOrder: true }).map((x) => by.get(x.id));
+  }
   const today = () => new Date().toISOString().slice(0, 10);
 
   NV.recommend = {
     profile, score, rank,
-    mix(opts = {}) { return diversify(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
+    /* discovery lists (Drift, Daily, Discover More, New for you) also go through the shelf balance: NAVA sketches
+       and Classics at most 15% each, no source over half while others have tracks, at most 2 per artist */
+    mix(opts = {}) { return fair(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
     autoplay(curId, exclude, n) {
       const pl = NV.player;
       if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
@@ -117,9 +126,9 @@
       const liked = [...P.likes].filter((id) => !ids.includes(id) && NV.track(id));
       return ids.concat(liked).slice(0, 16);
     },
-    discoverMore() { const P = profile(); return diversify(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
+    discoverMore() { const P = profile(); return fair(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
     /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
-    newForYou() { const P = profile(), now = Date.now(); return diversify(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
+    newForYou() { const P = profile(), now = Date.now(); return fair(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
       return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
     similarArtists() {
       const P = profile();
@@ -127,7 +136,7 @@
       const sc = {};
       seedA.forEach((a) => (NV.data.A[a].related || []).forEach((r) => { if (!P.follows.has(r) && !seedA.includes(r)) sc[r] = (sc[r] || 0) + 1 + (P.genre[NV.data.A[r].genres[0]] || 0); }));
       const out = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, because: seedA.find((a) => NV.data.A[a].related.includes(id)) }));
-      if (!out.length) return NV.data.artists.filter((a) => a.kind === "gen").slice(0, 6).map((a) => ({ id: a.id, because: null }));
+      if (!out.length) return [];   /* no taste yet: the balanced Artists shelf in Search picks (it used to show NAVA's own sketch artists first) */
       return out.slice(0, 8);
     },
     madeForYou() {

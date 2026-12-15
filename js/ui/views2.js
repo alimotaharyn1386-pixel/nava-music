@@ -102,8 +102,10 @@
       wrap.append(NV.ui.shelf("NAVA playlists", D().playlists.map(NV.ui.plCard)) || "");
       const sim = NV.recommend.similarArtists().map((x) => x.id), seenA = new Set(sim);
       const cnt = {}; D().tracks.forEach((t) => { if (t.artistId) cnt[t.artistId] = (cnt[t.artistId] || 0) + 1; });
-      const more = D().artists.filter((a) => !seenA.has(a.id) && a.img && !(NV.data.tracks.find((t) => t.artistId === a.id) || {}).vpn).sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.name.localeCompare(b.name)).map((a) => a.id);
-      wrap.append(NV.ui.shelf("Artists", sim.concat(more).slice(0, 16).map((id) => NV.ui.artistCard(D().A[id]))) || "");
+      const more = D().artists.filter((a) => !seenA.has(a.id) && (a.img || a.art) && !(NV.data.tracks.find((t) => t.artistId === a.id) || {}).vpn).sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.name.localeCompare(b.name)).map((a) => a.id);
+      const firstT = {}; D().tracks.forEach((t) => { if (t.artistId && !firstT[t.artistId]) firstT[t.artistId] = t; });
+      const artBal = NV.balance(sim.concat(more.filter((id) => !sim.includes(id))).map((id) => ({ id, src: NV.srcOf(firstT[id]), artist: id, added: (firstT[id] || {}).added })), { n: 16, seed: "search-artists", perArtist: 1 });
+      wrap.append(NV.ui.shelf("Artists", artBal.map((x) => NV.ui.artistCard(D().A[x.id])), { more: "#/artists", moreLabel: "All artists" }) || "");
       return wrap;
     }
   };
@@ -147,7 +149,8 @@
   V.genres = function () {
     const v = NV.ui.view("All genres");
     const tree = D().genreTree();
-    v.append(h("h1", { class: "title", style: { margin: "4px 0 12px" }, text: "All genres" }),
+    v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: "All genres" }),
+      h("p", { class: "eyebrow", style: { marginBottom: "12px" } }, h("a", { href: "#/artists", text: "Artists" }), " · ", h("a", { href: "#/albums", text: "Albums" })),
       h("div", { class: "nv-genres" }, tree.map((g) => h("section", { class: "nv-genre", "aria-label": g.name },
         NV.ui.genreTile(g),
         h("p", { class: "note nv-genre-n", text: g.ids.length + (g.ids.length === 1 ? " track" : " tracks") }),
@@ -167,8 +170,61 @@
     if (gid === "classical") v.append(h("p", { class: "note" }, h("a", { class: "lnk", href: "#/classics", text: "NAVA Classics: the recordings, composers and collections" })));
     v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + name, "data-play-ctx": href, onclick: () => P().playList(ids, 0, { label: name, href }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: name, href }, { shuffle: true, random: true }))));
     const set = new Set(ids);
-    v.append(NV.ui.shelf("Albums", D().albums.filter((a) => a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0)).slice(0, 30).map(NV.ui.albumCard)) || "");
+    v.append(NV.ui.shelf("Albums", NV.balanceAlbums(D().albums.filter((a) => a.tracks.some((t) => set.has(t))), { n: 30, seed: "genre-" + gid + (sub ? "-" + sub.id : "") }).map(NV.ui.albumCard)) || "");
     v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(ids.slice(0, 200), { ctx: { label: name, href } })));
+    return v;
+  };
+
+  /* ---------- ARTISTS and ALBUMS (2026-12-16): every artist and every album/EP/single in NAVA (NAVA Classics, NAVA
+     sketches, Jamendo, Audius, Internet Archive, Incompetech, ccMixter), classified by main genre (an artist's genre is
+     the one most of their tracks have) and sorted A-Z in each name's own language, or by most tracks / newest.
+     Chips only for genres and types that have something; long lists open 48 at a time. ---------- */
+  const coll = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return { compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }; } })();
+  const sortKey = (x) => String(x || "").replace(/^[\s"'“”‘’«»(\[_.\-]+/, "");
+  function mainGenre(ids) { const c = {}; ids.forEach((id) => { const t = NV.track(id); if (t && t.g) c[t.g] = (c[t.g] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b))[0] || "other"; }
+  function pagedGrid(items, make, step) {
+    const grid = h("div", { class: "cardgrid" }), wrap = h("div", null, grid); let shown = 0;
+    const more = h("button", { class: "btn nv-more", type: "button", text: "Show more", onclick: () => add() });
+    function add() { items.slice(shown, shown + step).forEach((x) => grid.append(make(x))); shown = Math.min(items.length, shown + step); if (shown >= items.length) more.remove(); }
+    add(); if (shown < items.length) wrap.append(h("div", { class: "actions-row", style: { justifyContent: "center" } }, more));
+    return wrap;
+  }
+  function browseHead(title, here) {
+    return h("header", { class: "greet" }, h("p", { class: "eyebrow" }, [["#/genres", "All genres", "genres"], ["#/artists", "Artists", "artists"], ["#/albums", "Albums", "albums"]].filter((x) => x[2] !== here)
+      .map((x, i) => [i ? " · " : null, h("a", { href: x[0], text: x[1] })])), h("h1", { class: "display", text: title }));
+  }
+  function chipRow(label, opts, cur, hrefOf) {
+    return h("div", { class: "moods nv-subs s-chips nv-bchips", role: "group", "aria-label": label }, opts.map(([k, l]) => h("a", { class: "chip", href: hrefOf(k), "aria-current": k === cur ? "true" : null, text: l })));
+  }
+  V.artists = function (params, query) {
+    const tree = D().genreTree(), byA = {};
+    D().tracks.forEach((t) => { if (t.artistId && D().A[t.artistId]) (byA[t.artistId] = byA[t.artistId] || []).push(t.id); });
+    const list = Object.keys(byA).map((id) => ({ a: D().A[id], n: byA[id].length, g: mainGenre(byA[id]), added: byA[id].map((x) => NV.track(x).added || "").sort().pop() }));
+    const gs = tree.filter((g) => list.some((x) => x.g === g.id));
+    const g = gs.some((x) => x.id === query.get("g")) ? query.get("g") : "all", sort = ["az", "n", "new"].includes(query.get("sort")) ? query.get("sort") : "az";
+    const href = (gg, ss) => "#/artists" + "?" + new URLSearchParams(Object.assign(gg !== "all" ? { g: gg } : {}, ss !== "az" ? { sort: ss } : {})).toString();
+    const items = list.filter((x) => g === "all" || x.g === g).sort((x, y) => (sort === "n" ? y.n - x.n : sort === "new" ? (y.added > x.added ? 1 : y.added < x.added ? -1 : 0) : 0) || coll.compare(sortKey(x.a.name), sortKey(y.a.name)));
+    const v = NV.ui.view("Artists");
+    v.append(browseHead("Artists", "artists"),
+      chipRow("Genres", [["all", "All"]].concat(gs.map((x) => [x.id, x.name])), g, (k) => href(k, sort)),
+      chipRow("Sort", [["az", "A–Z"], ["n", "Most tracks"], ["new", "Newest"]], sort, (k) => href(g, k)),
+      h("p", { class: "note", text: items.length + (items.length === 1 ? " artist" : " artists") }),
+      pagedGrid(items, (x) => NV.ui.artistCard(x.a, (D().G[x.g] || {}).name || "Artist"), 48));
+    return v;
+  };
+  V.albums = function (params, query) {
+    const TYPES = [["Album", "Albums"], ["EP", "EPs"], ["Single", "Singles"], ["Collection", "Collections"]];
+    const list = D().albums.filter((a) => a.tracks.length && a.tracks.some((id) => NV.track(id))).map((a) => ({ a, g: mainGenre(a.tracks), added: a.tracks.map((x) => (NV.track(x) || {}).added || (a.kind === "gen" ? a.year : "")).sort().pop() || "" }));
+    const types = TYPES.filter(([k]) => list.some((x) => x.a.type === k));
+    const ty = types.some(([k]) => k === query.get("type")) ? query.get("type") : "all", sort = ["az", "new"].includes(query.get("sort")) ? query.get("sort") : "az";
+    const href = (tt, ss) => "#/albums" + "?" + new URLSearchParams(Object.assign(tt !== "all" ? { type: tt } : {}, ss !== "az" ? { sort: ss } : {})).toString();
+    const items = list.filter((x) => ty === "all" || x.a.type === ty).sort((x, y) => (sort === "new" ? (y.added > x.added ? 1 : y.added < x.added ? -1 : 0) : 0) || coll.compare(sortKey(x.a.title), sortKey(y.a.title)));
+    const v = NV.ui.view("Albums");
+    v.append(browseHead("Albums", "albums"),
+      chipRow("Type", [["all", "All"]].concat(types), ty, (k) => href(k, sort)),
+      chipRow("Sort", [["az", "A–Z"], ["new", "Newest"]], sort, (k) => href(ty, k)),
+      h("p", { class: "note", text: items.length + (items.length === 1 ? " release" : " releases") }),
+      pagedGrid(items, (x) => NV.ui.albumCard(x.a), 48));
     return v;
   };
 

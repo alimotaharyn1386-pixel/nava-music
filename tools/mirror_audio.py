@@ -59,6 +59,9 @@ def main():
     for t in d["tracks"]:
         src, cover = t.get("origSrc") or t["src"], t.get("origCover") or t["cover"]
         if t["id"] in m or done >= MAX_PER_RUN or not SHAREABLE.search(t.get("licence") or ""): continue
+        # 2026-12-16: no new Releases copies of Jamendo (frozen until Jamendo gives permission) or Audius (stream only);
+        # open-licence tracks are copied by the audio shard repos (nava-audio-N) and arrive here with 'shard' set
+        if t.get("shard") or t.get("source") in ("Jamendo", "Audius"): continue
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", t["id"])
         try:
             raw, mp3, img = os.path.join(tmp, safe + ".src"), os.path.join(tmp, safe + ".mp3"), os.path.join(COVERS, safe + ".jpg")
@@ -84,19 +87,24 @@ def main():
     # point the catalogue at the copies; everything else is labelled as needing a VPN
     covers = {}
     for t in d["tracks"]:
+        if t.get("shard"): continue                      # plays from its shard copy (no Releases copy, no VPN)
         x = m.get(t["id"])
         t["origSrc"], t["origCover"] = t.get("origSrc") or t["src"], t.get("origCover") or t["cover"]
         if x and os.path.exists(os.path.join(ROOT, x["cover"])):
-            t["src"], t["cover"] = x["audio"], x["cover"]
+            if "/nava-audio-" not in (t.get("src") or ""): t["src"] = x["audio"]   # a shard copy stays first
+            t["cover"] = x["cover"]
             covers[t["origCover"]] = x["cover"]
             t.pop("vpn", None)
         else:
             t["src"], t["cover"] = t["origSrc"], t["origCover"]
             t["vpn"] = True
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fetch_catalog
+    fetch_catalog.apply_shard_src(d, m)                 # shard copies first (CORS, EQ works), Releases + source as fallbacks
     for t in d["tracks"]:
         a = t["artist"]
         if a.get("img") in covers: a["img"] = covers[a["img"]]
-        if not t.get("vpn") and a.get("img") and a["img"].startswith("http"): a["img"] = t["cover"]   # artist photo host is filtered too
+        if not t.get("vpn") and a.get("img") and a["img"].startswith("http") and t.get("cover"): a["img"] = t["cover"]   # artist photo host is filtered too
     write_cat(d)
     n = sum(1 for t in d["tracks"] if not t.get("vpn"))
     print("mirror: copied this run", done, "| no-VPN tracks", n, "| needs VPN", len(d["tracks"]) - n)

@@ -163,6 +163,7 @@
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
+    if (!el && this._altIdx) delete this._altIdx[id];   /* a fresh start tries the main copy again */
     this.applyLevel(t);
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
@@ -358,6 +359,18 @@
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
+    /* 2026-12-16: a track mirrored on a NAVA audio shard keeps its other copies in t.alt (Releases copy, the source's
+       own stream, Wikimedia Commons): when one does not play, the next one is tried before the track counts as failed */
+    if (t && t.alt && t.alt.length && navigator.onLine !== false) {
+      const k = (this._altIdx = this._altIdx || {})[id] || 0;
+      if (k < t.alt.length) {
+        this._altIdx[id] = k + 1;
+        const at = (this.el && this.el.currentTime) || this.pendingSeek || 0;
+        this._plainTried = id;
+        this.playPlain(id, t.alt[k], at, true);
+        return;
+      }
+    }
     // Classic and catalogue (e.g. Audius content nodes that drop CORS): retry once on a plain element outside the graph
     // (no EQ/visualiser), so the first tap plays instead of needing a second one
     if (t && (t.kind === "classic" || t.cat === "open") && t.src && !this.usingPlain && this._plainTried !== id && navigator.onLine !== false) {
@@ -528,6 +541,26 @@
   };
 
   /* ---------- public controls ---------- */
+  /* 2026-12-16: NAVA's audio shards (nava-audio-1, -2, ...) list every copied track in shards.json. Read once when the
+     browser is idle; a catalogue track that has a shard copy but still points at a host without CORS (GitHub Releases,
+     Jamendo, Wikimedia) switches to the copy, so it plays through the Web Audio graph (EQ, visualiser) and without a VPN.
+     The old address stays first in t.alt. A failed or slow read changes nothing. */
+  const SHARDS = "https://alimotaharyn1386-pixel.github.io/nava-audio-1/shards.json";
+  P.loadShards = function () {
+    if (this._shardsP) return this._shardsP;
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 6000);
+    this._shardsP = fetch(SHARDS, { credentials: "omit", signal: ctl && ctl.signal }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      clearTimeout(to);
+      const map = (j && j.tracks) || {}; let n = 0;
+      (NV.data.tracks || []).forEach((t) => {
+        const base = map[t.id]; if (!base || !/^https:\/\/[a-z0-9-]+\.github\.io\//.test(base) || !t.src || t.src.startsWith(base)) return;
+        if (t.cat !== "open" || t.kind !== "classic") return;
+        t.alt = [t.src].concat((t.alt || []).filter((u) => u !== t.src)); t.src = base + t.id + ".mp3"; t.shard = t.shard || 1; n++;
+      });
+      return n;
+    }).catch(() => { clearTimeout(to); return 0; });
+    return this._shardsP;
+  };
   P.playList = function (ids, start = 0, ctx = {}, opts = {}) {
     ids = ids.filter((id) => NV.track(id));
     if (!ids.length) return;
@@ -733,4 +766,6 @@
   }
 
   NV.player = P;
+  /* read shards.json once the first screen is done (idle, after 3 s) */
+  setTimeout(() => { const go = () => P.loadShards(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 8000 }); else go(); }, 3000);
 })();

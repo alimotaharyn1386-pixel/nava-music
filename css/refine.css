@@ -1039,3 +1039,11 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
   .room .prov > * { flex: none; }
   .room .prov > span:not(.badge) { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
+
+/* 2026-12-16 catalogue: long attribution lines (licence URLs) wrap instead of widening the page; Artists/Albums
+   filter chips stay on one scrolling row on phones so the list starts near the top */
+.credits bdi, .nv-prov p { overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .moods.nv-subs.s-chips.nv-bchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 6px calc(-1 * 16px) 8px; padding: 0 16px 2px; }
+  .nv-bchips .chip { flex: 0 0 auto; white-space: nowrap; }
+}

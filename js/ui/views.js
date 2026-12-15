@@ -134,14 +134,16 @@
     const persian = D().albums.filter((a) => a.shelf === "persian-rap" || a.shelf === "persian").sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || (a.shelf === b.shelf ? 0 : a.shelf === "persian-rap" ? -1 : 1));
     const pr = persian.filter((a) => a.shelf === "persian-rap"), pm = persian.filter((a) => a.shelf === "persian"), mixP = [];
     for (let k = 0; mixP.length < 24 && (k < pr.length || k < pm.length); k++) { if (pr[k]) mixP.push(pr[k]); if (pm[k]) mixP.push(pm[k]); }
-    mixP.sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0));
-    v.append(ui.shelf("Persian", mixP.map(albumCard), { links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], sub: "Persian rap and Persian music from independent artists" }));
+    /* shelf balance (js/data.js): at most 2 per artist, plays without a VPN first, new names rotate in daily */
+    const persBal = NV.balanceAlbums(pr.concat(pm), { n: 24, seed: "home-persian" });
+    v.append(ui.shelf("Persian", persBal.map(albumCard), { links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], sub: "Persian rap and Persian music from independent artists" }));
 
     // 4. Discover: one pick from each genre, NAVA originals and Classics, newest first; the genre pages hold the rest
     const pools = D().genreTree().map((g) => { const set = new Set(g.ids); return D().albums.filter((a) => a.shelf !== "persian-rap" && a.shelf !== "persian" && a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || NV.hash(a.id + day) - NV.hash(b.id + day)); });
     const disc = [], used = new Set();
-    for (let k = 0; disc.length < 20 && pools.some((p) => p[k]); k++) pools.forEach((p) => { const a = p[k]; if (a && !used.has(a.id) && disc.length < 20) { used.add(a.id); disc.push(a); } });
-    v.append(ui.shelf("Discover", disc.map(albumCard), { more: "#/genres", moreLabel: "All genres", sub: "Something from every genre, changes daily" }));
+    for (let k = 0; pools.some((p) => p[k]); k++) pools.forEach((p) => { const a = p[k]; if (a && !used.has(a.id)) { used.add(a.id); disc.push(a); } });
+    /* genre round-robin gives the order of preference; the shelf balance caps NAVA sketches/Classics and any one source */
+    v.append(ui.shelf("Discover", NV.balanceAlbums(disc, { n: 20, seed: "home-discover", keepOrder: true }).map(albumCard), { more: "#/genres", moreLabel: "All genres", sub: "Something from every genre, changes daily" }));
     return v;
   };
 
@@ -164,12 +166,17 @@
       NV.iconBtn("more", "More options", (e) => NV.menuAt(e.currentTarget, [{ label: "Add to queue", icon: "queue", fn: () => { P().addToQueue(a.tracks); NV.toast("Added " + a.tracks.length + " tracks to queue"); } }, { label: "Add to playlist", icon: "plus", sub: () => NV.addToPlaylistItems(a.tracks) }]))));
     v.append(NV.trackList(a.tracks, { album: false, showArtist: !a.artistId || a.kind === "classic", ctx: { label: a.title, href: "#/album/" + a.id }, label: a.title + " tracks" }));
     const cred = h("section", { class: "sec", "aria-label": "Credits" }, h("div", { class: "sec-head" }, h("h2", { text: "Credits & provenance" })));
-    if (a.cat === "open") { const t = NV.track(a.tracks[0]); cred.append(h("div", { class: "credits" },
+    if (a.cat === "open") { const ts = a.tracks.map((id) => NV.track(id)).filter(Boolean), t = ts[0];
+      const copy = t.shard || t.rel || (t.alt && t.alt.length);
+      cred.append(h("div", { class: "credits" },
         a.text ? h("p", { dir: "auto", text: a.text }) : null,
-        h("p", null, h("strong", { text: t.title }), " — " + NV.artistName(t) + ". " + t.licence + ". ", t.licenceUrl ? [h("a", { href: t.licenceUrl, target: "_blank", rel: "noopener", text: "Licence", style: { textDecoration: "underline" } }), " · "] : null,
-          h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Open on " + t.source, style: { textDecoration: "underline" } })),
-        h("p", { class: "footnote", text: t.source === "Audius" ? "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly." : "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly." }))); }
+        ts.map((x) => h("div", { class: "nv-prov" }, h("p", null, h("strong", { text: x.title }), " — " + NV.artistName(x)), NV.provenance(x))),
+        h("p", { class: "footnote", text: t.source === "Audius" ? "Streams from Audius through its official API. Title, cover and text come from the artist's own Audius page and update weekly."
+          : copy && t.alt && t.alt.length ? "Plays from NAVA's own copy on GitHub Pages, so it works without a VPN and with EQ; the source's own stream is the fallback. Title, artist and licence come from the source."
+          : copy ? "Plays from NAVA's own copy on GitHub Pages, so it works without a VPN and with EQ. Title, artist and licence come from the source."
+          : "Streams from Jamendo under the track's Creative Commons licence. Found with Openverse; details update weekly." }))); }
     else if (a.kind === "classic") cred.append(h("div", { class: "credits" }, a.tracks.map((tid) => { const t = NV.track(tid); return h("p", null, h("strong", { text: t.title }), ` — ${NV.artistName(t)}; performed by ${t.performer}. ${t.licence}. `, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Commons file page", style: { textDecoration: "underline" } })); })),
+      a.tracks.some((tid) => (NV.track(tid) || {}).shard) ? h("p", { class: "footnote", text: "Some recordings play from NAVA's own copy on GitHub Pages (transcoded to 64 kbps MP3); Wikimedia Commons is the fallback." }) : null,
       h("p", { class: "footnote", text: "Streams the MP3 transcode Wikimedia Commons serves for each file. Needs an internet connection; Wikimedia may rate-limit." }));
     else cred.append(h("div", { class: "credits" }, (a.credits || []).map((c) => h("p", { text: c })), h("p", null, h("strong", { text: "Label: " }), (a.label || "—") + " (fictional)"),
       h("p", null, h("strong", { text: "Audio: " }), "NAVA generative sketch — original audio rendered on your device. Artwork supplied."), h("p", { text: "© " + String(a.year).slice(0, 4) + " " + (artist ? artist.name : "") + ". Artist and label are fictional." })));

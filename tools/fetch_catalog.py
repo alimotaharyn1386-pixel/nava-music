@@ -3,12 +3,19 @@
 from Audius (official API, streaming in-platform), Openverse (Jamendo CC) and Internet Archive (CC/PD),
 check licences, and write data/catalog.js. Run weekly by .github/workflows/catalog.yml.
 Stdlib only. Nothing is downloaded or re-hosted: audio streams from the source."""
-import json, re, sys, time, urllib.parse, urllib.request, os, datetime
+import json, re, sys, time, urllib.parse, urllib.request, os, datetime, hashlib
 
 APP = "NAVA"
 UA = {"User-Agent": "NAVA-catalog/1.0 (+https://alimotaharyn1386-pixel.github.io/nava-music/)"}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "catalog.js")
 PER_SHELF = 60
+
+# NAVA's own audio mirrors (nava-audio-1, -2, ...): shards.json lists every shard, each shard's manifest.json lists its
+# files with the source's own metadata (title, artist, album, licence, attribution, source page).
+SHARDS = os.environ.get("NAVA_SHARDS", "https://alimotaharyn1386-pixel.github.io/nava-audio-1/shards.json")
+SHARD_SOURCE = {"internetarchive": "Internet Archive", "incompetech": "Incompetech", "ccmixter": "ccMixter", "wikimedia": "Wikimedia Commons"}
+# sources that never go into the catalogue, whatever a manifest says (rights unclear or terms forbid it)
+NEVER = {"fma", "soundcloud", "pixabay", "udio", "freesound"}
 
 # Words that point to someone else's song (remix/cover/leak of a famous artist): skipped, rights unclear.
 BAD = re.compile(r"remix|ریمیکس|cover|کاور|bootleg|leak|mashup|type ?beat|\(feat|ft\.|full album|unreleased|official (audio|video)|" 
@@ -62,7 +69,9 @@ import functools
 @functools.lru_cache(maxsize=None)
 def alive(url):
     try:
-        req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-0"})
+        # the site loads covers in CORS mode (it reads their colours), and some Audius nodes answer such requests
+        # with 503 while plain ones get 200: check the way the browser asks
+        req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-0", "Origin": "https://alimotaharyn1386-pixel.github.io"})
         with urllib.request.urlopen(req, timeout=8) as r: return r.status in (200, 206) and r.headers.get_content_maintype() == "image"
     except Exception: return False
 def working_image(art):
@@ -147,6 +156,135 @@ def openverse(q, cat, genre_label):
         })
     return out[:PER_SHELF]
 
+# ---------------- NAVA audio shards (open-licence copies on GitHub Pages) ----------------
+def slug(x):
+    x = re.sub(r"[^\w]+", "-", (x or "").lower(), flags=re.U).strip("-")
+    return x[:48] or hashlib.sha1((x or "?").encode()).hexdigest()[:10]
+
+def tidy_title(title, artist):
+    """drop leading track numbers and contest scores ("01 ", "209pts "), and the artist's own name in front."""
+    t = re.sub(r"^\s*\d{1,3}\s*pts\s+", "", title or "", flags=re.I)
+    t = re.sub(r"^\s*\d{1,3}(?:[\s._]+|\s*-\s*)(?=\D)", "", t)
+    if artist:
+        t = re.sub(r"^\s*" + re.escape(artist) + r"\s*[-\u2013\u2014:]\s*", "", t, flags=re.I)
+    return t.strip() or (title or "").strip()
+
+def shard_index():
+    """shards.json + every shard's manifest.json. Returns (tracks, jamendo_map, classics_map) or None when the index is unreachable."""
+    idx = get(SHARDS)
+    if not idx or not idx.get("shards"): return None
+    tracks, jm, classics = [], {}, {}
+    for sh in idx["shards"]:
+        if not sh.get("count"): continue
+        m = get(sh["manifest"])
+        if not m: print("WARN shard manifest unreachable", sh.get("manifest"), file=sys.stderr); continue
+        base = m.get("base") or sh["base"]
+        for c in ((m.get("selfServed") or {}).get("classics") or []):
+            if c.get("mirroredAs") and c["mirroredAs"] in (m.get("files") or {}): classics[c["id"]] = base + c["mirroredAs"]
+        for fname, f in (m.get("files") or {}).items():
+            src = (f.get("source") or "").lower()
+            if src in NEVER: continue
+            url = base + fname
+            if src == "jamendo":                                  # the 211 frozen copies: same tracks, a CORS-friendly host
+                jm[f["id"]] = url; continue
+            tr = f.get("track")
+            if not tr or src not in SHARD_SOURCE: continue
+            if tr.get("catalogueId"): continue                    # a copy of a NAVA Classics recording (classics map above)
+            tracks.append(shard_track(tr, url, sh.get("n")))
+    return tracks, jm, classics
+
+_IA = {}
+def ia_meta(page):
+    """an Internet Archive item's own subject tags and year (official metadata API), once per item per run."""
+    m = re.search(r"archive\.org/details/([^/?#]+)", page or "")
+    if not m: return {}
+    if m.group(1) not in _IA:
+        _IA[m.group(1)] = (get("https://archive.org/metadata/" + m.group(1) + "/metadata", tries=2) or {}).get("result") or {}
+    return _IA[m.group(1)]
+
+def shard_track(tr, url, n):
+    src = SHARD_SOURCE[tr["source"]]
+    ex = tr.get("extra") or {}
+    year = None
+    artist = clean(tr.get("artist"), 80) or "Unknown artist"
+    tags = []
+    for k in ("feel", "instruments", "tags"):
+        tags += [x.strip().replace("_", " ") for x in re.split(r"[,;]", ex.get(k) or "") if x.strip() and not x.strip().startswith("s_")]
+    if tr["source"] == "internetarchive":
+        im = ia_meta(tr.get("sourcePage"))
+        sub = im.get("subject") or []
+        tags += [x.strip() for x in (sub if isinstance(sub, list) else re.split(r"[;,]", sub)) if x.strip()][:12]
+        y = re.match(r"(1[89]\d\d|20\d\d)", str(im.get("year") or im.get("date") or ""))
+        year = y.group(1) if y else None
+    al = None
+    if tr.get("album"):
+        al = {"id": "al-" + tr["source"][:2] + "-" + slug(tr["album"]), "title": clean(tr["album"], 120), "page": tr.get("sourcePage")}
+    page_a = {"incompetech": "https://incompetech.com/music/royalty-free/music.html",
+              "ccmixter": re.sub(r"/files/([^/]+)/.*", r"/people/\1", tr.get("sourcePage") or "")}.get(tr["source"]) or tr.get("sourcePage")
+    credits = ["Samples: " + "; ".join(f'"{p.get("title")}" by {p.get("artist")} ({p.get("licence")})' for p in ex["remixParents"][:6])] if ex.get("remixParents") else []
+    return {
+        "id": tr["id"], "title": clean(tidy_title(tr.get("title"), artist), 120), "cat": None, "source": src,
+        "artist": {"id": "x-" + slug(artist), "name": artist, "img": None, "bio": "", "page": page_a, "verified": False},
+        "cover": None, "src": url,
+        # an Internet Archive item holds a whole album: the track's own page is the item page with the file name
+        "page": (tr.get("sourcePage") or "") + ("/" + urllib.parse.quote(ex["iaFile"]) if ex.get("iaFile") else ""),
+        "licence": tr.get("licenceName") or tr.get("licence"), "licenceUrl": tr.get("licenceUrl"),
+        "attribution": tr.get("attribution"), "modified": tr.get("modified"), "nc": bool(tr.get("nc")), "nd": bool(tr.get("nd")),
+        "genre": "", "tags": tags, "mood": None, "text": clean(ex.get("description"), 600), "dur": round(tr["durationSec"]) if tr.get("durationSec") else None,
+        "year": year, "plays": 0, "album": al, "shard": n, "credits": credits or None, "sub": None,
+        "origTitle": clean(tr.get("title"), 160) if clean(tidy_title(tr.get("title"), artist), 120) != clean(tr.get("title"), 120) else None,
+    }
+
+SHELF_OF = {"hiphop": "hiphop", "funk-soul": "funk"}
+def shelf_for(t):
+    """a track from the shards joins the Home shelf of its classified genre; anything outside those goes to 'more'."""
+    if t.get("g") == "electronic": return "lofi" if t.get("sub") in ("lofi", "ambient", "downtempo") else "electronic"
+    return SHELF_OF.get(t.get("g"), "more")
+
+def heal_audius(t):
+    """Audius content nodes come and go (audius-creator-*.theblueprint.xyz answered 502 in Dec 2026): when the cover or
+    artist picture no longer loads, ask the official API for the track's current artwork and its mirrors."""
+    if t.get("source") != "Audius": return t
+    cov, img = t.get("origCover") or t.get("cover"), t["artist"].get("img")
+    if cov and alive(cov) and (not img or not img.startswith("http") or alive(img)): return t
+    d = (get(f"https://api.audius.co/v1/tracks/{t['id'][3:]}?app_name={APP}", tries=2) or {}).get("data") or {}
+    art = working_image(d.get("artwork"))
+    if art:
+        if t["artist"].get("img") == cov: t["artist"]["img"] = art
+        t["cover"] = art; t.pop("origCover", None)
+    pic = working_image((d.get("user") or {}).get("profile_picture"))
+    if pic: t["artist"]["img"] = pic
+    elif img and img.startswith("http") and not alive(img): t["artist"]["img"] = t["cover"]
+    return t
+
+def heal_all(tracks):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(12) as ex: list(ex.map(heal_audius, tracks))
+
+def merge_shards(tracks, data):
+    """add the shard tracks (new ones keep their first 'added' date), point Jamendo copies and Classics at the shards."""
+    got = shard_index()
+    if got is None:
+        print("WARN shards.json unreachable: keeping the previous shard data", file=sys.stderr); return tracks
+    sh, jm, classics = got
+    have = {t["id"]: t for t in tracks}
+    today = datetime.date.today().isoformat()
+    for x in sh:
+        old = have.get(x["id"])
+        x["added"] = (old or {}).get("added") or today
+        if old: tracks[tracks.index(old)] = x
+        else: tracks.append(x)
+    for t in tracks:
+        if t["id"] in jm: t["shardSrc"] = jm[t["id"]]
+        else: t.pop("shardSrc", None)
+    data["classicsMirror"] = classics
+    print("shards:", len(sh), "tracks,", len(jm), "Jamendo copies,", len(classics), "Classics copies")
+    return tracks
+
+def shelf_assign(data):
+    for t in data["tracks"]:
+        if t.get("shard"): t["cat"] = shelf_for(t)
+
 SHELVES = [
     # (cat id, English title, Persian title)
     ("persian-rap", "Persian rap", "رپ فارسی"),
@@ -155,6 +293,7 @@ SHELVES = [
     ("funk", "Funk & soul", "فانک و سول"),
     ("lofi", "Lo-fi", "لوفای"),
     ("electronic", "Electronic", "الکترونیک"),
+    ("more", "More open music", "موسیقی آزاد بیشتر"),
 ]
 
 def audio_ok(url):
@@ -173,7 +312,8 @@ def validate(tracks):
     from concurrent.futures import ThreadPoolExecutor
     def check(t):
         if not t.get("title") or not t["artist"].get("name"): return "missing title or artist"
-        if not alive(t["cover"]): return "cover does not load"
+        if t.get("cover") and not alive(t["cover"]): return "cover does not load"
+        if not t.get("cover") and not t.get("shard"): return "no cover"
         if not audio_ok(t["src"]): return "audio does not stream"
         return None
     with ThreadPoolExecutor(12) as ex: why = list(ex.map(check, tracks))
@@ -182,8 +322,71 @@ def validate(tracks):
     return good, dropped
 
 BLOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "blocklist.json")
+def apply_shard_src(d, mirror=None):
+    """last step of every run (tools/mirror_audio.py calls it again after it points tracks at their Releases copies):
+    a track with a copy on a NAVA audio shard plays from the shard (GitHub Pages sends CORS headers, so EQ and the
+    visualiser work); its Releases copy goes in 'alt' and the source's own stream stays in 'origSrc' (the site tries
+    both, in that order, when the shard copy does not play). Idempotent; working keys are not written out, to keep
+    data/catalog.js small (it loads before the first screen)."""
+    for t in d["tracks"]:
+        for k in ("nd", "nc", "modified") if not t.get("shard") else ():
+            t.pop(k, None)                                 # Jamendo: the site reads ND/NC from the licence name
+        if t.get("shard"):
+            for k in ("vpn", "origSrc", "origCover", "alt", "rel", "shardSrc"): t.pop(k, None)
+            continue
+        sh = t.pop("shardSrc", None) or (t["src"] if "/nava-audio-" in (t.get("src") or "") else None)
+        rel = ((mirror or {}).get(t["id"]) or {}).get("audio") or t.pop("rel", None) or next((u for u in (t.get("alt") or []) if "releases/download" in u), None) \
+            or next(("https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/%s/%s.mp3" % (u[1:], t["id"]) for u in (t.get("alt") or []) if u.startswith("@")), None)
+        t.pop("rel", None)
+        if sh:
+            cur = t.get("src") or ""
+            if "releases/download" in cur: rel = rel or cur
+            elif cur != sh: t["origSrc"] = t.get("origSrc") or cur
+            t["src"] = sh; t.pop("vpn", None)
+            # "@audio-1" = this repo's Releases copy <tag>/<id>.mp3 (js/data.js expands it): 211 full URLs cost 20 KB
+            m_ = re.match(r"https://github\.com/alimotaharyn1386-pixel/nava-music/releases/download/([\w.-]+)/" + re.escape(t["id"]) + r"\.mp3$", rel or "")
+            t["alt"] = ["@" + m_.group(1)] if m_ else [rel] if rel else []
+            if not t["alt"]: t.pop("alt")
+        else:
+            t.pop("alt", None)
+
+def write(data, counts, dropped, prev_ids, today):
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write("/* NAVA open catalogue, generated by tools/fetch_catalog.py. Do not edit by hand. */\nwindow.NV_CATALOG = ")
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    by_src = {}
+    for t in data["tracks"]: by_src[t["source"]] = by_src.get(t["source"], 0) + 1
+    with open(os.path.join(os.path.dirname(OUT), "catalog-report.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": data["updated"], "counts": counts, "bySource": by_src, "total": len(data["tracks"]), "new": sum(1 for t in data["tracks"] if t.get("added") == today and t["id"] not in prev_ids), "dropped": dropped}, f, ensure_ascii=False, indent=1)
+
+def read_prev():
+    raw = open(OUT, encoding="utf-8").read()
+    return json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1])
+
+def shards_only():
+    """python3 tools/fetch_catalog.py --shards-only: merge the audio shards into the current catalogue and heal Audius
+    covers, without querying Audius search or Openverse again (the 6-hourly workflow runs the full fetch)."""
+    data = read_prev(); prev_ids = {t["id"] for t in data["tracks"]}
+    data["tracks"] = merge_shards(data["tracks"], data)
+    heal_all(data["tracks"])
+    new = [t for t in data["tracks"] if t.get("shard")]
+    good, dropped = validate(new)
+    bad = {d["id"] for d in dropped}
+    data["tracks"] = [t for t in data["tracks"] if t["id"] not in bad]
+    data["shelves"] = [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import classify
+    classify.annotate(data); shelf_assign(data); apply_shard_src(data)
+    counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
+    write(data, counts, dropped, prev_ids, datetime.date.today().isoformat())
+    print("catalog (shards only):", counts, "total", len(data["tracks"]), "dropped", dropped)
+
 def main():
+    if "--shards-only" in sys.argv: return shards_only()
     tracks = []
+    data_extra = {}
     block = json.load(open(BLOCK)) if os.path.exists(BLOCK) else {"tracks": [], "artists": []}
     tracks += audius(["rap farsi", "persian rap", "رپ فارسی", "رپ", "farsi rap", "iranian rap", "persian hip hop", "persian trap", "tehran rap", "رپفا", "هیپ هاپ", "persian drill", "farsi trap"], True, "persian-rap")
     tracks += audius(["persian", "farsi", "iranian", "موسیقی ایرانی", "persian pop", "persian music", "ایرانی", "سنتی", "tar setar", "santoor", "persian instrumental", "iranian music", "آهنگ جدید", "پاپ", "persian electronic", "persian indie", "tehran"], False, "persian")
@@ -196,10 +399,13 @@ def main():
     if os.path.exists(OUT):
         try:
             raw = open(OUT, encoding="utf-8").read()
-            prev = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1]).get("tracks", [])
+            prevd = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1])
+            prev = prevd.get("tracks", [])
+            if prevd.get("classicsMirror"): data_extra["classicsMirror"] = prevd["classicsMirror"]   # kept if shards.json is unreachable
         except Exception as e:
             print("could not read previous catalogue:", e, file=sys.stderr)
     for t in prev:   # mirror_audio.py points tracks at their copies; check the source itself again
+        if "/nava-audio-" in (t.get("src") or ""): t["shardSrc"] = t["src"]   # kept if shards.json is unreachable this run
         if t.get("origSrc"): t["src"] = t.pop("origSrc")
         if t.get("origCover"): t["cover"] = t.pop("origCover")
         t.pop("vpn", None)
@@ -210,6 +416,8 @@ def main():
         if t["id"] not in new_ids: tracks.append(t)
         else:
             nt = next(x for x in tracks if x["id"] == t["id"]); nt["added"] = t.get("added", today)
+    tracks = merge_shards(tracks, data_extra)
+    heal_all(tracks)
     seen, uniq = set(), []
     for t in tracks:
         if t["id"] in seen or t["id"] in block["tracks"] or t["artist"]["id"] in block["artists"]: continue
@@ -223,22 +431,19 @@ def main():
         elif t["id"] not in new_ids and t.get("fails", 0) + 1 < 3: t["fails"] = t.get("fails", 0) + 1; uniq2.append(t)
     uniq = uniq2
     data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "shelves": [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES], "tracks": uniq}
-    counts = {s[0]: sum(1 for t in uniq if t["cat"] == s[0]) for s in SHELVES}
-    if sum(counts.values()) < 20:
-        print("Too few tracks, keeping previous catalogue:", counts, file=sys.stderr); sys.exit(1)
+    data.update(data_extra)
+    if len(uniq) < 20:
+        print("Too few tracks, keeping previous catalogue:", len(uniq), file=sys.stderr); sys.exit(1)
     # tidy genres, moods, energy and licence labels; merge exact duplicates (tools/classify.py, same rules every run)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import classify
     merged = classify.annotate(data)
     if merged: print("merged exact duplicates:", merged)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("/* NAVA open catalogue, generated by tools/fetch_catalog.py. Do not edit by hand. */\nwindow.NV_CATALOG = ")
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";\n")
-    with open(os.path.join(os.path.dirname(OUT), "catalog-report.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": data["updated"], "counts": counts, "total": len(uniq), "new": sum(1 for t in uniq if t.get("added") == today and t["id"] not in {p["id"] for p in prev}), "dropped": dropped}, f, ensure_ascii=False, indent=1)
-    print("catalog:", counts, "total", len(uniq), "dropped", len(dropped))
+    shelf_assign(data)
+    apply_shard_src(data)
+    counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
+    write(data, counts, dropped, {p["id"] for p in prev}, today)
+    print("catalog:", counts, "total", len(data["tracks"]), "dropped", len(dropped))
 
 if __name__ == "__main__":
     main()

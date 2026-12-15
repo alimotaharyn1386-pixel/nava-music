@@ -44,8 +44,7 @@
     if (al && al.credits) rows.push(["Credits", al.credits.join("; ")]);
     if (al && al.label) rows.push(["Label", al.label + " (fictional)"]);
     rows.push(["Genre", (NV.data.G[t.genre] || {}).name || t.genre || "—"], ["Moods", (t.moods || []).join(", ") || "—"]);
-    const body = h("div", { class: "credits" }, rows.map(([k, v]) => h("p", null, h("strong", { text: k + ": " }), v)),
-      t.page ? h("p", null, h("strong", { text: "Source: " }), h("a", { class: "link", href: t.page, target: "_blank", rel: "noopener", text: "Wikimedia Commons file page", style: { textDecoration: "underline" } })) : null);
+    const body = h("div", { class: "credits" }, rows.filter((r) => r[0] !== "Licence" || t.kind === "gen" || t.kind === "import").map(([k, v]) => h("p", null, h("strong", { text: k + ": " }), v)), NV.provenance(t));
     NV.dialog({ title: "Credits", body, actions: [{ label: "Close", primary: true }] });
   };
   ui.why = function (id, opts = {}, title) {
