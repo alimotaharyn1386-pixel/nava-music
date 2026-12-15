@@ -394,7 +394,9 @@ def main():
     if os.path.exists(OUT):
         try:
             raw = open(OUT, encoding="utf-8").read()
-            prev = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1]).get("tracks", [])
+            prevd = json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1])
+            prev = prevd.get("tracks", [])
+            if prevd.get("classicsMirror"): data_extra["classicsMirror"] = prevd["classicsMirror"]   # kept if shards.json is unreachable
         except Exception as e:
             print("could not read previous catalogue:", e, file=sys.stderr)
     for t in prev:   # mirror_audio.py points tracks at their copies; check the source itself again
