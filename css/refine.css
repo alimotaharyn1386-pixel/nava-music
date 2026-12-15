@@ -1020,3 +1020,11 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
   :root[data-motion="reduce"] body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; }
 }
 @media (max-width: 699px) and (prefers-reduced-motion: reduce) { body[data-section="stats"] .x-two:has(.x-hbars) { animation: none; } }
+
+/* Listening Room (prompt 02 #7): while a song plays the cover drifts 1 → 1.03 over 20 s and back (transform only,
+   its own compositor layer); on pause it holds where it is (animation paused, no snap back). Off with reduced motion. */
+.room .stage .art { animation: nv-cover-drift 40s ease-in-out infinite; animation-play-state: paused; will-change: transform; }
+.room:has(.ctrls .pp.is-playing) .stage .art { animation-play-state: running; }
+@keyframes nv-cover-drift { 50% { transform: scale(1.03); } }
+:root[data-motion="reduce"] .room .stage .art { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room .stage .art { animation: none; } }
