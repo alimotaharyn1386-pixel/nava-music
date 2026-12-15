@@ -29,6 +29,7 @@
       try {
         const vt = document.startViewTransition(setTheme);
         const done = () => de.classList.remove("nv-theming");
+        [vt.ready, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {})); /* skipped by a page switch: not an error */
         vt.finished.then(done, done);
       } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
     } else setTheme();
