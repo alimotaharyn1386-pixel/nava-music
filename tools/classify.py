@@ -26,6 +26,8 @@ MOODS = ["Chill", "Focus", "Melancholy", "Energy", "Romance", "Night"]
 # a shelf query is only a last-resort hint
 SHELF_HINT = {"persian-rap": ("hiphop", "rap"), "hiphop": ("hiphop", None), "funk": ("funk-soul", "funk"),
               "lofi": ("electronic", "lofi"), "electronic": ("electronic", None)}
+# a source that only publishes one kind of music: Incompetech is Kevin MacLeod's library of film, video and game music
+SOURCE_HINT = {"Incompetech": ("cinematic", "score")}
 GLABEL = {g["id"]: g["en"] for g in TAX["genres"]}
 LABEL_TO = {}
 for _g in TAX["genres"]:
@@ -48,7 +50,8 @@ def _genre(text):
         return None
     for g in TAX["genres"]:
         for s in g["sub"]:
-            if any(has(text, k) for k in s["match"] + s.get("match_fa", []) + [s["en"]]):
+            # "Romantic" is also a mood tag ("love, romantic"): that subgenre matches only on its own keywords
+            if any(has(text, k) for k in s["match"] + s.get("match_fa", []) + ([] if s["id"] == "romantic" else [s["en"]])):
                 return g["id"], s["id"]
         if any(has(text, k) for k in g["match"] + g.get("match_fa", [])):
             return g["id"], None
@@ -63,7 +66,7 @@ def genre_for(t):
         return LABEL_TO[src]
     src = src + " | " + norm(" ".join(t.get("tags") or []))
     txt = norm(t.get("title")) + " | " + norm(t.get("text"))
-    return _genre(src) or _genre(txt) or SHELF_HINT.get(t.get("cat")) or ("other", None)
+    return _genre(src) or _genre(txt) or SHELF_HINT.get(t.get("cat")) or SOURCE_HINT.get(t.get("source")) or ("other", None)
 
 
 # ---------- energy and moods (ported 1:1 to js/data.js NV.moodFor; keep both in step) ----------
