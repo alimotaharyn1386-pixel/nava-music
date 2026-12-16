@@ -564,6 +564,15 @@ try {
   const DRAWN = [["#2a1435", "#ff8fb8", "#ffd166"], ["#0e2a3a", "#46e3c6", "#5aa9ff"], ["#26203f", "#9d8cff", "#ff9ee6"], ["#3a1a10", "#ffb347", "#ff6f61"], ["#1f2a0d", "#d4e157", "#ffb74d"], ["#0c2a20", "#69f0ae", "#26c6da"], ["#1a1040", "#7aa2ff", "#b388ff"], ["#2b1a10", "#ffab91", "#ffd54f"]];
   function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1], c3: p[2] }; }
   const firstLetter = (name) => { const w = String(name || "").trim().replace(/^[^\p{L}\p{N}]+/u, ""); return w ? Array.from(w)[0] : "?"; };
+  /* covers the owner has taken off (suggestive or partly nude source art): data/cover-overrides.json, copied into the
+     catalogue as coverOverrides by tools/fetch_catalog.py / tools/cover_guard.py. Keyed by track id, album id, or artist
+     id (artist picture only). The track keeps its source, licence and credits; only the picture is swapped for a drawn
+     cover with its title and artist (never another image). Live tracks (js/live.js) pass through here too. */
+  const COV = (CAT && CAT.coverOverrides) || {};
+  const coverOff = (x) => !!((COV.tracks && COV.tracks[x.id]) || (x.album && x.album.id && COV.albums && COV.albums[x.album.id]));
+  const artistImgOff = (x) => !!(COV.artists && COV.artists[x.artist.id]);
+  NV.coverOff = coverOff;
+  function paperCover(id, title, artist) { const p = DRAWN[hash("c" + String(id)) % DRAWN.length]; return { k: "cover", t: title || "", a: artist || "", c1: p[0], c2: p[1] }; }
   /* NAVA Classics recordings that have a copy on a NAVA audio shard play from the copy (reachable in Iran, CORS for
      EQ); Wikimedia Commons stays as the fallback */
   if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
@@ -572,6 +581,10 @@ try {
     const M = NV.data && NV.data.T ? NV.data : null;
       /* a track from NAVA's audio shards may have no cover from its source: it gets a drawn one (never a borrowed image) */
       if (!x || !x.id || !x.src || !(x.cover || x.shard) || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      if (coverOff(x) || artistImgOff(x)) {
+        const off = coverOff(x), img = x.artist.img && (artistImgOff(x) || (off && x.artist.img === x.cover)) ? null : x.artist.img;
+        x = Object.assign({}, x, { cover: off ? null : x.cover, coverOff: off || undefined, artist: Object.assign({}, x.artist, { img }) });
+      }
       { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
         x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
         if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
@@ -584,13 +597,16 @@ try {
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
-          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)) });
-      } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined });
+      } else { const a = artists.find((y) => y.id === x.artist.id);
+        /* an artist whose first track lost its cover takes the picture of a later track of theirs that kept it */
+        if (a && a.imgOff && !x.coverOff && !artistImgOff(x) && (x.artist.img || x.cover)) { a.img = x.artist.img || x.cover; a.art = undefined; a.imgOff = undefined; }
+        if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : x.coverOff ? paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name) : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
@@ -3191,6 +3207,24 @@ try {
         stars += `<path d="M${sx} ${(+sy - st).toFixed(1)} Q${sx} ${sy} ${(+sx + st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy + st).toFixed(1)} Q${sx} ${sy} ${(+sx - st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy - st).toFixed(1)}Z" fill="#fff" fill-opacity="${(0.6 + ((r >> i) % 3) * 0.13).toFixed(2)}"/>`;
       }
       return wrapS(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".52" stop-color="${c3}"/><stop offset="1" stop-color="${c1}"/></linearGradient><radialGradient id="disc" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="${lchc(.64, .105, huec(c3))}"/><stop offset=".55" stop-color="${lchc(.61, .10, huec(mixc(c2, c3, .45)))}"/><stop offset="1" stop-color="${lchc(.56, .095, huec(c2))}"/></radialGradient><radialGradient id="vg" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient><filter id="bI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="36"/></filter><filter id="sI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="dI" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".32"/></filter><filter id="nI"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter></defs><rect width="400" height="400" fill="url(#bg)"/><g filter="url(#bI)"><circle cx="${ax}" cy="${ay}" r="150" fill="#fff" opacity=".42"/><circle cx="${bx}" cy="${by}" r="150" fill="${c1}" opacity=".7"/><circle cx="${200 + ((r % 80) - 40)}" cy="${120 + ((r >> 3) % 60)}" r="95" fill="${c3}" opacity=".55"/></g><circle cx="200" cy="200" r="158" fill="url(#disc)"/>${grooves}<circle cx="200" cy="200" r="158" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"/><g filter="url(#sI)" opacity=".8"><path d="M62 132 A150 150 0 0 1 236 54" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/></g><circle cx="200" cy="200" r="174" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="2 10" transform="rotate(${rot} 200 200)"/><circle cx="200" cy="200" r="72" fill="#fffaf0" stroke="${c1}" stroke-opacity=".92" stroke-width="3"/><circle cx="200" cy="200" r="63" fill="none" stroke="${c2}" stroke-opacity=".3" stroke-width="1"/><text x="200" y="200" text-anchor="middle" dominant-baseline="central" font-family="${isFa ? FF : "Georgia,'Times New Roman',serif"}" font-style="${FS}" font-weight="${isFa ? 800 : 700}" font-size="${isFa ? 86 : 112}" fill="${c1}" filter="url(#dI)">${L}</text>${stars}<circle cx="200" cy="200" r="200" fill="url(#vg)"/><rect width="400" height="400" filter="url(#nI)" opacity=".8"/>`);
+    }
+    if (s.k === "cover") {
+      /* a cover drawn in place of source art the owner took off (data/cover-overrides.json): warm paper, amber ink,
+         the title set large and the artist below, a ring motif seeded by the id. Same picture every visit. */
+      const PAPER = [["#f3e9d8", "#a35a00"], ["#efe2cc", "#8a4b00"], ["#f6eee2", "#b8650a"], ["#ece0d0", "#7a4300"]][r % 4];
+      const words = String(s.t || "").replace(/\s*[([{].*$/, "").trim().split(/\s+/).filter(Boolean);
+      const lines = []; let cur = "";
+      for (const w of words) { if ((cur + " " + w).trim().length > 14 && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+      if (cur) lines.push(cur);
+      if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].replace(/\s*\S*$/, "") + "\u2026"; }
+      const longest = Math.max(1, ...lines.map((l) => l.length)), fs = Math.max(28, Math.min(54, Math.floor(480 / longest)));
+      const tf = /[\u0600-\u06ff]/.test(s.t || ""), af = /[\u0600-\u06ff]/.test(s.a || "");
+      const x = tf ? 356 : 44, anc = tf ? ' text-anchor="end"' : "", y0 = 300 - (lines.length - 1) * fs * 1.08;
+      const tt = lines.map((l, i) => `<text x="${x}" y="${Math.round(y0 + i * fs * 1.08)}"${anc} font-family="${tf ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="${fs}" fill="#1b1208">${escX(l)}</text>`).join("");
+      const at = s.a ? `<text x="${af ? 356 : 44}" y="352"${af ? ' text-anchor="end"' : ""} font-family="${af ? "Vazirmatn,Tahoma,sans-serif" : "Georgia,serif"}" font-style="${af ? "normal" : "italic"}" font-size="22" fill="${PAPER[1]}">${escX(String(s.a).slice(0, 34))}</text>` : "";
+      let rings = ""; const cx = 300 + (r % 60), cy = 70 + ((r >> 4) % 50);
+      for (let i = 0; i < 7; i++) rings += `<circle cx="${cx}" cy="${cy}" r="${16 + i * 15}" fill="none" stroke="${PAPER[1]}" stroke-opacity="${0.5 - i * 0.06}" stroke-width="${i % 3 ? 1 : 2.2}"/>`;
+      return wrapS(`<defs>${fx("c")}</defs><rect width="400" height="400" fill="${PAPER[0]}"/>${rings}<circle cx="${cx}" cy="${cy}" r="7" fill="#f2a541"/><line x1="44" x2="356" y1="${Math.round(y0 - fs - 12)}" y2="${Math.round(y0 - fs - 12)}" stroke="${PAPER[1]}" stroke-opacity=".35"/>${tt}${at}<rect width="400" height="400" filter="url(#nc)" opacity=".6"/><rect x="10" y="10" width="380" height="380" fill="none" stroke="${PAPER[1]}" stroke-opacity=".25"/>`);
     }
     if (s.k === "rings" && !t) {
       /* an imported file: a vinyl record with a coloured label and a sheen */

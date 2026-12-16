@@ -26,10 +26,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         timeout-minutes: 50
         run: python3 tools/mirror_audio.py
+      # Cover guard: classify covers not seen before with two open models run on the runner (Falconsai/nsfw_image_detection,
+      # Apache-2.0; NSFWJS InceptionV3, MIT), take flagged ones off the site at once (data/cover-overrides.json, auto: true)
+      # and list new covers in data/catalog-report.json for a person to look at. Never blocks the catalogue update.
+      - name: Cache the cover models
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-falconsai-nsfw-96cb0d0
+      - name: Cover guard (flag suggestive covers)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+          pip install -q transformers==5.27.1 pillow==13.0.0
+          npm i --no-save --no-package-lock nsfwjs@4.3.0 @tensorflow/tfjs@4.22.0 @tensorflow/tfjs-backend-wasm@4.22.0 jpeg-js@0.4.4
+          python3 tools/cover_guard.py scan
+      - name: Apply cover overrides
+        if: always()
+        run: python3 tools/cover_guard.py embed
       - name: Commit if changed
         if: always()
         run: |
-          git add -A data/catalog.js data/catalog-report.json data/mirror.json covers || true
+          git add -A data/catalog.js data/catalog-report.json data/mirror.json data/cover-overrides.json data/cover-scan.json covers || true
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"
