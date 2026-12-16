@@ -86,8 +86,8 @@
   window.addEventListener("pagehide", close);
 
   /* ---------- entry points (only where the API exists) ---------- */
-  (NV.barMenuExtras = NV.barMenuExtras || []).push(() => supported() ? [{ label: win ? "Close pop-out player" : "Pop out player", icon: "expand", fn: () => (win ? close() : open()) }] : []);
-  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => supported() ? [{ id: "pip", label: win ? "Close pop-out player" : "Pop out player", icon: "expand", kw: "picture in picture pip mini player float window pop out", run: () => (win ? close() : open()) }] : []);
+  (NV.barMenuExtras = NV.barMenuExtras || []).push(() => supported() ? [{ label: win ? "Close pop-out player" : "Pop out player", icon: "pip", fn: () => (win ? close() : open()) }] : []);
+  (NV.cmdkExtras = NV.cmdkExtras || []).push(() => supported() ? [{ id: "pip", label: win ? "Close pop-out player" : "Pop out player", icon: "pip", kw: "picture in picture pip mini player float window pop out", run: () => (win ? close() : open()) }] : []);
 
   NV.pip = { supported, open, close, isOpen: () => !!win };
 

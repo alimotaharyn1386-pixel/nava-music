@@ -1,0 +1,66 @@
+{
+ "rain-light": {
+  "file": "Sound_of_light_rainfall.ogg",
+  "from": 9,
+  "to": 37,
+  "len": 24,
+  "commons": "Sound of light rainfall.ogg"
+ },
+ "rain-steady": {
+  "file": "Garden_rainfall.ogg",
+  "from": 1,
+  "to": 59,
+  "len": 24,
+  "commons": "Garden rainfall.ogg"
+ },
+ "rain-heavy": {
+  "file": "Het_kletteren_van_regen_op_straat_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+  "from": 40,
+  "to": 370,
+  "len": 24,
+  "commons": "Het kletteren van regen op straat - SoundCloud - Beeld en Geluid.ogg"
+ },
+ "fire-low": {
+  "file": "Campfire_sound_ambience.ogg",
+  "from": 4,
+  "to": 46,
+  "len": 24,
+  "commons": "Campfire sound ambience.ogg"
+ },
+ "fire-high": {
+  "file": "WWS_Bonfireburning.ogg",
+  "from": 1,
+  "to": 51,
+  "len": 24,
+  "commons": "WWS Bonfireburning.ogg"
+ },
+ "ocean-low": {
+  "file": "Atmo_Ufer_Wellen.mp3",
+  "from": 1,
+  "to": 55,
+  "len": 30,
+  "commons": "Atmo – Ufer Wellen.mp3"
+ },
+ "ocean-high": {
+  "file": "Branding_aan_het_strand_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+  "from": 20,
+  "to": 400,
+  "len": 36,
+  "trough": true,
+  "commons": "Branding aan het strand - SoundCloud - Beeld en Geluid.ogg"
+ },
+ "night-low": {
+  "file": "Audio_H_rbild_Grillenzirpen_-_nachts_um_3_im_F_hrenwald_M_dling.ogg",
+  "from": 0.5,
+  "to": 40,
+  "len": 30,
+  "commons": "Audio Hörbild Grillenzirpen - nachts um 3 im Föhrenwald Mödling.ogg"
+ },
+ "night-high": {
+  "file": "Crickets_choir.ogg",
+  "from": 5,
+  "to": 300,
+  "len": 30,
+  "commons": "Crickets choir.ogg"
+ }
+}

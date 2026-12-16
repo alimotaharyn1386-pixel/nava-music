@@ -1,0 +1,5 @@
+# NAVA design decisions
+
+One line per owner decision, newest last.
+
+2026-12-16 (Ali): Ambience intensity model = each slider sets INTENSITY, not just volume: 2–3 real Wikimedia Commons field recordings per sound (rain light/steady/heavy, fire low/high, ocean low/high, night low/high) crossfaded equal-power (cos/sin) along the slider, loudness rising dB-linearly over 24 dB (linear to silence in the bottom 10 %); each loop normalised to −23 LUFS (EBU R 128) then placed at −29/−26/−23 LUFS light→strong; limiter then a fixed −1.5 dB ceiling so the all-max mix stays under −1 dBTP (measured −2.3 dBTP); synthesis is only the fallback (loading, offline, Save-Data). Ambience state tokens in css/tokens.css: --amb-on (accent; sound on: icon, thumb, active track), --amb-off (sound at 0), --amb-track (inactive track, ≥3:1), --amb-chip / --amb-chip-ink (selected preset chip, filter-chip style with a check so selection is not colour-only); nocturne and paper: all text ≥4.5:1 and icons/thumbs/tracks ≥3:1 measured; the selected chip fill itself is only 1.2–1.6:1 against the row, so selection is carried by the check mark and ink, not the fill.
