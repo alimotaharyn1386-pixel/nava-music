@@ -27,7 +27,7 @@
 .x-hbars li { display: grid; grid-template-columns: minmax(80px, 9em) minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
 .x-hb-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .x-hb-t { height: 10px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
-.x-hb-t i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: left; animation: x-grow 600ms var(--ease) both; }
+.x-hb-t i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: left; animation: x-grow var(--dur-long2) var(--ease-emph-decel) both; }
 .x-hb-v { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @keyframes x-grow { from { transform: scaleX(0); } }
 .x-heat-wrap { overflow-x: auto; }

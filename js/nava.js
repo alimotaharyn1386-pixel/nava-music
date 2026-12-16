@@ -1778,9 +1778,11 @@ try {
   };
 
   /* ---------- loading ---------- */
-  P.load = async function (id, { play = true, at = 0, el } = {}) {
+  P.load = async function (id, { play = true, at = 0, el, _ac } = {}) {
     const t = NV.track(id);
     if (!t) return;
+    /* track change while audio is coming out: 12 ms anti-click dip first (see antiClick) */
+    if (!el && !_ac && this.viaGraph() && !this.xfading && this.el && !this.el.paused && !document.hidden) { const o = { play, at, _ac: true }; this.antiClick(() => this.load(id, o), true); return; }
     if (!el && this._xf) this.cutCrossfade();
     if (!el) this.cancelFade(true);
     const token = ++this.token;
@@ -2208,55 +2210,110 @@ try {
     this.ensureGraph();
     if (this.liveId && this.liveId === this.cur) { if (!this.live) this.liveStart(this.liveAt || 0); return; }
     if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); return; }
-    if (this._fade && this._fade.out) { const lv = this._fade.level(); this._fade.out = false; this.cancelFade(); this.setState("playing"); this.fadeIn(this.fadeEl(), Math.max(0, Math.min(1, lv))); return; }
+    if (this._fade && this._fade.out) { const p = this._fadeP(); this._fade.out = false; this.setState("playing"); this.fadeIn(this.fadeEl(), Math.max(0, Math.min(1, p))); return; }
     const fe = this.fadeEl(), soft = !document.hidden && fe && fe.paused && fe.currentTime > 0;
-    if (soft) { if (this.viaGraph()) { try { this.pauseGain.gain.cancelScheduledValues(this.ac.currentTime); this.pauseGain.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} } else fe.volume = 0;
+    if (soft) { if (this.viaGraph()) { try { this._holdGain(); this.pauseGain.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} } else fe.volume = 0;
       const fn = () => { this._fadeInL = null; this.fadeIn(fe, 0); }; this._fadeInL = { el: fe, fn }; fe.addEventListener("playing", fn, { once: true });
-      setTimeout(() => { if (!this._fade && fe.paused === false && ((this.pauseGain && this.pauseGain.gain.value < 1 && this.viaGraph()) || (!this.viaGraph() && fe.volume === 0))) this.fadeIn(fe, 0); }, 800); }
+      setTimeout(() => { if (!this._fade && fe.paused === false && ((this.pauseGain && this.pauseGain.gain.value < 0.01 && this.viaGraph()) || (!this.viaGraph() && fe.volume === 0))) this.fadeIn(fe, 0); }, 800); } /* only when the fade never started */
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
   P.hardPause = function () { this.cancelFade(true); if (this.live) { this.liveAt = this.time(); this.liveStop(); } this.previewEnded = false; this.seekWait = null; this.el.pause(); if (this.plain) this.plain.pause(); this.setState("paused"); this.persist(); };
-  /* ---------- soft pause (2026-12-14, prompt 02): pause fades out in 220 ms, play fades in over 260 ms ----------
-     With the Web Audio graph: a separate gain after the analyser ramps (EQ, level and visualiser untouched).
-     Without it (or a recording playing outside the graph): the element volume in 12 steps of 18 ms (14 steps on the way up).
-     The reported position stays where pause was pressed and the element is put back there; the volume setting never changes.
-     Next/previous are instant (load() cancels a fade); a hidden page, live synth or a sleep-timer stop pause at once. */
-  const FADE_OUT = 0.22, FADE_IN = 0.26, STEP = 18;
+  /* ---------- soft pause (2026-12-16): pause fades out over 300 ms, play fades in over 400 ms ----------
+     References: AES Convention 144 (fade lengths) puts the shortest artifact-free fades at 50–100 ms in and
+     100–200 ms out; shipping players use 175–500 ms (Clementine/Winamp ~250, NaviBeat 500); fades past ~300 ms on
+     pause make the button feel slow. The gain follows a dB-linear curve (−48 dB → 0 dB, offset so it ends at exactly
+     0 and 1), i.e. loudness changes evenly, not a linear amplitude ramp.
+     Progress p (0 = silent, 1 = full) moves linearly in time; gain = curve(p). A toggle during a fade reads p at that
+     instant and runs the other way from there, so the gain never jumps.
+     With the Web Audio graph: pauseGain (after the analyser) gets a precomputed setValueCurveAtTime; EQ, level and
+     the visualiser are untouched. Without it: the element volume follows the same curve on requestAnimationFrame
+     (equal-power there, since it steps once per frame; a timer finishes it if frames stop). element.pause() runs only after the fade has reached silence.
+     Seek and next/previous use a short anti-click dip (12 ms down, silent while the jump happens, 40 ms up). A hidden page, live synth and the
+     sleep timer (its own 10 s fade) pause at once. The position shown stays where pause was pressed. */
+  const FADE_OUT = 0.3, FADE_IN = 0.4, RANGE_DB = 48, FLOOR = Math.pow(10, -RANGE_DB / 20);
+  const curve = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : (Math.pow(10, (-RANGE_DB * (1 - p)) / 20) - FLOOR) / (1 - FLOOR));
+  /* the plain element only changes volume once per frame (~16 ms), where the dB curve's steep top would step audibly;
+     it uses the equal-power curve instead (also perceptual, flat at the top, at most ~0.09 per frame over 300 ms) */
+  const plainCurve = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : Math.sin((p * Math.PI) / 2));
+  NV.fadeCurve = { curve, plainCurve, FADE_OUT, FADE_IN };
   P.fadeEl = function () { return this.usingPlain && this.plain ? this.plain : this.el; };
   P.viaGraph = function () { return !!(this.graphOK && this.pauseGain && !this.usingPlain && this.ac && this.ac.state === "running"); };
+  /* hold pauseGain where it is now and drop every scheduled change */
+  P._holdGain = function () {
+    const g = this.pauseGain.gain, now = this.ac.currentTime;
+    if (g.cancelAndHoldAtTime) { try { g.cancelAndHoldAtTime(now); return now; } catch (e) {} }
+    const v = g.value; g.cancelScheduledValues(0); g.setValueAtTime(v, now); return now;
+  };
+  /* run pauseGain (graph) or the element volume (plain) from progress p0 to p1 over dur seconds; returns the fade */
+  P._ramp = function (f, el, p0, p1, dur) {
+    f.p0 = p0; f.p1 = p1; f.dur = Math.max(0.001, dur);
+    if (!f.plain) {
+      const g = this.pauseGain.gain, t0 = this._holdGain(), n = Math.max(2, Math.ceil(f.dur * 200)), c = new Float32Array(n);
+      for (let i = 0; i < n; i++) c[i] = curve(p0 + ((p1 - p0) * i) / (n - 1));
+      c[0] = Math.max(0, Math.min(1, g.value)); /* start exactly where the gain is */
+      f.t0 = t0; const at = () => this.ac.currentTime;
+      try { g.setValueCurveAtTime(c, t0, f.dur); } catch (e) { g.setTargetAtTime(curve(p1), t0, f.dur / 5); }
+      f.p = () => { const k = Math.max(0, Math.min(1, (at() - f.t0) / f.dur)); return p0 + (p1 - p0) * k; };
+      return f;
+    }
+    const v1 = this._userVol(), t0 = performance.now();
+    f.t0 = t0; f.v1 = v1;
+    f.p = () => { const k = Math.max(0, Math.min(1, (performance.now() - t0) / (f.dur * 1000))); return p0 + (p1 - p0) * k; };
+    const step = () => { if (this._fade !== f) return; const p = f.p(); try { el.volume = Math.max(0, Math.min(1, v1 * plainCurve(p))); } catch (e) {}
+      if (p === p1) { if (f.done) f.done(); return; } f.raf = requestAnimationFrame(step); };
+    step();
+    return f;
+  };
+  P._userVol = function () { const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8)); return v * v; };
+  /* where the soft-pause level is right now, as progress 0..1 */
+  P._fadeP = function () { const f = this._fade; return f && f.p ? f.p() : 1; };
   P.cancelFade = function (force) {
     if (force && this._fadeInL) { try { this._fadeInL.el.removeEventListener("playing", this._fadeInL.fn); } catch (e) {} this._fadeInL = null; }
     const f = this._fade || (force ? { plain: true } : null); if (!f) return; this._fade = null;
-    clearTimeout(f.timer); clearInterval(f.iv);
-    if (this.pauseGain) { try { const now = this.ac.currentTime; this.pauseGain.gain.cancelScheduledValues(now); this.pauseGain.gain.setValueAtTime(1, now); } catch (e) { this.pauseGain.gain.value = 1; } }
+    clearTimeout(f.timer); if (f.raf) cancelAnimationFrame(f.raf);
+    if (this.pauseGain && !(this._acUntil > performance.now())) { try { this._holdGain(); this.pauseGain.gain.setValueAtTime(1, this.ac.currentTime); } catch (e) { this.pauseGain.gain.value = 1; } }
     if (f.plain) this.applyVolume();
+  };
+  /* short anti-click dip around a seek or a track change (graph only; the plain element has no sample-accurate volume) */
+  P.antiClick = function (fn, any) {
+    const el = this.fadeEl();
+    if (!this.viaGraph() || document.hidden || !el || el.paused || (!any && !this.isPlaying())) { fn(); return; }
+    const f = this._fade; if (f) { clearTimeout(f.timer); if (f.raf) cancelAnimationFrame(f.raf); this._fade = null; } /* a soft fade in progress is replaced by the dip */
+    /* explicit curves (each carries its own start value), so nothing depends on an earlier automation event */
+    const g = this.pauseGain.gain, t0 = this._holdGain(), v = Math.max(0, Math.min(1, g.value)), dn = new Float32Array(13), up = new Float32Array(41);
+    for (let i = 0; i < 13; i++) dn[i] = v * (1 - i / 12);
+    for (let i = 0; i < 41; i++) up[i] = Math.sin(((i / 40) * Math.PI) / 2);
+    try { g.setValueCurveAtTime(dn, t0, 0.012); g.setValueCurveAtTime(up, t0 + 0.024, 0.04); } catch (e) { g.setValueAtTime(1, t0); }
+    this._acUntil = performance.now() + 100;
+    clearTimeout(this._acT); this._acT = setTimeout(fn, 18);
   };
   P.pause = function (o) {
     const el = this.fadeEl();
     if ((o && o.hard) || document.hidden || this.live || this.liveId === this.cur || this.state !== "playing" || !el || el.paused) return this.hardPause();
     if (this._fade && this._fade.out) return;
-    const level = this._fade ? this._fade.level() : 1; this.cancelFade();
+    const p0 = this._fade ? this._fadeP() : 1, prev = this._fade;
+    if (prev) { clearTimeout(prev.timer); if (prev.raf) cancelAnimationFrame(prev.raf); }
+    if (this._fadeInL) { try { this._fadeInL.el.removeEventListener("playing", this._fadeInL.fn); } catch (e) {} this._fadeInL = null; }
     const at = el.currentTime, f = (this._fade = { out: true, at, plain: !this.viaGraph() });
     this.previewEnded = false; this.seekWait = null;
     this.setState("paused"); bus().emit("time", at);
-    const finish = () => { if (this._fade !== f) return; clearInterval(f.iv); try { el.pause(); if (this.plain && this.plain !== el) this.plain.pause(); if (Math.abs(el.currentTime - at) < 1) el.currentTime = at; } catch (e) {}
-      this._fade = null; if (this.pauseGain) { try { this.pauseGain.gain.cancelScheduledValues(this.ac.currentTime); this.pauseGain.gain.setValueAtTime(1, this.ac.currentTime); } catch (e) {} } if (f.plain) this.applyVolume(); this.persist(); };
-    if (!f.plain) { const g = this.pauseGain.gain, now = this.ac.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(level, now); g.linearRampToValueAtTime(0, now + FADE_OUT * level);
-      f.level = () => g.value; f.timer = setTimeout(finish, FADE_OUT * level * 1000 + 15); }
-    else { const v0 = el.volume; let k = 0; const n = Math.max(1, Math.round(12 * level));
-      f.level = () => (v0 ? el.volume / v0 : 0);
-      f.iv = setInterval(() => { k++; el.volume = Math.max(0, v0 * (1 - k / n)); if (k >= n) finish(); }, STEP); f.timer = setTimeout(finish, n * STEP + 60); }
+    const finish = () => { if (this._fade !== f) return; clearTimeout(f.timer); if (f.raf) cancelAnimationFrame(f.raf);
+      try { el.pause(); if (this.plain && this.plain !== el) this.plain.pause(); if (Math.abs(el.currentTime - at) < 1) el.currentTime = at; } catch (e) {}
+      this._fade = null; if (this.pauseGain) { try { this._holdGain(); this.pauseGain.gain.setValueAtTime(1, this.ac.currentTime + 0.08); } catch (e) {} } /* back to 1 once the paused element is surely silent */ if (f.plain) this.applyVolume(); this.persist(); };
+    f.done = finish; f.level = () => (f.plain ? plainCurve : curve)(f.p());
+    this._ramp(f, el, p0, 0, FADE_OUT * p0);
+    f.timer = setTimeout(finish, FADE_OUT * p0 * 1000 + (f.plain ? 80 : 20));
   };
-  /* fade in after play starts; from the current level when pause was still fading (no restart) */
+  /* fade in after play starts; from the current progress when pause was still fading (no restart) */
   P.fadeIn = function (el, from) {
     if (document.hidden) return;
+    const prev = this._fade; if (prev) { clearTimeout(prev.timer); if (prev.raf) cancelAnimationFrame(prev.raf); }
     const f = (this._fade = { out: false, plain: !this.viaGraph() });
-    if (!f.plain) { const g = this.pauseGain.gain, now = this.ac.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(from, now); g.linearRampToValueAtTime(1, now + FADE_IN * (1 - from));
-      f.level = () => g.value; f.timer = setTimeout(() => { if (this._fade === f) this._fade = null; }, FADE_IN * 1000 + 30); return; }
-    this.applyVolume(); const v1 = el.volume, n = 14; let k = Math.round(from * n); el.volume = v1 * (k / n);
-    f.level = () => (v1 ? el.volume / v1 : 1);
-    f.iv = setInterval(() => { k++; el.volume = Math.min(v1, v1 * (k / n)); if (k >= n) { clearInterval(f.iv); if (this._fade === f) this._fade = null; this.applyVolume(); } }, STEP);
+    f.level = () => (f.plain ? plainCurve : curve)(f.p());
+    f.done = () => { if (this._fade === f) { this._fade = null; if (f.plain) this.applyVolume(); } };
+    this._ramp(f, el, from, 1, FADE_IN * (1 - from));
+    f.timer = setTimeout(f.done, FADE_IN * (1 - from) * 1000 + 40);
   };
   P.toggle = function () { this.isPlaying() || this.state === "loading" || this.state === "rendering" ? this.pause() : this.play(); };
   P.next = function (user = true) {
@@ -2290,7 +2347,7 @@ try {
       bus().emit("time", s); return;
     }
     if (this.seekWait) { const play = this.seekWait.play; this.seekWait = null; if (play && this.el.paused) this.playEl(this.el); }
-    try { this.el.currentTime = s; } catch (e) {}
+    this.antiClick(() => { try { this.el.currentTime = s; } catch (e) {} });
     if (this.session) this.session.last = s;
     bus().emit("time", s); this.updatePosState();
   };
@@ -2881,6 +2938,17 @@ try {
   const NV = (window.NV = window.NV || {});
   const D = () => NV.data;
 
+  /* ---------- motion tokens (2026-12-16): the JS side of the M3 tokens in css/tokens.css ----------
+     NV.motion.dur("medium2") → ms for this device (phone = M3 value, desktop with a mouse ×0.8, reduced motion 0). */
+  const M3 = { short1: 50, short2: 100, short3: 150, short4: 200, medium1: 250, medium2: 300, medium3: 350, medium4: 400, long1: 450, long2: 500, long3: 550, long4: 600 };
+  const deskMQ = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 700px)");
+  NV.motion = {
+    ms: M3,
+    ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", emphDecel: "cubic-bezier(0.05, 0.7, 0.1, 1)", emphAccel: "cubic-bezier(0.3, 0, 0.8, 0.15)" },
+    k: () => (document.documentElement.getAttribute("data-motion") === "reduce" ? 0 : deskMQ.matches ? 0.8 : 1),
+    dur: (name) => Math.round((M3[name] || 0) * NV.motion.k()),
+  };
+
   /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -3239,7 +3307,7 @@ try {
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
-    const t = setTimeout(done, 240);
+    const t = setTimeout(done, NV.motion.dur("medium1") + 80); /* exit is medium1; fallback if animationend is missed */
     el.addEventListener("animationend", (e) => { if (e.target === el) done(); });
   };
   NV.dialog = function ({ title, body, actions = [], onClose, label }) {
@@ -3987,7 +4055,7 @@ try {
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
     clearTimeout(closeT);
-    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 320); }
+    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, NV.motion.dur("medium1") + 80); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };
@@ -4771,7 +4839,7 @@ try {
     const v = NV.ui.view("All genres");
     const tree = D().genreTree();
     v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: "All genres" }),
-      h("p", { class: "eyebrow", style: { marginBottom: "12px" } }, h("a", { href: "#/artists", text: "Artists" }), " · ", h("a", { href: "#/albums", text: "Albums" })),
+      h("nav", { class: "nv-xlinks", "aria-label": "Browse", style: { marginBottom: "12px" } }, h("a", { class: "lnk", href: "#/artists", text: "Artists" }), h("a", { class: "lnk", href: "#/albums", text: "Albums" })),
       h("div", { class: "nv-genres" }, tree.map((g) => h("section", { class: "nv-genre", "aria-label": g.name },
         NV.ui.genreTile(g),
         h("p", { class: "note nv-genre-n", text: g.ids.length + (g.ids.length === 1 ? " track" : " tracks") }),
@@ -4803,16 +4871,17 @@ try {
   const coll = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return { compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }; } })();
   const sortKey = (x) => String(x || "").replace(/^[\s"'“”‘’«»(\[_.\-]+/, "");
   function mainGenre(ids) { const c = {}; ids.forEach((id) => { const t = NV.track(id); if (t && t.g) c[t.g] = (c[t.g] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b))[0] || "other"; }
-  function pagedGrid(items, make, step) {
-    const grid = h("div", { class: "cardgrid" }), wrap = h("div", null, grid); let shown = 0;
+  function pagedGrid(items, make, step, cls) {
+    const grid = h("div", { class: "cardgrid" + (cls ? " " + cls : "") }), wrap = h("div", null, grid); let shown = 0;
     const more = h("button", { class: "btn nv-more", type: "button", text: "Show more", onclick: () => add() });
     function add() { items.slice(shown, shown + step).forEach((x) => grid.append(make(x))); shown = Math.min(items.length, shown + step); if (shown >= items.length) more.remove(); }
     add(); if (shown < items.length) wrap.append(h("div", { class: "actions-row", style: { justifyContent: "center" } }, more));
     return wrap;
   }
   function browseHead(title, here) {
-    return h("header", { class: "greet" }, h("p", { class: "eyebrow" }, [["#/genres", "All genres", "genres"], ["#/artists", "Artists", "artists"], ["#/albums", "Albums", "albums"]].filter((x) => x[2] !== here)
-      .map((x, i) => [i ? " · " : null, h("a", { href: x[0], text: x[1] })])), h("h1", { class: "display", text: title }));
+    /* 2026-12-16: the three browse pages are linked by pill buttons (the current one filled), not underlined text */
+    return h("header", { class: "greet" }, h("nav", { class: "nv-xlinks", "aria-label": "Browse" }, [["#/genres", "All genres", "genres"], ["#/artists", "Artists", "artists"], ["#/albums", "Albums", "albums"]]
+      .map((x) => h("a", { class: "lnk", href: x[0], text: x[1], "aria-current": x[2] === here ? "page" : null }))), h("h1", { class: "display", text: title }));
   }
   function chipRow(label, opts, cur, hrefOf) {
     return h("div", { class: "moods nv-subs s-chips nv-bchips", role: "group", "aria-label": label }, opts.map(([k, l]) => h("a", { class: "chip", href: hrefOf(k), "aria-current": k === cur ? "true" : null, text: l })));
@@ -4830,7 +4899,7 @@ try {
       chipRow("Genres", [["all", "All"]].concat(gs.map((x) => [x.id, x.name])), g, (k) => href(k, sort)),
       chipRow("Sort", [["az", "A–Z"], ["n", "Most tracks"], ["new", "Newest"]], sort, (k) => href(g, k)),
       h("p", { class: "note", text: items.length + (items.length === 1 ? " artist" : " artists") }),
-      pagedGrid(items, (x) => NV.ui.artistCard(x.a, (D().G[x.g] || {}).name || "Artist"), 48));
+      pagedGrid(items, (x) => NV.ui.artistCard(x.a, x.n + (x.n === 1 ? " track" : " tracks")), 48, "nv-agrid"));
     return v;
   };
   V.albums = function (params, query) {
@@ -7247,7 +7316,7 @@ try {
     if (!items.length) return;
     if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
-    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 900);
+    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
   }
   function render(keepScroll) {
     const sc = $("scroller");
@@ -7316,7 +7385,7 @@ try {
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
-          { duration: 340, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
+          { duration: NV.motion.dur("medium4"), easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
     } catch (e) { NV._vt = null; go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
@@ -7343,7 +7412,7 @@ try {
     const now = performance.now();
     if (lastTap.k !== k || now - lastTap.t > 400) { lastTap = { k, t: now }; return; }
     lastTap = { k: null, t: 0 };
-    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), 220); }
+    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), NV.motion.dur("short4") + 20); }
     if (prevTab && prevTab !== k) { location.hash = "#/" + prevTab; return; }
     const sc = $("scroller"), still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { sc.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); } catch (x) { sc.scrollTop = 0; }

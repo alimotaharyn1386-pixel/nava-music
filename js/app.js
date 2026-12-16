@@ -88,7 +88,7 @@
     if (!items.length) return;
     if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
-    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 900);
+    setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
   }
   function render(keepScroll) {
     const sc = $("scroller");
@@ -157,7 +157,7 @@
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
-          { duration: 340, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
+          { duration: NV.motion.dur("medium4"), easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
     } catch (e) { NV._vt = null; go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
@@ -184,7 +184,7 @@
     const now = performance.now();
     if (lastTap.k !== k || now - lastTap.t > 400) { lastTap = { k, t: now }; return; }
     lastTap = { k: null, t: 0 };
-    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), 220); }
+    const ic = a.querySelector("svg, i"); if (ic) { ic.classList.remove("nv-tabspin"); void ic.offsetWidth; ic.classList.add("nv-tabspin"); setTimeout(() => ic.classList.remove("nv-tabspin"), NV.motion.dur("short4") + 20); }
     if (prevTab && prevTab !== k) { location.hash = "#/" + prevTab; return; }
     const sc = $("scroller"), still = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { sc.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); } catch (x) { sc.scrollTop = 0; }

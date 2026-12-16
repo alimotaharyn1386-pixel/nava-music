@@ -120,7 +120,7 @@
     const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
     const onEnd = (e) => { if (e.target === room) fin(); };
     clearTimeout(closeT);
-    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 320); }
+    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, NV.motion.dur("medium1") + 80); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };

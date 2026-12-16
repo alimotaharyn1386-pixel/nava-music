@@ -150,7 +150,7 @@
     const v = NV.ui.view("All genres");
     const tree = D().genreTree();
     v.append(h("h1", { class: "title", style: { margin: "4px 0 4px" }, text: "All genres" }),
-      h("p", { class: "eyebrow", style: { marginBottom: "12px" } }, h("a", { href: "#/artists", text: "Artists" }), " · ", h("a", { href: "#/albums", text: "Albums" })),
+      h("nav", { class: "nv-xlinks", "aria-label": "Browse", style: { marginBottom: "12px" } }, h("a", { class: "lnk", href: "#/artists", text: "Artists" }), h("a", { class: "lnk", href: "#/albums", text: "Albums" })),
       h("div", { class: "nv-genres" }, tree.map((g) => h("section", { class: "nv-genre", "aria-label": g.name },
         NV.ui.genreTile(g),
         h("p", { class: "note nv-genre-n", text: g.ids.length + (g.ids.length === 1 ? " track" : " tracks") }),
@@ -182,16 +182,17 @@
   const coll = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return { compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }; } })();
   const sortKey = (x) => String(x || "").replace(/^[\s"'“”‘’«»(\[_.\-]+/, "");
   function mainGenre(ids) { const c = {}; ids.forEach((id) => { const t = NV.track(id); if (t && t.g) c[t.g] = (c[t.g] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b))[0] || "other"; }
-  function pagedGrid(items, make, step) {
-    const grid = h("div", { class: "cardgrid" }), wrap = h("div", null, grid); let shown = 0;
+  function pagedGrid(items, make, step, cls) {
+    const grid = h("div", { class: "cardgrid" + (cls ? " " + cls : "") }), wrap = h("div", null, grid); let shown = 0;
     const more = h("button", { class: "btn nv-more", type: "button", text: "Show more", onclick: () => add() });
     function add() { items.slice(shown, shown + step).forEach((x) => grid.append(make(x))); shown = Math.min(items.length, shown + step); if (shown >= items.length) more.remove(); }
     add(); if (shown < items.length) wrap.append(h("div", { class: "actions-row", style: { justifyContent: "center" } }, more));
     return wrap;
   }
   function browseHead(title, here) {
-    return h("header", { class: "greet" }, h("p", { class: "eyebrow" }, [["#/genres", "All genres", "genres"], ["#/artists", "Artists", "artists"], ["#/albums", "Albums", "albums"]].filter((x) => x[2] !== here)
-      .map((x, i) => [i ? " · " : null, h("a", { href: x[0], text: x[1] })])), h("h1", { class: "display", text: title }));
+    /* 2026-12-16: the three browse pages are linked by pill buttons (the current one filled), not underlined text */
+    return h("header", { class: "greet" }, h("nav", { class: "nv-xlinks", "aria-label": "Browse" }, [["#/genres", "All genres", "genres"], ["#/artists", "Artists", "artists"], ["#/albums", "Albums", "albums"]]
+      .map((x) => h("a", { class: "lnk", href: x[0], text: x[1], "aria-current": x[2] === here ? "page" : null }))), h("h1", { class: "display", text: title }));
   }
   function chipRow(label, opts, cur, hrefOf) {
     return h("div", { class: "moods nv-subs s-chips nv-bchips", role: "group", "aria-label": label }, opts.map(([k, l]) => h("a", { class: "chip", href: hrefOf(k), "aria-current": k === cur ? "true" : null, text: l })));
@@ -209,7 +210,7 @@
       chipRow("Genres", [["all", "All"]].concat(gs.map((x) => [x.id, x.name])), g, (k) => href(k, sort)),
       chipRow("Sort", [["az", "A–Z"], ["n", "Most tracks"], ["new", "Newest"]], sort, (k) => href(g, k)),
       h("p", { class: "note", text: items.length + (items.length === 1 ? " artist" : " artists") }),
-      pagedGrid(items, (x) => NV.ui.artistCard(x.a, (D().G[x.g] || {}).name || "Artist"), 48));
+      pagedGrid(items, (x) => NV.ui.artistCard(x.a, x.n + (x.n === 1 ? " track" : " tracks")), 48, "nv-agrid"));
     return v;
   };
   V.albums = function (params, query) {
