@@ -187,6 +187,44 @@
   };
 
   /* ---------- ARTIST ---------- */
+  /* Artist header picture, sharp (2026-12-17). Every size the source officially offers goes in srcset with its true width
+     (Audius: 480x480 and 1000x1000; Jamendo: imagesize up to 600, here the usercontent width= of the cover URL), and
+     the browser picks one for the displayed size × device pixel ratio. The picture is never shown larger than its
+     largest native size in CSS px: if covering the whole header would enlarge it, it sits sharp at native size (or
+     smaller) over a soft, tinted blur of itself. A source that fails to load falls back to the plain (local) copy. */
+  function heroSet(a) {
+    const u = a.img, m = /^(https:\/\/[^?#]+\/)(?:150x150|480x480|1000x1000)\.jpg$/.exec(u);
+    if (m) return { lo: m[1] + "480x480.jpg", set: [[m[1] + "480x480.jpg", 480], [m[1] + "1000x1000.jpg", 1000]], max: 1000 };
+    const jm = a.imgHi || (/^https:\/\/usercontent\.jamendo\.com\//.test(u) ? u : null);
+    if (jm) { const hi = jm.replace(/([?&]width=)\d+/, "$1600"); return { lo: u, set: u !== hi ? [[u, u === jm ? +(/[?&]width=(\d+)/.exec(u) || [0, 300])[1] : 300], [hi, 600]] : [[hi, 600]], max: 600 }; }
+    return { lo: u, set: null, max: 0 };
+  }
+  function heroFit(hero, hs) {
+    const fg = h("img", { class: "fg", alt: "", src: hs.lo, fetchpriority: "high", decoding: "async" });
+    if (hs.set) fg.srcset = hs.set.map((c) => c[0] + " " + c[1] + "w").join(", ");
+    fg.onerror = () => { if (fg.srcset) { fg.removeAttribute("srcset"); fg.removeAttribute("sizes"); fg.src = hs.lo; hs.max = 0; last = ""; if (bg.complete) fit(); else bg.addEventListener("load", fit, { once: true }); } };
+    hero.insertBefore(fg, hero.children[1]);
+    const bg = hero.firstChild, txt = hero.lastChild;
+    let last = "";
+    const fit = () => {
+      if (!hero.isConnected) return;
+      const W = hero.clientWidth, H = hero.clientHeight, nw = hs.max || bg.naturalWidth, nh = hs.max || bg.naturalHeight;
+      if (!W || !H || !nw || !nh) return;
+      const key = W + "x" + H; if (key === last) return; last = key;
+      if (Math.max(W / nw, H / nh) <= 1) { hero.classList.remove("framed"); hero.classList.add("bleed"); fg.sizes = Math.ceil(Math.max(W, H * nw / nh)) + "px"; fg.style.width = fg.style.height = ""; return; }
+      hero.classList.remove("bleed"); hero.classList.add("framed");
+      const pad = W < 720 ? 16 : 24, side = W >= 720, top = 72; /* clear the floating back/forward and menu buttons */
+      const room = side ? H - top - pad : H - top - txt.offsetHeight - 24;
+      let dh = Math.max(64, Math.min(nh, room, side ? H : W * 0.6)), dw = dh * nw / nh;
+      if (dw > W * (side ? 0.4 : 0.8)) { dw = W * (side ? 0.4 : 0.8); dh = dw * nh / nw; }
+      dw = Math.floor(Math.min(dw, nw)); dh = Math.floor(dw * nh / nw);
+      fg.sizes = dw + "px"; fg.style.width = dw + "px"; fg.style.height = dh + "px";
+      hero.style.setProperty("--fgw", side ? dw + pad + "px" : "0px"); hero.style.setProperty("--fgpad", pad + "px"); hero.style.setProperty("--fgtop", top + "px");
+    };
+    if (!hs.max && !bg.complete) bg.addEventListener("load", fit, { once: true });
+    requestAnimationFrame(fit);
+    if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(hero);
+  }
   V.artist = function ([id]) {
     const a = D().A[id];
     if (!a) return NV.live && NV.live.pending ? NV.live.pending("artist", id) : V.notfound();
@@ -196,10 +234,13 @@
     const st = NV.store.stats();
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
-    v.append(h("header", { class: "artist-hero" }, h("img", { class: "bg" + (a.img ? "" : " blur"), src: heroImg, alt: "", width: 1200, height: 500 }),
+    const hs = a.img ? heroSet(a) : null;
+    const hero = h("header", { class: "artist-hero" + (hs ? " framed" : "") }, h("img", { class: "bg" + (a.img && !hs ? "" : " blur"), src: hs ? hs.lo : heroImg, alt: "", width: 1200, height: 500, decoding: "async" }),
       h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
-        h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" }))));
+        h("p", { style: { marginTop: "8px", opacity: 0.85 }, text: plays ? `${plays} play${plays > 1 ? "s" : ""} on this device` : "Not played on this device yet" })));
+    if (hs) heroFit(hero, hs);
+    v.append(hero);
     const fol = NV.store.has("follows", id);
     v.append(h("div", { class: "actions-row" }, playFab("Play " + a.name, () => playArtist(id), "#/artist/" + id), shuffleBtn(() => playArtist(id, true)),
       h("button", { class: "btn", type: "button", "aria-pressed": String(fol), text: fol ? "Following" : "Follow", onclick: () => { ui.follow(id); NV.rerender(); } })));
