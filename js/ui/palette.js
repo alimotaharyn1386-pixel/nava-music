@@ -34,10 +34,14 @@
   function match(q) {
     const S = NV.search, nq = S.norm(q);
     const fixed = ROUTES.concat(actions());
+    const fa = NV.isFa && NV.isFa() && NV.t ? (l) => S.norm(NV.t(l).replace(/[\u2066-\u2069\ue000\ue001]/g, "")) : null;
     if (!nq) return fixed.map((x) => Object.assign({ s: 0 }, x));
     const out = [];
     fixed.forEach((x) => {
-      const s = Math.max(S.score(nq, S.norm(x.label.replace(/^Go to /, ""))) + 4, S.score(nq, S.norm(x.label)), S.score(nq, S.norm(x.kw)) * 0.75);
+      /* the English label and keywords always match (aliases); in Persian the translated label matches too («تنظیمات») */
+      const bare = x.label.replace(/^Go to /, "");
+      let s = Math.max(S.score(nq, S.norm(bare)) + 4, S.score(nq, S.norm(x.label)), S.score(nq, S.norm(x.kw)) * 0.75);
+      if (fa) s = Math.max(s, S.score(nq, fa(bare)) + 4, S.score(nq, fa(x.label)));
       if (s > 0) out.push(Object.assign({ s }, x));
     });
     S.query(q).all.slice(0, 24).forEach((e) => {
@@ -53,7 +57,7 @@
 
   /* ---------- UI ---------- */
   let openEl = null;
-  function open() {
+  function open(byKey) {
     if (openEl) { openEl.input.focus(); return; }
     NV.closeMenu && NV.closeMenu();
     const prev = document.activeElement;
@@ -90,6 +94,10 @@
     function key(e) {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
       if (e.key === "Tab") { e.preventDefault(); input.focus(); return; }
+      /* touch screens open without the on-screen keyboard; a key typed on a hardware keyboard then goes into the box */
+      if (e.target !== input && (e.target === box || !box.contains(e.target)) && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+        e.preventDefault(); e.stopPropagation(); input.focus(); input.value += e.key; input.dispatchEvent(new Event("input")); return;
+      }
       if (e.target !== input) return;
       const n = items.length;
       if (e.key === "ArrowDown" && n) { e.preventDefault(); setActive((active + 1) % n); }
@@ -106,14 +114,14 @@
     document.body.appendChild(scrim);
     openEl = { input, close };
     render();
-    /* phones: no keyboard popping over the list until the search box is tapped */
-    if (matchMedia("(pointer: coarse)").matches) box.focus && (box.tabIndex = -1, box.focus()); else setTimeout(() => input.focus(), 10);
+    /* phones: no keyboard popping over the list until the search box is tapped; opened with Ctrl+K there is a keyboard */
+    if (!byKey && matchMedia("(pointer: coarse)").matches) box.focus && (box.tabIndex = -1, box.focus()); else setTimeout(() => input.focus(), 10);
   }
 
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
-      if (openEl) openEl.close(); else open();
+      if (openEl) openEl.close(); else open(true);
     }
   });
 
