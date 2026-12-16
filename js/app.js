@@ -16,14 +16,10 @@
     const de = document.documentElement;
     const was = de.getAttribute("data-theme") === "paper";
     const setTheme = () => { de.toggleAttribute("data-theme", paper); if (paper) de.setAttribute("data-theme", "paper"); };
-    /* 2026-12-12: switching between dark and light spreads the new theme out in a soft circle from where
-       you tapped. One snapshot of the whole screen is revealed with clip-path, which the GPU draws,
-       so nothing on the page re-lays out during the animation. Still motion: an instant switch. */
+    /* 2026-12-16 (PR2): dark <-> light is one View Transitions root cross-fade (css/refine.css, M3 duration/easing
+       tokens). Reduced motion, a hidden tab or a browser without the API: instant switch. */
     const stillNow = de.getAttribute("data-motion") === "reduce";
     if (NV._themeReady && was !== paper && document.startViewTransition && !stillNow && !document.hidden) {
-      const x = NV._lastTap ? NV._lastTap.x : innerWidth / 2, y = NV._lastTap ? NV._lastTap.y : innerHeight / 2;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      de.style.setProperty("--nv-rx", x + "px"); de.style.setProperty("--nv-ry", y + "px"); de.style.setProperty("--nv-rr", Math.ceil(r) + "px");
       if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} }
       de.classList.add("nv-theming");
       try {
@@ -45,6 +41,9 @@
   mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
   document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
   document.addEventListener("keydown", () => { NV._lastTap = null; }, { capture: true, passive: true });
+  /* 2026-12-16 (PR2d): pictures are not drag sources (a drag swapped the NAVA cursor for the system one); rows that
+     are really draggable (queue reorder) keep working because their own element carries draggable="true". */
+  document.addEventListener("dragstart", (e) => { const t = e.target; if (t && t.tagName === "IMG" && !t.closest('[draggable="true"]')) e.preventDefault(); }, true);
 
   /* ---------- router ---------- */
   const scrollMem = new Map();

@@ -1,0 +1,42 @@
+/* NAVA — PR2 "theme & polish" (2026-12-16). Loaded last, so it wins over the older rules it replaces. */
+
+/* ---------- 2a. no colour transitions ----------
+   Measured cause of the theme / tab-switch lag: <body> transitioned the registered, inherited colour properties
+   --accent, --accent-2, --bg and --bg-2 (css/themes.css) for 400 ms on every theme and section change, so every
+   frame restyled and repainted the whole document; ~150 controls also transitioned background/color/border-color.
+   Only transform and opacity animate now (web.dev "How to create high-performance CSS animations"); colours change
+   at once and the route / theme View Transitions cross-fade the whole screen on the compositor instead. */
+body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, .lib-item, .nv-libtabs [role="tab"] { transition: none; }
+.nav-item, .pill, .chip, .btn, .icon-btn, .cover-play, .ctrls .pp, .to-top, .lnk, .sec-head .lnk, .nv-xlinks a, .card .why-btn {
+  transition-property: transform, opacity; transition-duration: var(--dur-short4); transition-timing-function: var(--ease-standard); }
+.card { transition: transform var(--dur-medium2) var(--ease-standard); }
+.tile .tile-ic { transition: transform var(--dur-medium2) var(--ease-standard); }
+.toast button { transition: transform var(--dur-short3) var(--ease-standard); }
+
+/* ---------- 2c. nav tabs take their own page's hue ----------
+   Tokens in css/tokens.css (--tab-<route> = M3 active-indicator container, --tab-<route>-on = on-container).
+   Selection is never colour alone: a filled pill (shape) plus a bolder label (weight). M3 navigation bar: 64x32
+   active indicator around the icon; navigation drawer (desktop sidebar): full-width pill, label in on-container. */
+.tabbar a[data-route="home"], .nav-item[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
+.tabbar a[data-route="search"], .nav-item[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
+.tabbar a[data-route="drift"], .nav-item[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
+.tabbar a[data-route="library"], .nav-item[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
+.tabbar a[data-route="stats"], .nav-item[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
+.tabbar a > svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; }
+:root .tabbar a[aria-current="page"][data-route] { color: var(--text); font-weight: 700; }
+:root .tabbar a[aria-current="page"][data-route] > svg { background: var(--tab-ind); color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route] { background: var(--tab-ind); color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .nav-item[aria-current="page"][data-route] svg { color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route]::before { display: none; }
+.nav-item { border-radius: var(--r-pill); }
+
+/* ---------- 2d. one cursor set everywhere (desktop mouse only; touch untouched) ----------
+   Measured fallbacks to the system cursor: cover play areas and their images, the quick-access pill and the mini
+   player title used the bare "pointer" keyword; plain <label>s got the browser's own "cursor: default"; 516 cover
+   images were draggable, so a drag showed the system drag cursor. Fixed at the source (var(--cur-*) with the keyword
+   as fallback, MDN "cursor": url() list must end in a keyword; 24x24 files, hotspots set in each declaration). */
+@media (hover: hover) and (pointer: fine) {
+  label { cursor: var(--cur-default); }
+  label[for], label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: var(--cur-pointer); }
+  img { -webkit-user-drag: none; }
+}
