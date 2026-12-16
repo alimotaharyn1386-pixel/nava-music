@@ -46,7 +46,7 @@
         if (!down) return;
         if (!(e.buttons & 1)) { end(); return; } /* button released outside the window: never keep following the mouse */
         const dx = e.clientX - sx;
-        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} const ae = document.activeElement; if (ae && row.contains(ae)) ae.blur(); const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); }
         if (moved) row.scrollLeft = sl - dx;
       });
       function end() { if (!down) return; down = false; if (moved) { const x = row.scrollLeft; row.classList.remove("dragging"); row.scrollLeft = x; setTimeout(() => { moved = false; }, 0); } }

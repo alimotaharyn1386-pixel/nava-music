@@ -184,6 +184,27 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 .tile .tile-ic { position: absolute; right: 7%; bottom: 8%; width: 40%; max-width: 92px; aspect-ratio: 1; color: rgba(255, 255, 255, 0.26); transform: rotate(14deg); z-index: -1; pointer-events: none; transition: transform var(--dur-medium2) var(--ease-standard), color var(--dur-short4) var(--ease-standard); }
 .tile .tile-ic svg { display: block; width: 100%; height: 100%; }
 .tile:hover .tile-ic { transform: rotate(6deg) scale(1.06); color: rgba(255, 255, 255, 0.36); }
+/* Panel tabs (Queue / Now playing): one amber pill slides to the chosen option, the page follows with the same move.
+   Buttons share the row equally, so no empty gap is left inside the control. Motion uses transform and opacity only. */
+.panel-head .seg.nv-slideseg { position: relative; flex-wrap: nowrap; }
+.nv-slideseg .nv-seg-ind { position: absolute; left: 0; top: 0; border-radius: var(--r-pill); background: var(--accent); box-shadow: 0 6px 18px -8px rgba(var(--a1), 0.8); pointer-events: none; will-change: transform; z-index: 0; transition: transform var(--dur-medium2) var(--ease-emph-decel); }
+.nv-slideseg button { position: relative; z-index: 1; flex: 1 1 0; background: transparent !important; box-shadow: none !important; white-space: nowrap; }
+.nv-slideseg button[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; color: var(--accent-ink); }
+.nv-slideseg button[aria-pressed="false"] { color: var(--text-2); }
+.panel-body .nv-panel-page.nv-page-next { animation: nv-panel-page-next var(--dur-medium1) var(--ease-emph-decel) both; }
+.panel-body .nv-panel-page.nv-page-prev { animation: nv-panel-page-prev var(--dur-medium1) var(--ease-emph-decel) both; }
+@keyframes nv-panel-page-next { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nv-panel-page-prev { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
+:root[data-motion="reduce"] .nv-slideseg .nv-seg-ind { transition: none; }
+:root[data-motion="reduce"] .panel-body .nv-panel-page { animation: none; }
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
+  .nv-slideseg .nv-seg-ind { transition: none; }
+  .panel-body .nv-panel-page { animation: none; }
+}
+
+/* Mood tiles: the icon picks up a brighter white so it reads on each mood hue */
+.tile.mood-tile .tile-ic { color: rgba(255, 255, 255, 0.46); }
+.tile.mood-tile:hover .tile-ic { color: rgba(255, 255, 255, 0.68); }
 @media (prefers-reduced-motion: reduce) and (scripting: none) { .tile .tile-ic { transition: none; } .tile:hover .tile-ic { transform: rotate(14deg); } }
 
 /* Genre pills (artist About box): keep the pill its own height */
@@ -210,6 +231,8 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 /* Smoother scrolling and motion */
 .scroller { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .shelf { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+/* dragging a shelf with the mouse must not leave text selected or the grabbed card focused */
+.shelf { -webkit-user-select: none; user-select: none; }
 body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); } /* grain without full-screen blending on every scroll frame */
 .card, .tile { backface-visibility: hidden; }
 

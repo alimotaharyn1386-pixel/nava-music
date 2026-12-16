@@ -79,11 +79,31 @@
 
   /* ---------- side panel ---------- */
   let panelTab = "queue";
-  function renderPanel() {
+  let panelInd = null; /* last indicator rect {x,y,w,h} relative to the seg, for the slide between tabs */
+  function renderPanel(switching) {
     const panel = $("panel"); if (!$("app").classList.contains("panel-open")) return;
     NV.clear(panel);
-    const seg = h("div", { class: "seg", role: "group", "aria-label": "Panel view" }, [["queue", "Queue"], ["now", "Now playing"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(panelTab === k), text: l, onclick: () => { panelTab = k; renderPanel(); } })));
-    panel.append(h("div", { class: "panel-head" }, seg, NV.iconBtn("close", "Close panel", () => ui.togglePanel())), h("div", { class: "panel-body" }, panelTab === "queue" ? queueView() : nowView()));
+    const ind = h("span", { class: "nv-seg-ind", "aria-hidden": "true" });
+    const seg = h("div", { class: "seg nv-slideseg", role: "group", "aria-label": "Panel view" }, [["queue", "Queue"], ["now", "Now playing"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(panelTab === k), text: l, onclick: () => { if (panelTab === k) return; panelTab = k; renderPanel(true); } })), ind);
+    const body = h("div", { class: "panel-body" }, h("div", { class: "nv-panel-page" }, panelTab === "queue" ? queueView() : nowView()));
+    panel.append(h("div", { class: "panel-head" }, seg, NV.iconBtn("close", "Close panel", () => ui.togglePanel())), body);
+    requestAnimationFrame(() => {
+      if (!seg.isConnected) return;
+      const btn = seg.querySelector('button[aria-pressed="true"]'); if (!btn) return;
+      const sr = seg.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const nx = br.left - sr.left, ny = br.top - sr.top;
+      ind.style.width = br.width + "px"; ind.style.height = br.height + "px";
+      const prev = switching ? panelInd : null;
+      if (prev && Math.abs(prev.x - nx) > 0.5) {
+        /* start where the pill was, then let the transition carry it to the new option */
+        ind.style.transition = "none"; ind.style.transform = `translate3d(${prev.x}px, ${ny}px, 0)`;
+        void ind.offsetWidth;
+        ind.style.transition = ""; ind.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+        const page = body.firstElementChild;
+        if (page) page.classList.add(nx > prev.x ? "nv-page-next" : "nv-page-prev");
+      } else ind.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+      panelInd = { x: nx, y: ny, w: br.width, h: br.height };
+    });
   }
   ui.togglePanel = function (tab) {
     const app = $("app");

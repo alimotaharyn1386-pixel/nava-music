@@ -561,8 +561,9 @@ try {
   const isOpenLic = (l) => /^\s*(CC[ -]?(BY|0)|creative ?commons|public domain)/i.test(l || "");
   NV.isOpenLic = isOpenLic;
   /* a drawn cover for a track whose source publishes none: colours seeded by the id, same every visit */
-  const DRAWN = [["#3a1c0a", "#f2a541"], ["#13241f", "#7fc4c0"], ["#24161c", "#e8a0b0"], ["#1a1f3a", "#9fb4ff"], ["#2a2a1a", "#d9d27a"], ["#2c1a2e", "#c49af2"], ["#1d2a24", "#8fd19e"], ["#30201a", "#ef7a6a"]];
-  function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1] }; }
+  const DRAWN = [["#2a1435", "#ff8fb8", "#ffd166"], ["#0e2a3a", "#46e3c6", "#5aa9ff"], ["#26203f", "#9d8cff", "#ff9ee6"], ["#3a1a10", "#ffb347", "#ff6f61"], ["#1f2a0d", "#d4e157", "#ffb74d"], ["#0c2a20", "#69f0ae", "#26c6da"], ["#1a1040", "#7aa2ff", "#b388ff"], ["#2b1a10", "#ffab91", "#ffd54f"]];
+  function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1], c3: p[2] }; }
+  const firstLetter = (name) => { const w = String(name || "").trim().replace(/^[^\p{L}\p{N}]+/u, ""); return w ? Array.from(w)[0] : "?"; };
   /* NAVA Classics recordings that have a copy on a NAVA audio shard play from the copy (reachable in Iran, CORS for
      EQ); Wikimedia Commons stays as the fallback */
   if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
@@ -583,13 +584,13 @@ try {
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
-          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "mono", x.artist.name.split(/\s+/).map((w) => Array.from(w)[0] || "").join("").slice(0, 3)) });
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)) });
       } else { const a = artists.find((y) => y.id === x.artist.id); if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : drawn(alId, "aurora", ""), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
@@ -3141,6 +3142,49 @@ try {
       const big = t ? `<text x="${isFa ? 356 : 40}" y="${isFa ? 300 : 352}"${isFa ? ' text-anchor="end"' : ""} font-family="${isFa ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="150" fill="#fff" fill-opacity=".92" style="paint-order:stroke" stroke="#000" stroke-opacity=".12" stroke-width="6">${t}</text>` : "";
       return wrapS(`<defs>${fx("a")}<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="#09080c"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><g filter="url(#ba)"><circle cx="${x1}" cy="${y1}" r="150" fill="${c2}" opacity=".9"/><circle cx="${x2}" cy="${y2}" r="130" fill="${c1}" opacity=".9"/><circle cx="${x2 - 40}" cy="${y1 + 60}" r="90" fill="#ffffff" opacity=".16"/></g>${w}<rect width="400" height="400" filter="url(#na)" opacity=".9"/><rect x=".5" y=".5" width="399" height="399" fill="none" stroke="#fff" stroke-opacity=".08"/>${big}`);
     }
+    if (s.k === "sleeve") {
+      /* an album or single with no cover: a dark sleeve card with a large cream initial, and the vinyl record
+         sliding out of it to the right. Same palettes and OKLCH disc tones as the artist covers, different layout. */
+      const c3 = s.c3 || c2;
+      const mixc = (a, b, k) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) + (parseInt(b.slice(1 + i, 3 + i), 16) - parseInt(a.slice(1 + i, 3 + i), 16)) * k).toString(16).padStart(2, "0")).join("");
+      const linl = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const huec = h => { const [r, g, b] = [1, 3, 5].map(i => linl(parseInt(h.slice(i, i + 2), 16))); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); return Math.atan2(0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s) * 180 / Math.PI; };
+      const lchc = (Lv, Cv, Hv) => { const rgbOf = C => { const a = C * Math.cos(Hv * Math.PI / 180), b = C * Math.sin(Hv * Math.PI / 180); const l = Math.pow(Lv + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(Lv - 0.1055613458 * a - 0.0638541728 * b, 3), s = Math.pow(Lv - 0.0894841775 * a - 1.291485548 * b, 3); return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]; }; const ok = c => c.every(v => v >= -1e-4 && v <= 1.0001); let c = Cv; if (!ok(rgbOf(c))) { let lo = 0, hi = Cv; for (let i = 0; i < 24; i++) { const md = (lo + hi) / 2; if (ok(rgbOf(md))) lo = md; else hi = md; } c = lo; } return "#" + rgbOf(c).map(v => { v = Math.max(0, Math.min(1, v)); v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.round(v * 255).toString(16).padStart(2, "0"); }).join(""); };
+      const L = isFa ? t : t.toUpperCase();
+      const ax = 40 + (r % 320), ay = 50 + ((r >> 4) % 300), bx = 360 - ((r >> 2) % 320), by = 360 - ((r >> 6) % 300);
+      const cx = 276, cy = 202, R = 132;
+      let grooves = "";
+      for (let i = 0; i < 8; i++) grooves += `<circle cx="${cx}" cy="${cy}" r="${(R * 0.46 + i * (R * 0.5 / 7)).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity="${i % 3 === 0 ? ".48" : ".28"}" stroke-width="${i % 3 === 0 ? "1.3" : "1"}"/>`;
+      let stars = "";
+      for (let i = 0; i < 4; i++) {
+        const an = ((r >> (i * 2 + 2)) % 360) * Math.PI / 180, rr = 150 + ((r >> (i + 1)) % 24);
+        const sx = (200 + Math.cos(an) * rr).toFixed(1), sy = (200 + Math.sin(an) * rr).toFixed(1), st = (3.2 + ((r >> i) % 3) * 1.2) * 2;
+        stars += `<path d="M${sx} ${(+sy - st).toFixed(1)} Q${sx} ${sy} ${(+sx + st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy + st).toFixed(1)} Q${sx} ${sy} ${(+sx - st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy - st).toFixed(1)}Z" fill="#fff" fill-opacity="${(0.6 + ((r >> i) % 3) * 0.12).toFixed(2)}"/>`;
+      }
+      return wrapS(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".52" stop-color="${c3}"/><stop offset="1" stop-color="${c1}"/></linearGradient><radialGradient id="disc" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="${lchc(.64, .105, huec(c3))}"/><stop offset=".55" stop-color="${lchc(.61, .10, huec(mixc(c2, c3, .45)))}"/><stop offset="1" stop-color="${lchc(.56, .095, huec(c2))}"/></radialGradient><linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${mixc(c1, "#0d0b12", .55)}"/></linearGradient><linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="${mixc("#fffaf0", c3, .28)}"/></linearGradient><radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient><filter id="bI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="36"/></filter><filter id="sI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="dI" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".45"/></filter><filter id="nI"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter></defs><rect width="400" height="400" fill="url(#bg)"/><g filter="url(#bI)"><circle cx="${ax}" cy="${ay}" r="150" fill="#fff" opacity=".42"/><circle cx="${bx}" cy="${by}" r="150" fill="${c1}" opacity=".7"/><circle cx="${200 + ((r % 80) - 40)}" cy="${100 + ((r >> 3) % 60)}" r="95" fill="${c3}" opacity=".55"/></g><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#disc)"/>${grooves}<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><g filter="url(#sI)" opacity=".85"><path d="M${(cx - R * .88).toFixed(1)} ${(cy - R * .44).toFixed(1)} A${(R * .95).toFixed(1)} ${(R * .95).toFixed(1)} 0 0 1 ${(cx + R * .28).toFixed(1)} ${(cy - R * .9).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="54" fill="#fffaf0" stroke="${c1}" stroke-opacity=".92" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="45" fill="none" stroke="${c2}" stroke-opacity=".35" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="8" fill="${c1}" fill-opacity=".85"/><circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${c2}" stroke-opacity=".6" stroke-width="1.4"/><g transform="translate(0 14) rotate(-4 111 160)"><g filter="url(#dI)"><path d="M22 84 Q110 62 200 86 L200 236 Q110 258 22 236 Z" fill="#fffaf0" stroke="${c1}" stroke-opacity=".9" stroke-width="3"/><path d="M32 92 Q112 74 192 94 L192 228 Q112 246 32 228 Z" fill="none" stroke="${c2}" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="2 8"/></g><text x="108" y="160" text-anchor="middle" dominant-baseline="central" font-family="${isFa ? FF : "Georgia,'Times New Roman',serif"}" font-style="${FS}" font-weight="${isFa ? 800 : 700}" font-size="${isFa ? 100 : 124}" fill="${c1}">${L}</text></g>${stars}<rect width="400" height="400" fill="url(#vg)"/><rect width="400" height="400" filter="url(#nI)" opacity=".8"/>`);
+    }
+    if (s.k === "initial") {
+      /* an artist with no picture: a vinyl disc with fine grooves over a bright two-colour sky, a warm paper label
+         with the first letter of the name, a glossy rim light and a few stars. Deterministic per artist. */
+      const c3 = s.c3 || c2;
+      const mixc = (a, b, k) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) + (parseInt(b.slice(1 + i, 3 + i), 16) - parseInt(a.slice(1 + i, 3 + i), 16)) * k).toString(16).padStart(2, "0")).join("");
+      /* equal perceived lightness for every palette: colours are built in OKLCH (lightness, chroma, hue), so the violet does not look lighter than the rest */
+      const linl = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const huec = h => { const [r, g, b] = [1, 3, 5].map(i => linl(parseInt(h.slice(i, i + 2), 16))); const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); return Math.atan2(0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s) * 180 / Math.PI; };
+      const lchc = (Lv, Cv, Hv) => { const rgbOf = C => { const a = C * Math.cos(Hv * Math.PI / 180), b = C * Math.sin(Hv * Math.PI / 180); const l = Math.pow(Lv + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(Lv - 0.1055613458 * a - 0.0638541728 * b, 3), s = Math.pow(Lv - 0.0894841775 * a - 1.291485548 * b, 3); return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]; }; const ok = c => c.every(v => v >= -1e-4 && v <= 1.0001); let c = Cv; if (!ok(rgbOf(c))) { let lo = 0, hi = Cv; for (let i = 0; i < 24; i++) { const md = (lo + hi) / 2; if (ok(rgbOf(md))) lo = md; else hi = md; } c = lo; } return "#" + rgbOf(c).map(v => { v = Math.max(0, Math.min(1, v)); v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.round(v * 255).toString(16).padStart(2, "0"); }).join(""); };
+      const L = isFa ? t : t.toUpperCase();
+      const rot = r % 360, ax = 60 + (r % 280), ay = 70 + ((r >> 4) % 260), bx = 340 - ((r >> 2) % 280), by = 330 - ((r >> 6) % 250);
+      let grooves = "";
+      for (let i = 0; i < 8; i++) grooves += `<circle cx="200" cy="200" r="${(82 + i * 9.5).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity="${i % 3 === 0 ? ".48" : ".28"}" stroke-width="${i % 3 === 0 ? "1.3" : "1"}"/>`;
+      let stars = "";
+      const nSt = 4 + (r % 2);
+      for (let i = 0; i < nSt; i++) {
+        const an = ((r >> (i * 2 + 1)) % 360) * Math.PI / 180, rr = 168 + ((r >> (i + 2)) % 24);
+        const sx = (200 + Math.cos(an) * rr).toFixed(1), sy = (200 + Math.sin(an) * rr).toFixed(1), st = (3.5 + ((r >> i) % 3) * 1.4) * 2;
+        stars += `<path d="M${sx} ${(+sy - st).toFixed(1)} Q${sx} ${sy} ${(+sx + st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy + st).toFixed(1)} Q${sx} ${sy} ${(+sx - st).toFixed(1)} ${sy} Q${sx} ${sy} ${sx} ${(+sy - st).toFixed(1)}Z" fill="#fff" fill-opacity="${(0.6 + ((r >> i) % 3) * 0.13).toFixed(2)}"/>`;
+      }
+      return wrapS(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".52" stop-color="${c3}"/><stop offset="1" stop-color="${c1}"/></linearGradient><radialGradient id="disc" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="${lchc(.64, .105, huec(c3))}"/><stop offset=".55" stop-color="${lchc(.61, .10, huec(mixc(c2, c3, .45)))}"/><stop offset="1" stop-color="${lchc(.56, .095, huec(c2))}"/></radialGradient><radialGradient id="vg" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient><filter id="bI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="36"/></filter><filter id="sI" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="dI" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".32"/></filter><filter id="nI"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter></defs><rect width="400" height="400" fill="url(#bg)"/><g filter="url(#bI)"><circle cx="${ax}" cy="${ay}" r="150" fill="#fff" opacity=".42"/><circle cx="${bx}" cy="${by}" r="150" fill="${c1}" opacity=".7"/><circle cx="${200 + ((r % 80) - 40)}" cy="${120 + ((r >> 3) % 60)}" r="95" fill="${c3}" opacity=".55"/></g><circle cx="200" cy="200" r="158" fill="url(#disc)"/>${grooves}<circle cx="200" cy="200" r="158" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"/><g filter="url(#sI)" opacity=".8"><path d="M62 132 A150 150 0 0 1 236 54" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/></g><circle cx="200" cy="200" r="174" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="2 10" transform="rotate(${rot} 200 200)"/><circle cx="200" cy="200" r="72" fill="#fffaf0" stroke="${c1}" stroke-opacity=".92" stroke-width="3"/><circle cx="200" cy="200" r="63" fill="none" stroke="${c2}" stroke-opacity=".3" stroke-width="1"/><text x="200" y="200" text-anchor="middle" dominant-baseline="central" font-family="${isFa ? FF : "Georgia,'Times New Roman',serif"}" font-style="${FS}" font-weight="${isFa ? 800 : 700}" font-size="${isFa ? 86 : 112}" fill="${c1}" filter="url(#dI)">${L}</text>${stars}<circle cx="200" cy="200" r="200" fill="url(#vg)"/><rect width="400" height="400" filter="url(#nI)" opacity=".8"/>`);
+    }
     if (s.k === "rings" && !t) {
       /* an imported file: a vinyl record with a coloured label and a sheen */
       let grooves = "";
@@ -3510,7 +3554,7 @@ try {
       const moreBtn = NV.iconBtn("more", "More options for " + t.title, (e) => { e.stopPropagation(); NV.menuAt(e.currentTarget, NV.trackMenu(id, opts.menuCtx ? opts.menuCtx(i) : {})); }, { cls: "sm" });
       const by = h("span", { class: "s" }, NV.trackFlags(t), NV.licenceBadge(t), opts.showArtist === false ? null : (t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: NV.artistName(t) })));
       const row = h("div", { class: "trow" + (showAlb ? "" : " noalb") + (opts.handles ? " with-handle" : ""), role: "listitem", tabindex: "0", "data-id": id, "data-i": i, "aria-label": `${t.title} by ${NV.artistName(t)}`,
-        ondblclick: () => play(i),
+        ondblclick: (e) => { if (e.target.closest("button,a,input,[role=button]")) return; play(i); },
         onkeydown: (e) => {
           if (e.target !== row) return;
           if (e.key === "Enter") { e.preventDefault(); play(i); }
@@ -4014,11 +4058,31 @@ try {
 
   /* ---------- side panel ---------- */
   let panelTab = "queue";
-  function renderPanel() {
+  let panelInd = null; /* last indicator rect {x,y,w,h} relative to the seg, for the slide between tabs */
+  function renderPanel(switching) {
     const panel = $("panel"); if (!$("app").classList.contains("panel-open")) return;
     NV.clear(panel);
-    const seg = h("div", { class: "seg", role: "group", "aria-label": "Panel view" }, [["queue", "Queue"], ["now", "Now playing"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(panelTab === k), text: l, onclick: () => { panelTab = k; renderPanel(); } })));
-    panel.append(h("div", { class: "panel-head" }, seg, NV.iconBtn("close", "Close panel", () => ui.togglePanel())), h("div", { class: "panel-body" }, panelTab === "queue" ? queueView() : nowView()));
+    const ind = h("span", { class: "nv-seg-ind", "aria-hidden": "true" });
+    const seg = h("div", { class: "seg nv-slideseg", role: "group", "aria-label": "Panel view" }, [["queue", "Queue"], ["now", "Now playing"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(panelTab === k), text: l, onclick: () => { if (panelTab === k) return; panelTab = k; renderPanel(true); } })), ind);
+    const body = h("div", { class: "panel-body" }, h("div", { class: "nv-panel-page" }, panelTab === "queue" ? queueView() : nowView()));
+    panel.append(h("div", { class: "panel-head" }, seg, NV.iconBtn("close", "Close panel", () => ui.togglePanel())), body);
+    requestAnimationFrame(() => {
+      if (!seg.isConnected) return;
+      const btn = seg.querySelector('button[aria-pressed="true"]'); if (!btn) return;
+      const sr = seg.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const nx = br.left - sr.left, ny = br.top - sr.top;
+      ind.style.width = br.width + "px"; ind.style.height = br.height + "px";
+      const prev = switching ? panelInd : null;
+      if (prev && Math.abs(prev.x - nx) > 0.5) {
+        /* start where the pill was, then let the transition carry it to the new option */
+        ind.style.transition = "none"; ind.style.transform = `translate3d(${prev.x}px, ${ny}px, 0)`;
+        void ind.offsetWidth;
+        ind.style.transition = ""; ind.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+        const page = body.firstElementChild;
+        if (page) page.classList.add(nx > prev.x ? "nv-page-next" : "nv-page-prev");
+      } else ind.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+      panelInd = { x: nx, y: ny, w: br.width, h: br.height };
+    });
   }
   ui.togglePanel = function (tab) {
     const app = $("app");
@@ -4408,7 +4472,7 @@ try {
         if (!down) return;
         if (!(e.buttons & 1)) { end(); return; } /* button released outside the window: never keep following the mouse */
         const dx = e.clientX - sx;
-        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} const ae = document.activeElement; if (ae && row.contains(ae)) ae.blur(); const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); }
         if (moved) row.scrollLeft = sl - dx;
       });
       function end() { if (!down) return; down = false; if (moved) { const x = row.scrollLeft; row.classList.remove("dragging"); row.scrollLeft = x; setTimeout(() => { moved = false; }, 0); } }
@@ -4786,7 +4850,7 @@ try {
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
       wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
-        h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
+        h("div", { class: "tiles" }, D().MOODS.map((m) => { const mt = MOOD_TILE[m] || ["#3a2a14", "#15131a"]; return tileIcon(h("a", { class: "tile mood-tile", href: "#/drift?mood=" + m, style: { backgroundColor: mt[0], backgroundImage: "linear-gradient(135deg, " + mt[0] + ", " + mt[1] + ")" }, text: m }), m); }))));
       if (compact) return wrap;
       wrap.append(NV.ui.shelf("NAVA playlists", D().playlists.map(NV.ui.plCard)) || "");
       const sim = NV.recommend.similarArtists().map((x) => x.id), seenA = new Set(sim);
@@ -4815,6 +4879,11 @@ try {
     Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
     Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
     Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+  };
+  /* Mood tiles (2026-12-16): each mood gets its own deep hue in the dark theme; the paper theme keeps its colours in refine.css */
+  const MOOD_TILE = {
+    Chill: ["#1e6b66", "#0f1c1b"], Focus: ["#2f55a4", "#10162b"], Melancholy: ["#565b85", "#171926"],
+    Energy: ["#b84a1c", "#2a1209"], Romance: ["#a63d68", "#24101a"], Night: ["#43307e", "#120e24"],
   };
   function tileIcon(el, key) {
     const svg = TILE_ICONS[key]; if (!svg) return el;

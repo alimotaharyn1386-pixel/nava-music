@@ -97,7 +97,7 @@
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
       wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
-        h("div", { class: "tiles" }, D().MOODS.map((m) => tileIcon(h("a", { class: "tile", href: "#/drift?mood=" + m, style: { backgroundColor: "#3a2a14", backgroundImage: "linear-gradient(135deg, #3a2a14, #15131a)" }, text: m }), m)))));
+        h("div", { class: "tiles" }, D().MOODS.map((m) => { const mt = MOOD_TILE[m] || ["#3a2a14", "#15131a"]; return tileIcon(h("a", { class: "tile mood-tile", href: "#/drift?mood=" + m, style: { backgroundColor: mt[0], backgroundImage: "linear-gradient(135deg, " + mt[0] + ", " + mt[1] + ")" }, text: m }), m); }))));
       if (compact) return wrap;
       wrap.append(NV.ui.shelf("NAVA playlists", D().playlists.map(NV.ui.plCard)) || "");
       const sim = NV.recommend.similarArtists().map((x) => x.id), seenA = new Set(sim);
@@ -126,6 +126,11 @@
     Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
     Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
     Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+  };
+  /* Mood tiles (2026-12-16): each mood gets its own deep hue in the dark theme; the paper theme keeps its colours in refine.css */
+  const MOOD_TILE = {
+    Chill: ["#1e6b66", "#0f1c1b"], Focus: ["#2f55a4", "#10162b"], Melancholy: ["#565b85", "#171926"],
+    Energy: ["#b84a1c", "#2a1209"], Romance: ["#a63d68", "#24101a"], Night: ["#43307e", "#120e24"],
   };
   function tileIcon(el, key) {
     const svg = TILE_ICONS[key]; if (!svg) return el;
