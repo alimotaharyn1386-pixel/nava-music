@@ -1,0 +1,57 @@
+{
+ "about": "Covers taken off the site (suggestive or partly nude source art). The track stays; js/data.js draws a paper cover with its title and artist instead. Keys: track id, album id, or artist id (artist picture only). 'allow' releases an automatic flag that was a false positive. Edited by hand and by tools/cover_guard.py (auto: true = flagged by the model, waiting for a person to confirm). Copied into data/catalog.js as coverOverrides on every catalogue run.",
+ "tracks": {
+  "au-NQgzQ": {
+   "title": "SUCCUBUS",
+   "artist": "FARSIDEOFMYHILL",
+   "reason": "anime figure, low-cut top, sexualised",
+   "reviewed": "2026-12-16"
+  },
+  "au-A9P3qQg": {
+   "title": "FardinZelzele - Nemikardam Fekr",
+   "artist": "FardinZelzele",
+   "reason": "couple kissing in water, implied nudity",
+   "reviewed": "2026-12-16"
+  },
+  "jm-1907340": {
+   "title": "Springtime Lovers",
+   "artist": "Ronin_Production",
+   "reason": "sensual pose (finger to lips)",
+   "reviewed": "2026-12-16"
+  },
+  "jm-1900221": {
+   "title": "Wild Strawberry",
+   "artist": "Ronin_Production",
+   "reason": "legs in fishnet stockings and heels",
+   "reviewed": "2026-12-16"
+  }
+ },
+ "albums": {
+  "jm-al-124389": {
+   "title": "Rap and Hip Hop 5",
+   "artist": "Hasenchat",
+   "reason": "young woman reclining in short dress",
+   "reviewed": "2026-12-16"
+  },
+  "jm-al-79561": {
+   "title": "Dead Poets: The Empty Bottle Project",
+   "artist": "Tab",
+   "reason": "cartoon woman in bikini, bare buttocks",
+   "reviewed": "2026-12-16"
+  },
+  "jm-al-39702": {
+   "title": "The Funk is... Free",
+   "artist": "Blowz",
+   "reason": "blurred nude figure in bed",
+   "reviewed": "2026-12-16"
+  },
+  "jm-al-6634": {
+   "title": "07 Private session vol.02",
+   "artist": "PAKO",
+   "reason": "nude female android figure, posed",
+   "reviewed": "2026-12-16"
+  }
+ },
+ "artists": {},
+ "allow": {}
+}

@@ -105,6 +105,7 @@ def main():
         a = t["artist"]
         if a.get("img") in covers: a["img"] = covers[a["img"]]
         if not t.get("vpn") and a.get("img") and a["img"].startswith("http") and t.get("cover"): a["img"] = t["cover"]   # artist photo host is filtered too
+    fetch_catalog.embed_overrides(d)                     # covers taken off the site (data/cover-overrides.json)
     write_cat(d)
     n = sum(1 for t in d["tracks"] if not t.get("vpn"))
     print("mirror: copied this run", done, "| no-VPN tracks", n, "| needs VPN", len(d["tracks"]) - n)
