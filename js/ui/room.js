@@ -130,7 +130,18 @@
     const room = $("room"); NV.clear(room);
     const t = NV.track(P().cur); if (!t) return;
     const artUrl = NV.artFor(t);
-    const amb = h("div", { class: "amb", style: { backgroundImage: `url("${artUrl}")` } });
+    /* ambient wash: the artwork blurred ONCE into a 96 px canvas and stretched (smooth scaling keeps it soft). A CSS
+       blur(70px) on a full-screen layer is re-rasterised on every frame of the open/close animation. Browsers without
+       canvas filters keep the CSS version. */
+    const amb = h("div", { class: "amb" });
+    { const c = document.createElement("canvas"), x = c.getContext && c.getContext("2d");
+      if (x && "filter" in x) {
+        c.width = c.height = 96; amb.classList.add("amb-c"); amb.appendChild(c);
+        const img = new Image(); img.decoding = "async";
+        img.onload = () => { try { const paper = document.documentElement.getAttribute("data-theme") === "paper";
+          x.filter = paper ? "blur(7px) saturate(1.5) brightness(1.25)" : "blur(7px) saturate(1.4) brightness(0.55)"; x.drawImage(img, -24, -24, 144, 144); } catch (e) {} };
+        img.src = artUrl;
+      } else amb.style.backgroundImage = `url("${artUrl}")`; }
     els.close = NV.iconBtn("down", "Close Listening Room", () => ui.closeRoom());
     const cv = h("canvas", { "aria-hidden": "true" });
     const art = h("div", { class: "art" + (reduced() ? " square" : "") }, h("img", { src: artUrl, alt: (NV.albumTitle(t) || t.title) + " artwork", width: 400, height: 400 }));

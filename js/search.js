@@ -7,6 +7,21 @@
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
+  /* Fingilish: Persian and Latin spellings meet on a shared consonant skeleton, so "tahamtan" finds «تهمتن» and
+     «یاراپلک» finds "Yarapelak". Short vowels are not written in Persian, so vowels (and the letters that double as
+     vowels: ا و ی ع ء, y w v) are dropped on both sides and letters that sound alike share one symbol. A name written
+     in both scripts gets the skeleton of each run. */
+  const FA2 = { "ب": "b", "پ": "p", "ت": "t", "ط": "t", "ث": "s", "س": "s", "ص": "s", "ج": "j", "چ": "C", "ح": "h", "ه": "h", "خ": "x", "د": "d", "ذ": "z", "ز": "z", "ض": "z", "ظ": "z", "ر": "r", "ژ": "Z", "ش": "S", "غ": "q", "ق": "q", "ف": "f", "ک": "k", "ك": "k", "گ": "g", "ل": "l", "م": "m", "ن": "n" };
+  const FA_RE = /[\u0600-\u06ff]/;
+  const skelFa = (s) => [...s].map((c) => FA2[c] || (c === " " ? " " : "")).join("");
+  const skelLa = (s) => s.replace(/kh/g, "x").replace(/ch/g, "C").replace(/sh/g, "S").replace(/zh/g, "Z").replace(/gh|q/g, "q").replace(/c/g, "k")
+    .replace(/[aeiouywv']/g, "").replace(/[^a-zCSZ ]/g, " ");
+  const skel = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "")
+    .split(/([\u0600-\u06ff\u200c]+)/).map((run) => (FA_RE.test(run) ? skelFa(run) : skelLa(run))).join(" ")
+    .replace(/(.)\1+/g, "$1").replace(/\s+/g, "");
+  const skelMemo = new Map();
+  const skelC = (s) => { let k = skelMemo.get(s); if (k === undefined) { if (skelMemo.size > 5000) skelMemo.clear(); skelMemo.set(s, (k = skel(s))); } return k; };
+
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
     let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -64,14 +79,20 @@
   }
 
   NV.search = {
-    norm, lev, score: matchScore,
+    norm, lev, score: matchScore, skel,
     query(q, opts = {}) {
       const nq = norm(q);
       const res = { all: [], track: [], artist: [], album: [], playlist: [] };
       if (!nq) return res;
+      /* other-script spelling (Fingilish ↔ Persian): only when the query is in one script and carries 3+ consonants */
+      const qFa = FA_RE.test(q), other = qFa ? /[a-z]/i : FA_RE, sq = qFa && /[a-z]/i.test(q) ? "" : skel(q);
       const st = NV.store.stats();
       index().forEach((e) => {
         let s = Math.max(matchScore(nq, e.n), matchScore(nq, e.n2) * 0.7);
+        if (!s && sq.length >= 3) {
+          if (other.test(e.title) && skelC(e.title).includes(sq)) s = 50;
+          else if (e.sub && other.test(e.sub) && skelC(e.sub).includes(sq)) s = 35;
+        }
         if (!s) return;
         if (e.type === "artist") s += 6;
         if (e.type === "track" && st[e.id]) s += Math.min(6, st[e.id].plays);
