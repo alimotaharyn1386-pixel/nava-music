@@ -541,15 +541,17 @@
     const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
     NV.toast("Preparing download…", { key: "dl" });
     try {
-      const src = await NV.player.sourceFor(t);
-      const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status);
-      const blob = await res.blob();
-      if (src.obj) URL.revokeObjectURL(src.url);
+      const src = t.kind === "gen" ? await NV.synth.get(t, { keep: true }) : await NV.player.sourceFor(t);
+      /* a sketch render or an import is already a local object URL: save it through the link itself. fetch() of a
+         blob: URL is refused by the page's CSP (connect-src has no blob:), which made these downloads always fail. */
+      const local = /^blob:/.test(src.url);
+      let blob = null;
+      if (!local) { const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status); blob = await res.blob(); }
       let ext = t.kind === "gen" ? "wav" : t.kind === "import" ? ((t.fileName || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1] : ((src.url.split("?")[0].match(/\.([a-z0-9]{2,5})$/i) || [])[1]);
-      if (!ext) ext = (blob.type.split("/")[1] || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
-      const u = URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
+      if (!ext) ext = ((blob && blob.type.split("/")[1]) || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
+      const u = local ? src.url : URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
       document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      if (!local || src.obj) setTimeout(() => URL.revokeObjectURL(u), 60000); /* a sketch's URL belongs to the render cache */
       NV.toast("Download started", { key: "dl" });
     } catch (e) {
       if (t.kind === "classic" && t.src) { window.open(t.src, "_blank", "noopener"); NV.toast("Opened the audio file in a new tab", { key: "dl" }); }

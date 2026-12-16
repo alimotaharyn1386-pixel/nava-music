@@ -1627,7 +1627,7 @@ try {
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };
-      const p = schedule(run, opts.prefetch ? 2 : 1, opts.prefetch ? () => !wanted(track.id, true) : () => !wanted(track.id, true));
+      const p = schedule(run, opts.prefetch ? 2 : 1, opts.keep ? null : () => !wanted(track.id, true)); /* keep: a download, which must finish even if this track is not playing */
       const job = p.job;
       const wrapped = p.catch((e) => { NV.bus.emit("rendering", { id: track.id, on: false }); throw e; }).finally(() => pending.delete(track.id));
       wrapped.job = job;
@@ -1743,7 +1743,7 @@ try {
   P.setEQ = function (gains, name) { NV.store.setPref("eqGains", gains); NV.store.setPref("eq", name || "Custom"); this.applyEQ(gains); };
   P.applyVolume = function () {
     const raw = +NV.store.pref("volume"), v = NV.store.pref("muted") ? 0 : Math.max(0, Math.min(1, isFinite(raw) ? raw : 0.8));
-    if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); }
+    if (this.graphOK && this.master) { this.master.gain.setTargetAtTime(v * v, this.ac.currentTime, 0.015); this.els.forEach((el) => { if (el.volume !== 1) el.volume = 1; }); }
     else { this.els.forEach((el) => (el.volume = v * v)); }
     if (this.plain) this.plain.volume = v * v;
     bus().emit("volume", { v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
@@ -2045,7 +2045,7 @@ try {
       if (t && !t.dur && isFinite(el.duration)) { const d = NV.store.pref("durs"); if (!d[id]) { d[id] = Math.round(el.duration); NV.store.setPref("durs", d); bus().emit("dur", id); } }
       if (P.pendingSeek) { try { el.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
     });
-    el.addEventListener("playing", () => { if (isPrime(el)) return; if (el === P.el) { P._switching = false; P.setState("playing"); P.prerenderNext(); } });
+    el.addEventListener("playing", () => { if (isPrime(el)) return; if (P.graphOK && P.elGains.has(el) && el.volume !== 1) el.volume = 1; if (el === P.el) { P._switching = false; P.setState("playing"); P.prerenderNext(); } });
     el.addEventListener("waiting", () => { if (isPrime(el)) return; if (el === P.el && !el.paused) P.setState("buffering"); });
     el.addEventListener("pause", () => { if (isPrime(el)) return; if (el === P.el && P.state !== "error" && !P.xfading && !P.seekWait && !(P._switching && (P.state === "loading" || P.state === "rendering"))) P.setState("paused"); });
     el.addEventListener("timeupdate", () => { if (el === P.el) P.tick(); });
@@ -2229,9 +2229,9 @@ try {
     if (this.state === "error" || this.loadedId !== this.cur || !this.el.src) { this.load(this.cur, { play: true, at: this.restoreAt || 0 }); return; }
     if (this._fade && this._fade.out) { const p = this._fadeP(); this._fade.out = false; this.setState("playing"); this.fadeIn(this.fadeEl(), Math.max(0, Math.min(1, p))); return; }
     const fe = this.fadeEl(), soft = !document.hidden && fe && fe.paused && fe.currentTime > 0;
-    if (soft) { if (this.viaGraph()) { try { this._holdGain(); this.pauseGain.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} } else fe.volume = 0;
+    if (soft) { if (this.graphRouted()) { try { this._holdGain(); this.pauseGain.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} } else fe.volume = 0;
       const fn = () => { this._fadeInL = null; this.fadeIn(fe, 0); }; this._fadeInL = { el: fe, fn }; fe.addEventListener("playing", fn, { once: true });
-      setTimeout(() => { if (!this._fade && fe.paused === false && ((this.pauseGain && this.pauseGain.gain.value < 0.01 && this.viaGraph()) || (!this.viaGraph() && fe.volume === 0))) this.fadeIn(fe, 0); }, 800); } /* only when the fade never started */
+      setTimeout(() => { if (!this._fade && fe.paused === false && ((this.graphRouted() && this.pauseGain.gain.value < 0.01) || (!this.graphRouted() && fe.volume === 0))) this.fadeIn(fe, 0); }, 800); } /* only when the fade never started */
     if (this.usingPlain && this.plain) { this.plain.play().catch(() => {}); return; }
     this.playEl(this.el);
   };
@@ -2256,6 +2256,11 @@ try {
   NV.fadeCurve = { curve, plainCurve, FADE_OUT, FADE_IN };
   P.fadeEl = function () { return this.usingPlain && this.plain ? this.plain : this.el; };
   P.viaGraph = function () { return !!(this.graphOK && this.pauseGain && !this.usingPlain && this.ac && this.ac.state === "running"); };
+  /* the element is wired into the Web Audio graph (whether or not the context is running right now). Its volume must
+     then stay 1: the spec says element volume still applies to a MediaElementAudioSourceNode, and nothing in the graph
+     path ever sets it back, so a fade written to el.volume while the context was suspended/interrupted left it at 0
+     (silent playback that survives track changes). Fades on a routed element go to pauseGain only. */
+  P.graphRouted = function () { return !!(this.graphOK && this.pauseGain && !this.usingPlain); };
   /* hold pauseGain where it is now and drop every scheduled change */
   P._holdGain = function () {
     const g = this.pauseGain.gain, now = this.ac.currentTime;
@@ -2308,11 +2313,12 @@ try {
   P.pause = function (o) {
     const el = this.fadeEl();
     if ((o && o.hard) || document.hidden || this.live || this.liveId === this.cur || this.state !== "playing" || !el || el.paused) return this.hardPause();
+    if (this.graphRouted() && !this.viaGraph()) return this.hardPause(); /* context not running: nothing is audible, so no fade (and never one on el.volume) */
     if (this._fade && this._fade.out) return;
     const p0 = this._fade ? this._fadeP() : 1, prev = this._fade;
     if (prev) { clearTimeout(prev.timer); if (prev.raf) cancelAnimationFrame(prev.raf); }
     if (this._fadeInL) { try { this._fadeInL.el.removeEventListener("playing", this._fadeInL.fn); } catch (e) {} this._fadeInL = null; }
-    const at = el.currentTime, f = (this._fade = { out: true, at, plain: !this.viaGraph() });
+    const at = el.currentTime, f = (this._fade = { out: true, at, plain: !this.graphRouted() });
     this.previewEnded = false; this.seekWait = null;
     this.setState("paused"); bus().emit("time", at);
     const finish = () => { if (this._fade !== f) return; clearTimeout(f.timer); if (f.raf) cancelAnimationFrame(f.raf);
@@ -2326,7 +2332,7 @@ try {
   P.fadeIn = function (el, from) {
     if (document.hidden) return;
     const prev = this._fade; if (prev) { clearTimeout(prev.timer); if (prev.raf) cancelAnimationFrame(prev.raf); }
-    const f = (this._fade = { out: false, plain: !this.viaGraph() });
+    const f = (this._fade = { out: false, plain: !this.graphRouted() });
     f.level = () => (f.plain ? plainCurve : curve)(f.p());
     f.done = () => { if (this._fade === f) { this._fade = null; if (f.plain) this.applyVolume(); } };
     this._ramp(f, el, from, 1, FADE_IN * (1 - from));
@@ -3493,15 +3499,17 @@ try {
     const base = safe((NV.artistName(t) ? NV.artistName(t) + " - " : "") + t.title) || "NAVA";
     NV.toast("Preparing download…", { key: "dl" });
     try {
-      const src = await NV.player.sourceFor(t);
-      const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status);
-      const blob = await res.blob();
-      if (src.obj) URL.revokeObjectURL(src.url);
+      const src = t.kind === "gen" ? await NV.synth.get(t, { keep: true }) : await NV.player.sourceFor(t);
+      /* a sketch render or an import is already a local object URL: save it through the link itself. fetch() of a
+         blob: URL is refused by the page's CSP (connect-src has no blob:), which made these downloads always fail. */
+      const local = /^blob:/.test(src.url);
+      let blob = null;
+      if (!local) { const res = await fetch(src.url); if (!res.ok) throw new Error("HTTP " + res.status); blob = await res.blob(); }
       let ext = t.kind === "gen" ? "wav" : t.kind === "import" ? ((t.fileName || "").match(/\.([a-z0-9]{2,5})$/i) || [])[1] : ((src.url.split("?")[0].match(/\.([a-z0-9]{2,5})$/i) || [])[1]);
-      if (!ext) ext = (blob.type.split("/")[1] || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
-      const u = URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
+      if (!ext) ext = ((blob && blob.type.split("/")[1]) || "audio").replace("mpeg", "mp3").replace("x-wav", "wav");
+      const u = local ? src.url : URL.createObjectURL(blob), a = h("a", { href: u, download: base + "." + ext.toLowerCase() });
       document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      if (!local || src.obj) setTimeout(() => URL.revokeObjectURL(u), 60000); /* a sketch's URL belongs to the render cache */
       NV.toast("Download started", { key: "dl" });
     } catch (e) {
       if (t.kind === "classic" && t.src) { window.open(t.src, "_blank", "noopener"); NV.toast("Opened the audio file in a new tab", { key: "dl" }); }
