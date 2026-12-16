@@ -117,8 +117,8 @@
   };
   /* the Room's tab re-renders only when its content depends on the event, and never over lyrics being typed */
   const typing = () => { const ta = els.tab && els.tab.querySelector("#lrc-in"); return !!(ta && (ta.value || document.activeElement === ta)); };
-  const roomNeeds = { queue: ["next"], lib: ["artist", "next"], imports: ["lyrics", "credits", "next"] };
-  ["queue", "track", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => {
+  const roomNeeds = { queue: ["next"], modes: ["next"], lib: ["artist", "next"], imports: ["lyrics", "credits", "next"] };
+  ["queue", "track", "modes", "lib", "imports"].forEach((ev) => NV.bus.on(ev, () => {
     renderPanel();
     if (roomOpen && ev !== "track" && (roomNeeds[ev] || []).includes(roomTab) && !typing()) renderRoomTab();
   }));
@@ -320,23 +320,67 @@
           h("button", { class: "btn btn-sm", type: "button", text: NV.store.has("follows", a.id) ? "Following" : "Follow", "aria-pressed": String(NV.store.has("follows", a.id)), onclick: () => { ui.follow(a.id); renderRoomTab(); } }))));
     } else if (roomTab === "next") {
       /* a tidy mix of what comes next: the queue, similar tracks, more by this artist, and mixes */
-      const p = P(), head = (title, btn) => h("div", { class: "qsec rnx-h" }, h("h3", { text: title }), btn || null);
+      const p = P(), head = (title, btn, nav) => h("div", { class: "qsec rnx-h" }, h("h3", { text: title }), (btn || nav) ? h("div", { class: "rnx-acts" }, nav || null, btn || null) : null);
+      /* A sideways row in the panel: arrows on desktop, mouse drag, native swipe on touch. Same
+         rules as the shelves on the home and search pages, so left/right works here too. */
+      const rnxRow = (title, cards, btn) => {
+        const row = h("div", { class: "rnx-row" }, cards);
+        NV.watchScroll(row);
+        const go = (d) => { const r = document.documentElement.dataset.motion === "reduce"; const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: (rtl ? -d : d) * Math.max(120, row.clientWidth * 0.8), behavior: r ? "auto" : "smooth" }); };
+        const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
+        const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
+        const nav = h("div", { class: "sh-navs rnx-navs" }, prev, next);
+        let raf = 0;
+        const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); prev.disabled = sl <= 2; next.disabled = sl >= max; };
+        const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+        row.addEventListener("scroll", q, { passive: true });
+        if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
+        requestAnimationFrame(upd);
+        let sx = 0, sl = 0, down = false, moved = false;
+        row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
+        row.addEventListener("pointermove", (e) => {
+          if (!down) return;
+          if (!(e.buttons & 1)) { end(); return; }
+          const dx = e.clientX - sx;
+          if (!moved && Math.abs(dx) > 6 && row.classList.contains("can-scroll")) { moved = true; row.classList.add("dragging"); try { row.setPointerCapture(e.pointerId); } catch (_) {} const ae = document.activeElement; if (ae && row.contains(ae)) ae.blur(); const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); }
+          if (moved) row.scrollLeft = sl - dx;
+        });
+        function end() { if (!down) return; down = false; if (moved) { const x = row.scrollLeft; row.classList.remove("dragging"); row.scrollLeft = x; setTimeout(() => { moved = false; }, 0); } }
+        window.addEventListener("pointerup", end); window.addEventListener("blur", end);
+        row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
+        row.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+        row.addEventListener("dragstart", (e) => e.preventDefault());
+        return { head: head(title, btn, nav), row };
+      };
       const upIds = p.upNext.slice(), up = p.upcoming();
-      const nextIds = upIds.concat(up).filter((id) => NV.track(id)).slice(0, 5);
+      /* When the chosen list ends (a single, the last song of an album, a search pick), autoplay is what
+         actually plays next. Show those tracks here too, so Next up never looks empty on any device. */
+      const autoOn = NV.store.pref("autoplay") && p.repeat === "off";
+      if (autoOn && !(p.autoList || []).length && upIds.length + up.length < 5) {
+        try { p.autoList = NV.recommend.autoplay(p.cur, [...p.order, ...p.upNext], 10) || []; } catch (e) { p.autoList = []; }
+      }
+      const autoIds = autoOn ? (p.autoList || []).slice(0, Math.max(0, 5 - upIds.length - up.length)) : [];
+      const nextIds = [...new Set(upIds.concat(up, autoIds))].filter((id) => NV.track(id)).slice(0, 5);
       if (nextIds.length) {
         box.append(head("Next up", h("button", { class: "btn btn-sm", type: "button", text: "Full queue", onclick: () => { ui.closeRoom(); ui.togglePanel("queue"); } })),
-          h("div", { role: "list", "aria-label": "Next up" }, nextIds.map((id, i) => qrow(id, { onPlay: () => (i < upIds.length ? p.jumpUpNext(i) : p.jumpCtx(i - upIds.length)) }))));
+          h("div", { role: "list", "aria-label": "Next up" }, nextIds.map((id, i) => {
+            const nUp = upIds.length, nCtx = up.length;
+            const onPlay = i < nUp ? () => p.jumpUpNext(i) : i < nUp + nCtx ? () => p.jumpCtx(i - nUp) : () => p.jumpAuto(i - nUp);
+            return qrow(id, { onPlay });
+          })));
+      } else if (p.cur) {
+        const note = p.repeat === "one" ? "Repeat is on, so this track plays again." : p.repeat === "all" ? "This was the last track; Repeat will start the list again." : NV.store.pref("autoplay") ? "No more tracks to suggest right now." : "Autoplay is off, so playback stops at the end.";
+        box.append(head("Next up"), h("p", { class: "note", text: note }));
       }
       const used = new Set([t.id].concat(nextIds));
       const like = NV.recommend.autoplay(t.id, [...used], 5).filter((id) => !used.has(id)).slice(0, 4); like.forEach((id) => used.add(id));
       if (like.length) box.append(head("More like this"), h("div", { role: "list", "aria-label": "More like this" }, like.map((id) => qrow(id, { onPlay: () => p.playNext([id]) || p.next(), ops: [opB("plus", "Add to queue", () => { p.addToQueue([id]); NV.toast("Added to queue"); })] }))));
-      const mini = (art, title, sub, onPlay, href) => h(href ? "a" : "button", Object.assign({ class: "rnx-card" }, href ? { href, onclick: () => ui.closeRoom() } : { type: "button", onclick: onPlay }),
+      const mini = (art, title, sub, onPlay, href) => h(href ? "a" : "button", Object.assign({ class: "rnx-card" }, href ? { href, onclick: () => ui.closeRoom(true) } : { type: "button", onclick: onPlay }),
         h("img", { src: art, alt: "", width: 120, height: 120, loading: "lazy", decoding: "async", draggable: "false" }), h("span", { class: "t", text: title }), sub ? h("span", { class: "s", text: sub }) : null);
       const byArtist = t.artistId ? NV.data.tracks.filter((x) => x.artistId === t.artistId && !used.has(x.id)).slice(0, 6) : [];
-      if (byArtist.length) box.append(head("More by " + NV.artistName(t), h("a", { class: "lnk", href: "#/artist/" + t.artistId, text: "Show all", onclick: () => ui.closeRoom() })),
-        h("div", { class: "rnx-row" }, byArtist.map((x) => mini(NV.artFor(x), x.title, null, () => { p.playNext([x.id]); p.next(); }))));
+      if (byArtist.length) { const r = rnxRow("More by " + NV.artistName(t), byArtist.map((x) => mini(NV.artFor(x), x.title, null, () => { p.playNext([x.id]); p.next(); })), h("a", { class: "lnk", href: "#/artist/" + t.artistId, text: "Show all", onclick: () => ui.closeRoom(true) })); box.append(r.head, r.row); }
       const mixes = NV.recommend.madeForYou().slice(0, 4);
-      if (mixes.length) box.append(head("Mixes for you"), h("div", { class: "rnx-row" }, mixes.map((m) => mini(NV.mixArt(m), m.title, m.sub, () => p.playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id })))));
+      if (mixes.length) { const r = rnxRow("Mixes for you", mixes.map((m) => mini(NV.mixArt(m), m.title, m.sub, () => p.playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id })))); box.append(r.head, r.row); }
     } else {
       const al = NV.data.AL[t.albumId];
       box.append(h("div", { class: "credits", style: { gap: "10px", fontSize: "15px" } },

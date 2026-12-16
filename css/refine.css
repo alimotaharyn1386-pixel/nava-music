@@ -396,6 +396,13 @@ svg.i .f { fill: currentColor; stroke: none; }
 /* Listening Room · Up next: short sections, mini cards in a sideways row */
 .room-tab .rnx-h { margin-top: 22px; }
 .room-tab .rnx-h:first-child { margin-top: 6px; }
+.room-tab .rnx-h h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rnx-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.rnx-row { user-select: none; }
+.rnx-row.can-scroll { cursor: var(--cur-grab); }
+.rnx-row.can-scroll.dragging { cursor: var(--cur-grabbing); scroll-snap-type: none; scroll-behavior: auto; }
+.rnx-row.dragging * { pointer-events: none; }
+.rnx-card img { -webkit-user-drag: none; user-select: none; }
 .rnx-row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; scroll-snap-type: x proximity; }
 .rnx-row::-webkit-scrollbar { display: none; }
 .rnx-card { flex: 0 0 120px; display: grid; gap: 4px; text-align: start; color: inherit; background: none; border: 0; padding: 0; scroll-snap-align: start; min-width: 0; }
@@ -1112,3 +1119,7 @@ p.note > .lnk { white-space: normal; text-align: start; min-height: 36px; paddin
 .toast button { text-decoration: none; padding: 0 12px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); transition: background-color var(--dur-short4) var(--ease-standard), transform var(--dur-short3) var(--ease-standard); }
 .toast button:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
 .toast button:active { transform: scale(0.96); }
+
+/* Artist page without a bio: tags and "This is ..." fill the width from the reading edge */
+.nv-artist-more > .nv-about-tags { margin-bottom: 20px; }
+.nv-artist-more > .nv-about-tags:only-child { margin-bottom: 0; }
