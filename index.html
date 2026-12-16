@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-lyWSEscA7qHUfqiC8QLvDnucg1UUcCrPqcxVQSr7dO8=' 'sha256-Ive/xGTZZOYgjKOWWBvHorrzNh0EXu+tjcNkm6ZrYis=' 'sha256-P/Is4zkKnqRdLOeH7GJ4mWO6Rh5U7zrNjmF3YHHcDlc='; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data: https: https://*.r2.cloudflarestorage.com; img-src 'self' data: blob: https:; connect-src 'self' https: https://*.r2.cloudflarestorage.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-lyWSEscA7qHUfqiC8QLvDnucg1UUcCrPqcxVQSr7dO8=' 'sha256-dQ5n6Ir7oKUH4BBjeNH1uPysKvrhOPB3BO4HzVgQyMc=' 'sha256-P/Is4zkKnqRdLOeH7GJ4mWO6Rh5U7zrNjmF3YHHcDlc='; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data: https: https://*.r2.cloudflarestorage.com; img-src 'self' data: blob: https:; connect-src 'self' https: https://*.r2.cloudflarestorage.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <script>(function(){try{var c=localStorage.getItem("nava.lang")||"auto",l=navigator.languages||[navigator.language||""],fa=c==="fa"||(c!=="en"&&l.some(function(x){return /^fa\b/i.test(x)}));if(fa){var h=document.documentElement;h.lang="fa";h.dir="rtl";h.className+=" lang-fa";if(window.fetch)window.NVFaP=fetch("data/i18n-fa.json?v=98f70e89").then(function(r){if(!r.ok)throw r.status;return r.json()})}}catch(e){}})();</script>
-    <meta name="nava-build" content='{"v":"b70da038","fa":"98f70e89","lazy":{}}' />
+    <meta name="nava-build" content='{"v":"0698d529","fa":"98f70e89","lazy":{}}' />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e0d12" />
     <meta name="description" content="NAVA — a music streaming and discovery web app: real public-domain recordings, original generative sketches, Drift mixes and a Listening Room." />
@@ -51,6 +51,25 @@
       .nv-sp-bar { width: 140px; height: 2px; border-radius: 2px; background: rgba(243, 238, 230, 0.12); overflow: hidden; }
       .nv-sp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f5a524, #e2673c); transform: scaleX(0.04); transform-origin: 0 50%; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
       .nv-sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      /* Slow-start notice (2026-12-16, PR2b): M3 snackbar anatomy (opaque container, supporting text, one text-button
+         action, optional close), bottom, in front of content, clear of the safe areas; 48 px targets; role=status (polite,
+         never takes focus); logical properties so it mirrors in RTL; only opacity/transform move, none under reduced motion. */
+      #nv-slow { position: fixed; z-index: 99998; inset-inline: calc(12px + env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-width: 560px; display: flex; align-items: center; gap: 4px;
+        padding-block: 4px; padding-inline: 16px 4px; min-height: 56px; border-radius: 12px; background: #2b2830; color: #f3eee6;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      #nv-slow p { flex: 1; margin: 0; padding-block: 8px; }
+      #nv-slow button { flex: none; display: inline-grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0 12px; border: 0;
+        border-radius: 999px; background: transparent; color: #ffb95c; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1); -webkit-tap-highlight-color: transparent; }
+      #nv-slow button:hover { background: rgba(255, 185, 92, 0.1); }
+      #nv-slow button:active { transform: scale(0.96); background: rgba(255, 185, 92, 0.16); }
+      #nv-slow button:focus-visible { outline: 2px solid #ffb95c; outline-offset: 2px; }
+      #nv-slow button[aria-disabled="true"] { color: #b9b1a6; background: transparent; transform: none; cursor: progress; }
+      #nv-slow .x { padding: 0; color: #e6dfd5; font-size: 22px; font-weight: 400; }
+      @media (max-width: 699px) { #nv-slow { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } } /* above the tab bar, never in front of it */
+      @media (prefers-reduced-motion: no-preference) { #nv-slow { animation: nv-slow-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1) both; } }
+      @keyframes nv-slow-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
         #nv-splash { transition: opacity 200ms linear, visibility 0s linear 200ms; }
         .nv-sp-mark, .nv-sp-mark .w, .nv-sp-mark .d { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
@@ -59,7 +78,7 @@
       }
     </style>
     <noscript><style>#nv-splash { display: none; }</style></noscript>
-    <link rel="stylesheet" href="css/nava.min.css?v=b70da038" />
+    <link rel="stylesheet" href="css/nava.min.css?v=0698d529" />
   </head>
   <body>
     <div id="nv-splash" role="status">
@@ -104,6 +123,7 @@
            shows a notice with Reload (the bundle's own notice cannot run if the bundle itself fails) */
         function bootFail(why) {
           if (viewed || d.getElementById("nv-fail") || !d.body) return;
+          slowHide();
           var b = d.createElement("div"); b.id = "nv-fail"; b.setAttribute("role", "alert"); b.setAttribute("data-boot", "1");
           b.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#1c1a22;color:#f3eee6;border:1px solid #f2a541;border-radius:12px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5)";
           var fa = d.documentElement.lang === "fa";
@@ -115,12 +135,33 @@
         }
         w.addEventListener("error", function (e) { if (!viewed && e && (!e.filename || /\/js\/nava\.js|index\.html|\/nava-music\/(\?|#|$)/.test(e.filename))) bootFail(String((e.error && e.error.name) || "script error")); });
         w.addEventListener("unhandledrejection", function (e) { if (!viewed) bootFail(String((e.reason && e.reason.name) || "startup error")); });
-        var safety = setTimeout(function () { if (!viewed) bootFail("slow"); done(); }, 6000);
+        /* 2026-12-16 (PR2b): the "still loading, slow connection" notice comes from elapsed time and real boot progress
+           (navigator.connection does not exist in Safari or Firefox): it appears only when the first view is still not
+           there 5 s after navigation AND no boot milestone has arrived for 2.5 s. A fast load never sees it; it leaves by
+           itself the moment the first view renders. Action: Retry (reload), pressed/disabled while it reloads; Dismiss. */
+        var lastStep = 0, slowEl = null, slowGone = false, now = function () { return w.performance && performance.now ? performance.now() : 0; };
+        function slowHide() { if (slowEl && slowEl.parentNode) slowEl.parentNode.removeChild(slowEl); slowEl = null; }
+        function slowShow() {
+          if (viewed || slowEl || slowGone || !d.body || d.getElementById("nv-fail")) return;
+          var fa = d.documentElement.lang === "fa";
+          slowEl = d.createElement("div"); slowEl.id = "nv-slow"; slowEl.setAttribute("role", "status");
+          var t = d.createElement("p"); t.textContent = fa ? "\u0633\u0627\u06cc\u062a \u0647\u0646\u0648\u0632 \u062f\u0631 \u062d\u0627\u0644 \u0628\u0627\u0631\u06af\u06cc\u0631\u06cc \u0627\u0633\u062a \u0648 \u0627\u062a\u0635\u0627\u0644 \u06a9\u0646\u062f \u0627\u0633\u062a" : "Still loading \u2014 the connection is slow";
+          var r = d.createElement("button"); r.type = "button"; r.textContent = fa ? "\u062a\u0644\u0627\u0634 \u062f\u0648\u0628\u0627\u0631\u0647" : "Retry";
+          r.onclick = function () { if (r.getAttribute("aria-disabled")) return; r.setAttribute("aria-disabled", "true"); r.textContent = fa ? "\u062f\u0631 \u062d\u0627\u0644 \u062a\u0644\u0627\u0634\u2026" : "Retrying\u2026"; location.reload(); };
+          var x = d.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "\u00d7"; x.setAttribute("aria-label", fa ? "\u0628\u0633\u062a\u0646" : "Dismiss");
+          x.onclick = function () { slowGone = true; slowHide(); };
+          slowEl.appendChild(t); slowEl.appendChild(r); slowEl.appendChild(x); d.body.appendChild(slowEl);
+        }
+        var slowTick = setInterval(function () {
+          if (viewed || slowGone) { clearInterval(slowTick); return; }
+          var t = now(); if (t >= 5000 && t - lastStep >= 2500) slowShow();
+        }, 500);
+        var safety = setTimeout(function () { done(); }, 6000);
         w.NVBoot = {
           step: function (name) {
-            set(W[name] || 0);
+            set(W[name] || 0); lastStep = now();
             if (name === "view") {
-              viewed = true;
+              viewed = true; slowHide(); clearInterval(slowTick);
               var f = d.getElementById("nv-fail"); if (f && f.getAttribute("data-boot")) f.parentNode.removeChild(f); /* it started after all */
               (w.requestAnimationFrame || setTimeout)(function () { done(); }); /* after the first view paints */
             }
@@ -227,6 +268,6 @@
 
     <script>window.NVBoot && NVBoot.step("shell");</script>
     <script defer src="data/catalog.js"></script>
-    <script defer src="js/nava.min.js?v=b70da038"></script>
+    <script defer src="js/nava.min.js?v=0698d529"></script>
   </body>
 </html>

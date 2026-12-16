@@ -410,7 +410,7 @@ svg.i .f { fill: currentColor; stroke: none; }
 .rnx-card .t { font-weight: 600; font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rnx-card .s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Quick actions: a labelled pill (Lucide "search" + text + Ctrl K), the pattern VS Code, GitHub and Linear use */
-.topbar .nv-qa-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.topbar .nv-qa-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: var(--cur-pointer, pointer); }
 .topbar .nv-qa-pill:hover { background: rgba(255,255,255,.12); }
 .topbar .nv-qa-pill svg { width: 18px; height: 18px; flex: none; }
 .topbar .nv-qa-pill kbd { font: 600 11px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--text-2); direction: ltr; }
@@ -716,24 +716,21 @@ body[data-section="stats"] {
 :root:not([data-theme="paper"]) .view::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); }
 
 /* 2026-12-12: a track's cover plays it and opens the player */
-.cover-play { cursor: pointer; position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-short3) var(--ease-standard), filter var(--dur-short3) var(--ease-standard); }
+.cover-play { cursor: var(--cur-pointer, pointer); position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-short3) var(--ease-standard), filter var(--dur-short3) var(--ease-standard); }
 .cover-play:active { transform: scale(0.95); filter: brightness(1.08); }
 .cover-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card.trk .art-wrap { position: relative; z-index: 1; }
 
-/* 2026-12-12: dark ⇄ light switch — the new theme grows out of the tap in a soft-edged circle while the
-   old one dims slightly underneath. Whole screen is one snapshot during the switch (no per-part names),
-   and colour transitions are paused so the new theme lands complete, not mid-fade. */
+/* 2026-12-16 (PR2): dark ⇄ light switch = one View Transitions root cross-fade (old snapshot fades out, live new
+   theme fades in) on M3 tokens. Per-part transition names are off for the switch so the whole screen is one
+   snapshot. The old universal ":root.nv-theming * { transition: none }" rule is gone: toggling it restyled every
+   element twice per switch (measured 110-140 ms each at 4x CPU); colour transitions no longer exist (css/polish.css). */
 :root.nv-theming .main, :root.nv-theming .tabbar, :root.nv-theming #mini, :root.nv-theming #bar { view-transition-name: none !important; }
-:root.nv-theming *, :root.nv-theming *::before, :root.nv-theming *::after { transition: none !important; }
 :root.nv-theming::view-transition-group(root) { animation: none !important; }
-:root.nv-theming::view-transition-old(root) { animation: nv-theme-old var(--dur-long4) var(--ease-standard) both !important; z-index: 0; }
-:root.nv-theming::view-transition-new(root) { animation: nv-theme-reveal var(--dur-long4) var(--ease-emph-decel) both !important; z-index: 1; mix-blend-mode: normal; }
-@keyframes nv-theme-reveal {
-  from { clip-path: circle(0 at var(--nv-rx, 50%) var(--nv-ry, 50%)); }
-  to { clip-path: circle(var(--nv-rr, 150vmax) at var(--nv-rx, 50%) var(--nv-ry, 50%)); }
-}
-@keyframes nv-theme-old { from { opacity: 1; transform: scale(1); } to { opacity: 0.85; transform: scale(0.985); } }
+:root.nv-theming::view-transition-old(root) { animation: nv-theme-out var(--dur-medium2) var(--ease-standard) both !important; }
+:root.nv-theming::view-transition-new(root) { animation: nv-theme-in var(--dur-medium2) var(--ease-standard) both !important; mix-blend-mode: normal; }
+@keyframes nv-theme-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nv-theme-in { from { opacity: 0; } to { opacity: 1; } }
 
 
 /* 2026-12-13: "Needs VPN" label for tracks streamed from hosts filtered in Iran */
@@ -792,9 +789,6 @@ body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visib
 body[data-section="drift"] .view::before { background-size: 100% 100%; animation: nv-aurora 40s ease-in-out infinite alternate; }
 @keyframes nv-aurora { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 1.5%, 0); } }
 @media (max-width: 699px) { body[data-section="drift"] .view::before { animation: none; } }
-:root.nv-theming::view-transition-new(root) { animation: nv-theme-fade var(--dur-medium1) var(--ease-emph-decel) both !important; }
-:root.nv-theming::view-transition-old(root) { animation: none !important; }
-@keyframes nv-theme-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* visually hidden, still read by screen readers */
 .nv-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }

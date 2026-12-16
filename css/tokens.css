@@ -70,6 +70,16 @@
   --amb-track: #7d7365;
   --amb-chip: #644312;
   --amb-chip-ink: #ffd9a8;
+  /* Nav tabs (2026-12-16, PR2c; exception to the single-amber rule, see docs/DECISIONS.md): each tab's selected state
+     takes the hue of that tab's own page background (oklch hue 72 home, 284 search, 182 drift, 330 library, 130 stats).
+     M3 tonal roles: --tab-*  = active-indicator container, --tab-*-on = on-container (icon, and label inside the pill).
+     Night: container oklch(0.80 0.11 h), on-container oklch(0.24 0.06 h). Measured: on/container ≥8.6:1,
+     container/bar ≥7.4:1 on every section's bar. */
+  --tab-home: #eab26b; --tab-home-on: #301900;
+  --tab-search: #b5b4ff; --tab-search-on: #1c1a3a;
+  --tab-drift: #5fd5c3; --tab-drift-on: #002821;
+  --tab-library: #e6a4e0; --tab-library-on: #2f132d;
+  --tab-stats: #a6cc80; --tab-stats-on: #152502;
 }
 
 :root[data-theme="paper"] {
@@ -97,6 +107,13 @@
   --amb-track: #8b827a;
   --amb-chip: #e5d0b9;
   --amb-chip-ink: #4a2800;
+  /* nav tabs, paper: container oklch(0.47 0.13 h), on-container oklch(0.985 0.012 h); on/container ≥5.7:1,
+     container/bar ≥5.1:1 */
+  --tab-home: #864b00; --tab-home-on: #fff9f2;
+  --tab-search: #544da0; --tab-search-on: #f9f9ff;
+  --tab-drift: #007160; --tab-drift-on: #f2fdfb;
+  --tab-library: #823b7d; --tab-library-on: #fff7fe;
+  --tab-stats: #416800; --tab-stats-on: #f7fcf3;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) { :root { --dur-k: 0.8; } }

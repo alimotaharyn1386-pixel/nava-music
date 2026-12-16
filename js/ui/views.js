@@ -244,7 +244,7 @@
     const ids = p.tracks.filter((t) => NV.track(t));
     const ctx = { label: p.title, href: "#/playlist/" + id };
     const artBox = h("div", { class: "art" }, h("img", { src: NV.artUrl(p, "playlist"), alt: p.title + " cover", width: 232, height: 232 }));
-    if (user) { artBox.setAttribute("role", "button"); artBox.tabIndex = 0; artBox.title = "Edit details & cover"; artBox.style.cursor = "pointer"; artBox.addEventListener("click", () => ui.editPlaylist(id)); artBox.addEventListener("keydown", (e) => e.key === "Enter" && ui.editPlaylist(id)); }
+    if (user) { artBox.setAttribute("role", "button"); artBox.tabIndex = 0; artBox.title = "Edit details & cover"; artBox.addEventListener("click", () => ui.editPlaylist(id)); artBox.addEventListener("keydown", (e) => e.key === "Enter" && ui.editPlaylist(id)); }
     v.append(h("header", { class: "phead" }, artBox, h("div", { class: "meta" },
       h("p", { class: "eyebrow", text: user ? `${p.visibility === "public" ? "Public" : "Private"} playlist · local only` : "Editorial playlist · NAVA" }),
       h("h1", { class: "display", text: p.title }), p.desc ? h("p", { class: "desc", text: p.desc }) : null,

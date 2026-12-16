@@ -71,6 +71,16 @@
   --amb-track: #7d7365;
   --amb-chip: #644312;
   --amb-chip-ink: #ffd9a8;
+  /* Nav tabs (2026-12-16, PR2c; exception to the single-amber rule, see docs/DECISIONS.md): each tab's selected state
+     takes the hue of that tab's own page background (oklch hue 72 home, 284 search, 182 drift, 330 library, 130 stats).
+     M3 tonal roles: --tab-*  = active-indicator container, --tab-*-on = on-container (icon, and label inside the pill).
+     Night: container oklch(0.80 0.11 h), on-container oklch(0.24 0.06 h). Measured: on/container ≥8.6:1,
+     container/bar ≥7.4:1 on every section's bar. */
+  --tab-home: #eab26b; --tab-home-on: #301900;
+  --tab-search: #b5b4ff; --tab-search-on: #1c1a3a;
+  --tab-drift: #5fd5c3; --tab-drift-on: #002821;
+  --tab-library: #e6a4e0; --tab-library-on: #2f132d;
+  --tab-stats: #a6cc80; --tab-stats-on: #152502;
 }
 
 :root[data-theme="paper"] {
@@ -98,6 +108,13 @@
   --amb-track: #8b827a;
   --amb-chip: #e5d0b9;
   --amb-chip-ink: #4a2800;
+  /* nav tabs, paper: container oklch(0.47 0.13 h), on-container oklch(0.985 0.012 h); on/container ≥5.7:1,
+     container/bar ≥5.1:1 */
+  --tab-home: #864b00; --tab-home-on: #fff9f2;
+  --tab-search: #544da0; --tab-search-on: #f9f9ff;
+  --tab-drift: #007160; --tab-drift-on: #f2fdfb;
+  --tab-library: #823b7d; --tab-library-on: #fff7fe;
+  --tab-stats: #416800; --tab-stats-on: #f7fcf3;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) { :root { --dur-k: 0.8; } }
@@ -593,7 +610,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .mini, .tabbar { --dock: color-mix(in srgb, var(--surface-1) 94%, var(--accent) 6%); }
   .mini { display: flex; position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 16px 16px 0 0; background: var(--dock); box-shadow: 0 -1px 0 var(--line), 0 -8px 24px -12px rgba(0, 0, 0, 0.35); overflow: hidden; touch-action: pan-y; }
   .has-mini .tabbar { border-top-color: transparent !important; box-shadow: none; }
-  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; display: grid; align-content: center; height: 100%; }
+  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: var(--cur-pointer, pointer); display: grid; align-content: center; height: 100%; }
   .mini.empty { display: none; }
   .mini .art { width: 44px; height: 44px; border-radius: 4px; }
   .mini .tt { flex: 1; min-width: 0; }
@@ -1763,7 +1780,7 @@ svg.i .f { fill: currentColor; stroke: none; }
 .rnx-card .t { font-weight: 600; font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rnx-card .s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Quick actions: a labelled pill (Lucide "search" + text + Ctrl K), the pattern VS Code, GitHub and Linear use */
-.topbar .nv-qa-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.topbar .nv-qa-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: var(--cur-pointer, pointer); }
 .topbar .nv-qa-pill:hover { background: rgba(255,255,255,.12); }
 .topbar .nv-qa-pill svg { width: 18px; height: 18px; flex: none; }
 .topbar .nv-qa-pill kbd { font: 600 11px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--text-2); direction: ltr; }
@@ -2069,24 +2086,21 @@ body[data-section="stats"] {
 :root:not([data-theme="paper"]) .view::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); }
 
 /* 2026-12-12: a track's cover plays it and opens the player */
-.cover-play { cursor: pointer; position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-short3) var(--ease-standard), filter var(--dur-short3) var(--ease-standard); }
+.cover-play { cursor: var(--cur-pointer, pointer); position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-short3) var(--ease-standard), filter var(--dur-short3) var(--ease-standard); }
 .cover-play:active { transform: scale(0.95); filter: brightness(1.08); }
 .cover-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card.trk .art-wrap { position: relative; z-index: 1; }
 
-/* 2026-12-12: dark ⇄ light switch — the new theme grows out of the tap in a soft-edged circle while the
-   old one dims slightly underneath. Whole screen is one snapshot during the switch (no per-part names),
-   and colour transitions are paused so the new theme lands complete, not mid-fade. */
+/* 2026-12-16 (PR2): dark ⇄ light switch = one View Transitions root cross-fade (old snapshot fades out, live new
+   theme fades in) on M3 tokens. Per-part transition names are off for the switch so the whole screen is one
+   snapshot. The old universal ":root.nv-theming * { transition: none }" rule is gone: toggling it restyled every
+   element twice per switch (measured 110-140 ms each at 4x CPU); colour transitions no longer exist (css/polish.css). */
 :root.nv-theming .main, :root.nv-theming .tabbar, :root.nv-theming #mini, :root.nv-theming #bar { view-transition-name: none !important; }
-:root.nv-theming *, :root.nv-theming *::before, :root.nv-theming *::after { transition: none !important; }
 :root.nv-theming::view-transition-group(root) { animation: none !important; }
-:root.nv-theming::view-transition-old(root) { animation: nv-theme-old var(--dur-long4) var(--ease-standard) both !important; z-index: 0; }
-:root.nv-theming::view-transition-new(root) { animation: nv-theme-reveal var(--dur-long4) var(--ease-emph-decel) both !important; z-index: 1; mix-blend-mode: normal; }
-@keyframes nv-theme-reveal {
-  from { clip-path: circle(0 at var(--nv-rx, 50%) var(--nv-ry, 50%)); }
-  to { clip-path: circle(var(--nv-rr, 150vmax) at var(--nv-rx, 50%) var(--nv-ry, 50%)); }
-}
-@keyframes nv-theme-old { from { opacity: 1; transform: scale(1); } to { opacity: 0.85; transform: scale(0.985); } }
+:root.nv-theming::view-transition-old(root) { animation: nv-theme-out var(--dur-medium2) var(--ease-standard) both !important; }
+:root.nv-theming::view-transition-new(root) { animation: nv-theme-in var(--dur-medium2) var(--ease-standard) both !important; mix-blend-mode: normal; }
+@keyframes nv-theme-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nv-theme-in { from { opacity: 0; } to { opacity: 1; } }
 
 
 /* 2026-12-13: "Needs VPN" label for tracks streamed from hosts filtered in Iran */
@@ -2145,9 +2159,6 @@ body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visib
 body[data-section="drift"] .view::before { background-size: 100% 100%; animation: nv-aurora 40s ease-in-out infinite alternate; }
 @keyframes nv-aurora { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 1.5%, 0); } }
 @media (max-width: 699px) { body[data-section="drift"] .view::before { animation: none; } }
-:root.nv-theming::view-transition-new(root) { animation: nv-theme-fade var(--dur-medium1) var(--ease-emph-decel) both !important; }
-:root.nv-theming::view-transition-old(root) { animation: none !important; }
-@keyframes nv-theme-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* visually hidden, still read by screen readers */
 .nv-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -2578,4 +2589,48 @@ html.lang-fa .lyrics { font-size: clamp(19px, 2.2vw, 26px); line-height: 1.7; }
 [dir="rtl"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), [dir="rtl"] textarea { direction: rtl; text-align: right; unicode-bidi: plaintext; }
 [dir="rtl"] input::placeholder, [dir="rtl"] textarea::placeholder { direction: rtl; text-align: right; }
 [dir="rtl"] input[type="search"]::-webkit-search-cancel-button { margin-inline: 4px 0; }
+
+/* ---- css/polish.css ---- */
+/* NAVA — PR2 "theme & polish" (2026-12-16). Loaded last, so it wins over the older rules it replaces. */
+
+/* ---------- 2a. no colour transitions ----------
+   Measured cause of the theme / tab-switch lag: <body> transitioned the registered, inherited colour properties
+   --accent, --accent-2, --bg and --bg-2 (css/themes.css) for 400 ms on every theme and section change, so every
+   frame restyled and repainted the whole document; ~150 controls also transitioned background/color/border-color.
+   Only transform and opacity animate now (web.dev "How to create high-performance CSS animations"); colours change
+   at once and the route / theme View Transitions cross-fade the whole screen on the compositor instead. */
+body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, .lib-item, .nv-libtabs [role="tab"] { transition: none; }
+.nav-item, .pill, .chip, .btn, .icon-btn, .cover-play, .ctrls .pp, .to-top, .lnk, .sec-head .lnk, .nv-xlinks a, .card .why-btn {
+  transition-property: transform, opacity; transition-duration: var(--dur-short4); transition-timing-function: var(--ease-standard); }
+.card { transition: transform var(--dur-medium2) var(--ease-standard); }
+.tile .tile-ic { transition: transform var(--dur-medium2) var(--ease-standard); }
+.toast button { transition: transform var(--dur-short3) var(--ease-standard); }
+
+/* ---------- 2c. nav tabs take their own page's hue ----------
+   Tokens in css/tokens.css (--tab-<route> = M3 active-indicator container, --tab-<route>-on = on-container).
+   Selection is never colour alone: a filled pill (shape) plus a bolder label (weight). M3 navigation bar: 64x32
+   active indicator around the icon; navigation drawer (desktop sidebar): full-width pill, label in on-container. */
+.tabbar a[data-route="home"], .nav-item[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
+.tabbar a[data-route="search"], .nav-item[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
+.tabbar a[data-route="drift"], .nav-item[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
+.tabbar a[data-route="library"], .nav-item[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
+.tabbar a[data-route="stats"], .nav-item[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
+.tabbar a > svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; }
+:root .tabbar a[aria-current="page"][data-route] { color: var(--text); font-weight: 700; }
+:root .tabbar a[aria-current="page"][data-route] > svg { background: var(--tab-ind); color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route] { background: var(--tab-ind); color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .nav-item[aria-current="page"][data-route] svg { color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route]::before { display: none; }
+.nav-item { border-radius: var(--r-pill); }
+
+/* ---------- 2d. one cursor set everywhere (desktop mouse only; touch untouched) ----------
+   Measured fallbacks to the system cursor: cover play areas and their images, the quick-access pill and the mini
+   player title used the bare "pointer" keyword; plain <label>s got the browser's own "cursor: default"; 516 cover
+   images were draggable, so a drag showed the system drag cursor. Fixed at the source (var(--cur-*) with the keyword
+   as fallback, MDN "cursor": url() list must end in a keyword; 24x24 files, hotspots set in each declaration). */
+@media (hover: hover) and (pointer: fine) {
+  label { cursor: var(--cur-default); }
+  label[for], label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: var(--cur-pointer); }
+  img { -webkit-user-drag: none; }
+}
 

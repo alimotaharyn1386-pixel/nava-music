@@ -237,7 +237,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .mini, .tabbar { --dock: color-mix(in srgb, var(--surface-1) 94%, var(--accent) 6%); }
   .mini { display: flex; position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 81; height: var(--mini-h); align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 16px 16px 0 0; background: var(--dock); box-shadow: 0 -1px 0 var(--line), 0 -8px 24px -12px rgba(0, 0, 0, 0.35); overflow: hidden; touch-action: pan-y; }
   .has-mini .tabbar { border-top-color: transparent !important; box-shadow: none; }
-  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; display: grid; align-content: center; height: 100%; }
+  .mini .tt { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: start; cursor: var(--cur-pointer, pointer); display: grid; align-content: center; height: 100%; }
   .mini.empty { display: none; }
   .mini .art { width: 44px; height: 44px; border-radius: 4px; }
   .mini .tt { flex: 1; min-width: 0; }
