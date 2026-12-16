@@ -1,40 +1,29 @@
 {
- "updated": "2026-12-16T02:33Z",
+ "updated": "2026-12-16T17:29Z",
  "counts": {
   "persian-rap": 27,
-  "persian": 28,
-  "hiphop": 56,
+  "persian": 37,
+  "hiphop": 61,
   "funk": 55,
   "lofi": 56,
   "electronic": 59,
-  "more": 25
+  "more": 41
  },
  "bySource": {
-  "Audius": 55,
+  "Audius": 64,
   "Jamendo": 211,
-  "Internet Archive": 24,
-  "Incompetech": 8,
-  "ccMixter": 8
+  "Internet Archive": 38,
+  "Incompetech": 13,
+  "ccMixter": 8,
+  "Wikimedia Commons": 2
  },
- "total": 306,
- "new": 44,
+ "total": 336,
+ "new": 41,
  "dropped": [
-  {
-   "id": "au-wYaZZPr",
-   "title": "Madare Adam",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
   {
    "id": "au-OJpGV",
    "title": "Tahamtan",
    "artist": "TAHAMTAN | تهمتن",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-o4jm2w2",
-   "title": "Bude Bad",
-   "artist": "Amir Fiend",
    "why": "audio does not stream"
   },
   {
@@ -44,63 +33,45 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-lZWoyoO",
-   "title": "Ghab",
+   "id": "au-Pgvj0",
+   "title": "Tahamtan - Shame Akhar",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-YJWpK",
+   "title": "Unequal War",
+   "artist": "Reduzi",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-JBao3EZ",
+   "title": "Chalam kon",
+   "artist": "SaPuya",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
    "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-dao6QV5",
-   "title": "Niyam-Gofatm.Gofty",
-   "artist": "NimaNiyam",
+   "id": "au-5xlmAj6",
+   "title": "FardinZelzele - Lookaway",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
-   "id": "au-OoKkmZX",
-   "title": "Yadesh Bekheir",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mGgNKQ",
-   "title": "VAGHTESHE",
-   "artist": "yazdanpanah",
+   "id": "au-A9P3qQg",
+   "title": "FardinZelzele - Nemikardam Fekr",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
    "id": "au-7AoR0k7",
    "title": "Khodaye Akharam",
    "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-N6Om0",
-   "title": "CUE",
-   "artist": "Persian Empire",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Pb2YvPN",
-   "title": "collapse",
-   "artist": "Grizzly bear",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-DvpJY",
-   "title": "Password",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-WgKV0",
-   "title": "Trancscendentyfuse",
-   "artist": "Matin Habibian",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-aARPvXA",
-   "title": "Persian Wave Music - Unspoken",
-   "artist": "pwmbeats",
    "why": "audio does not stream"
   },
   {
@@ -116,33 +87,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-0v1Pj",
-   "title": "Makichi - Our Homeland (Iran)",
-   "artist": "Makichi",
+   "id": "au-mR39r",
+   "title": "Fingerprint",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
-   "id": "au-xk4b7",
-   "title": "Ali Hosseinzadeh - Hava Sarde",
-   "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NzEdd30",
-   "title": "Tamam Mehr-e To Ra — Version 04/12 — English — Saltwater Prayer",
+   "id": "au-OGRRJdl",
+   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
    "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-QQG4V",
-   "title": "VAMPIRE BIH",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-549dX",
-   "title": "9.Saeed Dehghan - Bipayan",
-   "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
   {
@@ -152,33 +105,27 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-ERb85w",
+   "title": "11) _ MASTER TRACK _FARSI _ 01",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-Kl2Zy",
    "title": "Dream Noize - Mibinamet (I See You)",
    "artist": "Dream Noize",
    "why": "audio does not stream"
   },
   {
-   "id": "au-b9M4NEK",
-   "title": "Onyx",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-1V823",
-   "title": "Tab mikonam",
+   "id": "au-mvNA5",
+   "title": "Gerye Dare",
    "artist": "Ali Hosseinzadeh",
    "why": "audio does not stream"
   },
   {
-   "id": "au-GV1QKgj",
-   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
-   "artist": "جیگر دل قلوه",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-r9o4G",
-   "title": "Bood O Naboodam",
-   "artist": "Mamsi",
+   "id": "au-J7ObVKZ",
+   "title": "Shame",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   }
  ]
