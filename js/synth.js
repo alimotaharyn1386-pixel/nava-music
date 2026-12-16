@@ -446,7 +446,7 @@
         NV.bus.emit("rendering", { id: track.id, on: false });
         return out;
       };
-      const p = schedule(run, opts.prefetch ? 2 : 1, opts.prefetch ? () => !wanted(track.id, true) : () => !wanted(track.id, true));
+      const p = schedule(run, opts.prefetch ? 2 : 1, opts.keep ? null : () => !wanted(track.id, true)); /* keep: a download, which must finish even if this track is not playing */
       const job = p.job;
       const wrapped = p.catch((e) => { NV.bus.emit("rendering", { id: track.id, on: false }); throw e; }).finally(() => pending.delete(track.id));
       wrapped.job = job;
