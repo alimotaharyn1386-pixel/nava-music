@@ -24,6 +24,48 @@
    "artist": "Ronin_Production",
    "reason": "legs in fishnet stockings and heels",
    "reviewed": "2026-12-16"
+  },
+  "au-dao6QV5": {
+   "title": "Niyam-Gofatm.Gofty",
+   "artist": "NimaNiyam",
+   "reason": "auto: model score f=0.0025 phs=0.8112 s=0.0059",
+   "auto": true,
+   "flagged": "2026-12-16"
+  },
+  "au-vYB16Z6": {
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
+   "reason": "auto: model score f=0.0068 phs=0.5477 s=0.0211",
+   "auto": true,
+   "flagged": "2026-12-16"
+  },
+  "au-mR39r": {
+   "title": "Fingerprint",
+   "artist": "Black Scorpion Music",
+   "reason": "auto: model score f=0.0048 phs=0.4469 s=0.0199",
+   "auto": true,
+   "flagged": "2026-12-16"
+  },
+  "au-OGRRJdl": {
+   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "reason": "auto: model score f=0.0011 phs=0.4993 s=0.0182",
+   "auto": true,
+   "flagged": "2026-12-16"
+  },
+  "au-b9M4NEK": {
+   "title": "Onyx",
+   "artist": "Black Scorpion Music",
+   "reason": "auto: model score f=0.0013 phs=0.2972 s=0.0065",
+   "auto": true,
+   "flagged": "2026-12-16"
+  },
+  "au-1V823": {
+   "title": "Tab mikonam",
+   "artist": "Ali Hosseinzadeh",
+   "reason": "auto: model score f=0.0001 phs=0.213 s=0.1907",
+   "auto": true,
+   "flagged": "2026-12-16"
   }
  },
  "albums": {
@@ -52,6 +94,14 @@
    "reviewed": "2026-12-16"
   }
  },
- "artists": {},
+ "artists": {
+  "au-NzyzK2p": {
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
+   "reason": "auto: model score f=0.0003 phs=0.2385 s=0.0104",
+   "auto": true,
+   "flagged": "2026-12-16"
+  }
+ },
  "allow": {}
 }

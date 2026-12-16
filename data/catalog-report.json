@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-16T17:29Z",
+ "updated": "2026-12-16T20:28Z",
  "counts": {
-  "persian-rap": 27,
-  "persian": 37,
+  "persian-rap": 25,
+  "persian": 35,
   "hiphop": 61,
   "funk": 55,
   "lofi": 56,
@@ -10,20 +10,50 @@
   "more": 41
  },
  "bySource": {
-  "Audius": 64,
+  "Audius": 60,
   "Jamendo": 211,
   "Internet Archive": 38,
   "Incompetech": 13,
   "ccMixter": 8,
   "Wikimedia Commons": 2
  },
- "total": 336,
- "new": 41,
+ "total": 332,
+ "new": 11,
  "dropped": [
+  {
+   "id": "au-d918M",
+   "title": "Rok (Unofficial)",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-b4dzb",
+   "title": "Bi Rooh",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-jb5E0",
+   "title": "Parvaz",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-wYaZZPr",
+   "title": "Madare Adam",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
   {
    "id": "au-OJpGV",
    "title": "Tahamtan",
    "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-o4jm2w2",
+   "title": "Bude Bad",
+   "artist": "Amir Fiend",
    "why": "audio does not stream"
   },
   {
@@ -33,9 +63,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-Pgvj0",
-   "title": "Tahamtan - Shame Akhar",
-   "artist": "TAHAMTAN | تهمتن",
+   "id": "au-lZWoyoO",
+   "title": "Ghab",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
@@ -51,57 +81,51 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-xdrRgbw",
-   "title": "Zhaleh",
-   "artist": "Mashkook",
+   "id": "au-A7OKv",
+   "title": "2. Salek",
+   "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-5xlmAj6",
-   "title": "FardinZelzele - Lookaway",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-A9P3qQg",
-   "title": "FardinZelzele - Nemikardam Fekr",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-7AoR0k7",
-   "title": "Khodaye Akharam",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-K9r2yJy",
-   "title": "Persian Wave Music - NO NAME",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-ablKZag",
-   "title": "Persian Wave Music - الغربة Estrangement",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mR39r",
-   "title": "Fingerprint",
+   "id": "au-DvpJY",
+   "title": "Password",
    "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
-   "id": "au-OGRRJdl",
-   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-WgKV0",
+   "title": "Trancscendentyfuse",
+   "artist": "Matin Habibian",
    "why": "audio does not stream"
   },
   {
-   "id": "au-9Ogdw",
-   "title": "5.Saeed Dehghan - Khamideh",
-   "artist": "Saeed Dehghan",
+   "id": "au-2za8p",
+   "title": "Shezān | شیزان",
+   "artist": "Taraamoon",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-K7g88Mo",
+   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
+   "artist": "pwmbeats",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-xk4b7",
+   "title": "Ali Hosseinzadeh - Hava Sarde",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-0MGy5z2",
+   "title": "unknown-holocaust",
+   "artist": "KARENVOX",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-QQG4V",
+   "title": "VAMPIRE BIH",
+   "artist": "FARSIDEOFMYHILL",
    "why": "audio does not stream"
   },
   {
@@ -123,10 +147,119 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-J7ObVKZ",
-   "title": "Shame",
-   "artist": "BermudaMusic",
+   "id": "au-EJ5Qr",
+   "title": "Sheydaei",
+   "artist": "soheilrajab",
    "why": "audio does not stream"
   }
- ]
+ ],
+ "covers": {
+  "date": "2026-12-16",
+  "scanned": 65,
+  "flagged": [
+   {
+    "id": "au-NzyzK2p",
+    "section": "artists",
+    "title": "RISHEH",
+    "artist": "yazdanpanah",
+    "ref": "https://audius-discovery-2.altego.net/content/01JE30D3DP938TB51MV3QEJPB3/480x480.jpg"
+   },
+   {
+    "id": "au-dao6QV5",
+    "section": "tracks",
+    "title": "Niyam-Gofatm.Gofty",
+    "artist": "NimaNiyam",
+    "ref": "https://val009.open-audio-validator.com/content/Qmes1XoKhZQxngiiZVDF7bMaQhka1YrHTU2D6oh1bJjD1n/480x480.jpg"
+   },
+   {
+    "id": "au-vYB16Z6",
+    "section": "tracks",
+    "title": "Beza Begzare",
+    "artist": "BermudaMusic",
+    "ref": "https://val018.open-audio-validator.com/content/01HN4BGB4NZNV3TFFT9WMS80ZD/480x480.jpg"
+   },
+   {
+    "id": "au-mR39r",
+    "section": "tracks",
+    "title": "Fingerprint",
+    "artist": "Black Scorpion Music",
+    "ref": "https://audius-figment-1-validator-18.figment.io/content/QmRQagr9opuhJ6Ep8Ad8uCqfcvophqYkgSwHNZxrbJwimp/480x480.jpg"
+   },
+   {
+    "id": "au-OGRRJdl",
+    "section": "tracks",
+    "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
+    "artist": "Salahaddin Ahmad Lavasani",
+    "ref": "https://v.monophonic.digital/content/baeaaaiqsed73gerhzmwsfogfzijtast335gg6kbu7gj5k5hbcktmg6w22brgm/480x480.jpg"
+   },
+   {
+    "id": "au-b9M4NEK",
+    "section": "tracks",
+    "title": "Onyx",
+    "artist": "Black Scorpion Music",
+    "ref": "https://val019.open-audio-validator.com/content/01H8FRZV554NSX1FG1474TQV3N/480x480.jpg"
+   },
+   {
+    "id": "au-1V823",
+    "section": "tracks",
+    "title": "Tab mikonam",
+    "artist": "Ali Hosseinzadeh",
+    "ref": "https://v.monophonic.digital/content/Qmc9EQGMbeJweBWkcAmygbJb6zBEZie8DGm4zkwZqZrwPi/480x480.jpg"
+   }
+  ],
+  "toReview": [
+   "au-023Bm",
+   "au-0v1Pj",
+   "au-1V823",
+   "au-2AwXd",
+   "au-2oqQ2kZ",
+   "au-2zm5Z",
+   "au-5xlmAj6",
+   "au-7AoR0k7",
+   "au-8PY97qO",
+   "au-A9P3qQg",
+   "au-AN61v",
+   "au-GV1QKgj",
+   "au-J7ObVKZ",
+   "au-JZAEk8o",
+   "au-JbY9p",
+   "au-K9r2yJy",
+   "au-KlP1Y",
+   "au-Kz1wB",
+   "au-N6Om0",
+   "au-NQgzQ",
+   "au-Nlpp3pp",
+   "au-NokAlEN",
+   "au-NzEdd30",
+   "au-OoKkmZX",
+   "au-Pb2YvPN",
+   "au-Pgvj0",
+   "au-Pgyd0",
+   "au-QKvv4",
+   "au-WkjXj",
+   "au-YJ3R7",
+   "au-YaqKk",
+   "au-aARPvXA",
+   "au-aW2Pw",
+   "au-abdYz",
+   "au-ablKZag",
+   "au-b9M4NEK",
+   "au-d07rY0m",
+   "au-dao6QV5",
+   "au-jYoyY2a",
+   "au-mGgNKQ",
+   "au-mR39r",
+   "au-ogdBVRd",
+   "au-pGKWPRY",
+   "au-qyX9JAb",
+   "au-r9o4G",
+   "au-rbNyO",
+   "au-rz53g",
+   "au-vJMpY",
+   "au-vYB16Z6",
+   "au-x5yAz3j",
+   "au-xdrRgbw"
+  ],
+  "errors": []
+ }
 }
