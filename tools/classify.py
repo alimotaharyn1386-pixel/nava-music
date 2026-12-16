@@ -32,6 +32,7 @@ GLABEL = {g["id"]: g["en"] for g in TAX["genres"]}
 LABEL_TO = {}
 for _g in TAX["genres"]:
     LABEL_TO[_g["en"].lower()] = (_g["id"], None)
+LABEL_TO["other / uncategorised"] = ("other", None)  # old name of "Eclectic" (renamed 2026-12-17), same id
 
 
 def norm(s):
