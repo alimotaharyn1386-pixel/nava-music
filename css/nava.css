@@ -63,6 +63,14 @@
   --player-h: 88px;
   --tabbar-h: 60px;
   --mini-h: 60px;
+  /* Ambience dialog, M3 tonal roles per theme (2026-12-16). on = the single amber accent (active sound: icon, active
+     track, thumb); off = on-surface-variant (sound at 0); track = inactive track, ≥3:1 on the dialog surface (WCAG
+     1.4.11); chip / chip-ink = secondary-container / on-secondary-container for the selected preset. */
+  --amb-on: var(--accent);
+  --amb-off: #b9b1a6;
+  --amb-track: #7d7365;
+  --amb-chip: #644312;
+  --amb-chip-ink: #ffd9a8;
 }
 
 :root[data-theme="paper"] {
@@ -85,6 +93,11 @@
   --ok: #2f7d43;
   --e2: 0 8px 24px rgba(60, 40, 20, 0.12), 0 1px 2px rgba(60, 40, 20, 0.1);
   --e3: 0 24px 64px rgba(60, 40, 20, 0.2), 0 2px 6px rgba(60, 40, 20, 0.1);
+  --amb-on: var(--accent);
+  --amb-off: #6f655b;
+  --amb-track: #8b827a;
+  --amb-chip: #e5d0b9;
+  --amb-chip-ink: #4a2800;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) { :root { --dur-k: 0.8; } }
@@ -1185,12 +1198,42 @@ input[type="range"] { touch-action: none; }
 .x-amb-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; }
 .x-amb-row.master { border-top: 1px solid var(--line); padding-top: 12px; }
 .x-amb-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
-.x-amb-l svg { width: 18px; height: 18px; color: var(--accent); }
-.x-amb-row input[type="range"] { width: 100%; }
+.x-amb-row input[type="range"] { width: 100%; margin-inline: 0; } /* UA range margin pushed it 2 px past the dialog edge at 320 px */
 .x-amb .x-line .note { flex: 1 1 200px; }
 .x-amb .btn svg { width: 16px; height: 16px; }
 .bar .icon-btn[aria-pressed="true"], .room .icon-btn[aria-pressed="true"] { color: var(--accent); }
 @media (max-width: 480px) { .x-amb-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+/* States, Material Design 3 (2026-12-16): a sound at 0 is muted (on-surface-variant icon and thumb, empty track); above
+   0 it takes the amber accent (icon, filled track, thumb) — the filled length and the slider's value tell it apart
+   too, never colour alone. State layers: hover 8 %, focus 10 %, pressed 10 %, dragged 16 %; disabled 38 % content /
+   12 % container. Colour changes only, short4, standard easing (0 with reduced motion via --dur-k). */
+.x-amb-row { --amb-c: var(--amb-off); }
+.x-amb-row.on { --amb-c: var(--amb-on); }
+.x-amb-l svg { width: 18px; height: 18px; color: var(--amb-c); transition: color var(--dur-short4) var(--ease-standard); }
+.x-amb-row input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--amb-c) var(--p), var(--amb-track) var(--p)); }
+.x-amb-row input[type="range"]:hover::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--amb-c) var(--p), var(--amb-track) var(--p)); }
+.x-amb-row input[type="range"]::-moz-range-track { background: var(--amb-track); }
+.x-amb-row input[type="range"]::-moz-range-progress { background: var(--amb-c); }
+.x-amb-row input[type="range"]::-webkit-slider-thumb { background: var(--amb-c); box-shadow: 0 0 0 0 transparent; transition: background-color var(--dur-short4) var(--ease-standard), box-shadow var(--dur-short4) var(--ease-standard); }
+.x-amb-row input[type="range"]::-moz-range-thumb { background: var(--amb-c); box-shadow: 0 0 0 0 transparent; }
+.x-amb-row input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 8%, transparent); }
+.x-amb-row input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 10%, transparent); }
+.x-amb-row input[type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 16%, transparent); }
+.x-amb-row input[type="range"]:hover::-moz-range-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 8%, transparent); }
+.x-amb-row input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 10%, transparent); }
+.x-amb-row input[type="range"]:active::-moz-range-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--amb-c) 16%, transparent); }
+/* presets: unselected = text on the tonal track; selected = secondary-container with its on- colour and a leading check
+   (M3 filter chip), so selection isn't shown by colour alone */
+.x-amb .seg button { position: relative; display: inline-flex; align-items: center; gap: 6px; transition: background-color var(--dur-short4) var(--ease-standard), color var(--dur-short4) var(--ease-standard); }
+.x-amb .seg button svg { width: 18px; height: 18px; margin-inline-start: -4px; }
+.x-amb .seg button svg[hidden] { display: none; }
+/* ≤360 px: the four presets wrapped to two lines ("Off" alone under the rest). One row with 6 px side padding fits (with 8 px, M3's chip padding next to an icon, the row measured 254 px in a 250 px dialog) */
+@media (max-width: 360px) { .x-amb .seg { display: flex; flex-wrap: nowrap; } .x-amb .seg button { flex: 1 1 auto; justify-content: center; padding-inline: 6px; white-space: nowrap; } }
+.x-amb .seg button[aria-pressed="true"] { background: var(--amb-chip); color: var(--amb-chip-ink); box-shadow: none; }
+.x-amb .seg button:hover, .x-amb .btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 0); }
+.x-amb .seg button:focus-visible, .x-amb .btn:focus-visible { background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0); }
+.x-amb .seg button:active, .x-amb .btn:active { background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0); }
+.x-amb .btn:disabled { color: color-mix(in srgb, var(--text) 38%, transparent); background: color-mix(in srgb, var(--text) 12%, transparent); border-color: transparent; box-shadow: none; opacity: 1; background-image: none; }
 
 /* ---------- command palette ---------- */
 .x-cmdk-scrim { place-items: start center; padding-top: min(14vh, 120px); }

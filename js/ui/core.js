@@ -104,7 +104,6 @@
     upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
     gear: '<path d="M10.75 4.50L10.90 2.06L13.10 2.06L13.25 4.50A7.60 7.60 0 0 1 16.42 5.82L18.25 4.20L19.80 5.75L18.18 7.58A7.60 7.60 0 0 1 19.50 10.75L21.94 10.90L21.94 13.10L19.50 13.25A7.60 7.60 0 0 1 18.18 16.42L19.80 18.25L18.25 19.80L16.42 18.18A7.60 7.60 0 0 1 13.25 19.50L13.10 21.94L10.90 21.94L10.75 19.50A7.60 7.60 0 0 1 7.58 18.18L5.75 19.80L4.20 18.25L5.82 16.42A7.60 7.60 0 0 1 4.50 13.25L2.06 13.10L2.06 10.90L4.50 10.75A7.60 7.60 0 0 1 5.82 7.58L4.20 5.75L5.75 4.20L7.58 5.82A7.60 7.60 0 0 1 10.75 4.50Z"/><circle cx="12" cy="12" r="3.2"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     check: '<path d="m5 12 5 5L20 7"/>',
     sort: '<path d="M7 4v16M4 17l3 3 3-3M13 6h8M13 12h6M13 18h4"/>',
@@ -112,7 +111,10 @@
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
     sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    /* expand = Lucide maximize-2 (ISC): opens the full-screen Listening Room, as Apple Music's Full Screen Player button;
+       pip = Lucide picture-in-picture-2 (ISC): pop-out player, so one icon never means two things */
     expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+    pip: '<path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/>',
     room: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     up: '<path d="m6 15 6-6 6 6"/>',
@@ -125,6 +127,11 @@
     share: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    /* ambience sounds: Lucide 1.93.0 (ISC; moon derived from Feather, MIT): cloud-rain, flame, waves, moon */
+    "amb-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+    "amb-fire": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+    "amb-ocean": '<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
+    "amb-night": '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
     bolt: '<path d="M13.2 2.5 4.8 13.6h6.4l-1.2 7.9 8.4-11.1H12z"/>',
     qsearch: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
