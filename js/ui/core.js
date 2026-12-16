@@ -3,6 +3,17 @@
   const NV = (window.NV = window.NV || {});
   const D = () => NV.data;
 
+  /* ---------- motion tokens (2026-12-16): the JS side of the M3 tokens in css/tokens.css ----------
+     NV.motion.dur("medium2") → ms for this device (phone = M3 value, desktop with a mouse ×0.8, reduced motion 0). */
+  const M3 = { short1: 50, short2: 100, short3: 150, short4: 200, medium1: 250, medium2: 300, medium3: 350, medium4: 400, long1: 450, long2: 500, long3: 550, long4: 600 };
+  const deskMQ = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 700px)");
+  NV.motion = {
+    ms: M3,
+    ease: { standard: "cubic-bezier(0.2, 0, 0, 1)", emphDecel: "cubic-bezier(0.05, 0.7, 0.1, 1)", emphAccel: "cubic-bezier(0.3, 0, 0.8, 0.15)" },
+    k: () => (document.documentElement.getAttribute("data-motion") === "reduce" ? 0 : deskMQ.matches ? 0.8 : 1),
+    dur: (name) => Math.round((M3[name] || 0) * NV.motion.k()),
+  };
+
   /* ---------- DOM builder (text only via textContent; never innerHTML with user data) ---------- */
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -361,7 +372,7 @@
     if (still) { el.remove(); return; }
     el.classList.add("closing");
     const done = () => { clearTimeout(t); el.remove(); };
-    const t = setTimeout(done, 240);
+    const t = setTimeout(done, NV.motion.dur("medium1") + 80); /* exit is medium1; fallback if animationend is missed */
     el.addEventListener("animationend", (e) => { if (e.target === el) done(); });
   };
   NV.dialog = function ({ title, body, actions = [], onClose, label }) {
