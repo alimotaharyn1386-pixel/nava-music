@@ -74,6 +74,10 @@
      load/error don't bubble, so one capturing listener covers every cover rendered from now on. */
   const coverDone = (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("art")) t.parentNode.classList.add("x-loaded"); };
   document.addEventListener("load", coverDone, true);
+  /* keyboard in use (Tab, arrows) -> :root.nv-kbd, cleared by the next pointer press; css/home.css keeps every card's
+     play button focusable while it is set (2026-12-17, PR 4a) */
+  document.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key.startsWith("Arrow")) document.documentElement.classList.add("nv-kbd"); }, true);
+  document.addEventListener("pointerdown", () => document.documentElement.classList.remove("nv-kbd"), { capture: true, passive: true });
   document.addEventListener("error", coverDone, true);
 
   /* ---------- icons (static markup only) ---------- */
@@ -302,6 +306,10 @@
   function playlistArt(i) { return NV.asset("art_a" + ((Math.abs(i | 0) % 8) + 1) + ".webp"); }
   NV.playlistArt = playlistArt;
   /* a playlist without its own cover wears the covers of its first tracks: a 2x2 grid of four different covers, or the first cover when there are fewer */
+  /* 2026-12-17 (PR 4a): a cover scaled down off the main thread (createImageBitmap with resize), so drawing it on a
+     canvas costs almost nothing; falls back to the decoded <img>. */
+  const smallBitmap = (im, w) => (window.createImageBitmap ? createImageBitmap(im, { resizeWidth: w, resizeHeight: w, resizeQuality: "medium" }).catch(() => im) : Promise.resolve(im));
+  NV.smallBitmap = smallBitmap;
   const mosaicCache = new Map(), mosaicBusy = new Set();
   function mosaicFor(x) {
     const urls = [];
@@ -317,18 +325,21 @@
     const tag = "#mosaic-" + NV.hash(key).toString(36);
     if (!mosaicBusy.has(key)) {
       mosaicBusy.add(key);
-      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; if (/^https?:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }))).then((ims) => {
-        let out = urls[0];
+      /* 2026-12-17 (PR 4a): the four covers are scaled down off the main thread (createImageBitmap), drawn in idle time and
+         encoded with the asynchronous canvas.toBlob, so a mix cover never costs a long task (it used to be a
+         synchronous decode + toDataURL of ~150 ms at 4x CPU during Home's first load). */
+      const ric = window.requestIdleCallback || ((f) => setTimeout(f, 30));
+      const put = (out) => { mosaicCache.set(key, out); document.querySelectorAll("img").forEach((img) => { if (img.getAttribute("src") === urls[0] + tag) img.src = out; }); };
+      Promise.all(urls.map((u) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; if (/^https?:/.test(u)) im.crossOrigin = "anonymous"; im.onerror = () => ok(null);
+        im.onload = () => smallBitmap(im, 240).then(ok); im.src = u; }))).then((ims) => ric(() => {
         try {
           const cv = document.createElement("canvas"); cv.width = cv.height = 480; const g = cv.getContext("2d");
           g.fillStyle = "#111"; g.fillRect(0, 0, 480, 480);
           ims.forEach((im, i) => { if (im) g.drawImage(im, (i % 2) * 240, Math.floor(i / 2) * 240, 240, 240); });
-          out = cv.toDataURL("image/webp", 0.85);
-          if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/jpeg", 0.85);
-        } catch (e) { out = urls[0]; }
-        mosaicCache.set(key, out);
-        document.querySelectorAll("img").forEach((img) => { if (img.getAttribute("src") === urls[0] + tag) img.src = out; });
-      });
+          if (cv.toBlob) cv.toBlob((bl) => put(bl ? URL.createObjectURL(bl) : urls[0]), "image/webp", 0.85);
+          else { let out = cv.toDataURL("image/webp", 0.85); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL("image/jpeg", 0.85); put(out); }
+        } catch (e) { put(urls[0]); }
+      }, { timeout: 2000 }));
     }
     return urls[0] + tag;
   }
@@ -388,10 +399,10 @@
       const img = new Image();
       img.decoding = "async";
       if (/^https?:/.test(url)) img.crossOrigin = "anonymous";
-      img.onload = () => {
+      img.onload = () => smallBitmap(img, 32).then((bm) => { /* scaled down off the main thread first (PR 4a) */
         try {
           const c = document.createElement("canvas"); c.width = c.height = 32;
-          const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 32, 32);
+          const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bm, 0, 0, 32, 32);
           const d = x.getImageData(0, 0, 32, 32).data;
           let best = null, bestS = -1, avg = [0, 0, 0], n = 0;
           for (let i = 0; i < d.length; i += 4) {
@@ -404,7 +415,7 @@
           avg = avg.map((v) => Math.round(v / n));
           res([best.join(", "), avg.join(", ")]);
         } catch (e) { res(null); }
-      };
+      });
       img.onerror = () => res(null);
       img.src = url;
     });
@@ -712,7 +723,7 @@
   /* card */
   NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
-      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
+      h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", decoding: "async", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
         vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
       h("a", { class: "t cover-link", href, text: title }),
@@ -741,5 +752,6 @@
 (function () {
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
   function mark(el) { el.classList.toggle("can-scroll", el.scrollWidth - el.clientWidth > 4); }
-  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("load", () => mark(el), true); };
+  NV.markScroll = (el) => el && mark(el);
+  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("error", () => { if (el._nvMark) return; el._nvMark = 1; requestAnimationFrame(() => { el._nvMark = 0; mark(el); }); }, true); }; /* only a failed cover (its card hides) can change the width; once per frame (PR 4a) */
 })();

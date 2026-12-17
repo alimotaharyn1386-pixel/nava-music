@@ -234,7 +234,9 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 /* dragging a shelf with the mouse must not leave text selected or the grabbed card focused */
 .shelf { -webkit-user-select: none; user-select: none; }
 body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); } /* grain without full-screen blending on every scroll frame */
-.card, .tile { backface-visibility: hidden; }
+/* 2026-12-17 (PR 4a): no backface-visibility: hidden on .card/.tile. It gave every card its own compositor layer and,
+   through overlap, its title and cover too (135-174 layers on Home; 10-11 without), and re-layerizing them cost
+   15-38 ms on every scroll frame at 4x CPU. A hover lift still composites on its own while it runs. */
 
 
 /* Shelf arrows + mouse drag */

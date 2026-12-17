@@ -1604,7 +1604,9 @@ button, a, [role="button"], .card, .trow, .qrow, .chip, .icon-btn, .play-fab, .l
 /* dragging a shelf with the mouse must not leave text selected or the grabbed card focused */
 .shelf { -webkit-user-select: none; user-select: none; }
 body::after { mix-blend-mode: normal; opacity: 0.03; transform: translateZ(0); } /* grain without full-screen blending on every scroll frame */
-.card, .tile { backface-visibility: hidden; }
+/* 2026-12-17 (PR 4a): no backface-visibility: hidden on .card/.tile. It gave every card its own compositor layer and,
+   through overlap, its title and cover too (135-174 layers on Home; 10-11 without), and re-layerizing them cost
+   15-38 ms on every scroll frame at 4x CPU. A hover lift still composites on its own while it runs. */
 
 
 /* Shelf arrows + mouse drag */
@@ -2643,5 +2645,55 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
   label { cursor: var(--cur-default); }
   label[for], label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: var(--cur-pointer); }
   img { -webkit-user-drag: none; }
+}
+
+/* ---- css/home.css ---- */
+/* NAVA — Home rows (PR 4a, 2026-12-17). Loaded after polish.css.
+   Lazy rows: a row's cards are built when the row comes within one screen (IntersectionObserver) or, once the page
+   has settled, in short idle-time slices (js/ui/views.js fillLater). Until then a placeholder of the row's exact measured height holds its place, so filling moves
+   nothing (web.dev/articles/optimize-cls: reserve space for late content). Cover boxes keep aspect-ratio 1 (app.css).
+   content-visibility: auto was measured twice and left out: at 4x CPU it moved each row's style and layout into the
+   scroll frames and did not lower scroll long tasks (PR 4a and its fix, same 14-step scroll). */
+.nv-ph { width: 1px; height: var(--nv-row-h); }
+/* fixed text box in lazy rows (two-line title, one-line subtitle), so every row has the same height and the
+   placeholder size is exact */
+.shelf.nv-cv .card .t { min-height: 2.4em; min-height: 2lh; }
+.shelf.nv-cv .card .s { -webkit-line-clamp: 1; }
+/* measured content height of a filled lazy row: desktop 225 px, phone 211 px; Persian 236 / 222 px */
+:root { --nv-row-h: 225px; }
+:root.lang-fa { --nv-row-h: 236px; }
+@media (max-width: 699px) { :root { --nv-row-h: 211px; } :root.lang-fa { --nv-row-h: 222px; } }
+
+/* Track of the day: one card, fixed 1:1 cover box, the single amber accent on the play button only */
+.nv-totd-card { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 16px; max-width: 680px;
+  padding: 12px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--line); }
+.nv-totd-card > .art { width: 120px; height: 120px; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: var(--e2); }
+.nv-totd-card > .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nv-totd-meta { display: grid; gap: 4px; min-width: 0; }
+.nv-totd-meta .t { font: 600 var(--fs-20)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nv-totd-meta .s { font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-totd-meta .s2 { font-size: 13px; color: var(--text-2); }
+.nv-totd-meta a:hover { text-decoration: underline; }
+.nv-totd-play { width: 48px; height: 48px; }
+@media (max-width: 699px) {
+  .nv-totd-card { grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; padding: 10px; }
+  .nv-totd-card > .art { width: 88px; height: 88px; }
+  .nv-totd-meta .t { font-size: var(--fs-16); }
+}
+
+/* Covers in sideways rows wait on a still placeholder (surface-2), no shimmer: a row holds many covers that sit
+   off screen and lazy-load late, and their shimmer kept hundreds of animations alive, restyling and repainting
+   the page on every scroll frame (Chrome trace at 4x CPU, PR 4a). Pages with a single cover keep the shimmer. */
+.shelf .art:has(> img):not(.x-loaded) { animation: none; }
+
+/* Wide screens: a card's play button stays unpainted (visibility: hidden, not only opacity 0) until the card is
+   hovered or focused, then fades in as before. With one glowing button per card, painting the invisible buttons
+   was a large share of each scroll frame on desktop (Chrome trace and A/B runs at 4x CPU, PR 4a). Phones
+   always show the small play dot (chrome.css) and are unchanged. Once a key like Tab is used (:root.nv-kbd, set in
+   js/ui/core.js) the buttons stay in the page as before, so keyboard users reach every one of them in order. */
+@media (min-width: 700px) {
+  :root:not(.nv-kbd) .card .art-wrap > .hover-play { visibility: hidden;
+    transition: opacity var(--dur-short4) var(--ease-standard), transform var(--dur-medium1) var(--ease-emph-decel), visibility 0s linear var(--dur-short4); }
+  :root:not(.nv-kbd) .card:hover .art-wrap > .hover-play, :root:not(.nv-kbd) .card:focus-within .art-wrap > .hover-play { visibility: visible; transition-delay: 0s; }
 }
 

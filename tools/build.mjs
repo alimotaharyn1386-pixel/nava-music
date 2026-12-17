@@ -33,7 +33,7 @@ export const LAZY = {};
 export const SPLIT_FA = true;
 export const CSS = [
   "css/tokens.css", "css/app.css", "css/chrome.css", "css/themes.css", "css/features.css", "css/features-b.css",
-  "css/refine.css", "css/rtl.css", "css/polish.css",
+  "css/refine.css", "css/rtl.css", "css/polish.css", "css/home.css",
 ];
 
 const rd = (p) => readFileSync(join(ROOT, p), "utf8");

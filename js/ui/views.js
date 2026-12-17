@@ -36,7 +36,7 @@
       let raf = 0;
       const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */ prev.disabled = sl <= 2; next.disabled = sl >= max; };
       const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
-      row.addEventListener("scroll", q, { passive: true });
+      row.addEventListener("scroll", q, { passive: true }); row._nvNav = q; /* Home lazy rows call it after filling */
       if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
       requestAnimationFrame(upd);
       /* drag with the mouse to scroll sideways (touch already swipes natively) */
@@ -86,9 +86,9 @@
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
       h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
 
-    /* Home has four sections (2026-12-15, structure P3): Continue listening, For you, Persian, Discover.
-       Everything else has one home of its own: NAVA playlists and artists in Search, your playlists and your own
-       files in Library, genres on the genre pages, Classics on #/classics, discovery lists in Drift. */
+    /* Home (2026-12-17, PR 4a, approved by Ali): Continue listening, Track of the day, For you, then one row per
+       category the catalogue really supports (New this week, Persian, Rediscover, Artists, Albums, each main genre,
+       source-tagged moods, NAVA Classics); thin rows are hidden. */
     const hist = NV.store.history(); const seen = new Set(), recent = [];
     for (const e of hist) { if (!seen.has(e.id) && NV.track(e.id)) { seen.add(e.id); recent.push(e); } if (recent.length >= 6) break; }
     const first = !recent.length;
@@ -116,7 +116,11 @@
             P().playList(ids, 0, { label: "Drift", href: "#/drift" }, { shuffle: false }); } }, NV.icon("play"), "Start Drift"))));
     }
 
-    // 2. For you: a mood starts Drift in that mood; mixes learned on this device (first visit: NAVA's mood playlists)
+    // 2. Track of the day: one recording, the same for everyone all day (local date), changes at midnight
+    const totd = trackOfDay();
+    if (totd) v.append(totdSection(totd));
+
+    // 3. For you: a mood starts Drift in that mood; mixes learned on this device (first visit: NAVA's mood playlists)
     const mixList = NV.recommend.madeForYou();
     const forYou = mixList.map((m) => NV.card({ href: "#/drift?mix=" + m.id, title: m.title, sub: m.sub, art: NV.mixArt(m),
       onPlay: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }), why: () => ui.whyText(m.title, m.why) }));
@@ -130,22 +134,183 @@
     if (fyHead) fyHead.after(moodRow); else v.append(moodRow);
     v.append(fy);
 
-    // 3. Persian: Persian rap and Persian music from the sources, plays without a VPN first
-    const persian = D().albums.filter((a) => a.shelf === "persian-rap" || a.shelf === "persian").sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || (a.shelf === b.shelf ? 0 : a.shelf === "persian-rap" ? -1 : 1));
-    const pr = persian.filter((a) => a.shelf === "persian-rap"), pm = persian.filter((a) => a.shelf === "persian"), mixP = [];
-    for (let k = 0; mixP.length < 24 && (k < pr.length || k < pm.length); k++) { if (pr[k]) mixP.push(pr[k]); if (pm[k]) mixP.push(pm[k]); }
-    /* shelf balance (js/data.js): at most 2 per artist, plays without a VPN first, new names rotate in daily */
-    const persBal = NV.balanceAlbums(pr.concat(pm), { n: 24, seed: "home-persian" });
-    v.append(ui.shelf("Persian", persBal.map(albumCard), { links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], sub: "Persian rap and Persian music from independent artists" }));
-
-    // 4. Discover: one pick from each genre, NAVA originals and Classics, newest first; the genre pages hold the rest
-    const pools = D().genreTree().map((g) => { const set = new Set(g.ids); return D().albums.filter((a) => a.shelf !== "persian-rap" && a.shelf !== "persian" && a.tracks.some((t) => set.has(t))).sort((a, b) => (a.vpn ? 1 : 0) - (b.vpn ? 1 : 0) || NV.hash(a.id + day) - NV.hash(b.id + day)); });
-    const disc = [], used = new Set();
-    for (let k = 0; pools.some((p) => p[k]); k++) pools.forEach((p) => { const a = p[k]; if (a && !used.has(a.id)) { used.add(a.id); disc.push(a); } });
-    /* genre round-robin gives the order of preference; the shelf balance caps NAVA sketches/Classics and any one source */
-    v.append(ui.shelf("Discover", NV.balanceAlbums(disc, { n: 20, seed: "home-discover", keepOrder: true }).map(albumCard), { more: "#/genres", moreLabel: "All genres", sub: "Something from every genre, changes daily" }));
+    // 4. Category rows (2026-12-17, PR 4a): built only from catalogue data, a row is hidden when its pool is thin.
+    //    Every Home load shows a fresh random sample of each category in a random order (homeSample below).
+    const rows = homeRows(recent);
+    const lazy = [];
+    let k = 0;
+    rows.forEach((r) => {
+      const ids = homeSample(r.key, r.pool, r.n || ROW_N, r.kind);
+      if (ids.length < SHOW_MIN) return; /* the artist cap left too few: a thin row is hidden */
+      const makers = () => r.kind === "artist" ? ids.map((id) => () => artistCard(D().A[id]))
+        : r.kind === "album" ? ids.map((id) => () => albumCard(D().AL[id]))
+        : ids.map((id, i) => () => { const t = NV.track(id); return NV.card({ href: t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/home", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: NV.needsVpn(t),
+            onPlay: () => P().playList(ids, i, { label: r.title, href: r.href || "#/home" }) }); });
+      if (k++ < EAGER_ROWS) { v.append(ui.shelf(r.title, makers().map((f) => f()), { sub: r.sub, more: r.more, moreLabel: r.moreLabel, links: r.links })); return; }
+      const ph = h("div", { class: "nv-ph", "aria-hidden": "true" });
+      const sec = ui.shelf(r.title, [ph], { sub: r.sub, more: r.more, moreLabel: r.moreLabel, links: r.links });
+      sec.classList.add("nv-lz"); const row = sec.querySelector(".shelf"); if (row) row.classList.add("nv-cv");
+      lazy.push({ sec, row, make: makers }); v.append(sec);
+    });
+    if (lazy.length) fillLater(v, lazy);
+    homeState.fresh = false;
     return v;
   };
+
+  /* ---------- Home rows (2026-12-17, PR 4a) ----------
+     Only real catalogue data: a row exists when its pool has at least ROW_MIN items (mood rows: only tracks whose
+     source carries a mood tag of its own; derived moods never make a row). The first EAGER_ROWS rows are built
+     with the page, the rest are built on demand (fillLater below), and
+     the placeholder holds the exact row height (css/home.css). */
+  const ROW_N = 12, ROW_MIN = 8, SHOW_MIN = 6, EAGER_ROWS = 1, DAY = 864e5;
+  const homeState = { fresh: true };
+  NV.bus && NV.bus.on("route", (r) => { if (r && r.name !== "home") homeState.fresh = true; });
+  ui.homeFresh = () => { homeState.fresh = true; };
+  const localDay = (d) => { const x = d || new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const isHouse = (t) => !!t && (t.kind === "gen" || (t.kind === "classic" && t.cat !== "open"));
+  function trackOfDay() {
+    const pool = D().tracks.filter((t) => t.kind !== "import" && !NV.needsVpn(t) && !t.coverOff && (t.cat === "open" ? !!(D().AL[t.albumId] || {}).cover : t.kind === "classic"))
+      .map((t) => t.id).sort();
+    return pool.length ? NV.track(pool[NV.hash("totd|" + localDay()) % pool.length]) : null;
+  }
+  function totdSection(t) {
+    const play = () => P().playList([t.id], 0, { label: "Track of the day", href: "#/home" });
+    const g = t.g && D().G[t.g];
+    const href = t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/home";
+    return h("section", { class: "sec nv-totd", "aria-label": "Track of the day" },
+      h("div", { class: "sec-head" }, h("div", null, h("h2", { text: "Track of the day" }), h("p", { class: "sec-sub", text: "One recording for everyone today, a new one tomorrow" }))),
+      h("div", { class: "nv-totd-card" },
+        NV.coverPlay(NV.artEl(t, "track", { size: 120 }), t.id, play),
+        h("div", { class: "nv-totd-meta" },
+          h("a", { class: "t", href, text: t.title }),
+          t.artistId ? h("a", { class: "s", href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : h("span", { class: "s", text: NV.artistName(t) }),
+          h("p", { class: "s2" }, g ? h("span", { text: g.name }) : null, g && NV.srcOf(t) ? " · " : null, h("span", { text: NV.srcOf(t) }))),
+        h("button", { class: "play-fab nv-totd-play", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: play }, icon("play"))));
+  }
+  function homeRows(recent) {
+    const T = D().tracks.filter((t) => t.kind !== "import"), rows = [], now = Date.now();
+    const add = (r) => { if (r.pool.length >= (r.min || ROW_MIN)) rows.push(r); };
+    const week = localDay(new Date(now - 7 * DAY));
+    add({ key: "new", title: "New this week", sub: "Added to NAVA in the last 7 days", pool: T.filter((t) => t.added && t.added >= week).map((t) => t.id) });
+    add({ key: "persian", title: "Persian", sub: "Persian rap and Persian music from independent artists", links: [["#/open/persian-rap", "Persian rap"], ["#/open/persian", "Persian music"]], pool: T.filter((t) => t.shelf === "persian-rap" || t.shelf === "persian").map((t) => t.id) });
+    { /* rediscover: what you played more than a week ago and not since (or liked and not played this week) */
+      const st = NV.store.stats(), likes = NV.store.list ? NV.store.list("likes") : [], skip = new Set(recent.map((e) => e.id));
+      const old = (id) => !skip.has(id) && NV.track(id) && (!st[id] || now - st[id].last > 7 * DAY);
+      const pool = [...new Set(Object.keys(st).concat((likes || []).map((x) => (typeof x === "string" ? x : x && x.id))))].filter((id) => id && old(id));
+      add({ key: "rediscover", title: "Rediscover", sub: "Played or liked before, not this week", more: "#/history", moreLabel: "History", pool, min: 6 }); }
+    const counts = {}; D().tracks.forEach((t) => { if (t.artistId) counts[t.artistId] = (counts[t.artistId] || 0) + 1; });
+    add({ key: "artists", kind: "artist", title: "Artists", sub: "Artists with more than one recording on NAVA", more: "#/artists", moreLabel: "All artists", pool: D().artists.filter((a) => counts[a.id] >= 2).map((a) => a.id) });
+    add({ key: "albums", kind: "album", title: "Albums", sub: "Albums and collections, not singles", more: "#/albums", moreLabel: "All albums", pool: D().albums.filter((a) => a.tracks.length >= 2).map((a) => a.id) });
+    D().genreTree().filter((g) => g.ids.length >= ROW_MIN).sort((a, b) => b.ids.length - a.ids.length)
+      .forEach((g, i) => add({ key: "g:" + g.id, title: g.name, more: "#/genre/" + g.id, moreLabel: "Show all", href: "#/genre/" + g.id, links: i === 0 ? [["#/genres", "All genres"]] : null, pool: g.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") }));
+    D().MOODS.forEach((m) => add({ key: "m:" + m, title: m, sub: "Mood tagged by the artists themselves", pool: T.filter((t) => t.tagMood === m).map((t) => t.id) }));
+    add({ key: "classics", title: "NAVA Classics", sub: "Public-domain and Creative Commons recordings", more: "#/classics", moreLabel: "Show all", href: "#/classics", pool: T.filter((t) => t.kind === "classic" && t.cat !== "open").map((t) => t.id) });
+    return rows;
+  }
+
+  /* ---------- random sample per row ----------
+     Durstenfeld's Fisher–Yates shuffle with crypto.getRandomValues and rejection sampling (no modulo bias). Items
+     the previous Home load showed in this row go last, so a row with enough items shows new ones every time.
+     House rules kept from the shelf balance (js/data.js): at most 2 per artist, never the same artist twice in a
+     row, NAVA sketches/Classics at most 15% while other items are left, plays without a VPN first. The sample is
+     kept until you leave Home, so an in-place refresh (like, save) never reshuffles under your finger. */
+  const PREV_KEY = "nava.homePrev";
+  let PREV = null;
+  const prevLoad = () => { if (PREV) return PREV; try { PREV = JSON.parse(localStorage.getItem(PREV_KEY) || "{}") || {}; } catch (e) { PREV = {}; } return PREV; };
+  const prevSave = () => { try { localStorage.setItem(PREV_KEY, JSON.stringify(PREV)); } catch (e) {} };
+  const rbuf = new Uint32Array(1);
+  function randInt(n) {
+    if (!(window.crypto && crypto.getRandomValues)) return Math.floor(Math.random() * n);
+    const lim = Math.floor(4294967296 / n) * n;
+    let x; do { crypto.getRandomValues(rbuf); x = rbuf[0]; } while (x >= lim);
+    return x % n;
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  ui.shuffle = shuffle;
+  const sampleCache = {};
+  function homeSample(key, pool, n, kind) {
+    if (!homeState.fresh && sampleCache[key] && sampleCache[key].every((id) => pool.includes(id))) return sampleCache[key];
+    const info = (id) => { if (kind === "artist") { const a = D().A[id]; return { a: id, h: a && a.cat !== "open", v: false }; }
+      if (kind === "album") { const al = D().AL[id], t = al && NV.track(al.tracks[0]); return { a: (al && (al.artistId || al.byline)) || id, h: isHouse(t), v: !!(al && al.vpn) }; }
+      const t = NV.track(id); return { a: (t && t.artistId) || id, h: isHouse(t), v: NV.needsVpn(t) }; };
+    const I = {}; pool.forEach((id) => (I[id] = info(id)));
+    const prevIds = (prevLoad()[key] || []), prev = new Set(prevIds);
+    let out = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const order = shuffle(pool.filter((id) => !prev.has(id))).concat(shuffle(pool.filter((id) => prev.has(id))));
+      const m = Math.min(n, pool.length), cap = Math.max(1, Math.floor(m * 0.15)), perA = {}, got = new Set();
+      let house = 0;
+      const take = (relax) => { for (const id of order) { if (got.size >= m) break; if (got.has(id)) continue; const x = I[id];
+        if ((perA[x.a] || 0) >= 2) continue; if (x.h && house >= cap && !relax) continue;
+        got.add(id); perA[x.a] = (perA[x.a] || 0) + 1; if (x.h) house++; } };
+      take(0); if (got.size < m) take(1); /* the artist cap is never relaxed (shelf balance rule) */
+      out = [];
+      for (const vg of [false, true]) { /* plays without a VPN first; inside each group a random order with no artist twice in a row where possible */
+        const rest = shuffle([...got].filter((id) => I[id].v === vg));
+        while (rest.length) {
+          const last = out.length ? I[out[out.length - 1]].a : null, left = {};
+          rest.forEach((id) => (left[I[id].a] = (left[I[id].a] || 0) + 1));
+          let j = rest.findIndex((id) => I[id].a !== last && left[I[id].a] * 2 > rest.length); /* an artist that would otherwise end up adjacent goes now */
+          if (j < 0) j = rest.findIndex((id) => I[id].a !== last);
+          out.push(rest.splice(j < 0 ? 0 : j, 1)[0]);
+        }
+      }
+      if (out.length < 2 || out.join() !== prevIds.join()) break;
+    }
+    sampleCache[key] = out; PREV[key] = out; prevSave();
+    return out;
+  }
+  ui.homeSample = homeSample;
+  /* lazy rows (2026-12-17, PR 4a fix): nothing beyond the first rows is built with the page.
+     - A row is queued when it comes within one screen of the viewport (IntersectionObserver on #scroller).
+     - Background: once the page has been quiet for a while, the rest are queued one by one, so most rows are ready
+       before you reach them.
+     - A row already on screen (fast fling, jump) is finished at once (one row ~30 ms at 4x CPU, under the 50 ms
+       long-task line).
+     - The queue runs in idle time and is time-sliced: cards are made while the idle deadline has time left (at most
+       ~12 ms per slice), then the finished row is swapped in with one DOM write. No task builds a whole Home.
+     web.dev/articles/optimize-long-tasks (yield, break up work), MDN IntersectionObserver (rootMargin on a scroll root). */
+  const SLICE_MS = 12;
+  function fillLater(v, lazy) {
+    const sc = document.getElementById("scroller");
+    const ric = window.requestIdleCallback ? (f, o) => requestIdleCallback(f, o) : (f) => setTimeout(() => { const t0 = performance.now(); f({ timeRemaining: () => Math.max(0, SLICE_MS - (performance.now() - t0)), didTimeout: false }); }, 16);
+    const queue = []; let running = false, io = null;
+    /* a filled row re-checks its sideways overflow: drag cursor (NV.markScroll) and the desktop arrows (ui.shelf's
+       row._nvNav); a ResizeObserver does not see new cards inside a row whose height is unchanged */
+    const refresh = (it) => { if (it.row) requestAnimationFrame(() => { NV.markScroll && NV.markScroll(it.row); if (it.row._nvNav) it.row._nvNav(); }); };
+    const alive = () => v.isConnected || !v.dataset.started;
+    const enqueue = (it, front) => { if (it.done || it.queued) return; it.queued = true; if (io) io.unobserve(it.sec); front ? queue.unshift(it) : queue.push(it); pump(); };
+    const pump = () => { if (running || !queue.length) return; running = true; ric(work, { timeout: 400 }); };
+    function work(dl) {
+      running = false;
+      if (!alive()) return;
+      const t0 = performance.now(), left = () => Math.min(dl.timeRemaining(), SLICE_MS - (performance.now() - t0));
+      do {
+        const it = queue[0]; if (!it) break;
+        if (!it.items) { it.items = it.make(); it.cards = []; }
+        while (it.cards.length < it.items.length && (left() > 1 || !it.cards.length)) it.cards.push(it.items[it.cards.length]());
+        if (it.cards.length >= it.items.length) { queue.shift(); it.done = true; if (vis) vis.unobserve(it.sec); if (it.row) it.row.replaceChildren(...it.cards); it.sec.classList.add("nv-filled"); refresh(it); it.items = it.cards = null; break; }
+      } while (left() > 1);
+      if (queue.length) pump(); else if (bg) bgNext();
+    }
+    /* a row that is already on screen (a fast fling, a jump) is finished at once: one row is ~30 ms at 4x CPU */
+    const now = (it) => { if (it.done) return; const qi = queue.indexOf(it); if (qi >= 0) queue.splice(qi, 1); it.queued = true; if (io) io.unobserve(it.sec); if (vis) vis.unobserve(it.sec);
+      if (!it.items) { it.items = it.make(); it.cards = []; } while (it.cards.length < it.items.length) it.cards.push(it.items[it.cards.length]());
+      it.done = true; if (it.row) it.row.replaceChildren(...it.cards); it.sec.classList.add("nv-filled"); refresh(it); it.items = it.cards = null; };
+    let vis = null;
+    /* background fill: one row at a time, only after load has settled */
+    let bg = false;
+    const bgNext = () => { if (!alive()) return; const it = lazy.find((x) => !x.done && !x.queued); if (it) enqueue(it); };
+    requestAnimationFrame(() => {
+      v.dataset.started = "1"; if (!v.isConnected) return;
+      if ("IntersectionObserver" in window) {
+        io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const it = lazy.find((x) => x.sec === e.target); if (it) enqueue(it, true); } }), { root: sc || null, rootMargin: "0px 0px 100% 0px" });
+        vis = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const it = lazy.find((x) => x.sec === e.target); if (it) now(it); } }), { root: sc || null });
+        lazy.forEach((it) => { io.observe(it.sec); vis.observe(it.sec); });
+      } else lazy.forEach((it) => enqueue(it));
+      setTimeout(() => ric(() => { bg = true; if (!queue.length) bgNext(); }, { timeout: 6000 }), window.__nvBgDelay || 2500);
+    });
+  }
 
   /* ---------- ALBUM ---------- */
   V.album = function ([id]) {
