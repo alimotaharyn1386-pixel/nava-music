@@ -23,6 +23,8 @@
 /* looping decorations (Drift orb) hold still while pages swap, and phones draw loading covers as a still tone instead
    of a pulse, so a phone never runs more than the two swap animations */
 :root.nv-vt .orb { animation-play-state: paused; }
+/* Drift review (2026-12-17): the orb holds still while scrolled off screen (views2.js IntersectionObserver) */
+.orb.nv-off { animation-play-state: paused; }
 @media (max-width: 699px) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
 
 /* Rendering work (PR motion, 2026-12-17). Tab pages skip style, layout and paint for sections that are off screen

@@ -31,7 +31,7 @@
     els: [mkEl(), mkEl()], plain: null, el: null, spare: null,
     ac: null, graphOK: null, graphNote: "", eq: [], master: null, sleepGain: null, analyser: null, elGains: new Map(),
     cur: null, ctx: { label: "", href: "" }, ctxIds: [], order: [], idx: -1, upNext: [], autoList: [],
-    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, loadedId: null, pendingSeek: 0,
+    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, bad: new Set(), loadedId: null, pendingSeek: 0,
     session: null, xfading: false, sleep: null, preparing: null, objUrl: null, rendering: false,
   };
   P.el = P.els[0]; P.spare = P.els[1];
@@ -356,8 +356,13 @@
     this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
     bus().emit("plain", id);
     if (play === false) { this.setState("paused"); return; }
-    this.plain.play().catch(() => this.setState("paused"));
+    this.plain.play().catch(plainRefused);
   };
+  /* 2026-12-17 (Drift review): a plain-element retry whose play() is refused. Only a blocked autoplay means "paused";
+     a dead source also fires the element's error event, which tries the next copy or fails the track and skips on.
+     Before, this catch set "paused" after fail() had set "error", which cancelled the skip, so Drift stopped on a
+     dead stream instead of moving on. */
+  function plainRefused(e) { if (e && e.name === "NotAllowedError") P.setState("paused"); }
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
@@ -385,10 +390,11 @@
       this.pendingSeek = at;
       this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
       bus().emit("plain", id);
-      this.plain.play().catch(() => this.setState("paused"));
+      this.plain.play().catch(plainRefused);
       return;
     }
     this.errors[id] = msg;
+    this.bad.add(id); /* never offered again by Autoplay/Drift this session */
     this.setState("error");
     bus().emit("trackerror", { id, msg });
     const token = this.token;
@@ -452,6 +458,7 @@
 
   /* drop a track whose stream failed its check from everything still to play */
   P.dropBad = function (id) {
+    this.bad.add(id);
     const i = this.order.indexOf(id);
     if (i > this.idx) this.order.splice(i, 1);
     this.upNext = this.upNext.filter((x) => x !== id);
@@ -676,7 +683,10 @@
     const g = this.pauseGain.gain, t0 = this._holdGain(), v = Math.max(0, Math.min(1, g.value)), dn = new Float32Array(13), up = new Float32Array(41);
     for (let i = 0; i < 13; i++) dn[i] = v * (1 - i / 12);
     for (let i = 0; i < 41; i++) up[i] = Math.sin(((i / 40) * Math.PI) / 2);
-    try { g.setValueCurveAtTime(dn, t0, 0.012); g.setValueCurveAtTime(up, t0 + 0.024, 0.04); } catch (e) { g.setValueAtTime(1, t0); }
+    /* 2026-12-17 (Drift review): when the second curve is refused (a fast skip landed inside one already scheduled), the
+       fallback clears what was scheduled before setting 1; before, its setValueAtTime overlapped the first curve and threw
+       an uncaught error on rapid skips */
+    try { g.setValueCurveAtTime(dn, t0, 0.012); g.setValueCurveAtTime(up, t0 + 0.024, 0.04); } catch (e) { try { g.cancelScheduledValues(t0); g.setValueAtTime(1, t0); } catch (x) { g.value = 1; } }
     this._acUntil = performance.now() + 100;
     clearTimeout(this._acT); this._acT = setTimeout(fn, 18);
   };

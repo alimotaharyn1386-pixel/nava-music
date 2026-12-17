@@ -1675,7 +1675,7 @@ try {
     els: [mkEl(), mkEl()], plain: null, el: null, spare: null,
     ac: null, graphOK: null, graphNote: "", eq: [], master: null, sleepGain: null, analyser: null, elGains: new Map(),
     cur: null, ctx: { label: "", href: "" }, ctxIds: [], order: [], idx: -1, upNext: [], autoList: [],
-    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, loadedId: null, pendingSeek: 0,
+    shuffle: false, repeat: "off", state: "idle", token: 0, errors: {}, bad: new Set(), loadedId: null, pendingSeek: 0,
     session: null, xfading: false, sleep: null, preparing: null, objUrl: null, rendering: false,
   };
   P.el = P.els[0]; P.spare = P.els[1];
@@ -2000,8 +2000,13 @@ try {
     this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
     bus().emit("plain", id);
     if (play === false) { this.setState("paused"); return; }
-    this.plain.play().catch(() => this.setState("paused"));
+    this.plain.play().catch(plainRefused);
   };
+  /* 2026-12-17 (Drift review): a plain-element retry whose play() is refused. Only a blocked autoplay means "paused";
+     a dead source also fires the element's error event, which tries the next copy or fails the track and skips on.
+     Before, this catch set "paused" after fail() had set "error", which cancelled the skip, so Drift stopped on a
+     dead stream instead of moving on. */
+  function plainRefused(e) { if (e && e.name === "NotAllowedError") P.setState("paused"); }
   P.fail = function (id, msg) {
     msg = niceErr(msg);
     const t = NV.track(id);
@@ -2029,10 +2034,11 @@ try {
       this.pendingSeek = at;
       this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
       bus().emit("plain", id);
-      this.plain.play().catch(() => this.setState("paused"));
+      this.plain.play().catch(plainRefused);
       return;
     }
     this.errors[id] = msg;
+    this.bad.add(id); /* never offered again by Autoplay/Drift this session */
     this.setState("error");
     bus().emit("trackerror", { id, msg });
     const token = this.token;
@@ -2096,6 +2102,7 @@ try {
 
   /* drop a track whose stream failed its check from everything still to play */
   P.dropBad = function (id) {
+    this.bad.add(id);
     const i = this.order.indexOf(id);
     if (i > this.idx) this.order.splice(i, 1);
     this.upNext = this.upNext.filter((x) => x !== id);
@@ -2320,7 +2327,10 @@ try {
     const g = this.pauseGain.gain, t0 = this._holdGain(), v = Math.max(0, Math.min(1, g.value)), dn = new Float32Array(13), up = new Float32Array(41);
     for (let i = 0; i < 13; i++) dn[i] = v * (1 - i / 12);
     for (let i = 0; i < 41; i++) up[i] = Math.sin(((i / 40) * Math.PI) / 2);
-    try { g.setValueCurveAtTime(dn, t0, 0.012); g.setValueCurveAtTime(up, t0 + 0.024, 0.04); } catch (e) { g.setValueAtTime(1, t0); }
+    /* 2026-12-17 (Drift review): when the second curve is refused (a fast skip landed inside one already scheduled), the
+       fallback clears what was scheduled before setting 1; before, its setValueAtTime overlapped the first curve and threw
+       an uncaught error on rapid skips */
+    try { g.setValueCurveAtTime(dn, t0, 0.012); g.setValueCurveAtTime(up, t0 + 0.024, 0.04); } catch (e) { try { g.cancelScheduledValues(t0); g.setValueAtTime(1, t0); } catch (x) { g.value = 1; } }
     this._acUntil = performance.now() + 100;
     clearTimeout(this._acT); this._acT = setTimeout(fn, 18);
   };
@@ -2572,7 +2582,8 @@ try {
 
   function pool(opts = {}) {
     const ex = new Set(opts.exclude || []);
-    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id));
+    const only = opts.only;
+    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id) && (!only || only(t)));
     return opts.kind ? list.filter((t) => t.kind === opts.kind) : list;
   }
   function rank(opts = {}) {
@@ -2603,12 +2614,13 @@ try {
       const pl = NV.player;
       if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
         // infinite Drift: keep the session's mood & balance, avoid repeats from this session
-        let ex = [curId, ...(exclude || [])];
+        /* tracks whose stream failed this session (player.bad) are never offered again */
+        let ex = [curId, ...(exclude || []), ...(pl.bad || [])];
         let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
-        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId), seed: "drift" + Date.now() }), n, 2);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2);
         return out.map((r) => r.id);
       }
-      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
+      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || []), ...((pl && pl.bad) || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
       return res.map((r) => r.id);
     },
     why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
@@ -2622,8 +2634,9 @@ try {
     },
     discoverMore() { const P = profile(); return fair(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
     /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
-    newForYou() { const P = profile(), now = Date.now(); return fair(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
-      return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
+    /* the filter runs before scoring (opts.only), so only the few new tracks are scored, not the whole catalogue */
+    newForYou() { const P = profile(), now = Date.now(); return fair(rank({ P, discover: 0.8, seed: "new" + today(), only: (t) => !P.st[t.id] &&
+      ((t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5)) }), 12, 2); },
     similarArtists() {
       const P = profile();
       const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
@@ -3070,6 +3083,7 @@ try {
     mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
     more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     down: '<path d="m6 9 6 6 6-6"/>',
     left: '<path d="m15 6-6 6 6 6"/>',
@@ -4572,7 +4586,10 @@ try {
       (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
-      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")));
+      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")),
+      /* M3 app bar: the account avatar is the trailing element (m3.material.io/components/top-app-bar/guidelines).
+         Home only; a fixed 40 px box, so nothing shifts when the picture decodes. */
+      opts.avatar ? h("a", { class: "nv-av-btn", href: "#/settings?s=profile", "aria-label": "Profile", title: "Profile" }, NV.avatar.el(32)) : null);
     const v = h("div", { class: "view" }, bar);
     v.topbar = bar;
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
@@ -4637,7 +4654,7 @@ try {
     const day = Math.floor(Date.now() / 86400000);
     const feat = albums[day % albums.length];
     const fa = D().A[feat.artistId];
-    const v = ui.view("Home", { art: feat.cover });
+    const v = ui.view("Home", { art: feat.cover, avatar: true });
     v.append(h("header", { class: "greet" },
       h("p", { class: "eyebrow", text: new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) }),
       h("h1", { class: "display" }, greet, NV.store.pref("profileName") ? [NV.isFa && NV.isFa() ? "، " : ", ", h("span", { translate: "no", text: NV.store.pref("profileName") })] : null)));
@@ -5428,7 +5445,7 @@ try {
     v.append(h("header", { class: "hero", style: { marginTop: "4px" } },
       h("div", null, h("p", { class: "eyebrow", text: "Your endless mix" }), h("h1", { class: "display", style: { marginTop: "8px" }, text: mood ? "Drift · " + mood : "Drift" }),
         h("p", { class: "lede", text: prof.signals ? `Learning from ${prof.signals} signals on this device — likes, plays, completions, early skips and follows.` : "Drift learns from what you like, finish and skip — on this device only. Start anywhere; it adapts as you listen." })),
-      h("div", { style: { justifySelf: "center" } }, h("div", { class: "orb", "aria-hidden": "true" }))));
+      h("div", { style: { justifySelf: "center" } }, orbEl())));
     const disc = NV.store.pref("discover");
     const out = h("div");
     const slider = NV.ui.rangeSlider("Familiar to Discover", 0, 1, 0.05, disc, NV.debounce((x) => { NV.store.setPref("discover", x); drawList(); }, 200), (x) => x < 0.34 ? "Mostly familiar" : x > 0.66 ? "Mostly discovery" : "Balanced");
@@ -5438,25 +5455,33 @@ try {
       h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" } },
         h("button", { class: "btn btn-primary", type: "button", "data-play-src": "drift" + (mood ? ":" + mood : ""), onclick: start }, icon("play"), "Start Drift"),
         h("span", { class: "note", text: "Plays endlessly: when the queue runs low, Drift adds more with the same settings." }))));
-    function start() {
-      const ids = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
+    /* 2026-12-17 (Drift review): Start plays the list shown under "Up next in your Drift", in that order (one seed per
+       visit; before, Start drew a different random mix than the one on screen). A row tapped there starts the same
+       endless Drift session from that row, so Drift keeps refilling with the same mood instead of turning into
+       plain Autoplay. */
+    const round = Date.now() % 997;
+    const driftList = () => NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 20, round });
+    let shown = null;
+    function playDrift(ids, i) {
       P().drift = { mood, discover: NV.store.pref("discover") };
       if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
-      P().playList(ids, 0, { label: "Drift" + (mood ? " · " + mood : ""), href: "#/drift" + (mood ? "?mood=" + mood : "") }, { shuffle: false });
+      P().playList(ids, i, { label: "Drift" + (mood ? " · " + mood : ""), href: "#/drift" + (mood ? "?mood=" + mood : "") }, { shuffle: false });
     }
+    function start() { playDrift((shown || driftList()).map((r) => r.id), 0); }
     function drawList() {
       NV.clear(out);
       let list, title = "Up next in your Drift", sub = "Each pick shows its strongest real signal — tap “Why?” for the full breakdown.";
       const mixes = mixId ? NV.recommend.madeForYou() : [];
       const m = mixes.find((x) => x.id === mixId);
       if (m) { list = m.ids.map((id) => ({ id })); title = m.title; sub = m.why; }
-      else list = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 12 });
+      else { shown = driftList(); list = shown.slice(0, 12); }
+      const playAt = (i) => m ? P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift?mix=" + m.id }) : playDrift(shown.map((x) => x.id), i);
       out.append(h("section", { class: "sec", "aria-label": title }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), h("p", { class: "sec-sub", text: sub })),
         m ? h("button", { class: "btn btn-primary btn-sm", type: "button", "data-play-ctx": "#/drift?mix=" + m.id, onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }, icon("play"), "Play mix") : null),
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
-          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" })),
-            h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
+          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => playAt(i)),
+            h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => playAt(i) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t)), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
             h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
@@ -5474,6 +5499,17 @@ try {
         h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
     return v;
   };
+  /* the orb spins only while it is on screen: an IntersectionObserver pauses it when scrolled away (MDN
+     IntersectionObserver); reduced motion stills it altogether (chrome.css), a hidden tab is not drawn at all */
+  let orbIO = null;
+  function orbEl() {
+    const o = h("div", { class: "orb", "aria-hidden": "true" });
+    if (window.IntersectionObserver) {
+      if (!orbIO) orbIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("nv-off", !e.isIntersecting)));
+      orbIO.disconnect(); orbIO.observe(o); /* one orb per page: the old one left with its view */
+    }
+    return o;
+  }
   function tasteBars(prof) {
     const g = Object.entries(prof.genre).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
     if (!g.length) return h("p", { class: "note", text: "No taste signals yet. Play, like or skip a few tracks and this fills in." });
@@ -5583,35 +5619,37 @@ try {
       const eqSeg = seg("EQ preset", Object.keys(P().EQ_PRESETS).map((k) => [k, k]), pr("eq"), (k) => { P().setEQ(P().EQ_PRESETS[k], k); bands.forEach((b, i) => b.set(P().EQ_PRESETS[k][i])); });
     return { eqSeg, eqBox };
   };
-  V.settings = function () {
+  V.settings = function (params, query) {
     const S = NV.store, pr = (k) => S.pref(k);
     const v = ui.view("Settings");
     v.append(h("h1", { class: "title", style: { margin: "8px 0 8px" }, text: "Settings" }),
       h("nav", { "aria-label": "More", style: { display: "flex", gap: "8px", flexWrap: "wrap", margin: "8px 0 4px" } },
         [["#/library", "library", "Library"], ["#/history", "clock", "History"], ["#/import", "upload", "Import music"], ["#/about", "about", "About & self-test"]].map(([href, ic, l]) => h("a", { class: "btn btn-sm", href }, icon(ic), l))));
     /* local profile (2026-12-15): name and picture live only in this browser, like every other setting.
-       NAVA has no accounts; nothing here is sent anywhere. The picture is cropped and shrunk to 128 px on this device. */
-    const avatarEl = () => { const src = pr("profileAvatar"), nm = pr("profileName");
-      return src ? h("img", { class: "nv-avatar", src, alt: "", width: 72, height: 72 }) : h("span", { class: "nv-avatar nv-avatar-i", "aria-hidden": "true", translate: "no", text: (nm.trim()[0] || "") .toUpperCase() || "♪" }); };
+       NAVA has no accounts; nothing here is sent anywhere. 2026-12-17: a chosen picture opens the crop dialog
+       (js/ui/avatar.js) and is kept as a 256 px circle crop; with no picture the avatar is the person silhouette. */
+    const avatarEl = () => NV.avatar.el(72);
     const avBox = h("div", { class: "nv-avbox" }, avatarEl());
     const redrawAv = () => { NV.clear(avBox); avBox.appendChild(avatarEl()); rmB.hidden = !pr("profileAvatar"); };
     const pic = h("input", { type: "file", id: "nv-avatar-file", class: "sr", accept: "image/*" });
     pic.addEventListener("change", async () => { const f = pic.files[0]; pic.value = ""; if (!f) return;
-      try { if (f.size > 15 * 1024 * 1024) throw new Error("big");
-        const bmp = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
-        const sq = Math.min(bmp.width, bmp.height); g.drawImage(bmp, (bmp.width - sq) / 2, (bmp.height - sq) / 2, sq, sq, 0, 0, 128, 128); bmp.close && bmp.close();
-        let url = c.toDataURL("image/webp", 0.82); if (!/^data:image\/webp/.test(url)) url = c.toDataURL("image/jpeg", 0.82);
-        S.setPref("profileAvatar", url); redrawAv(); NV.toast("Picture saved on this device");
-      } catch (e) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); } });
+      if (f.size > 15 * 1024 * 1024) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); return; }
+      const url = await NV.avatar.crop(f); if (!url) return;
+      S.setPref("profileAvatar", url);
+      if (S.pref("profileAvatar") !== url) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); return; }
+      redrawAv(); NV.toast("Picture saved on this device"); });
     const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
     const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
     nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
-    const profile = h("section", { class: "sec set-list nv-profile", "aria-label": "Profile" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Profile" }),
+    const profH = h("h2", { class: "serif", id: "set-profile-h", tabindex: "-1", style: { fontSize: "24px" }, text: "Profile" });
+    const profile = h("section", { class: "sec set-list nv-profile", id: "set-profile", "aria-labelledby": "set-profile-h" }, profH,
       h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
         h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
       h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
     v.append(profile);
+    /* opened from the avatar in the Home header (#/settings?s=profile): bring Profile into view and focus its heading */
+    if (query && query.get && query.get("s") === "profile") setTimeout(() => { if (!profile.isConnected) return; profile.scrollIntoView({ block: "start" }); profH.focus({ preventScroll: true }); }, 0);
     const graphNote = P().graphOK === false ? P().graphNote : P().graphOK === null ? "The audio engine starts on your first play." : "";
     const { eqSeg, eqBox } = ui.eqControls();
     const cf = ui.rangeSlider("Crossfade seconds", 0, 8, 1, pr("crossfade"), (x) => { S.setPref("crossfade", x); cfL.textContent = x ? x + " s" : "Off"; }, (x) => (x ? x + " seconds" : "Off"));
@@ -5791,6 +5829,116 @@ try {
 })();
 
 } catch (e) { console.error('[NAVA] ui/settings', e); (window.__navaFailed = window.__navaFailed || []).push('ui/settings'); }
+/* ---- js/ui/avatar.js ---- */
+try {
+/* NAVA — profile avatar (2026-12-17, PR "Drift review + avatar").
+   - NV.avatar.el(size): the user's picture, or the generic person silhouette in a circle (no initials: SAP Fiori's avatar
+     guideline shows initials only for A–Z names and falls back to "a gender-neutral person icon" for scripts that do not
+     build on initials; NAVA names are often Persian, so one silhouette keeps every avatar the same kind of mark).
+   - NV.avatar.crop(file): a crop dialog. A circle over the picture; drag (Pointer Events, touch-action: none) and pinch or
+     wheel to place it; arrow keys, +/−, a zoom slider and move buttons do the same without dragging (WCAG 2.5.7).
+     The picture moves by transform only. Save draws the circle's square from the decoded bitmap (createImageBitmap,
+     EXIF orientation applied) onto a 256×256 canvas and keeps it as WebP (JPEG where WebP encoding is missing).
+   Everything stays on this device. */
+(function () {
+  const NV = (window.NV = window.NV || {});
+  const h = (...a) => NV.h(...a), icon = (n, c) => NV.icon(n, c);
+  const OUT = 256;
+  /* person silhouette in a circle (Material "account_circle" / Lucide circle-user-round shape), theme colours */
+  const SIL = '<circle cx="20" cy="20" r="20" class="b"/><circle cx="20" cy="15.2" r="7.2"/><path d="M6.6 34.8c2.3-6.1 7.6-9.8 13.4-9.8s11.1 3.7 13.4 9.8a19.95 19.95 0 0 1-26.8 0z"/>';
+  function silhouette(size) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 40 40"); s.setAttribute("width", size); s.setAttribute("height", size);
+    s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.setAttribute("class", "nv-av-sil");
+    s.innerHTML = SIL; // static, trusted markup
+    return s;
+  }
+  function el(size) {
+    const src = NV.store.pref("profileAvatar");
+    if (src) return h("img", { class: "nv-avatar", src, alt: "", width: size, height: size, decoding: "async", loading: "lazy", draggable: "false" });
+    const w = h("span", { class: "nv-avatar nv-avatar-sil" }); w.appendChild(silhouette(size)); return w;
+  }
+
+  function crop(file) {
+    return new Promise(async (resolve) => {
+      let bmp;
+      try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { resolve(null); NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); return; }
+      const bw = bmp.width, bh = bmp.height;
+      /* preview: the bitmap drawn once, at most 1024 px on its long side; it is then only moved and scaled with transform */
+      const k = Math.min(1, 1024 / Math.max(bw, bh));
+      const cv = h("canvas", { class: "nv-crop-img", width: Math.round(bw * k), height: Math.round(bh * k), "aria-hidden": "true" });
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      const stage = h("div", { class: "nv-crop-stage", tabindex: "0", role: "group", "aria-label": "Picture position", "aria-describedby": "nv-crop-help" }, cv, h("div", { class: "nv-crop-ring", "aria-hidden": "true" }));
+      let S = 280, C0 = 0, D = 0, s = 1, sMin = 1, sMax = 4, tx = 0, ty = 0, raf = 0;
+      const clamp = () => { tx = Math.min(C0, Math.max(C0 + D - bw * s, tx)); ty = Math.min(C0, Math.max(C0 + D - bh * s, ty)); };
+      const paint = () => { raf = 0; cv.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s / k})`; };
+      const draw = () => { clamp(); if (!raf) raf = requestAnimationFrame(paint); syncSlider(); };
+      /* zoom to scale n, keeping the stage point (px, py) still */
+      const zoomTo = (n, px = C0 + D / 2, py = C0 + D / 2) => { n = Math.min(sMax, Math.max(sMin, n)); tx = px - (px - tx) * (n / s); ty = py - (py - ty) * (n / s); s = n; draw(); };
+      const move = (dx, dy) => { tx += dx; ty += dy; draw(); };
+      /* slider: 0–100 on a log scale between "circle just covered" and 4× that */
+      const zr = h("input", { type: "range", min: 0, max: 100, step: 1, value: 0, "aria-label": "Zoom", class: "nv-crop-zoom" });
+      const toV = (x) => Math.round((Math.log(x / sMin) / Math.log(sMax / sMin)) * 100);
+      function syncSlider() { const v = toV(s); zr.value = v; zr.style.setProperty("--p", v + "%"); zr.setAttribute("aria-valuetext", Math.round((s / sMin) * 100) + "%"); }
+      zr.addEventListener("input", () => zoomTo(sMin * Math.pow(sMax / sMin, zr.value / 100)));
+      const ib = (name, label, fn, cls) => { const b = NV.iconBtn(name, label, fn, { cls: "sm" + (cls ? " " + cls : "") }); return b; };
+      const STEP = 12;
+      const zoomBy = (f) => zoomTo(s * f);
+      const pad = h("div", { class: "nv-crop-pad", dir: "ltr" },
+        ib("up", "Move up", () => move(0, -STEP), "u"), ib("left", "Move left", () => move(-STEP, 0), "l"), ib("right", "Move right", () => move(STEP, 0), "r"), ib("down", "Move down", () => move(0, STEP), "d"));
+      const zrow = h("div", { class: "nv-crop-zrow" }, ib("minus", "Zoom out", () => zoomBy(1 / 1.15)), zr, ib("plus", "Zoom in", () => zoomBy(1.15)));
+      /* Pointer Events: one pointer pans, two pinch (scale by the change in their distance, about their midpoint) */
+      const pts = new Map(); let last = null;
+      const local = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const gesture = () => { const a = [...pts.values()]; if (a.length === 1) return { x: a[0][0], y: a[0][1], d: 0 }; return { x: (a[0][0] + a[1][0]) / 2, y: (a[0][1] + a[1][1]) / 2, d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) }; };
+      stage.addEventListener("pointerdown", (e) => { if (pts.size >= 2) return; stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); last = gesture(); stage.classList.add("grab"); e.preventDefault(); });
+      stage.addEventListener("pointermove", (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, local(e)); const g = gesture();
+        if (last && g.d && last.d) { const n = Math.min(sMax, Math.max(sMin, s * (g.d / last.d))); tx = g.x - (last.x - tx) * (n / s); ty = g.y - (last.y - ty) * (n / s); s = n; }
+        else if (last) { tx += g.x - last.x; ty += g.y - last.y; }
+        last = g; draw(); });
+      const up = (e) => { if (!pts.delete(e.pointerId)) return; last = pts.size ? gesture() : null; if (!pts.size) stage.classList.remove("grab"); };
+      stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+      stage.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); zoomTo(s * Math.exp(-e.deltaY * 0.0015), x, y); }, { passive: false });
+      stage.addEventListener("keydown", (e) => {
+        const st = e.shiftKey ? STEP * 3 : STEP;
+        const m = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+        if (m) { e.preventDefault(); move(m[0], m[1]); return; }
+        if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(1.15); }
+        else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomBy(1 / 1.15); }
+      });
+      async function save() {
+        const c = document.createElement("canvas"); c.width = c.height = OUT;
+        const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+        const sx = (C0 - tx) / s, sy = (C0 - ty) / s, sw = D / s;
+        g.drawImage(bmp, sx, sy, sw, sw, 0, 0, OUT, OUT);
+        const blob = (t) => new Promise((r) => c.toBlob(r, t, 0.86));
+        let b = await blob("image/webp"); if (!b || b.type !== "image/webp") b = await blob("image/jpeg");
+        const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.onerror = () => r(""); fr.readAsDataURL(b); });
+        NV.avatar._last = { sx, sy, sw, bw, bh }; /* read by the test suite */
+        return url;
+      }
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; try { bmp.close(); } catch (e) {} resolve(v || null); };
+      const close = NV.dialog({ title: "Adjust your picture", label: "Adjust your picture",
+        body: h("div", { class: "nv-crop" }, stage,
+          h("p", { class: "note", id: "nv-crop-help", text: "Drag the picture, or use the arrow keys or buttons, to place it in the circle. Pinch, scroll, the slider or + and − zoom." }),
+          h("div", { class: "nv-crop-ctl" }, zrow, pad)),
+        actions: [{ label: "Cancel", value: null }, { label: "Save", primary: true, onClick: () => { save().then((u) => { finish(u); close(); }); return false; } }],
+        onClose: (v) => finish(v) });
+      /* lay out once the dialog is in the page: circle = 84% of the stage, picture starts covering it, centred */
+      requestAnimationFrame(() => {
+        S = stage.clientWidth || 280; D = Math.round(S * 0.84); C0 = (S - D) / 2;
+        sMin = D / Math.min(bw, bh); sMax = sMin * 4; s = sMin;
+        tx = (S - bw * s) / 2; ty = (S - bh * s) / 2; draw();
+        NV.avatar._state = () => ({ S, D, C0, s, sMin, sMax, tx, ty, bw, bh });
+      });
+      setTimeout(() => stage.focus(), 40); /* after NV.dialog's own first-focus (20 ms): the picture area takes focus */
+    });
+  }
+  NV.avatar = { el, silhouette, crop };
+})();
+
+} catch (e) { console.error('[NAVA] ui/avatar', e); (window.__navaFailed = window.__navaFailed || []).push('ui/avatar'); }
 /* ---- js/smart.js ---- */
 try {
 /* NAVA — Smart playlists: rule engine (any/all), create/edit dialog with live preview, auto-updating view, Library integration. */

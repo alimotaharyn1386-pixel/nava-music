@@ -78,7 +78,8 @@
 
   function pool(opts = {}) {
     const ex = new Set(opts.exclude || []);
-    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id));
+    const only = opts.only;
+    const list = NV.data.tracks.concat(NV.store.imports()).filter((t) => !ex.has(t.id) && (!only || only(t)));
     return opts.kind ? list.filter((t) => t.kind === opts.kind) : list;
   }
   function rank(opts = {}) {
@@ -109,12 +110,13 @@
       const pl = NV.player;
       if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
         // infinite Drift: keep the session's mood & balance, avoid repeats from this session
-        let ex = [curId, ...(exclude || [])];
+        /* tracks whose stream failed this session (player.bad) are never offered again */
+        let ex = [curId, ...(exclude || []), ...(pl.bad || [])];
         let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
-        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId), seed: "drift" + Date.now() }), n, 2);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2);
         return out.map((r) => r.id);
       }
-      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
+      const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || []), ...((pl && pl.bad) || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
       return res.map((r) => r.id);
     },
     why(id, opts = {}) { const t = NV.track(id); return t ? score(t, profile(), opts).reasons.slice(0, 5) : []; },
@@ -128,8 +130,9 @@
     },
     discoverMore() { const P = profile(); return fair(rank({ P, discover: 1, seed: "disc" + today(), exclude: Object.keys(P.st).concat([...P.likes]) }), 16, 2); },
     /* new on NAVA and not played by you: catalogue tracks the bot added in the last 21 days, and NAVA's newest originals */
-    newForYou() { const P = profile(), now = Date.now(); return fair(rank({ discover: 0.8, seed: "new" + today() }).filter((r) => { const t = NV.track(r.id); if (P.st[r.id]) return false;
-      return (t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5); }), 12, 2); },
+    /* the filter runs before scoring (opts.only), so only the few new tracks are scored, not the whole catalogue */
+    newForYou() { const P = profile(), now = Date.now(); return fair(rank({ P, discover: 0.8, seed: "new" + today(), only: (t) => !P.st[t.id] &&
+      ((t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5)) }), 12, 2); },
     similarArtists() {
       const P = profile();
       const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
