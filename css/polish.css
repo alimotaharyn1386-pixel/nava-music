@@ -28,6 +28,17 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
 :root .nav-item[aria-current="page"][data-route] { background: var(--tab-ind); color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
 :root .nav-item[aria-current="page"][data-route] svg { color: var(--tab-on); filter: none; }
 :root .nav-item[aria-current="page"][data-route]::before { display: none; }
+/* 2026-12-17 (PR #39): the Settings buttons (desktop side rail, phone app bar) show the same active indicator when
+   Settings is open: a ring in the Settings hue around the icon (M3 navigation active indicator; WCAG 1.4.11 ≥3:1 for
+   the ring, measured 10.6:1 night / 6.2:1 paper), plus aria-current="page" from the router so it is not colour alone.
+   The ring only fades and scales (transform/opacity); reduced motion shows it at once. */
+.nv-set-btn[data-route], .nv-set-side[data-route] { --tab-ind: var(--tab-settings); }
+.nv-set-btn[data-route]::after, .nv-set-side[data-route]::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--tab-ind); pointer-events: none;
+  opacity: 0; transform: scale(0.82); transition: opacity var(--dur-short4) var(--ease-standard), transform var(--dur-short4) var(--ease-standard); }
+.nv-set-btn[aria-current="page"], .nv-set-side[aria-current="page"] { color: var(--text); }
+.nv-set-btn[aria-current="page"]::after, .nv-set-side[aria-current="page"]::after { opacity: 1; transform: none; }
+:root[data-motion="reduce"] .nv-set-btn::after, :root[data-motion="reduce"] .nv-set-side::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .nv-set-btn::after, .nv-set-side::after { transition: none; } }
 .nav-item { border-radius: var(--r-pill); }
 
 /* ---------- 2d. one cursor set everywhere (desktop mouse only; touch untouched) ----------
@@ -40,3 +51,12 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
   label[for], label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: var(--cur-pointer); }
   img { -webkit-user-drag: none; }
 }
+
+/* 2026-12-17 (PR #39): the player bar's "Open Listening Room" button, a step quieter: 32 px target (WCAG 2.5.8 asks
+   ≥24 px; M3 icon buttons keep a ≥40 px layout slot only on touch, and this one is desktop-only via .hide-t) with the
+   Lucide maximize-2 glyph at 16 px, 1.75 stroke, currentColor. Hover is a soft surface-2 disc; focus a 2 px accent
+   ring. Only transform animates (the press scale shared by every icon button). */
+#bar .right .nv-room-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; color: var(--text-2); }
+#bar .right .nv-room-btn svg.i { width: 16px; height: 16px; stroke-width: 1.75; }
+#bar .right .nv-room-btn:hover { color: var(--text); background: var(--surface-2); }
+#bar .right .nv-room-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

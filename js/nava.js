@@ -3933,7 +3933,7 @@ try {
     const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: "0:00" });
     seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
     const sleepInd = h("span", { class: "sleep-ind" });
-    const room = NV.iconBtn("expand", "Open Listening Room (full-screen player)", () => ui.openRoom(), { cls: "hide-t" });
+    const room = NV.iconBtn("expand", "Open Listening Room (full-screen player)", () => ui.openRoom(), { cls: "hide-t nv-room-btn" });
     const queue = NV.iconBtn("queue", "Queue", () => ui.togglePanel("queue"), { attrs: { "aria-pressed": "false" } });
     const ambB = NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { cls: "hide-t", attrs: { "aria-pressed": "false" } });
     NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));
@@ -4579,6 +4579,18 @@ try {
   /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
   let brandNode = null;
   const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
+  /* 2026-12-17 (PR #39): the profile avatar is ONE element, built once and moved into whichever top-level tab's app bar
+     is showing (Home, Search, Drift, Library, Stats), like the brand mark above: a tab switch only re-parents it (no
+     new <img> to fetch or decode, nothing to lay out but a fixed 40 px box). Its picture has one source of truth, the
+     "profileAvatar" pref: a new picture saved in Settings swaps the child here once, so every tab shows it at once. */
+  let avNode = null;
+  const avBtn = () => {
+    if (!avNode) {
+      avNode = h("a", { class: "nv-av-btn", href: "#/settings?s=profile", "aria-label": "Profile", title: "Profile" }, NV.avatar.el(32));
+      NV.bus.on("pref", ({ k }) => { if (k === "profileAvatar" || k === "profileName") avNode.replaceChildren(NV.avatar.el(32)); });
+    }
+    return avNode;
+  };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
@@ -4586,10 +4598,10 @@ try {
       (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
-      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")),
+      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "data-route": "settings", "aria-label": "Settings", title: "Settings" }, icon("gear")),
       /* M3 app bar: the account avatar is the trailing element (m3.material.io/components/top-app-bar/guidelines).
-         Home only; a fixed 40 px box, so nothing shifts when the picture decodes. */
-      opts.avatar ? h("a", { class: "nv-av-btn", href: "#/settings?s=profile", "aria-label": "Profile", title: "Profile" }, NV.avatar.el(32)) : null);
+         Every top-level tab (opts.avatar); a fixed 40 px box, so nothing shifts when the picture decodes. */
+      opts.avatar ? avBtn() : null);
     const v = h("div", { class: "view" }, bar);
     v.topbar = bar;
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
@@ -4932,6 +4944,9 @@ try {
      smaller) over a soft, tinted blur of itself. A source that fails to load falls back to the plain (local) copy. */
   function heroSet(a) {
     const u = a.img, m = /^(https:\/\/[^?#]+\/)(?:150x150|480x480|1000x1000)\.jpg$/.exec(u);
+    /* NAVA's own artist art is a 400×400-viewBox SVG: vector, sharp at any size, but with no width/height its natural
+       size reads as 150 px, so it is given its design size here instead */
+    if (/^data:image\/svg\+xml/.test(u)) return { lo: u, set: null, max: 400, frame: true }; /* a poster with a light centre disc: kept framed, never under the title */
     if (m) return { lo: m[1] + "480x480.jpg", set: [[m[1] + "480x480.jpg", 480], [m[1] + "1000x1000.jpg", 1000]], max: 1000 };
     const jm = a.imgHi || (/^https:\/\/usercontent\.jamendo\.com\//.test(u) ? u : null);
     if (jm) { const hi = jm.replace(/([?&]width=)\d+/, "$1600"); return { lo: u, set: u !== hi ? [[u, u === jm ? +(/[?&]width=(\d+)/.exec(u) || [0, 300])[1] : 300], [hi, 600]] : [[hi, 600]], max: 600 }; }
@@ -4949,7 +4964,7 @@ try {
       const W = hero.clientWidth, H = hero.clientHeight, nw = hs.max || bg.naturalWidth, nh = hs.max || bg.naturalHeight;
       if (!W || !H || !nw || !nh) return;
       const key = W + "x" + H; if (key === last) return; last = key;
-      if (Math.max(W / nw, H / nh) <= 1) { hero.classList.remove("framed"); hero.classList.add("bleed"); fg.sizes = Math.ceil(Math.max(W, H * nw / nh)) + "px"; fg.style.width = fg.style.height = ""; return; }
+      if (!hs.frame && Math.max(W / nw, H / nh) <= 1) { hero.classList.remove("framed"); hero.classList.add("bleed"); fg.sizes = Math.ceil(Math.max(W, H * nw / nh)) + "px"; fg.style.width = fg.style.height = ""; return; }
       hero.classList.remove("bleed"); hero.classList.add("framed");
       const pad = W < 720 ? 16 : 24, side = W >= 720, top = 72; /* clear the floating back/forward and menu buttons */
       const room = side ? H - top - pad : H - top - txt.offsetHeight - 24;
@@ -4972,7 +4987,10 @@ try {
     const st = NV.store.stats();
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
-    const hs = a.img ? heroSet(a) : null;
+    /* 2026-12-17 (PR #39): an artist without a photo (its first album's cover, else NAVA's own artist art) gets the
+       same treatment as a photo (PR #35): a sharp copy, from the picture's real sizes (srcset/sizes) and never shown
+       larger than it is, over the soft blur of itself. Before, the fallback was only the 28 px blur. */
+    const hs = heroSet(a.img ? a : { img: heroImg });
     const hero = h("header", { class: "artist-hero" + (hs ? " framed" : "") }, h("img", { class: "bg" + (a.img && !hs ? "" : " blur"), src: hs ? hs.lo : heroImg, alt: "", width: 1200, height: 500, decoding: "async" }),
       h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
@@ -5130,7 +5148,7 @@ try {
   V.search = function (params, query) {
     const genre = query.get("genre");
     if (genre) { const to = genre === "persian" ? "#/open/persian" : NV.ui.genreHref(genre); history.replaceState(history.state, "", to); return NV.route().name === "open" ? V.open(["persian"], new URLSearchParams()) : V.genre([NV.route().params[0]], NV.route().query); }
-    const v = NV.ui.view("Search");
+    const v = NV.ui.view("Search", { avatar: true });
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
     const results = h("div", { "aria-live": "polite" });
@@ -5370,7 +5388,7 @@ try {
     if (params[0] === "imports") return importsView();
     /* one header row (title + search, sort, view, add) and four tabs: Songs, Albums, Artists, Playlists (2026-12-15) */
     const TABS_L = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
-    const v = NV.ui.view("Library");
+    const v = NV.ui.view("Library", { avatar: true });
     let tab = TABS_L.some(([k]) => k === NV.store.pref("libTab")) ? NV.store.pref("libTab") : "playlists", sort = "recent", q = "";
     const out = h("div", { class: "nv-libpanel", role: "tabpanel", id: "lib-panel", tabindex: "-1" });
     const search = h("input", { class: "input", type: "search", placeholder: "Search in Library", "aria-label": "Search in Library" });
@@ -5440,7 +5458,7 @@ try {
   V.drift = function (params, query) {
     let mood = query.get("mood"); if (mood && !D().MOODS.includes(mood)) mood = null;
     const mixId = query.get("mix");
-    const v = NV.ui.view("Drift", { spec: { c1: "#0f1630", c2: "#f2a541" } });
+    const v = NV.ui.view("Drift", { avatar: true, spec: { c1: "#0f1630", c2: "#f2a541" } });
     const prof = NV.recommend.profile();
     v.append(h("header", { class: "hero", style: { marginTop: "4px" } },
       h("div", null, h("p", { class: "eyebrow", text: "Your endless mix" }), h("h1", { class: "display", style: { marginTop: "8px" }, text: mood ? "Drift · " + mood : "Drift" }),
@@ -5483,7 +5501,7 @@ try {
           return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => playAt(i)),
             h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => playAt(i) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t)), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
-            h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
+            h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", "aria-label": "Why? " + t.title /* unique name per row, visible label first (WCAG 2.5.3) */, onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
     }
     drawList();
@@ -5671,7 +5689,7 @@ try {
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),
         graphNote ? h("p", { class: "note", text: graphNote }) : null,
-        row("Crossfade", "When a song is about to end, the next one fades in while it fades out, over the seconds you choose. You hear it only when songs follow on by themselves, not when you skip. Off by default; imported files and recordings whose host blocks audio processing play without it.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
+        row("Crossfade", "Fades each song's last seconds into the next one; the slider sets how many seconds.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
         row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
         rowId("set-sleep", "Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
@@ -6660,7 +6678,7 @@ try {
   V.stats = function () {
     let range = String(NV.store.pref("statsRange") || "30");
     if (!RANGES.some((r) => r[0] === range)) range = "30";
-    const v = NV.ui.view("Stats");
+    const v = NV.ui.view("Stats", { avatar: true });
     const all = NV.store.history();
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Stats" })));
     if (!all.some((e) => NV.track(e.id))) {
@@ -8062,7 +8080,7 @@ try {
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
-    document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
+    document.querySelectorAll("[data-route][aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
     NV.setSiteTitle();
     if (!keepScroll && !same && NV._booted && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }

@@ -137,7 +137,7 @@
   V.stats = function () {
     let range = String(NV.store.pref("statsRange") || "30");
     if (!RANGES.some((r) => r[0] === range)) range = "30";
-    const v = NV.ui.view("Stats");
+    const v = NV.ui.view("Stats", { avatar: true });
     const all = NV.store.history();
     v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Computed on this device" }), h("h1", { class: "display", text: "Stats" })));
     if (!all.some((e) => NV.track(e.id))) {
