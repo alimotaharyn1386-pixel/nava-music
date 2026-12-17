@@ -24,7 +24,7 @@ const CHECK = process.argv.includes("--check");
 export const JS = [
   "js/i18n-fa.js", "js/i18n.js", "js/data.js", "js/store.js", "js/logo.js", "js/synth.js", "js/player.js",
   "js/recommend.js", "js/search.js", "js/import.js", "js/ui/core.js", "js/ui/chrome.js", "js/ui/room.js", "js/ui/views.js",
-  "js/ui/views2.js", "js/ui/settings.js", "js/smart.js", "js/ambient.js", "js/ui/stats.js", "js/ui/palette.js",
+  "js/ui/views2.js", "js/ui/settings.js", "js/ui/avatar.js", "js/smart.js", "js/ambient.js", "js/ui/stats.js", "js/ui/palette.js",
   "js/share.js", "js/loop.js", "js/focus.js", "js/pip.js", "js/playsync.js", "js/live.js", "js/app.js",
 ];
 /* Loaded on first use (NV.lazy): heavy and rarely opened. */

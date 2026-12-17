@@ -988,7 +988,31 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 .nv-prof-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 8px 0; }
 .nv-avbox { flex: none; }
 .nv-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
-.nv-avatar-i { background: rgba(var(--a1), 0.18); color: var(--accent); font: 600 30px/1 var(--serif); box-shadow: inset 0 0 0 1px rgba(var(--a1), 0.4); }
+/* 2026-12-17: no picture = the person silhouette in a circle (js/ui/avatar.js); figure on its disc ≥ 3:1 in both themes */
+.nv-avatar-sil { color: var(--text-2); }
+.nv-avatar-sil svg { display: block; width: 100%; height: 100%; }
+.nv-av-sil { fill: currentColor; }
+.nv-av-sil .b { fill: var(--surface-3); }
+/* Home header avatar: fixed 40 px target, 32 px picture, so decoding it never shifts the bar */
+.nv-av-btn { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 50%; cursor: var(--cur-pointer); }
+.nv-av-btn .nv-avatar { width: 32px; height: 32px; box-shadow: 0 0 0 1px var(--line-strong); }
+.nv-av-btn:hover .nv-avatar { box-shadow: 0 0 0 2px var(--line-strong); }
+.nv-av-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* crop dialog: the picture moves by transform only; touch-action: none hands pan/pinch on the stage to the page's
+   Pointer Events (MDN touch-action); the ring dims what falls outside the circle */
+.nv-crop { display: grid; gap: 12px; justify-items: center; }
+.nv-crop-stage { position: relative; width: min(300px, 72vw); aspect-ratio: 1; overflow: hidden; border-radius: var(--r-m); background: #000; touch-action: none; user-select: none; -webkit-user-select: none; cursor: var(--cur-grab); contain: layout paint; }
+.nv-crop-stage.grab { cursor: var(--cur-grabbing); }
+.nv-crop-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.nv-crop-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.nv-crop-ring { position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.6); outline: 2px solid rgba(255, 255, 255, 0.92); pointer-events: none; }
+.nv-crop .note { margin: 0; text-align: center; max-width: 40ch; }
+.nv-crop-ctl { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: center; }
+.nv-crop-zrow { display: flex; align-items: center; gap: 6px; }
+.nv-crop-zoom { width: 140px; }
+.nv-crop-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); gap: 2px; }
+.nv-crop-pad .u { grid-column: 2; grid-row: 1; } .nv-crop-pad .l { grid-column: 1; grid-row: 2; } .nv-crop-pad .d { grid-column: 2; grid-row: 2; } .nv-crop-pad .r { grid-column: 3; grid-row: 2; }
+[dir="rtl"] .nv-crop-pad svg[data-icon] { transform: none; } /* physical directions: the picture moves where the arrow points */
 .nv-prof-ctl { display: grid; gap: 8px; flex: 1; min-width: 200px; }
 .nv-prof-lbl { font-weight: 600; font-size: 14px; }
 .nv-profile .note { max-width: 62ch; }
@@ -998,8 +1022,9 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
    scrolls programmatically). clip cuts it at the view's own edge, which is the scroller's edge, so nothing
    visible changes, and unlike hidden it makes no scroll container, so sticky headers keep working. */
 .view { overflow-x: clip; }
-/* 320 px: a section's two header links (Persian: "Persian rap" / "Persian music") wrap under the title instead of running off-screen */
-@media (max-width: 359px) { .sec-head { flex-wrap: wrap; row-gap: 4px; } .sec-acts { flex-wrap: wrap; min-width: 0; } }
+/* 2026-12-17: phones (not only 320 px): a row with several links (Persian, Electronic) moves them under its title instead of
+   running 10 px past the screen edge (sweep, 390 px) */
+@media (max-width: 699px) { .sec-head { flex-wrap: wrap; row-gap: 4px; } .sec-acts { flex-wrap: wrap; min-width: 0; } }
 /* 2026-12-15 WCAG 2.2 target size (2.5.8): the desktop bar's title link was 20 px and the artist link 14 px tall, stacked
    3 px apart; each now gets a 24 px line. Same font sizes; the two lines sit about 7 px further apart. */
 .bar .now .t { line-height: 24px; }

@@ -334,7 +334,7 @@
     v.append(h("header", { class: "hero", style: { marginTop: "4px" } },
       h("div", null, h("p", { class: "eyebrow", text: "Your endless mix" }), h("h1", { class: "display", style: { marginTop: "8px" }, text: mood ? "Drift · " + mood : "Drift" }),
         h("p", { class: "lede", text: prof.signals ? `Learning from ${prof.signals} signals on this device — likes, plays, completions, early skips and follows.` : "Drift learns from what you like, finish and skip — on this device only. Start anywhere; it adapts as you listen." })),
-      h("div", { style: { justifySelf: "center" } }, h("div", { class: "orb", "aria-hidden": "true" }))));
+      h("div", { style: { justifySelf: "center" } }, orbEl())));
     const disc = NV.store.pref("discover");
     const out = h("div");
     const slider = NV.ui.rangeSlider("Familiar to Discover", 0, 1, 0.05, disc, NV.debounce((x) => { NV.store.setPref("discover", x); drawList(); }, 200), (x) => x < 0.34 ? "Mostly familiar" : x > 0.66 ? "Mostly discovery" : "Balanced");
@@ -344,25 +344,33 @@
       h("div", { style: { display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" } },
         h("button", { class: "btn btn-primary", type: "button", "data-play-src": "drift" + (mood ? ":" + mood : ""), onclick: start }, icon("play"), "Start Drift"),
         h("span", { class: "note", text: "Plays endlessly: when the queue runs low, Drift adds more with the same settings." }))));
-    function start() {
-      const ids = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 20, round: Date.now() % 997 }).map((r) => r.id);
+    /* 2026-12-17 (Drift review): Start plays the list shown under "Up next in your Drift", in that order (one seed per
+       visit; before, Start drew a different random mix than the one on screen). A row tapped there starts the same
+       endless Drift session from that row, so Drift keeps refilling with the same mood instead of turning into
+       plain Autoplay. */
+    const round = Date.now() % 997;
+    const driftList = () => NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 20, round });
+    let shown = null;
+    function playDrift(ids, i) {
       P().drift = { mood, discover: NV.store.pref("discover") };
       if (!NV.store.pref("autoplay")) NV.store.setPref("autoplay", true);
-      P().playList(ids, 0, { label: "Drift" + (mood ? " · " + mood : ""), href: "#/drift" + (mood ? "?mood=" + mood : "") }, { shuffle: false });
+      P().playList(ids, i, { label: "Drift" + (mood ? " · " + mood : ""), href: "#/drift" + (mood ? "?mood=" + mood : "") }, { shuffle: false });
     }
+    function start() { playDrift((shown || driftList()).map((r) => r.id), 0); }
     function drawList() {
       NV.clear(out);
       let list, title = "Up next in your Drift", sub = "Each pick shows its strongest real signal — tap “Why?” for the full breakdown.";
       const mixes = mixId ? NV.recommend.madeForYou() : [];
       const m = mixes.find((x) => x.id === mixId);
       if (m) { list = m.ids.map((id) => ({ id })); title = m.title; sub = m.why; }
-      else list = NV.recommend.mix({ mood, discover: NV.store.pref("discover"), n: 12 });
+      else { shown = driftList(); list = shown.slice(0, 12); }
+      const playAt = (i) => m ? P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift?mix=" + m.id }) : playDrift(shown.map((x) => x.id), i);
       out.append(h("section", { class: "sec", "aria-label": title }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title }), h("p", { class: "sec-sub", text: sub })),
         m ? h("button", { class: "btn btn-primary btn-sm", type: "button", "data-play-ctx": "#/drift?mix=" + m.id, onclick: () => P().playList(m.ids, 0, { label: m.title, href: "#/drift?mix=" + m.id }) }, icon("play"), "Play mix") : null),
         h("div", { role: "list", style: { display: "grid", gap: "2px" } }, list.map((r, i) => {
           const t = NV.track(r.id), reasons = r.reasons || NV.recommend.why(r.id, { mood }), top = reasons.find((x) => x.w > 0);
-          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" })),
-            h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => P().playList(list.map((x) => x.id), i, { label: title, href: "#/drift" }) },
+          return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => playAt(i)),
+            h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => playAt(i) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t)), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
             h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
@@ -380,6 +388,17 @@
         h("button", { class: "btn btn-sm btn-danger", type: "button", style: { justifySelf: "start" }, text: "Reset taste data", onclick: async () => { if (await NV.confirm("Reset taste data?", "Clears likes, follows and listening history on this device. Playlists and imports stay.", "Reset")) { await NV.store.resetTaste(); NV.rerender(); NV.toast("Taste data reset"); } } }))));
     return v;
   };
+  /* the orb spins only while it is on screen: an IntersectionObserver pauses it when scrolled away (MDN
+     IntersectionObserver); reduced motion stills it altogether (chrome.css), a hidden tab is not drawn at all */
+  let orbIO = null;
+  function orbEl() {
+    const o = h("div", { class: "orb", "aria-hidden": "true" });
+    if (window.IntersectionObserver) {
+      if (!orbIO) orbIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("nv-off", !e.isIntersecting)));
+      orbIO.disconnect(); orbIO.observe(o); /* one orb per page: the old one left with its view */
+    }
+    return o;
+  }
   function tasteBars(prof) {
     const g = Object.entries(prof.genre).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
     if (!g.length) return h("p", { class: "note", text: "No taste signals yet. Play, like or skip a few tracks and this fills in." });
