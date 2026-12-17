@@ -360,6 +360,8 @@ def embed_overrides(data):
         print("WARN cover overrides not read:", e, file=sys.stderr); return data
     allow = set(ov.get("allow") or {})
     slim = {k: {i: 1 for i in (ov.get(k) or {}) if i not in allow} for k in ("tracks", "albums", "artists")}
+    # better covers chosen by tools/cover_quality.py: track id -> image path (covers/gen/o-* official, n-* drawn)
+    slim["replace"] = {i: r["cover"] for i, r in (ov.get("replace") or {}).items() if i not in allow and r.get("cover")}
     slim = {k: v for k, v in slim.items() if v}
     if slim: data["coverOverrides"] = slim
     else: data.pop("coverOverrides", None)

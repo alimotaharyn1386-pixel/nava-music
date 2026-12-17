@@ -585,6 +585,12 @@ try {
         const off = coverOff(x), img = x.artist.img && (artistImgOff(x) || (off && x.artist.img === x.cover)) ? null : x.artist.img;
         x = Object.assign({}, x, { cover: off ? null : x.cover, coverOff: off || undefined, artist: Object.assign({}, x.artist, { img }) });
       }
+      /* a better cover chosen by tools/cover_quality.py (missing, taken off, or objectively poor): the item's own official
+         art from its source (covers/gen/o-*) or a NAVA-drawn cover (covers/gen/n-*), both same-site WebP. A drawn one is
+         never used as the artist's picture. */
+      { const rp = COV.replace && COV.replace[x.id];
+        if (rp) x = Object.assign({}, x, { cover: rp, coverOff: undefined, coverRep: /\/gen\/n-/.test(rp) ? "g" : "o",
+          artist: x.cover && x.artist.img === x.cover ? Object.assign({}, x.artist, { img: null }) : x.artist }); }
       { const an = cleanArtist(x.artist.name), ct = cleanTitle(x.title, an), raw = unent(x.title).trim();
         x = Object.assign({}, x, { artist: Object.assign({}, x.artist, { name: an, bio: unent(x.artist.bio || "") }), title: ct.title, origTitle: ct.title !== raw ? raw : undefined, performer: ct.performer || undefined });
         if (x.album && x.album.title) x.album = Object.assign({}, x.album, { title: unent(x.album.title) }); }
@@ -595,14 +601,15 @@ try {
       const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
       const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
+      const ownArt = (y) => (y.coverRep === "g" ? null : y.cover);
       const hiOf = (y) => { const p = y.artist.img || y.cover; return p && p === y.cover && /^https:\/\/usercontent\.jamendo\.com\//.test(y.origCover || "") ? y.origCover : undefined; };
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
-        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
-          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) });
+        artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || ownArt(x) || null, bio: x.artist.bio || "",
+          art: x.artist.img || ownArt(x) ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: (x.coverOff || x.coverRep === "g") && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) });
       } else { const a = artists.find((y) => y.id === x.artist.id);
         /* an artist whose first track lost its cover takes the picture of a later track of theirs that kept it */
-        if (a && a.imgOff && !x.coverOff && !artistImgOff(x) && (x.artist.img || x.cover)) { a.img = x.artist.img || x.cover; a.imgHi = hiOf(x); a.art = undefined; a.imgOff = undefined; }
+        if (a && a.imgOff && !x.coverOff && !artistImgOff(x) && (x.artist.img || ownArt(x))) { a.img = x.artist.img || ownArt(x); a.imgHi = hiOf(x); a.art = undefined; a.imgOff = undefined; }
         if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
@@ -3147,6 +3154,9 @@ try {
     if (tag === "img" && !el.hasAttribute("srcset")) {
       const src = el.getAttribute("src") || "", m = /^([a-z0-9_]+)\.webp$/.exec(src), w = parseInt(el.getAttribute("width"), 10) || 300;
       if (m && w <= 300) { el.setAttribute("srcset", "sm/" + src + " 400w, " + src + " 640w"); el.setAttribute("sizes", w <= 150 ? w + "px" : "(max-width: 699px) 44vw, 200px"); }
+      /* covers chosen by tools/cover_quality.py: 300px copy in covers/gen/sm/, 600px original */
+      const g = !m && /^covers\/gen\/([a-z]-[0-9a-f]+)\.webp$/.exec(src);
+      if (g && w <= 300) { el.setAttribute("srcset", "covers/gen/sm/" + g[1] + ".webp 300w, " + src + " 600w"); el.setAttribute("sizes", w <= 150 ? w + "px" : "(max-width: 699px) 44vw, 200px"); }
     }
     if (!el.hasAttribute("dir") && (tag === "textarea" || (tag === "input" && (!el.type || /^(text|search)$/.test(el.type))))) el.setAttribute("dir", "auto");
     add(el, kids);

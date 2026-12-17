@@ -44,6 +44,9 @@
     if (tag === "img" && !el.hasAttribute("srcset")) {
       const src = el.getAttribute("src") || "", m = /^([a-z0-9_]+)\.webp$/.exec(src), w = parseInt(el.getAttribute("width"), 10) || 300;
       if (m && w <= 300) { el.setAttribute("srcset", "sm/" + src + " 400w, " + src + " 640w"); el.setAttribute("sizes", w <= 150 ? w + "px" : "(max-width: 699px) 44vw, 200px"); }
+      /* covers chosen by tools/cover_quality.py: 300px copy in covers/gen/sm/, 600px original */
+      const g = !m && /^covers\/gen\/([a-z]-[0-9a-f]+)\.webp$/.exec(src);
+      if (g && w <= 300) { el.setAttribute("srcset", "covers/gen/sm/" + g[1] + ".webp 300w, " + src + " 600w"); el.setAttribute("sizes", w <= 150 ? w + "px" : "(max-width: 699px) 44vw, 200px"); }
     }
     if (!el.hasAttribute("dir") && (tag === "textarea" || (tag === "input" && (!el.type || /^(text|search)$/.test(el.type))))) el.setAttribute("dir", "auto");
     add(el, kids);
