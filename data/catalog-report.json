@@ -1,53 +1,41 @@
 {
- "updated": "2026-12-17T00:23Z",
+ "updated": "2026-12-17T13:29Z",
  "counts": {
-  "persian-rap": 24,
-  "persian": 26,
+  "persian-rap": 32,
+  "persian": 27,
   "hiphop": 61,
   "funk": 55,
   "lofi": 56,
-  "electronic": 59,
-  "more": 41
+  "electronic": 60,
+  "more": 59
  },
  "bySource": {
-  "Audius": 50,
+  "Audius": 59,
   "Jamendo": 211,
-  "Internet Archive": 38,
-  "Incompetech": 13,
+  "Internet Archive": 50,
+  "Incompetech": 16,
   "ccMixter": 8,
-  "Wikimedia Commons": 2
+  "Wikimedia Commons": 6
  },
- "total": 322,
- "new": 15,
+ "total": 350,
+ "new": 40,
  "dropped": [
   {
-   "id": "au-YJ3R7",
-   "title": "Mast Tar",
-   "artist": "TAHAMTAN | تهمتن",
+   "id": "au-1gqWZyQ",
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
    "why": "audio does not stream"
   },
   {
-   "id": "au-2oqQ2kZ",
-   "title": "Trap Mode _koorosh_persianrap",
-   "artist": "$EJI",
+   "id": "au-Kz1wB",
+   "title": "Saat Sheni (Freestyle)",
+   "artist": "Joupeen",
    "why": "audio does not stream"
   },
   {
-   "id": "au-qyX9JAb",
-   "title": "Rangeo>persian rap",
-   "artist": "$EJI",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OJpGV",
-   "title": "Tahamtan",
-   "artist": "TAHAMTAN | تهمتن",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-o4jm2w2",
-   "title": "Bude Bad",
-   "artist": "Amir Fiend",
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
@@ -57,57 +45,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-jYoyY2a",
-   "title": "FardinZelzele - Darooghe",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-5xlmAj6",
-   "title": "FardinZelzele - Lookaway",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OoKkmZX",
-   "title": "Yadesh Bekheir",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mGgNKQ",
-   "title": "VAGHTESHE",
-   "artist": "yazdanpanah",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-A9P3qQg",
-   "title": "FardinZelzele - Nemikardam Fekr",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-7AoR0k7",
-   "title": "Khodaye Akharam",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-N6Om0",
    "title": "CUE",
    "artist": "Persian Empire",
    "why": "audio does not stream"
   },
   {
-   "id": "au-WgKV0",
-   "title": "Trancscendentyfuse",
-   "artist": "Matin Habibian",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-aW2Pw",
-   "title": "Tehran (Night Mix)",
-   "artist": "HEEN",
+   "id": "au-AN61v",
+   "title": "TO NA BI",
+   "artist": "Persian Empire",
    "why": "audio does not stream"
   },
   {
@@ -117,15 +63,27 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-d07rY0m",
-   "title": "Unusual Frequence",
-   "artist": "Meghraz",
+   "id": "au-ablKZag",
+   "title": "Persian Wave Music - الغربة Estrangement",
+   "artist": "pwmbeats",
    "why": "audio does not stream"
   },
   {
-   "id": "au-mR39r",
-   "title": "Fingerprint",
-   "artist": "Black Scorpion Music",
+   "id": "au-NvqPp",
+   "title": "7.Saeed Dehghan - Oshaghe Bad Eghbal",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-xk4b7",
+   "title": "Ali Hosseinzadeh - Hava Sarde",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-d07rY0m",
+   "title": "Unusual Frequence",
+   "artist": "Meghraz",
    "why": "audio does not stream"
   },
   {
@@ -135,33 +93,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-0MGy5z2",
-   "title": "unknown-holocaust",
-   "artist": "KARENVOX",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NzEdd30",
-   "title": "Tamam Mehr-e To Ra — Version 04/12 — English — Saltwater Prayer",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-YaqKk",
-   "title": "6.Saeed Dehghan X Najwa X Pari Eskandari - Giahe Vahshi",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-549dX",
-   "title": "9.Saeed Dehghan - Bipayan",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-l5rpw",
-   "title": "4.Saeed Dehghan - Too Cheshmat 3",
-   "artist": "Saeed Dehghan",
+   "id": "au-QQG4V",
+   "title": "VAMPIRE BIH",
+   "artist": "FARSIDEOFMYHILL",
    "why": "audio does not stream"
   },
   {
@@ -171,8 +105,8 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-ogdBVRd",
-   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
+   "id": "au-PVbB9jN",
+   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
    "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
@@ -195,9 +129,21 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-Kl2Zy",
-   "title": "Dream Noize - Mibinamet (I See You)",
-   "artist": "Dream Noize",
+   "id": "au-mvNA5",
+   "title": "Gerye Dare",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-b9M4NEK",
+   "title": "Onyx",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KlP1Y",
+   "title": "Quantum",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -215,66 +161,55 @@
  ],
  "covers": {
   "date": "2026-12-17",
-  "scanned": 39,
+  "scanned": 32,
   "flagged": [
    {
-    "id": "au-AN61v",
+    "id": "au-K7g88Mo",
     "section": "tracks",
-    "title": "TO NA BI",
-    "artist": "Persian Empire",
-    "ref": "https://audius-creator-15.theblueprint.xyz/content/QmbLGt2gzPRVF4EDKeRjn5LVCCVhmtsNfbbjzfSn8JJsYg/480x480.jpg"
+    "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
+    "artist": "pwmbeats",
+    "ref": "https://validator.stuffisup.com/content/01K16GFJ9S6EZBM4JCQ17W9T3A/480x480.jpg"
    }
   ],
   "toReview": [
    "au-023Bm",
+   "au-0MGy5z2",
    "au-0v1Pj",
    "au-2AwXd",
    "au-2za8p",
    "au-2zm5Z",
-   "au-A7OKv",
+   "au-5xlmAj6",
+   "au-7AoR0k7",
+   "au-A9P3qQg",
    "au-DvpJY",
+   "au-ENPp8vJ",
    "au-GV1QKgj",
+   "au-JBao3EZ",
    "au-JZAEk8o",
-   "au-K7g88Mo",
-   "au-Nlpp3pp",
+   "au-Kl2Zy",
    "au-NokAlEN",
-   "au-NvqPp",
-   "au-PVbB9jN",
+   "au-NzEdd30",
+   "au-OJpGV",
    "au-Pb2YvPN",
    "au-Pgyd0",
    "au-QKvv4",
-   "au-QQG4V",
-   "au-Wbjk6",
+   "au-WgKV0",
+   "au-YJ3R7",
    "au-YJWpK",
    "au-aARPvXA",
-   "au-ablKZag",
+   "au-aW2Pw",
    "au-b4dzb",
    "au-d918M",
    "au-dao6QV5",
-   "au-jb5E0",
-   "au-mvNA5",
+   "au-jYoyY2a",
+   "au-lZWoyoO",
+   "au-mGgNKQ",
+   "au-o4jm2w2",
    "au-pGKWPRY",
    "au-r9o4G",
    "au-rbNyO",
-   "au-rz53g",
-   "au-vJMpY",
-   "au-vYB16Z6",
-   "au-wYaZZPr",
-   "au-xk4b7"
+   "au-rz53g"
   ],
-  "errors": [
-   {
-    "ref": "https://cn3.mainnet.audiusindex.org/content/01K16GFJ9S6EZBM4JCQ17W9T3A/480x480.jpg",
-    "why": "HTTP Error 503: Service Unavailable"
-   },
-   {
-    "ref": "https://cn3.mainnet.audiusindex.org/content/QmYLZeisUByYdMXQHj1LiE5k3E8LVpFbsKzu8du4h71VsX/480x480.jpg",
-    "why": "HTTP Error 503: Service Unavailable"
-   },
-   {
-    "ref": "https://cn3.mainnet.audiusindex.org/content/QmQ4xz7KWC6PdMuyV79LWWmaQGFqqNJAFXLVnjgqG9ENNq/480x480.jpg",
-    "why": "HTTP Error 503: Service Unavailable"
-   }
-  ]
+  "errors": []
  }
 }
