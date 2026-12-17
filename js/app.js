@@ -152,7 +152,7 @@
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
-    document.querySelectorAll(".nav-item[aria-current='false'],.tabbar a[aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
+    document.querySelectorAll("[data-route][aria-current='false']").forEach((a) => a.removeAttribute("aria-current"));
     const h1 = view.querySelector("h1");
     NV.setSiteTitle();
     if (!keepScroll && !same && NV._booted && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }

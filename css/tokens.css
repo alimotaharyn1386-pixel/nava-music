@@ -80,6 +80,7 @@
   --tab-drift: #5fd5c3; --tab-drift-on: #002821;
   --tab-library: #e6a4e0; --tab-library-on: #2f132d;
   --tab-stats: #a6cc80; --tab-stats-on: #152502;
+  --tab-settings: #6dcaf8; --tab-settings-on: #012332; /* 2026-12-17 (PR #39): Settings, hue 232, same recipe */
 }
 
 :root[data-theme="paper"] {
@@ -114,6 +115,7 @@
   --tab-drift: #007160; --tab-drift-on: #f2fdfb;
   --tab-library: #823b7d; --tab-library-on: #fff7fe;
   --tab-stats: #416800; --tab-stats-on: #f7fcf3;
+  --tab-settings: #066386; --tab-settings-on: #f5fbff;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) { :root { --dur-k: 0.8; } }

@@ -19,7 +19,7 @@
   V.search = function (params, query) {
     const genre = query.get("genre");
     if (genre) { const to = genre === "persian" ? "#/open/persian" : NV.ui.genreHref(genre); history.replaceState(history.state, "", to); return NV.route().name === "open" ? V.open(["persian"], new URLSearchParams()) : V.genre([NV.route().params[0]], NV.route().query); }
-    const v = NV.ui.view("Search");
+    const v = NV.ui.view("Search", { avatar: true });
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
     const results = h("div", { "aria-live": "polite" });
@@ -259,7 +259,7 @@
     if (params[0] === "imports") return importsView();
     /* one header row (title + search, sort, view, add) and four tabs: Songs, Albums, Artists, Playlists (2026-12-15) */
     const TABS_L = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
-    const v = NV.ui.view("Library");
+    const v = NV.ui.view("Library", { avatar: true });
     let tab = TABS_L.some(([k]) => k === NV.store.pref("libTab")) ? NV.store.pref("libTab") : "playlists", sort = "recent", q = "";
     const out = h("div", { class: "nv-libpanel", role: "tabpanel", id: "lib-panel", tabindex: "-1" });
     const search = h("input", { class: "input", type: "search", placeholder: "Search in Library", "aria-label": "Search in Library" });
@@ -329,7 +329,7 @@
   V.drift = function (params, query) {
     let mood = query.get("mood"); if (mood && !D().MOODS.includes(mood)) mood = null;
     const mixId = query.get("mix");
-    const v = NV.ui.view("Drift", { spec: { c1: "#0f1630", c2: "#f2a541" } });
+    const v = NV.ui.view("Drift", { avatar: true, spec: { c1: "#0f1630", c2: "#f2a541" } });
     const prof = NV.recommend.profile();
     v.append(h("header", { class: "hero", style: { marginTop: "4px" } },
       h("div", null, h("p", { class: "eyebrow", text: "Your endless mix" }), h("h1", { class: "display", style: { marginTop: "8px" }, text: mood ? "Drift · " + mood : "Drift" }),
@@ -372,7 +372,7 @@
           return h("div", { class: "qrow nv-drow", role: "listitem", style: { gridTemplateColumns: "48px minmax(0,1fr) auto" } }, NV.coverPlay(NV.artEl(t, "track", { size: 48 }), r.id, () => playAt(i)),
             h("button", { type: "button", class: "nv-drow-main", "aria-label": "Play " + t.title, onclick: () => playAt(i) },
               h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t)), top ? h("span", { class: "nv-why-tag", text: top.label }) : null),
-            h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
+            h("div", { class: "nv-drow-acts" }, h("button", { class: "btn btn-sm", type: "button", text: "Why?", "aria-label": "Why? " + t.title /* unique name per row, visible label first (WCAG 2.5.3) */, onclick: () => NV.ui.why(r.id, { mood, discover: NV.store.pref("discover") }) }), NV.iconBtn("more", "More", (e) => NV.menuAt(e.currentTarget, NV.trackMenu(r.id)), { cls: "sm" })));
         }))));
     }
     drawList();

@@ -715,6 +715,14 @@ body[data-section="stats"] {
     radial-gradient(90% 420px at var(--gx2, 94%) calc(100% + 60px), rgba(var(--a2), calc(0.16 * var(--k))), transparent 72%),
     linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.07 * var(--k))) 62%, rgba(var(--a2), calc(0.09 * var(--k))) 100%);
 }
+/* 2026-12-17 (PR #39): Paper gets the same low second light, scaled by the Atmosphere slider (--k). Before, Paper had
+   only the header light (top 560 px), so on a long page such as Settings, where the slider sits, moving it changed
+   nothing on screen. Lighter coefficients than Nocturne so paper accent text stays ≥4.5:1 at the 160 % maximum. */
+:root[data-theme="paper"] .view {
+  background:
+    radial-gradient(90% 420px at var(--gx2, 94%) calc(100% + 60px), rgba(var(--a2), calc(0.07 * var(--k))), transparent 72%),
+    linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.03 * var(--k))) 62%, rgba(var(--a2), calc(0.04 * var(--k))) 100%);
+}
 :root:not([data-theme="paper"]) .view::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); }
 
 /* 2026-12-12: a track's cover plays it and opens the player */
@@ -788,6 +796,10 @@ body[data-section="home"] .view > section.sec:nth-of-type(n + 4) { content-visib
 .skel { background: var(--surface-2); animation: nv-skel 1.2s ease-in-out infinite alternate; }
 .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { background: var(--surface-2); animation: nv-skel 0.9s ease-in-out 12 alternate; }
 @keyframes nv-skel { from { opacity: 0.55; } to { opacity: 1; } }
+/* 2026-12-17 (PR #39): on desktop, entering Drift started one loading pulse per row cover (12 rows, all at once, as
+   their pictures decode), 10–16 running animations in the first frames. Only the first four rows pulse now; the rest
+   show the same placeholder colour without animating, which caps Drift's entry at four pulses on any screen. */
+.nv-drow:nth-child(n+5) .art:has(> img):not(.x-loaded) { animation: none; }
 body[data-section="drift"] .view::before { background-size: 100% 100%; animation: nv-aurora 40s ease-in-out infinite alternate; }
 @keyframes nv-aurora { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 1.5%, 0); } }
 @media (max-width: 699px) { body[data-section="drift"] .view::before { animation: none; } }
@@ -817,8 +829,11 @@ body[data-section="drift"] .view::before { background-size: 100% 100%; animation
 :root[data-theme="paper"] body[data-section="classics"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 209, 188, 130; --bg: oklch(0.975 0.014 91); --bg-2: oklch(0.948 0.0196 91); }
 :root:not([data-theme="paper"]) body[data-section="history"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 223, 127, 120; --bg: oklch(0.175 0.032 25); --bg-2: oklch(0.205 0.0368 25); }
 :root[data-theme="paper"] body[data-section="history"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 237, 170, 164; --bg: oklch(0.975 0.014 25); --bg-2: oklch(0.948 0.0196 25); }
-:root:not([data-theme="paper"]) body[data-section="settings"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
-:root[data-theme="paper"] body[data-section="settings"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
+/* 2026-12-17 (PR #39): Settings gets its own hue, 232 (steel blue: the middle of the widest gap between the tab hues,
+   drift 182 and search 284), applied exactly like the tabs above: page background + second light (--a2, --a3) take
+   the hue, the accent stays amber (2026-12-14 option A). Night a2 = oklch(0.70 0.12 232), paper a2 = oklch(0.80 0.08 232). */
+:root:not([data-theme="paper"]) body[data-section="settings"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 63, 171, 220; --a3: 5, 93, 126; --bg: oklch(0.175 0.032 232); --bg-2: oklch(0.205 0.0368 232); }
+:root[data-theme="paper"] body[data-section="settings"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 136, 199, 233; --a3: 5, 93, 126; --bg: oklch(0.975 0.014 232); --bg-2: oklch(0.948 0.0196 232); }
 :root:not([data-theme="paper"]) body[data-section="import"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }
 :root[data-theme="paper"] body[data-section="import"] { --accent: #a2500e; --accent-2: #c2410c; --accent-ink: #fff; --a1: 245, 165, 36; --a2: 210, 185, 155; --bg: oklch(0.975 0.012 72); --bg-2: oklch(0.948 0.0168 72); }
 :root:not([data-theme="paper"]) body[data-section="about"] { --accent: #f5a524; --accent-2: #e2673c; --accent-ink: #1b1006; --a1: 245, 165, 36; --a2: 158, 158, 158; --bg: oklch(0.175 0 0); --bg-2: oklch(0.205 0.0 0); }

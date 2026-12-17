@@ -176,7 +176,7 @@
     const tCur = h("span", { class: "tm", text: "0:00" }), tDur = h("span", { class: "tm", text: "0:00" });
     seek.addEventListener("scrub", (e) => (tCur.textContent = NV.fmt(e.detail)));
     const sleepInd = h("span", { class: "sleep-ind" });
-    const room = NV.iconBtn("expand", "Open Listening Room (full-screen player)", () => ui.openRoom(), { cls: "hide-t" });
+    const room = NV.iconBtn("expand", "Open Listening Room (full-screen player)", () => ui.openRoom(), { cls: "hide-t nv-room-btn" });
     const queue = NV.iconBtn("queue", "Queue", () => ui.togglePanel("queue"), { attrs: { "aria-pressed": "false" } });
     const ambB = NV.iconBtn("ambience", "Ambience", () => NV.ambient && NV.ambient.open(), { cls: "hide-t", attrs: { "aria-pressed": "false" } });
     NV.bus.on("ambient", (on) => ambB.setAttribute("aria-pressed", String(!!on)));

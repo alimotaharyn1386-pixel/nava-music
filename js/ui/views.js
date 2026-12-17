@@ -10,6 +10,18 @@
   /* one mobile brand mark, moved from topbar to topbar, so a tab change never paints a freshly built SVG gradient */
   let brandNode = null;
   const mbrand = () => { if (!NV.logo) return null; if (!brandNode) brandNode = h("a", { class: "nv-mbrand only-m", href: "#/home", "aria-label": "NAVA" }, NV.logo.svg(30)); return brandNode; };
+  /* 2026-12-17 (PR #39): the profile avatar is ONE element, built once and moved into whichever top-level tab's app bar
+     is showing (Home, Search, Drift, Library, Stats), like the brand mark above: a tab switch only re-parents it (no
+     new <img> to fetch or decode, nothing to lay out but a fixed 40 px box). Its picture has one source of truth, the
+     "profileAvatar" pref: a new picture saved in Settings swaps the child here once, so every tab shows it at once. */
+  let avNode = null;
+  const avBtn = () => {
+    if (!avNode) {
+      avNode = h("a", { class: "nv-av-btn", href: "#/settings?s=profile", "aria-label": "Profile", title: "Profile" }, NV.avatar.el(32));
+      NV.bus.on("pref", ({ k }) => { if (k === "profileAvatar" || k === "profileName") avNode.replaceChildren(NV.avatar.el(32)); });
+    }
+    return avNode;
+  };
   ui.view = function (title, opts = {}) {
     const ttl = h("span", { class: "ttl", text: title });
     const bar = h("div", { class: "topbar" },
@@ -17,10 +29,10 @@
       (() => { const b = NV.iconBtn("left", "Go back", () => NV.back()); b.classList.add("nv-histbtn"); return b; })(), (() => { const b = NV.iconBtn("right", "Go forward", () => history.forward()); b.classList.add("nv-histbtn"); return b; })(), ttl, h("span", { class: "sp" }),
       opts.tools || null,
       NV.iconBtn("qmenu", "Quick actions", () => NV.cmdk && NV.cmdk.open(), { cls: "x-cmdk-btn nv-qa", attrs: { title: "Quick actions (Ctrl+K)", "aria-keyshortcuts": "Control+K" } }),
-      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "aria-label": "Settings", title: "Settings" }, icon("gear")),
+      h("a", { class: "icon-btn only-m nv-set-btn", href: "#/settings", "data-route": "settings", "aria-label": "Settings", title: "Settings" }, icon("gear")),
       /* M3 app bar: the account avatar is the trailing element (m3.material.io/components/top-app-bar/guidelines).
-         Home only; a fixed 40 px box, so nothing shifts when the picture decodes. */
-      opts.avatar ? h("a", { class: "nv-av-btn", href: "#/settings?s=profile", "aria-label": "Profile", title: "Profile" }, NV.avatar.el(32)) : null);
+         Every top-level tab (opts.avatar); a fixed 40 px box, so nothing shifts when the picture decodes. */
+      opts.avatar ? avBtn() : null);
     const v = h("div", { class: "view" }, bar);
     v.topbar = bar;
     if (opts.art || opts.spec) NV.tint(v, opts.art, opts.spec);
@@ -363,6 +375,9 @@
      smaller) over a soft, tinted blur of itself. A source that fails to load falls back to the plain (local) copy. */
   function heroSet(a) {
     const u = a.img, m = /^(https:\/\/[^?#]+\/)(?:150x150|480x480|1000x1000)\.jpg$/.exec(u);
+    /* NAVA's own artist art is a 400×400-viewBox SVG: vector, sharp at any size, but with no width/height its natural
+       size reads as 150 px, so it is given its design size here instead */
+    if (/^data:image\/svg\+xml/.test(u)) return { lo: u, set: null, max: 400, frame: true }; /* a poster with a light centre disc: kept framed, never under the title */
     if (m) return { lo: m[1] + "480x480.jpg", set: [[m[1] + "480x480.jpg", 480], [m[1] + "1000x1000.jpg", 1000]], max: 1000 };
     const jm = a.imgHi || (/^https:\/\/usercontent\.jamendo\.com\//.test(u) ? u : null);
     if (jm) { const hi = jm.replace(/([?&]width=)\d+/, "$1600"); return { lo: u, set: u !== hi ? [[u, u === jm ? +(/[?&]width=(\d+)/.exec(u) || [0, 300])[1] : 300], [hi, 600]] : [[hi, 600]], max: 600 }; }
@@ -380,7 +395,7 @@
       const W = hero.clientWidth, H = hero.clientHeight, nw = hs.max || bg.naturalWidth, nh = hs.max || bg.naturalHeight;
       if (!W || !H || !nw || !nh) return;
       const key = W + "x" + H; if (key === last) return; last = key;
-      if (Math.max(W / nw, H / nh) <= 1) { hero.classList.remove("framed"); hero.classList.add("bleed"); fg.sizes = Math.ceil(Math.max(W, H * nw / nh)) + "px"; fg.style.width = fg.style.height = ""; return; }
+      if (!hs.frame && Math.max(W / nw, H / nh) <= 1) { hero.classList.remove("framed"); hero.classList.add("bleed"); fg.sizes = Math.ceil(Math.max(W, H * nw / nh)) + "px"; fg.style.width = fg.style.height = ""; return; }
       hero.classList.remove("bleed"); hero.classList.add("framed");
       const pad = W < 720 ? 16 : 24, side = W >= 720, top = 72; /* clear the floating back/forward and menu buttons */
       const room = side ? H - top - pad : H - top - txt.offsetHeight - 24;
@@ -403,7 +418,10 @@
     const st = NV.store.stats();
     const ids = artistTracks(id);
     const plays = ids.reduce((s, t) => s + ((st[t] && st[t].plays) || 0), 0);
-    const hs = a.img ? heroSet(a) : null;
+    /* 2026-12-17 (PR #39): an artist without a photo (its first album's cover, else NAVA's own artist art) gets the
+       same treatment as a photo (PR #35): a sharp copy, from the picture's real sizes (srcset/sizes) and never shown
+       larger than it is, over the soft blur of itself. Before, the fallback was only the 28 px blur. */
+    const hs = heroSet(a.img ? a : { img: heroImg });
     const hero = h("header", { class: "artist-hero" + (hs ? " framed" : "") }, h("img", { class: "bg" + (a.img && !hs ? "" : " blur"), src: hs ? hs.lo : heroImg, alt: "", width: 1200, height: 500, decoding: "async" }),
       h("div", null, a.kind === "classic" && a.cat !== "open" ? h("p", { class: "eyebrow" }, "Composer", " · ", h("a", { href: "#/classics", text: "NAVA Classics" })) : h("p", { class: "eyebrow", text: a.cat === "open" ? "Artist · " + a.source : "NAVA artist · " + a.genres.map((g) => D().G[g].name).join(", ") }),
         h("h1", { class: "display", style: { fontSize: "clamp(40px, 8vw, 88px)" }, text: a.name }),
