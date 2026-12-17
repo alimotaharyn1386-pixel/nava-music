@@ -750,8 +750,18 @@
 
 /* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
 (function () {
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
-  function mark(el) { el.classList.toggle("can-scroll", el.scrollWidth - el.clientWidth > 4); }
-  NV.markScroll = (el) => el && mark(el);
-  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("error", () => { if (el._nvMark) return; el._nvMark = 1; requestAnimationFrame(() => { el._nvMark = 0; mark(el); }); }, true); }; /* only a failed cover (its card hides) can change the width; once per frame (PR 4a) */
+  /* 2026-12-17 (PR motion): layout reads are batched. NV.measure(job) queues a job that only READS layout and
+     returns a function that WRITES; once per frame every read runs first, then every write, so N shelves cost at most one
+     layout instead of N (read, write, read, write... forced a fresh layout for each). A shelf is measured when its
+     ResizeObserver reports it (after the browser's own layout), never in the page swap, and a shelf that is still
+     off screen inside a content-visibility section is not forced to lay out early. */
+  const jobs = new Set(); let raf = 0;
+  const flush = () => { raf = 0; const run = [...jobs]; jobs.clear(); const w = run.map((j) => { try { return j(); } catch (e) { return null; } }); w.forEach((f) => { if (typeof f === "function") try { f(); } catch (e) {} }); };
+  /* jobs run just after the next frame has been drawn (rAF, then a task), when the browser's own layout is fresh,
+     so the reads cost nothing; a read inside rAF right after a row was filled forced a layout of its own */
+  NV.measure = (job) => { jobs.add(job); if (!raf) raf = requestAnimationFrame(() => setTimeout(flush, 0)); };
+  const job = (el) => el._nvMarkJob || (el._nvMarkJob = () => { if (!el.isConnected) return null; const on = el.scrollWidth - el.clientWidth > 4; return () => el.classList.toggle("can-scroll", on); });
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => NV.measure(job(e.target)))) : null;
+  NV.markScroll = (el) => el && NV.measure(job(el));
+  NV.watchScroll = function (el) { if (!el) return; if (ro) ro.observe(el); else NV.markScroll(el); el.addEventListener("error", () => NV.markScroll(el), true); }; /* only a failed cover (its card hides) can change the width; jobs are de-duplicated per frame */
 })();

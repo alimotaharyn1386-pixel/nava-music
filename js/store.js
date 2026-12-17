@@ -84,7 +84,7 @@
   }
 
   const DEFAULT_PREFS = {
-    theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    theme: "system" /* 2026-12-17: follow the device until you pick one; a stored choice is kept */, accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
     libView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };

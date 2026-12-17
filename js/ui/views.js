@@ -33,12 +33,13 @@
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
-      let raf = 0;
-      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */ prev.disabled = sl <= 2; next.disabled = sl >= max; };
-      const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+      /* read first, write after, batched with every other shelf in the same frame (NV.measure, PR motion) */
+      const upd = () => { if (!row.isConnected) return null; const max = row.scrollWidth - row.clientWidth - 2, sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */
+        return () => { nav.hidden = max <= 0; prev.disabled = sl <= 2; next.disabled = sl >= max; }; };
+      const q = () => NV.measure(upd);
       row.addEventListener("scroll", q, { passive: true }); row._nvNav = q; /* Home lazy rows call it after filling */
-      if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
-      requestAnimationFrame(upd);
+      if (window.ResizeObserver) new ResizeObserver(q).observe(row); /* first report arrives after the row's first layout */
+      else { window.addEventListener("resize", q); q(); }
       /* drag with the mouse to scroll sideways (touch already swipes natively) */
       let sx = 0, sl = 0, down = false, moved = false;
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
@@ -277,7 +278,7 @@
     const queue = []; let running = false, io = null;
     /* a filled row re-checks its sideways overflow: drag cursor (NV.markScroll) and the desktop arrows (ui.shelf's
        row._nvNav); a ResizeObserver does not see new cards inside a row whose height is unchanged */
-    const refresh = (it) => { if (it.row) requestAnimationFrame(() => { NV.markScroll && NV.markScroll(it.row); if (it.row._nvNav) it.row._nvNav(); }); };
+    const refresh = (it) => { if (it.row) { NV.markScroll && NV.markScroll(it.row); if (it.row._nvNav) it.row._nvNav(); } }; /* both batch into the next frame */
     const alive = () => v.isConnected || !v.dataset.started;
     const enqueue = (it, front) => { if (it.done || it.queued) return; it.queued = true; if (io) io.unobserve(it.sec); front ? queue.unshift(it) : queue.push(it); pump(); };
     const pump = () => { if (running || !queue.length) return; running = true; ric(work, { timeout: 400 }); };

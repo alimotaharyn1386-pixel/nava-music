@@ -810,7 +810,7 @@ try {
   }
 
   const DEFAULT_PREFS = {
-    theme: "nocturne", accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    theme: "system" /* 2026-12-17: follow the device until you pick one; a stored choice is kept */, accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
     libView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
@@ -2123,16 +2123,28 @@ try {
     const old = this.el, nu = this.spare;
     const src = t.kind === "classic" ? t.src : NV.synth.cached(id).url;
     nu.src = src; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
-    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
-    g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
-    g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
-    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu);
+    /* 2026-12-17 (PR motion): the incoming track stays silent until it really plays, then both gains move together
+       on an equal-power curve (sin/cos: the summed loudness of two different songs stays level, where the old linear
+       ramps dipped by ~3 dB halfway). Before, the ramps were scheduled before play() resolved, so a stream that took
+       a second to start came in already half-way up while the outgoing song was fading for nothing. The fade is
+       never longer than what is left of the outgoing song. */
+    g1.gain.cancelScheduledValues(0); g1.gain.setValueAtTime(0, this.ac.currentTime);
+    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.cancelScheduledValues(0); g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    { const now = this.ac.currentTime, left = (old.duration || 0) - (old.currentTime || 0), len = Math.max(0.3, Math.min(cf, isFinite(left) && left > 0 ? left : cf));
+      const n = Math.max(2, Math.ceil(len * 100)), up = new Float32Array(n), down = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * Math.PI / 2; up[i] = Math.sin(x); down[i] = Math.cos(x); }
+      down[n - 1] = 0; up[n - 1] = 1;
+      try { g1.gain.cancelScheduledValues(0); g1.gain.setValueCurveAtTime(up, now, len); g0.gain.cancelScheduledValues(0); g0.gain.setValueCurveAtTime(down, now, len); }
+      catch (e) { g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + len); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + len); }
+      cf = len; }
     this.endSession("ended");
     this.advance(true, true);
     this.el = nu; this.spare = old; this.loadedId = this.cur;
     this.startSession(this.cur);
     this.setState("playing");
-    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); this.xfading = false; this.preparing = null; this._xf = null; };
+    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); try { g0.gain.cancelScheduledValues(0); g0.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} /* a curve still running would make later gain writes throw */
+      this.xfading = false; this.preparing = null; this._xf = null; };
     this._xf = { fin, g1, timer: setTimeout(fin, cf * 1000 + 100) };
     /* Next pressed while the fade was starting: honour it now */
     if (this._xfNext) { this._xfNext = false; this.next(); }
@@ -2141,7 +2153,7 @@ try {
   P.cutCrossfade = function () {
     if (!this._xf) return;
     const { fin, g1 } = this._xf;
-    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(1, now); } catch (e) {}
+    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(0); g1.gain.setValueAtTime(1, now); } catch (e) {}
     fin();
   };
 
@@ -3710,10 +3722,20 @@ try {
 
 /* 2026-12-12: a shelf only shows the sideways-drag cursor when it really has more to scroll */
 (function () {
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => mark(e.target))) : null;
-  function mark(el) { el.classList.toggle("can-scroll", el.scrollWidth - el.clientWidth > 4); }
-  NV.markScroll = (el) => el && mark(el);
-  NV.watchScroll = function (el) { if (!el) return; requestAnimationFrame(() => mark(el)); if (ro) ro.observe(el); el.addEventListener("error", () => { if (el._nvMark) return; el._nvMark = 1; requestAnimationFrame(() => { el._nvMark = 0; mark(el); }); }, true); }; /* only a failed cover (its card hides) can change the width; once per frame (PR 4a) */
+  /* 2026-12-17 (PR motion): layout reads are batched. NV.measure(job) queues a job that only READS layout and
+     returns a function that WRITES; once per frame every read runs first, then every write, so N shelves cost at most one
+     layout instead of N (read, write, read, write... forced a fresh layout for each). A shelf is measured when its
+     ResizeObserver reports it (after the browser's own layout), never in the page swap, and a shelf that is still
+     off screen inside a content-visibility section is not forced to lay out early. */
+  const jobs = new Set(); let raf = 0;
+  const flush = () => { raf = 0; const run = [...jobs]; jobs.clear(); const w = run.map((j) => { try { return j(); } catch (e) { return null; } }); w.forEach((f) => { if (typeof f === "function") try { f(); } catch (e) {} }); };
+  /* jobs run just after the next frame has been drawn (rAF, then a task), when the browser's own layout is fresh,
+     so the reads cost nothing; a read inside rAF right after a row was filled forced a layout of its own */
+  NV.measure = (job) => { jobs.add(job); if (!raf) raf = requestAnimationFrame(() => setTimeout(flush, 0)); };
+  const job = (el) => el._nvMarkJob || (el._nvMarkJob = () => { if (!el.isConnected) return null; const on = el.scrollWidth - el.clientWidth > 4; return () => el.classList.toggle("can-scroll", on); });
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => NV.measure(job(e.target)))) : null;
+  NV.markScroll = (el) => el && NV.measure(job(el));
+  NV.watchScroll = function (el) { if (!el) return; if (ro) ro.observe(el); else NV.markScroll(el); el.addEventListener("error", () => NV.markScroll(el), true); }; /* only a failed cover (its card hides) can change the width; jobs are de-duplicated per frame */
 })();
 
 } catch (e) { console.error('[NAVA] ui/core', e); (window.__navaFailed = window.__navaFailed || []).push('ui/core'); }
@@ -4566,12 +4588,13 @@ try {
       const prev = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " left", onclick: () => go(-1) }, NV.icon("left"));
       const next = h("button", { class: "icon-btn sm sh-nav", type: "button", "aria-label": "Scroll " + title + " right", onclick: () => go(1) }, NV.icon("right"));
       nav = h("div", { class: "sh-navs" }, prev, next);
-      let raf = 0;
-      const upd = () => { raf = 0; const max = row.scrollWidth - row.clientWidth - 2; nav.hidden = max <= 0; const sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */ prev.disabled = sl <= 2; next.disabled = sl >= max; };
-      const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+      /* read first, write after, batched with every other shelf in the same frame (NV.measure, PR motion) */
+      const upd = () => { if (!row.isConnected) return null; const max = row.scrollWidth - row.clientWidth - 2, sl = Math.abs(row.scrollLeft); /* RTL scrollLeft runs from 0 to negative */
+        return () => { nav.hidden = max <= 0; prev.disabled = sl <= 2; next.disabled = sl >= max; }; };
+      const q = () => NV.measure(upd);
       row.addEventListener("scroll", q, { passive: true }); row._nvNav = q; /* Home lazy rows call it after filling */
-      if (window.ResizeObserver) new ResizeObserver(q).observe(row); else window.addEventListener("resize", q);
-      requestAnimationFrame(upd);
+      if (window.ResizeObserver) new ResizeObserver(q).observe(row); /* first report arrives after the row's first layout */
+      else { window.addEventListener("resize", q); q(); }
       /* drag with the mouse to scroll sideways (touch already swipes natively) */
       let sx = 0, sl = 0, down = false, moved = false;
       row.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; });
@@ -4810,7 +4833,7 @@ try {
     const queue = []; let running = false, io = null;
     /* a filled row re-checks its sideways overflow: drag cursor (NV.markScroll) and the desktop arrows (ui.shelf's
        row._nvNav); a ResizeObserver does not see new cards inside a row whose height is unchanged */
-    const refresh = (it) => { if (it.row) requestAnimationFrame(() => { NV.markScroll && NV.markScroll(it.row); if (it.row._nvNav) it.row._nvNav(); }); };
+    const refresh = (it) => { if (it.row) { NV.markScroll && NV.markScroll(it.row); if (it.row._nvNav) it.row._nvNav(); } }; /* both batch into the next frame */
     const alive = () => v.isConnected || !v.dataset.started;
     const enqueue = (it, front) => { if (it.done || it.queued) return; it.queued = true; if (io) io.unobserve(it.sec); front ? queue.unshift(it) : queue.push(it); pump(); };
     const pump = () => { if (running || !queue.length) return; running = true; ric(work, { timeout: 400 }); };
@@ -5604,13 +5627,13 @@ try {
     });
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
-      row("Theme", "Nocturne (dark), Paper (light) or follow your system", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
-      row("Atmosphere intensity", "How strongly pages are tinted by their artwork", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
+      row("Theme", "System follows your phone or computer as it switches between light and dark. Nocturne (dark) and Paper (light) stay as you pick them.", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
+      row("Atmosphere intensity", "Colours the top of each page and the background with the artwork or section you are on. At 0% the theme stays plain; higher makes the glow stronger, in light and dark.", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),
         graphNote ? h("p", { class: "note", text: graphNote }) : null,
-        row("Crossfade", "Blend tracks for up to 8 seconds (off by default). Imports play without crossfade.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
+        row("Crossfade", "When a song is about to end, the next one fades in while it fades out, over the seconds you choose. You hear it only when songs follow on by themselves, not when you skip. Off by default; imported files and recordings whose host blocks audio processing play without it.", h("div", { style: { display: "flex", gap: "10px", alignItems: "center", width: "260px" } }, cf, cfL)),
         row("Autoplay recommendations", "Keep playing similar music when your queue ends", sw(pr("autoplay"), "Autoplay", (x) => { S.setPref("autoplay", x); P().autoList = []; NV.bus.emit("queue"); })),
         row("Playback speed", "Pitch is preserved", seg("Speed", [0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => [String(r), r + "×"]), String(pr("speed")), (k) => P().setSpeed(+k))),
         rowId("set-sleep", "Sleep timer", P().sleep && P().sleep.at ? "Pauses at " + new Date(P().sleep.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Fades out, then pauses", seg("Sleep timer", [["0", "Off"], ["15", "15m"], ["30", "30m"], ["45", "45m"], ["60", "60m"], ["end", "End of track"]], sleepCur === "on" ? "" : String(sleepCur), (k) => { P().setSleep(k === "end" ? "end" : +k); NV.toast(k === "0" ? "Sleep timer off" : "Sleep timer set"); })),
@@ -7755,18 +7778,30 @@ try {
     const de = document.documentElement;
     const was = de.getAttribute("data-theme") === "paper";
     const setTheme = () => { de.toggleAttribute("data-theme", paper); if (paper) de.setAttribute("data-theme", "paper"); };
-    /* 2026-12-16 (PR2): dark <-> light is one View Transitions root cross-fade (css/refine.css, M3 duration/easing
-       tokens). Reduced motion, a hidden tab or a browser without the API: instant switch. */
+    /* 2026-12-17 (PR motion): dark <-> light spreads out as a circle from the control you pressed (the Theme buttons
+       in Settings, the command palette), View Transitions API: the old screen is a snapshot, the new theme is revealed
+       through a growing clip-path circle on ::view-transition-new(root), driven by the Web Animations API once
+       transition.ready resolves (developer.chrome.com/docs/web-platform/view-transitions/same-document, "Animating
+       with JavaScript"). A change that comes from the device itself ("System" following light/dark) has no control
+       to grow from and keeps the plain cross-fade (css/refine.css). Reduced motion (the setting or the device's),
+       a hidden tab or a browser without the API: instant switch (WCAG 2.3.3, MDN prefers-reduced-motion). */
     const stillNow = de.getAttribute("data-motion") === "reduce";
     if (NV._themeReady && was !== paper && document.startViewTransition && !stillNow && !document.hidden) {
       if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} }
-      de.classList.add("nv-theming");
+      const o = themeOrigin();
+      de.classList.add("nv-theming"); if (o) de.classList.add("nv-reveal");
+      let anim = null;
+      const done = () => { de.classList.remove("nv-theming", "nv-reveal"); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; } };
       try {
         const vt = document.startViewTransition(setTheme);
-        const done = () => de.classList.remove("nv-theming");
         [vt.ready, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {})); /* skipped by a page switch: not an error */
+        if (o) vt.ready.then(() => {
+          const r = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y)); /* to the farthest corner */
+          anim = de.animate({ clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${Math.ceil(r)}px at ${o.x}px ${o.y}px)`] },
+            { duration: NV.motion.dur("long2"), easing: NV.motion.ease.standard, fill: "both", pseudoElement: "::view-transition-new(root)" });
+        }).catch(() => {});
         vt.finished.then(done, done);
-      } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
+      } catch (e) { done(); setTheme(); }
     } else setTheme();
     NV._themeReady = true;
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
@@ -7777,8 +7812,20 @@ try {
     document.documentElement.setAttribute("data-motion", still ? "reduce" : "allow");
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
-  mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
-  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  /* "System" (the default since 2026-12-17) follows the device live: switching the phone or computer to light or dark
+     re-themes NAVA at once. A theme you picked yourself (Nocturne or Paper) ignores the device; applyTheme reads it. */
+  mqLight.addEventListener && mqLight.addEventListener("change", () => { if (NV.store) NV.applyTheme(); });
+  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target }; }, { capture: true, passive: true });
+  /* where the theme reveal starts: the control just pressed (pointer position), or the focused control when it was
+     changed from the keyboard; null when nothing was pressed (the device switched light/dark) */
+  function themeOrigin() {
+    const tap = NV._lastTap, ae = document.activeElement;
+    if (tap && performance.now() - tap.t < 1500) return { x: tap.x, y: tap.y };
+    if (ae && ae !== document.body && ae.matches && ae.matches("button, [role=radio], [role=option], input")) {
+      const r = ae.getBoundingClientRect(); if (r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return null;
+  }
   document.addEventListener("keydown", () => { NV._lastTap = null; }, { capture: true, passive: true });
   /* 2026-12-16 (PR2d): pictures are not drag sources (a drag swapped the NAVA cursor for the system one); rows that
      are really draggable (queue reorder) keep working because their own element carries draggable="true". */
@@ -7824,7 +7871,12 @@ try {
     view.classList.add("nv-enter");
     const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
     if (!items.length) return;
-    if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
+    const phone = matchMedia("(max-width: 699px)").matches, tabSwap = /^(fwd|back)$/.test(de.dataset.nav || "");
+    /* PR motion (2026-12-17): with View Transitions a swap already runs two animations (old page out, new page in).
+       Phones add nothing on top; a top-level tab switch adds nothing on any screen (M3 "top level": one fade, no
+       per-item choreography). Opening a page (album, settings...) on a larger screen keeps the short stagger. */
+    if (document.startViewTransition && (phone || tabSwap)) return;
+    if (phone) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
     setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
   }
@@ -7851,8 +7903,14 @@ try {
     sc.appendChild(view);
     if (!keepScroll && !same) enter(view, r.name);
     current = r.key;
-    sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
-    if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
+    /* 2026-12-17 (PR motion): no layout read here. Assigning scrollTop (or reading it back) forces a synchronous
+       layout of the whole new page inside the swap; a fresh page at the top needs neither. */
+    const top = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
+    /* sections below the fold skip rendering until near (css/motion.css); a page that comes back mid-way renders in
+       full so the remembered position lands on the same content */
+    if (top) view.classList.add("nv-whole");
+    if (top || prevTop) sc.scrollTop = top;
+    if (view.topbar) view.topbar.classList.toggle("solid", top > 40);
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
@@ -7890,14 +7948,15 @@ try {
       if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
     const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
-    try { const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) NV._vt = null; endCover(); };
+    try { const de = document.documentElement; de.classList.add("nv-vt"); /* looping decorations pause while pages swap */
+      const t = document.startViewTransition(go); NV._vt = t;
+      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
           { duration: NV.motion.dur("medium4"), easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; go(); endCover(); } });
+    } catch (e) { NV._vt = null; document.documentElement.classList.remove("nv-vt"); go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
@@ -7975,10 +8034,10 @@ try {
     const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
       onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
     main.appendChild(b);
-    let raf = 0, on = false;
-    const upd = () => { raf = 0; const v = sc.scrollTop > 600; if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } };
-    sc.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-    NV.bus.on("route", () => requestAnimationFrame(upd));
+    let on = false;
+    const upd = () => { const v = sc.scrollTop > 600; return () => { if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } }; };
+    sc.addEventListener("scroll", () => NV.measure(upd), { passive: true }); /* batched read/write (PR motion) */
+    NV.bus.on("route", () => NV.measure(upd));
   }
 
   /* ---------- boot ---------- */
