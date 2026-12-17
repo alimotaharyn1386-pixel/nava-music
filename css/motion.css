@@ -1,0 +1,38 @@
+/* NAVA — motion, theme (PR "motion, theme & settings", 2026-12-17). Loaded after home.css.
+
+   Tab switches (tab bar, sidebar) follow Material 3's "top level" pattern: the old page fades out quickly, then the
+   new one fades in, so two half-transparent pages never overlap (m3.material.io/styles/motion/transitions,
+   "Top level" and "Clean fades"). Tokens from css/tokens.css: exit short2 (100 ms) with emphasized accelerate,
+   enter medium1 (250 ms) with emphasized decelerate, starting when the exit ends. Opacity and one 1.5 % scale only,
+   so the compositor runs it; on phones exactly two animations run (old page out, new page in). The rest of the
+   window (sidebar, player, tab bar) does not animate on a route change: it shows its new state at once.
+   Opening a page (album, artist, settings) keeps its own rise-in from refine.css. */
+:root:not(.nv-theming)::view-transition-old(root), :root:not(.nv-theming)::view-transition-new(root) { animation: none; }
+:root[data-nav="fwd"]::view-transition-old(nv-main), :root[data-nav="back"]::view-transition-old(nv-main) { animation: nv-ft-out var(--dur-short2) var(--ease-emph-accel) both; }
+:root[data-nav="fwd"]::view-transition-new(nv-main), :root[data-nav="back"]::view-transition-new(nv-main) { animation: nv-ft-in var(--dur-medium1) var(--ease-emph-decel) var(--dur-short2) both; }
+/* the group would also run the browser's default size/position morph when the two pages differ in height: a third
+   animation with layout-dependent keyframes. Top-level switches snap the box and only fade. */
+:root[data-nav="fwd"]::view-transition-group(nv-main), :root[data-nav="back"]::view-transition-group(nv-main) { animation: none; }
+@keyframes nv-ft-out { to { opacity: 0; } }
+@keyframes nv-ft-in { from { opacity: 0; transform: scale(0.985); } }
+/* without View Transitions the new page alone fades in the same way */
+:root[data-nav="fwd"] .view.nv-swap, :root[data-nav="back"] .view.nv-swap { animation: nv-ft-in var(--dur-medium1) var(--ease-emph-decel) both; }
+:root[data-motion="reduce"] .view.nv-swap { animation: none; }
+/* the root group would run the browser's default size/position animation too: nothing moves outside the main area */
+:root:not(.nv-theming)::view-transition-group(root) { animation: none; }
+/* looping decorations (Drift orb) hold still while pages swap, and phones draw loading covers as a still tone instead
+   of a pulse, so a phone never runs more than the two swap animations */
+:root.nv-vt .orb { animation-play-state: paused; }
+@media (max-width: 699px) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
+
+/* Rendering work (PR motion, 2026-12-17). Tab pages skip style, layout and paint for sections that are off screen
+   until they come near (content-visibility: auto; web.dev/articles/content-visibility). "auto" in the size keeps a
+   section's real height once it has been drawn. Home keeps its own rule (refine.css). A page that reopens mid-way
+   (.nv-whole) renders in full so the remembered scroll lands on the same content. */
+body:is([data-section="search"], [data-section="drift"], [data-section="library"], [data-section="stats"]) .view:not(.nv-whole) section.sec { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+
+/* Theme reveal (PR motion, 2026-12-17): when the switch starts from a control, both root snapshots stop their
+   cross-fade and the new theme is uncovered by a circle that grows from the control (clip-path animated from
+   js/app.js with the Web Animations API, long2 = 500 ms, standard easing). */
+:root.nv-theming.nv-reveal::view-transition-old(root), :root.nv-theming.nv-reveal::view-transition-new(root) { animation: none !important; mix-blend-mode: normal; }
+:root.nv-theming.nv-reveal::view-transition-new(root) { z-index: 1; }

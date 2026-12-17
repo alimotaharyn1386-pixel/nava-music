@@ -16,18 +16,30 @@
     const de = document.documentElement;
     const was = de.getAttribute("data-theme") === "paper";
     const setTheme = () => { de.toggleAttribute("data-theme", paper); if (paper) de.setAttribute("data-theme", "paper"); };
-    /* 2026-12-16 (PR2): dark <-> light is one View Transitions root cross-fade (css/refine.css, M3 duration/easing
-       tokens). Reduced motion, a hidden tab or a browser without the API: instant switch. */
+    /* 2026-12-17 (PR motion): dark <-> light spreads out as a circle from the control you pressed (the Theme buttons
+       in Settings, the command palette), View Transitions API: the old screen is a snapshot, the new theme is revealed
+       through a growing clip-path circle on ::view-transition-new(root), driven by the Web Animations API once
+       transition.ready resolves (developer.chrome.com/docs/web-platform/view-transitions/same-document, "Animating
+       with JavaScript"). A change that comes from the device itself ("System" following light/dark) has no control
+       to grow from and keeps the plain cross-fade (css/refine.css). Reduced motion (the setting or the device's),
+       a hidden tab or a browser without the API: instant switch (WCAG 2.3.3, MDN prefers-reduced-motion). */
     const stillNow = de.getAttribute("data-motion") === "reduce";
     if (NV._themeReady && was !== paper && document.startViewTransition && !stillNow && !document.hidden) {
       if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} }
-      de.classList.add("nv-theming");
+      const o = themeOrigin();
+      de.classList.add("nv-theming"); if (o) de.classList.add("nv-reveal");
+      let anim = null;
+      const done = () => { de.classList.remove("nv-theming", "nv-reveal"); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; } };
       try {
         const vt = document.startViewTransition(setTheme);
-        const done = () => de.classList.remove("nv-theming");
         [vt.ready, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {})); /* skipped by a page switch: not an error */
+        if (o) vt.ready.then(() => {
+          const r = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y)); /* to the farthest corner */
+          anim = de.animate({ clipPath: [`circle(0px at ${o.x}px ${o.y}px)`, `circle(${Math.ceil(r)}px at ${o.x}px ${o.y}px)`] },
+            { duration: NV.motion.dur("long2"), easing: NV.motion.ease.standard, fill: "both", pseudoElement: "::view-transition-new(root)" });
+        }).catch(() => {});
         vt.finished.then(done, done);
-      } catch (e) { de.classList.remove("nv-theming"); setTheme(); }
+      } catch (e) { done(); setTheme(); }
     } else setTheme();
     NV._themeReady = true;
     document.documentElement.style.setProperty("--tint-strength", String(0.55 * NV.store.pref("accent")));
@@ -38,8 +50,20 @@
     document.documentElement.setAttribute("data-motion", still ? "reduce" : "allow");
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = paper ? "#f6f1e7" : "#0e0d12";
   };
-  mqLight.addEventListener && mqLight.addEventListener("change", () => NV.applyTheme());
-  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  /* "System" (the default since 2026-12-17) follows the device live: switching the phone or computer to light or dark
+     re-themes NAVA at once. A theme you picked yourself (Nocturne or Paper) ignores the device; applyTheme reads it. */
+  mqLight.addEventListener && mqLight.addEventListener("change", () => { if (NV.store) NV.applyTheme(); });
+  document.addEventListener("pointerdown", (e) => { NV._lastTap = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target }; }, { capture: true, passive: true });
+  /* where the theme reveal starts: the control just pressed (pointer position), or the focused control when it was
+     changed from the keyboard; null when nothing was pressed (the device switched light/dark) */
+  function themeOrigin() {
+    const tap = NV._lastTap, ae = document.activeElement;
+    if (tap && performance.now() - tap.t < 1500) return { x: tap.x, y: tap.y };
+    if (ae && ae !== document.body && ae.matches && ae.matches("button, [role=radio], [role=option], input")) {
+      const r = ae.getBoundingClientRect(); if (r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return null;
+  }
   document.addEventListener("keydown", () => { NV._lastTap = null; }, { capture: true, passive: true });
   /* 2026-12-16 (PR2d): pictures are not drag sources (a drag swapped the NAVA cursor for the system one); rows that
      are really draggable (queue reorder) keep working because their own element carries draggable="true". */
@@ -85,7 +109,12 @@
     view.classList.add("nv-enter");
     const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
     if (!items.length) return;
-    if (matchMedia("(max-width: 699px)").matches) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
+    const phone = matchMedia("(max-width: 699px)").matches, tabSwap = /^(fwd|back)$/.test(de.dataset.nav || "");
+    /* PR motion (2026-12-17): with View Transitions a swap already runs two animations (old page out, new page in).
+       Phones add nothing on top; a top-level tab switch adds nothing on any screen (M3 "top level": one fade, no
+       per-item choreography). Opening a page (album, settings...) on a larger screen keeps the short stagger. */
+    if (document.startViewTransition && (phone || tabSwap)) return;
+    if (phone) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
     setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
   }
@@ -112,8 +141,14 @@
     sc.appendChild(view);
     if (!keepScroll && !same) enter(view, r.name);
     current = r.key;
-    sc.scrollTop = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
-    if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40);
+    /* 2026-12-17 (PR motion): no layout read here. Assigning scrollTop (or reading it back) forces a synchronous
+       layout of the whole new page inside the swap; a fresh page at the top needs neither. */
+    const top = keepScroll || same ? prevTop : scrollMem.get(r.key) || 0;
+    /* sections below the fold skip rendering until near (css/motion.css); a page that comes back mid-way renders in
+       full so the remembered position lands on the same content */
+    if (top) view.classList.add("nv-whole");
+    if (top || prevTop) sc.scrollTop = top;
+    if (view.topbar) view.topbar.classList.toggle("solid", top > 40);
     if (fk) { const c = [...sc.querySelectorAll(fk.tag)], same = c.filter((e) => ((NV.origAttr ? NV.origAttr(e, "aria-label") : e.getAttribute("aria-label")) || (NV.origText ? NV.origText(e) : e.textContent) || "").trim() === fk.label); const m = same.length === 1 ? same[0] : c[fk.idx] || same[0]; if (m) m.focus({ preventScroll: true }); }
     sc.onscroll = () => { if (view.topbar) view.topbar.classList.toggle("solid", sc.scrollTop > 40); };
     { const tab = NV.tabOf(r.name); document.querySelectorAll("[data-route]").forEach((a) => a.setAttribute("aria-current", a.dataset.route === tab ? "page" : "false")); }
@@ -151,14 +186,15 @@
       if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
     const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
-    try { const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) NV._vt = null; endCover(); };
+    try { const de = document.documentElement; de.classList.add("nv-vt"); /* looping decorations pause while pages swap */
+      const t = document.startViewTransition(go); NV._vt = t;
+      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
           { duration: NV.motion.dur("medium4"), easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; go(); endCover(); } });
+    } catch (e) { NV._vt = null; document.documentElement.classList.remove("nv-vt"); go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
@@ -236,10 +272,10 @@
     const b = h("button", { class: "to-top", type: "button", "aria-label": "Back to top", title: "Back to top", tabindex: "-1",
       onclick: () => { sc.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); const h1 = sc.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } } }, NV.icon("up"));
     main.appendChild(b);
-    let raf = 0, on = false;
-    const upd = () => { raf = 0; const v = sc.scrollTop > 600; if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } };
-    sc.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-    NV.bus.on("route", () => requestAnimationFrame(upd));
+    let on = false;
+    const upd = () => { const v = sc.scrollTop > 600; return () => { if (v !== on) { on = v; b.classList.toggle("on", v); b.tabIndex = v ? 0 : -1; } }; };
+    sc.addEventListener("scroll", () => NV.measure(upd), { passive: true }); /* batched read/write (PR motion) */
+    NV.bus.on("route", () => NV.measure(upd));
   }
 
   /* ---------- boot ---------- */

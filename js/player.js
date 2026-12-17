@@ -479,16 +479,28 @@
     const old = this.el, nu = this.spare;
     const src = t.kind === "classic" ? t.src : NV.synth.cached(id).url;
     nu.src = src; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
-    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu), now = this.ac.currentTime;
-    g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + cf);
-    g0.gain.cancelScheduledValues(now); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + cf);
-    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    const g0 = this.elGains.get(old), g1 = this.elGains.get(nu);
+    /* 2026-12-17 (PR motion): the incoming track stays silent until it really plays, then both gains move together
+       on an equal-power curve (sin/cos: the summed loudness of two different songs stays level, where the old linear
+       ramps dipped by ~3 dB halfway). Before, the ramps were scheduled before play() resolved, so a stream that took
+       a second to start came in already half-way up while the outgoing song was fading for nothing. The fade is
+       never longer than what is left of the outgoing song. */
+    g1.gain.cancelScheduledValues(0); g1.gain.setValueAtTime(0, this.ac.currentTime);
+    try { await nu.play(); } catch (e) { this.xfading = false; this._xfNext = false; g0.gain.cancelScheduledValues(0); g0.gain.setValueAtTime(1, this.ac.currentTime); return; }
+    { const now = this.ac.currentTime, left = (old.duration || 0) - (old.currentTime || 0), len = Math.max(0.3, Math.min(cf, isFinite(left) && left > 0 ? left : cf));
+      const n = Math.max(2, Math.ceil(len * 100)), up = new Float32Array(n), down = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * Math.PI / 2; up[i] = Math.sin(x); down[i] = Math.cos(x); }
+      down[n - 1] = 0; up[n - 1] = 1;
+      try { g1.gain.cancelScheduledValues(0); g1.gain.setValueCurveAtTime(up, now, len); g0.gain.cancelScheduledValues(0); g0.gain.setValueCurveAtTime(down, now, len); }
+      catch (e) { g1.gain.setValueAtTime(0, now); g1.gain.linearRampToValueAtTime(1, now + len); g0.gain.setValueAtTime(1, now); g0.gain.linearRampToValueAtTime(0, now + len); }
+      cf = len; }
     this.endSession("ended");
     this.advance(true, true);
     this.el = nu; this.spare = old; this.loadedId = this.cur;
     this.startSession(this.cur);
     this.setState("playing");
-    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); this.xfading = false; this.preparing = null; this._xf = null; };
+    const fin = () => { clearTimeout(this._xf && this._xf.timer); old.pause(); try { g0.gain.cancelScheduledValues(0); g0.gain.setValueAtTime(0, this.ac.currentTime); } catch (e) {} /* a curve still running would make later gain writes throw */
+      this.xfading = false; this.preparing = null; this._xf = null; };
     this._xf = { fin, g1, timer: setTimeout(fin, cf * 1000 + 100) };
     /* Next pressed while the fade was starting: honour it now */
     if (this._xfNext) { this._xfNext = false; this.next(); }
@@ -497,7 +509,7 @@
   P.cutCrossfade = function () {
     if (!this._xf) return;
     const { fin, g1 } = this._xf;
-    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(now); g1.gain.setValueAtTime(1, now); } catch (e) {}
+    try { const now = this.ac.currentTime; g1.gain.cancelScheduledValues(0); g1.gain.setValueAtTime(1, now); } catch (e) {}
     fin();
   };
 
