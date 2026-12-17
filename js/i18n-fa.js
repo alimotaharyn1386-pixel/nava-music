@@ -307,6 +307,7 @@
     "Got it": "فهمیدم",
     "Tap to enlarge": "برای بزرگ‌نمایی بزنید",
     "Tap play to start the sound": "برای شروع صدا، دکمه‌ی پخش را بزنید",
+    "The music server is busy for a moment — trying again for you…": "سرور موسیقی لحظه‌ای شلوغ است — دوباره برای شما تلاش می‌کنیم…",
     "The audio engine starts on your first play.": "موتور صدا با اولین پخش شروع می‌شود.",
     "No lyrics for this track.": "این آهنگ متن ندارد.",
     "A real recording with no words, so there are no lyrics to show.": "یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد.",

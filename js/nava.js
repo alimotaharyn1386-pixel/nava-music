@@ -1663,6 +1663,29 @@ try {
     return a;
   }
 
+  /* 2026-12-17 (PR load): one retry policy for every network read (audio checks, shards.json, Audius API).
+     Only transient answers are retried (network error/timeout, 408, 429, 5xx), at most `tries` times, with truncated
+     exponential backoff and jitter; a Retry-After of up to 8 s is honoured (Google Cloud retry strategy; MDN Retry-After). */
+  NV.backoff = function (n, after) {
+    const ra = after != null && after !== "" ? (isFinite(+after) ? +after * 1000 : Date.parse(after) - Date.now()) : NaN;
+    if (isFinite(ra) && ra >= 0 && ra <= 8000) return ra + Math.random() * 250;
+    return Math.min(4000, 600 * Math.pow(2, n)) * (0.5 + Math.random() * 0.5);
+  };
+  const TRANSIENT = (st) => st === 408 || st === 429 || st >= 500;
+  NV.fetchRetry = async function (url, opts = {}, { tries = 3, timeout = 8000 } = {}) {
+    for (let n = 0; ; n++) {
+      const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), timeout);
+      let res = null, err = null;
+      try { res = await fetch(url, Object.assign({}, opts, { signal: ctl && ctl.signal })); } catch (e) { err = e; } finally { clearTimeout(to); }
+      if (res && !TRANSIENT(res.status)) return res;
+      if (n + 1 >= tries || navigator.onLine === false) { if (res) return res; throw err || new Error("Network error"); }
+      if (res && res.status === 429 && NV.busyNote) NV.busyNote();
+      await new Promise((r) => setTimeout(r, NV.backoff(n, res && res.headers.get("retry-after"))));
+    }
+  };
+  /* calm one-line note while NAVA waits out a busy server (at most once a minute) */
+  NV.busyNote = function () { const now = Date.now(); if (now - (NV._busyAt || 0) < 60000 || !NV.toast) return; NV._busyAt = now; NV.toast("The music server is busy for a moment — trying again for you…"); };
+
   function mkEl() {
     const el = new Audio();
     el.preload = "auto";
@@ -1758,7 +1781,7 @@ try {
 
   /* ---------- sources ---------- */
   P.sourceFor = async function (t) {
-    if (t.kind === "classic") return { url: t.src };
+    if (t.kind === "classic") { const r = this._aud && this._aud.get(t.src); return { url: r && Date.now() - r.at < AUD_TTL ? r.url : t.src }; }
     if (t.kind === "gen") { const r = await NV.synth.get(t); return { url: r.url, peaks: r.peaks }; }
     if (t.kind === "import") {
       const blob = await NV.store.getBlob(t.id);
@@ -1771,6 +1794,45 @@ try {
     const t = NV.track(id); if (!t) return null;
     if (t.kind === "gen") { const c = NV.synth.cached(id); return c && c.peaks; }
     return t.peaks || null;
+  };
+
+  /* 2026-12-17 (PR load): an Audius stream address answers with two redirects (api.audius.co -> content node -> storage),
+     ~1.9 s before the first byte here. The API can return the content-node address as JSON instead (no_redirect=true,
+     Audius API spec), so the NEXT Audius track is resolved while the current one plays and starts one hop sooner.
+     The resolved address is used for 4 minutes; after that, or when it fails, the normal address is used. */
+  const AUD_TTL = 240000, AUD_RE = /^https:\/\/api\.audius\.co\/v1\/tracks\/[^/?]+\/stream/;
+  P.resolveAudius = function (t) {
+    if (!t || !AUD_RE.test(t.src || "")) return Promise.resolve(null);
+    const m = (this._aud = this._aud || new Map()), hit = m.get(t.src);
+    if (hit && Date.now() - hit.at < AUD_TTL) return Promise.resolve(hit.url);
+    const fl = (this._audP = this._audP || new Map()); if (fl.has(t.src)) return fl.get(t.src);
+    const q = NV.fetchRetry(t.src + "&no_redirect=true", { credentials: "omit" }, { tries: 2, timeout: 5000 })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => { const u = j && typeof j.data === "string" && /^https:\/\//.test(j.data) ? j.data : null; if (u) m.set(t.src, { url: u, at: Date.now() }); return u; })
+      .catch(() => null).then((u) => { fl.delete(t.src); return u; });
+    fl.set(t.src, q); return q;
+  };
+  /* 2026-12-17 (PR load): warm the NEXT track only (never more): once the current one has data to play, the spare element
+     loads the next track's metadata (preload="metadata", MDN) so "next" starts from a warm connection and parsed header.
+     Skipped with Data Saver or on 2G (navigator.connection.saveData / effectiveType). load() swaps the elements when the
+     next track is the warmed one, so the same audio is never fetched twice. */
+  const lowData = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))); };
+  P.preloadNext = function (tries = 0) {
+    const token = this.token, cur = this.cur;
+    clearTimeout(this._preT);
+    this._preT = setTimeout(async () => {
+      if (token !== this.token || cur !== this.cur || lowData() || this.xfading || this._xf || this.previewing) return;
+      const el = this.el;
+      if (!el || el.readyState < 3) { if (tries < 5) this.preloadNext(tries + 1); return; }
+      const id = this.nextId(true), t = NV.track(id);
+      if (!t || id === cur || t.kind !== "classic" || !/^https:/.test(t.src || "") || this.bad.has(id) || (t.cat === "open" && NOCORS.test(t.src))) return;
+      if (NV.store.pref("crossfade") > 0) return; /* crossfade loads the spare itself */
+      await this.resolveAudius(t);
+      if (token !== this.token || cur !== this.cur) return;
+      const url = (await this.sourceFor(t)).url, sp = this.usingPlain ? this.els[1] : this.spare;
+      if (!sp || sp === this.el || sp.getAttribute("src") === url) return;
+      sp.preload = "metadata"; sp.crossOrigin = "anonymous"; sp.src = url;
+      this._pre = { id, url, el: sp };
+    }, tries ? 3000 : 2500);
   };
 
   /* ---------- session logging ---------- */
@@ -1809,7 +1871,8 @@ try {
     let target = el || this.el;
     if (!el) { this.liveStop(); this.liveId = null; this.endSession("skip"); this.cur = id; this._switching = true; try { if (!this.xfading) { this.el.pause(); if (this.plain && this.el !== this.plain) this.plain.pause(); } } catch (e) {} }
     delete this.errors[id];
-    if (!el && this._altIdx) delete this._altIdx[id];   /* a fresh start tries the main copy again */
+    if (!el && this._altIdx) delete this._altIdx[id];
+    if (!el && this._retry) delete this._retry[id];   /* a fresh start tries the main copy again */
     this.applyLevel(t);
     this.setState(t.kind === "gen" && !NV.synth.cached(id) ? "rendering" : "loading");
     bus().emit("track", id);
@@ -1845,11 +1908,17 @@ try {
     if (!el && this.objUrl) { URL.revokeObjectURL(this.objUrl); this.objUrl = null; }
     if (src.obj && !el) this.objUrl = src.url;
     if (!el) target = this.el;
+    let reuse = false;
+    const pre = this._pre; if (!el) this._pre = null;
+    if (!el && pre && pre.id === id && pre.url === src.url && pre.el === this.spare && this.spare !== this.el && this.spare.getAttribute("src") === src.url && !this.spare.error) {
+      const a = this.el, b = this.spare; try { a.pause(); } catch (e) {}
+      this.el = b; this.spare = a; target = b; reuse = true; b.preload = "auto";
+      if (this.graphOK) { const now = this.ac.currentTime; [[b, 1], [a, 0]].forEach(([x, v]) => { const g = this.elGains.get(x).gain; try { g.cancelScheduledValues(0); g.setValueAtTime(v, now); } catch (e) { g.value = v; } }); }
+    }
     /* 2026-12-13: hosts that send no CORS header (GitHub Releases copies, Jamendo) play on the plain element at once,
        instead of failing through the Web Audio graph first (that failure made the first tap look dead) */
     if (!el && t.cat === "open" && NOCORS.test(src.url)) { this.startSession(id); this.playPlain(id, src.url, at || 0, play); return; }
-    target.crossOrigin = "anonymous";
-    target.src = src.url;
+    if (!reuse) { target.crossOrigin = "anonymous"; target.src = src.url; }
     target.playbackRate = NV.store.pref("speed"); setPitch(target);
     this.loadedId = id;
     this.pendingSeek = at || 0;
@@ -1861,8 +1930,18 @@ try {
       if (stage) stage.then((r) => this.swapFull(id, r, token), () => {});
       fullP.then((r) => this.swapFull(id, r, token), (e) => { if (token === this.token) { this.previewing = null; this.fail(id, e.message || "Could not prepare audio."); } });
     }
-    if (play) this.playEl(target);
+    if (play) { this.playEl(target); if (!el) this.watchStart(id, token); }
     else this.setState("paused");
+  };
+  /* 2026-12-17 (PR load): a stream that neither plays nor errors (a server holding the connection) counts as failed after
+     12 s with no data at all; a hung copy is not retried (that would only wait again): its alternates, then the skip, run */
+  P.watchStart = function (id, token) {
+    clearTimeout(this._wd);
+    this._wd = setTimeout(() => {
+      const el = this.el;
+      if (token !== this.token || this.cur !== id || !el || el.readyState >= 2 || !(this.state === "loading" || this.state === "buffering")) return;
+      this.fail(id, "Network error — check your connection (Wikimedia may also be rate-limiting).", -1);
+    }, 12000);
   };
   /* ---------- live synthesis (generative tracks before their render is ready) ---------- */
   P.liveStart = function (at) {
@@ -2000,16 +2079,49 @@ try {
     this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
     bus().emit("plain", id);
     if (play === false) { this.setState("paused"); return; }
-    this.plain.play().catch(plainRefused);
+    this.plain.play().catch(plainRefused); this.watchStart(id, this.token);
   };
   /* 2026-12-17 (Drift review): a plain-element retry whose play() is refused. Only a blocked autoplay means "paused";
      a dead source also fires the element's error event, which tries the next copy or fails the track and skips on.
      Before, this catch set "paused" after fail() had set "error", which cancelled the skip, so Drift stopped on a
      dead stream instead of moving on. */
   function plainRefused(e) { if (e && e.name === "NotAllowedError") P.setState("paused"); }
-  P.fail = function (id, msg) {
-    msg = niceErr(msg);
+  /* 2026-12-17 (PR load): what a failed stream's server says. Only hosts that answer scripted requests (NAVA shards on
+     github.io, Audius and its storage) are asked; the rest go straight to their alternates. */
+  const ASKABLE = /^https:\/\/([a-z0-9-]+\.github\.io|api\.audius\.co|[a-z0-9-]+\.audius\.co|[^/]+\.r2\.cloudflarestorage\.com)\//;
+  function askServer(url) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 5000);
+    return fetch(url, { headers: { Range: "bytes=0-1" }, credentials: "omit", cache: "no-store", signal: ctl.signal })
+      .then((r) => { clearTimeout(to); try { ctl.abort(); } catch (e) {} return { retry: r.status === 408 || r.status === 429 || r.status >= 500 || r.ok, busy: r.status === 429 || r.status === 503, after: r.headers.get("retry-after") }; },
+        () => { clearTimeout(to); return { retry: navigator.onLine !== false, busy: false, after: null }; });
+  }
+  P.fail = function (id, msg, code) {
+    msg = navigator.onLine === false ? "The connection was interrupted." : niceErr(msg);
     const t = NV.track(id);
+    clearTimeout(this._wd);
+    /* transient failure (network error, busy or rate-limited server): at most 2 more tries of the same copy, backing off
+       with jitter, before the alternates and the skip below */
+    const url = (this.el && this.el.getAttribute("src")) || (t && t.src) || "";
+    if (t && (code === 2 || code === 4) && !this.usingPlain && ASKABLE.test(url) && navigator.onLine !== false) {
+      const r = (this._retry = this._retry || {}), n = r[id] || 0;
+      if (n < 2) {
+        r[id] = n + 1;
+        const token = this.token, el = this.el, at = (el && el.currentTime) || this.pendingSeek || 0;
+        this.setState("buffering");
+        askServer(url).then((a) => {
+          if (token !== this.token || this.cur !== id) return;
+          if (!a.retry) { r[id] = 9; this.fail(id, msg, code); return; }
+          if (a.busy) NV.busyNote();
+          setTimeout(() => {
+            if (token !== this.token || this.cur !== id || this.el !== el) return;
+            /* a resolved Audius address may have expired: retry through the API address */
+            const again = this._aud && AUD_RE.test(t.src) && url !== t.src ? (this._aud.delete(t.src), t.src) : url;
+            el.src = again; this.pendingSeek = at; this.playEl(el); this.watchStart(id, token);
+          }, NV.backoff(n, a.after));
+        });
+        return;
+      }
+    }
     /* 2026-12-16: a track mirrored on a NAVA audio shard keeps its other copies in t.alt (Releases copy, the source's
        own stream, Wikimedia Commons): when one does not play, the next one is tried before the track counts as failed */
     if (t && t.alt && t.alt.length && navigator.onLine !== false) {
@@ -2034,7 +2146,7 @@ try {
       this.pendingSeek = at;
       this.graphNote = "This recording is playing without the Web Audio graph (the server refused a CORS request), so EQ and the visualiser are paused for it.";
       bus().emit("plain", id);
-      this.plain.play().catch(plainRefused);
+      this.plain.play().catch(plainRefused); this.watchStart(id, this.token);
       return;
     }
     this.errors[id] = msg;
@@ -2053,7 +2165,7 @@ try {
       if (t && !t.dur && isFinite(el.duration)) { const d = NV.store.pref("durs"); if (!d[id]) { d[id] = Math.round(el.duration); NV.store.setPref("durs", d); bus().emit("dur", id); } }
       if (P.pendingSeek) { try { el.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
     });
-    el.addEventListener("playing", () => { if (isPrime(el)) return; if (P.graphOK && P.elGains.has(el) && el.volume !== 1) el.volume = 1; if (el === P.el) { P._switching = false; P.setState("playing"); P.prerenderNext(); } });
+    el.addEventListener("playing", () => { if (isPrime(el)) return; if (P.graphOK && P.elGains.has(el) && el.volume !== 1) el.volume = 1; if (el === P.el) { clearTimeout(P._wd); P._switching = false; P.setState("playing"); P.prerenderNext(); P.preloadNext(); } });
     el.addEventListener("waiting", () => { if (isPrime(el)) return; if (el === P.el && !el.paused) P.setState("buffering"); });
     el.addEventListener("pause", () => { if (isPrime(el)) return; if (el === P.el && P.state !== "error" && !P.xfading && !P.seekWait && !(P._switching && (P.state === "loading" || P.state === "rendering"))) P.setState("paused"); });
     el.addEventListener("timeupdate", () => { if (el === P.el) P.tick(); });
@@ -2065,7 +2177,7 @@ try {
       if (el !== P.el || !el.getAttribute("src") && !el.src) return;
       const code = el.error ? el.error.code : 0;
       const msg = { 1: "Playback aborted.", 2: "Network error — check your connection (Wikimedia may also be rate-limiting).", 3: "The audio could not be decoded.", 4: "This source is unavailable or blocked." }[code] || "Audio error.";
-      P.fail(P.cur, msg);
+      P.fail(P.cur, msg, code);
     });
   }
   P.els.forEach(bindEl);
@@ -2129,7 +2241,7 @@ try {
     this.xfading = true;
     const old = this.el, nu = this.spare;
     const src = t.kind === "classic" ? t.src : NV.synth.cached(id).url;
-    nu.src = src; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
+    if (nu.getAttribute("src") !== src) nu.src = src; nu.preload = "auto"; this._pre = null; nu.playbackRate = NV.store.pref("speed"); setPitch(nu);
     const g0 = this.elGains.get(old), g1 = this.elGains.get(nu);
     /* 2026-12-17 (PR motion): the incoming track stays silent until it really plays, then both gains move together
        on an equal-power curve (sin/cos: the summed loudness of two different songs stays level, where the old linear
@@ -2214,7 +2326,7 @@ try {
   P.loadShards = function () {
     if (this._shardsP) return this._shardsP;
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 6000);
-    this._shardsP = fetch(SHARDS, { credentials: "omit", signal: ctl && ctl.signal }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    this._shardsP = NV.fetchRetry(SHARDS, { credentials: "omit", signal: ctl && ctl.signal }, { tries: 3, timeout: 6000 }).then((r) => (r.ok ? r.json() : null)).then((j) => {
       clearTimeout(to);
       const map = (j && j.tracks) || {}; let n = 0;
       (NV.data.tracks || []).forEach((t) => {
@@ -2494,6 +2606,12 @@ try {
     for (const k in h) { try { navigator.mediaSession.setActionHandler(k, h[k]); } catch (e) {} }
   }
 
+  /* 2026-12-17 (PR load): pointing at (or pressing) an Audius row resolves its stream address ahead of the click, so the
+     first play skips the API redirect too; one small JSON read per row, cached 4 minutes */
+  ["pointerover", "pointerdown"].forEach((ev) => document.addEventListener(ev, (e) => {
+    const row = e.target && e.target.closest && e.target.closest(".trow[data-id]"); if (!row || lowData()) return;
+    const t = NV.track(row.getAttribute("data-id")); if (t && AUD_RE.test(t.src || "")) P.resolveAudius(t);
+  }, { capture: true, passive: true }));
   NV.player = P;
   /* read shards.json once the first screen is done (idle, after 3 s) */
   setTimeout(() => { const go = () => P.loadShards(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 8000 }); else go(); }, 3000);
@@ -7732,9 +7850,9 @@ try {
   /* 2026-12-14: background refreshes give up after 4 s (a slow or filtered API must not hold bandwidth on a weak line);
      a search the user typed waits up to 8 s */
   async function getJSON(url, ms) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 4000);
-    try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
-    finally { clearTimeout(to); }
+    /* 2026-12-17 (PR load): transient answers (429, 5xx, timeout) get one more try after a jittered backoff (NV.fetchRetry) */
+    const r = await NV.fetchRetry(url, { credentials: "omit" }, { tries: 2, timeout: ms || 4000 });
+    if (!r.ok) throw new Error(r.status); return await r.json();
   }
   const imgOk = new Map();
   function checkImage(url) {
