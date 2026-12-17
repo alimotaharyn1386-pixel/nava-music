@@ -80,6 +80,13 @@
    "reason": "auto: model score f=0.0001 phs=0.3896 s=0.0414",
    "auto": true,
    "flagged": "2026-12-17"
+  },
+  "au-2AwXd": {
+   "title": "Space",
+   "artist": "Danyykush",
+   "reason": "auto: model score f=0.0002 phs=0.2882 s=0.0005",
+   "auto": true,
+   "flagged": "2026-12-17"
   }
  },
  "albums": {
@@ -106,6 +113,20 @@
    "artist": "PAKO",
    "reason": "nude female android figure, posed",
    "reviewed": "2026-12-16"
+  },
+  "al-in-deltitnu-ep": {
+   "title": "Aydio_-_01_-_Track",
+   "artist": "Aydio",
+   "reason": "auto: model score f=0.002 phs=0.9137 s=0.0106",
+   "auto": true,
+   "flagged": "2026-12-17"
+  },
+  "al-in-vkrsnl038-miranda-shvangiradze-talk-to-me-ep": {
+   "title": "Rainy thoughts",
+   "artist": "Miranda Shvangiradze",
+   "reason": "auto: model score f=0.0012 phs=0.7684 s=0.0101",
+   "auto": true,
+   "flagged": "2026-12-17"
   }
  },
  "artists": {
@@ -119,17 +140,17 @@
  },
  "allow": {},
  "replace": {
-  "au-1V823": {
-   "title": "Tab mikonam",
-   "artist": "Ali Hosseinzadeh",
+  "au-2AwXd": {
+   "title": "Space",
+   "artist": "Danyykush",
    "reason": "override",
    "detail": "cover guard",
    "at": "2026-12-17",
-   "key": "c2aa809097",
+   "key": "5b6cce0be5",
    "kind": "generated",
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
-   "contrast": 16.4,
-   "cover": "covers/gen/n-f2b29b12fb6e.webp"
+   "contrast": 13.15,
+   "cover": "covers/gen/n-28b91d037c65.webp"
   },
   "au-A9P3qQg": {
    "title": "FardinZelzele - Nemikardam Fekr",
@@ -142,6 +163,18 @@
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
    "contrast": 9.57,
    "cover": "covers/gen/n-f6350f06e4d2.webp"
+  },
+  "au-AN61v": {
+   "title": "TO NA BI",
+   "artist": "Persian Empire",
+   "reason": "override",
+   "detail": "cover guard",
+   "at": "2026-12-17",
+   "key": "bc06261af1",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 15.88,
+   "cover": "covers/gen/n-455fc9406083.webp"
   },
   "au-K7g88Mo": {
    "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
@@ -167,17 +200,29 @@
    "contrast": 13.02,
    "cover": "covers/gen/n-984cd3caa8d3.webp"
   },
-  "au-dao6QV5": {
-   "title": "Niyam-Gofatm.Gofty",
-   "artist": "NimaNiyam",
+  "au-OGRRJdl": {
+   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
+   "artist": "Salahaddin Ahmad Lavasani",
    "reason": "override",
    "detail": "cover guard",
    "at": "2026-12-17",
-   "key": "7a95e368cb",
+   "key": "fc7ee0e056",
    "kind": "generated",
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
-   "contrast": 13.98,
-   "cover": "covers/gen/n-9000b5fe40f2.webp"
+   "contrast": 7.91,
+   "cover": "covers/gen/n-f167aeeda62f.webp"
+  },
+  "au-b9M4NEK": {
+   "title": "Onyx",
+   "artist": "Black Scorpion Music",
+   "reason": "override",
+   "detail": "cover guard",
+   "at": "2026-12-17",
+   "key": "7820fa5d4b",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 15.98,
+   "cover": "covers/gen/n-1bd9774f7a3c.webp"
   },
   "au-mR39r": {
    "title": "Fingerprint",
@@ -190,6 +235,18 @@
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
    "contrast": 16.39,
    "cover": "covers/gen/n-0a3b0189303a.webp"
+  },
+  "au-vYB16Z6": {
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
+   "reason": "override",
+   "detail": "cover guard",
+   "at": "2026-12-17",
+   "key": "54f6f165f1",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 13.82,
+   "cover": "covers/gen/n-acc9120f89b2.webp"
   },
   "ccm-14582": {
    "title": "The Sweetest Sin",
@@ -338,24 +395,26 @@
   "ia-DWK031--Aydio_-_01_-_Track": {
    "title": "Aydio_-_01_-_Track",
    "artist": "Aydio",
-   "reason": "missing",
-   "detail": "source publishes no cover",
+   "reason": "override",
+   "detail": "cover guard",
    "at": "2026-12-17",
-   "key": "c3a657f55f",
-   "kind": "official",
-   "source": "https://archive.org/download/DWK031/Aydio_-_Deltitnu.jpg",
-   "cover": "covers/gen/o-682d8e7d1666.webp"
+   "key": "f0ee6902c7",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 17.08,
+   "cover": "covers/gen/n-682d8e7d1666.webp"
   },
   "ia-DWK031--Aydio_-_02_-_Deltitnu": {
    "title": "Aydio_-_02_-_Deltitnu",
    "artist": "Aydio",
-   "reason": "missing",
-   "detail": "source publishes no cover",
+   "reason": "override",
+   "detail": "cover guard",
    "at": "2026-12-17",
-   "key": "7063e8c8c1",
-   "kind": "official",
-   "source": "https://archive.org/download/DWK031/Aydio_-_Deltitnu.jpg",
-   "cover": "covers/gen/o-cd606bbc123a.webp"
+   "key": "db347f1aa9",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 15.56,
+   "cover": "covers/gen/n-cd606bbc123a.webp"
   },
   "ia-DWK123--ProleteR_-_01_-_April_Showers": {
    "title": "April Showers",
@@ -624,13 +683,14 @@
   "ia-Vkrsnl038MirandaShvangiradzeTalkToMeEp--1RainyThoughts": {
    "title": "Rainy thoughts",
    "artist": "Miranda Shvangiradze",
-   "reason": "missing",
-   "detail": "source publishes no cover",
+   "reason": "override",
+   "detail": "cover guard",
    "at": "2026-12-17",
-   "key": "03280d42f9",
-   "kind": "official",
-   "source": "https://archive.org/download/Vkrsnl038MirandaShvangiradzeTalkToMeEp/Talk-To-Me-front-cover.jpg",
-   "cover": "covers/gen/o-328180a31c35.webp"
+   "key": "66a09d9d3d",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 14.22,
+   "cover": "covers/gen/n-328180a31c35.webp"
   },
   "ia-badpanda018--01RidingAloneForThousandsOfMiles-Lullaby": {
    "title": "lullaby",
@@ -733,6 +793,19 @@
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
    "contrast": 17.12,
    "cover": "covers/gen/n-4cdd7e8c496f.webp"
+  },
+  "ia-dystopiaq029--101mixtoorMaterialMusic": {
+   "title": "Material Music",
+   "artist": "mix-toor",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "fa0e6e2b3a",
+   "note": "official candidate rejected: aspect",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 12.99,
+   "cover": "covers/gen/n-038b35a3c5f2.webp"
   },
   "ia-freemusiccharts.songs2010--2010-01-Any-Day-in-June-Castles": {
    "title": "Castles",
@@ -894,6 +967,31 @@
    "contrast": 9.91,
    "cover": "covers/gen/n-1b9e0eb25bcc.webp"
   },
+  "ia-ross_rainey-good_taste_is_timeless--ross_rainey-good_taste_is_timeless-01-my_babe": {
+   "title": "My Babe",
+   "artist": "Ross Rainey",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "f7772c6e66",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 14.73,
+   "cover": "covers/gen/n-b96ec03b2048.webp"
+  },
+  "ia-tsp2022-11-19.aud1--01_-_Intro": {
+   "title": "Intro",
+   "artist": "Smashing Pumpkins",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "63a173da3b",
+   "note": "official candidate rejected: aspect",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 16.61,
+   "cover": "covers/gen/n-6a7755657fea.webp"
+  },
   "im-brain-dance": {
    "title": "Brain Dance",
    "artist": "Kevin MacLeod",
@@ -978,6 +1076,18 @@
    "contrast": 12.04,
    "cover": "covers/gen/n-732d4e830766.webp"
   },
+  "im-goblin-tinker-soldier-spy": {
+   "title": "Goblin Tinker Soldier Spy",
+   "artist": "Kevin MacLeod",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "1f3e594731",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 11.09,
+   "cover": "covers/gen/n-24db668a0625.webp"
+  },
   "im-lord-of-the-rangs": {
    "title": "Lord of the Rangs",
    "artist": "Kevin MacLeod",
@@ -1013,6 +1123,18 @@
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
    "contrast": 14.59,
    "cover": "covers/gen/n-cccc4954489e.webp"
+  },
+  "im-paradise-found": {
+   "title": "Paradise Found",
+   "artist": "Kevin MacLeod",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "98aadaedaf",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 16.44,
+   "cover": "covers/gen/n-f4e1d9c30ec4.webp"
   },
   "im-sauropod-spotting": {
    "title": "Sauropod Spotting",
@@ -1254,6 +1376,18 @@
    "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
    "contrast": 10.49,
    "cover": "covers/gen/n-b9b36c9f764a.webp"
+  },
+  "wc-154002188": {
+   "title": "\"Eternal Father Strong To Save\", sung by the USNA's Midshipmen Glee Club",
+   "artist": "Midshipmen Glee Club, led by John B. Talley",
+   "reason": "missing",
+   "detail": "source publishes no cover",
+   "at": "2026-12-17",
+   "key": "abebb31b8f",
+   "kind": "generated",
+   "source": "NAVA design, tools/cover_quality.py (Vazirmatn OFL-1.1)",
+   "contrast": 11.87,
+   "cover": "covers/gen/n-bd69d6c861d6.webp"
   },
   "wc-154002189": {
    "title": "\"Dunken Sailor\" sung by the USNA's Midshipmen Glee Club",
