@@ -81,9 +81,9 @@
   /* 2026-12-14: background refreshes give up after 4 s (a slow or filtered API must not hold bandwidth on a weak line);
      a search the user typed waits up to 8 s */
   async function getJSON(url, ms) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 4000);
-    try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
-    finally { clearTimeout(to); }
+    /* 2026-12-17 (PR load): transient answers (429, 5xx, timeout) get one more try after a jittered backoff (NV.fetchRetry) */
+    const r = await NV.fetchRetry(url, { credentials: "omit" }, { tries: 2, timeout: ms || 4000 });
+    if (!r.ok) throw new Error(r.status); return await r.json();
   }
   const imgOk = new Map();
   function checkImage(url) {
