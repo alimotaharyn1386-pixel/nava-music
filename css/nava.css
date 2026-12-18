@@ -2518,6 +2518,52 @@ p.note > .lnk { white-space: normal; text-align: start; min-height: 36px; paddin
 .artist-hero.framed > div { z-index: 2; padding-inline-end: var(--fgw, 0px); }
 .artist-hero::after { z-index: 1; }
 
+/* 2026-12-18: library cards say what each item is. A small kind chip above the title (My playlist, Smart playlist,
+   Liked, Album, Artist, Imported) and a tidier card box; grid cards use the short label so it fits a tile. */
+.lib-badge { --badge-c: var(--text-2); display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; padding: 2px 7px; border-radius: 999px; color: var(--badge-c); background: color-mix(in oklab, var(--badge-c) 14%, transparent); font: 600 11.5px/1.5 var(--sans, inherit); white-space: nowrap; }
+.lib-badge svg { width: 12px; height: 12px; flex: none; }
+.lib-badge.tone-amber { --badge-c: var(--accent); }
+.lib-badge.tone-mist { --badge-c: var(--mist); }
+.lib-badge.tone-rose { --badge-c: #f2a0cf; }
+:root[data-theme="paper"] .lib-badge.tone-rose { --badge-c: #8a2b66; }
+:root[data-theme="paper"] .lib-badge.tone-mist { --badge-c: #1e615c; }
+:root[data-theme="paper"] .lib-badge.tone-amber { --badge-c: #8f4509; }
+.nv-liblist { display: grid; gap: 8px; max-width: 860px; }
+.lib-item.lib-card { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 80px; border-radius: 16px; background: color-mix(in srgb, var(--surface-1) 72%, transparent); box-shadow: inset 0 0 0 1px var(--line); transition: none; }
+.lib-item.lib-card:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.lib-item.lib-card .art { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex: none; }
+.lib-item.lib-card .art.round { border-radius: 50%; }
+.lib-item.lib-card .meta { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.lib-item.lib-card .t { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.lib-item.lib-card .s { font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.side .lib-item .meta { gap: 0; }
+.side .lib-badge { font-size: 10.5px; padding: 1px 6px; gap: 3px; }
+.side .lib-badge svg { width: 11px; height: 11px; }
+.card > .lib-badge { justify-self: start; margin-top: -4px; margin-bottom: -4px; }
+/* English interface: a Persian playlist or album name keeps its right-to-left letter order but sits at the reading
+   edge with the badge and subtitle, instead of jumping to the far side of the card. */
+html[dir="ltr"] .lib-item .t, html[dir="ltr"] .nv-libgrid .card .t { text-align: left; }
+@media (max-width: 699px) {
+  .nv-liblist { gap: 6px; }
+  .lib-item.lib-card { padding: 10px; gap: 10px; min-height: 76px; border-radius: 14px; }
+  .lib-item.lib-card .art { width: 52px; height: 52px; border-radius: 11px; }
+  .cardgrid .lib-badge { font-size: 10.5px; padding: 1px 5px; gap: 3px; margin-top: -2px; margin-bottom: -2px; }
+  .cardgrid .lib-badge svg { width: 11px; height: 11px; }
+}
+
+/* 2026-12-18: Settings segmented controls with more than three options (playback speed, sleep timer, EQ presets):
+   an even grid, so options never wrap into a ragged 4 + 2 row inside a tall pill. Two rows of three on phones,
+   one row of six on wide screens. Same 96 px / 40 px height as before, every button the same width. */
+.set .seg.nv-seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; width: min(100%, 480px); border-radius: 16px; flex: 0 0 auto; }
+.set .seg.nv-seg-grid button { width: 100%; min-width: 0; min-height: 44px; padding: 0 3px; border-radius: 13px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 760px) {
+  .set .seg.nv-seg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); width: 540px; border-radius: 999px; }
+  .set .seg.nv-seg-grid button { min-height: 34px; padding: 0 2px; border-radius: 999px; font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .set .seg.nv-seg-grid button { padding: 0 2px; font-size: 12px; white-space: normal; line-height: 1.15; }
+}
+
 /* ---- css/rtl.css ---- */
 /* NAVA — Persian (فارسی): font and right-to-left layout.
    Vazirmatn (SIL OFL, fonts/Vazirmatn-OFL.txt) covers Persian script only, so Latin text keeps the existing fonts

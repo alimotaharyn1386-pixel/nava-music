@@ -277,16 +277,22 @@
   /* the same four filters as the Library tabs; none pressed = everything (2026-12-15) */
   const FILTERS = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
   const OLD_F = { imports: "songs", smart: "playlists" };
+  /* a small kind label on every library card: what the card is (my playlist, smart playlist, liked songs, album, artist, import) */
+  ui.libBadge = function (b, short) {
+    if (!b) return null;
+    const label = short && b.short ? b.short : b.label;
+    return h("span", { class: "lib-badge tone-" + (b.tone || "neutral") }, icon(b.icon || "note"), h("span", { text: label }));
+  };
   ui.libItems = function (filter, q) {
     const items = [];
     const likes = NV.store.list("likes").length;
-    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
-    if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
-    if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
-    if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
-    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "liked", href: "#/liked", title: "Liked Songs", sub: `${likes} song${likes === 1 ? "" : "s"} · added with the heart`, badge: { label: "Liked", short: "Liked", icon: "heart", tone: "rose" }, art: NV.svgArt({ k: "liked" }), at: Infinity });
+    if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `${p.tracks.length} track${p.tracks.length === 1 ? "" : "s"} · this device only`, badge: { label: "My playlist", short: "My playlist", icon: "list", tone: "amber" }, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
+    if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), badge: { label: a.type, short: a.type, icon: "disc", tone: "neutral" }, art: NV.artUrl(a, "album"), at: s.at }); });
+    if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) { const kind = a.kind === "classic" ? "Composer" : "Artist"; items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: a.kind === "classic" ? "" : a.cat === "open" ? (a.source || "Artist") : "NAVA artist", badge: { label: kind, short: kind, icon: a.kind === "classic" ? "note" : "user", tone: "neutral" }, art: NV.artUrl(a, "artist"), round: true, at: s.at }); } });
+    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, badge: { label: "Imported", short: "Imported", icon: "upload", tone: "neutral" }, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
     const nq = NV.norm(q);
-    return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
+    return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub + " " + (i.badge ? i.badge.label : "")).includes(nq)).sort((a, b) => b.at - a.at);
   };
   function buildSide() {
     const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
@@ -303,7 +309,7 @@
       if (!items.length && q.value) list.appendChild(h("p", { class: "note", style: { padding: "12px 8px" }, text: "Nothing in your library matches." }));
       items.forEach((i) => list.appendChild(h("a", { class: "lib-item", href: i.href, title: i.title, "aria-current": location.hash === i.href ? "page" : null },
         h("div", { class: "art" + (i.round ? " round" : "") }, h("img", { src: i.art, alt: "", width: 44, height: 44, loading: "lazy" })),
-        h("div", { class: "meta", style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub })))));
+        h("div", { class: "meta", style: { minWidth: 0 } }, ui.libBadge(i.badge), h("div", { class: "t", text: i.title }), i.sub ? h("div", { class: "s", text: i.sub }) : null))));
     }
     q.addEventListener("input", NV.debounce(render, 150));
     viewB.addEventListener("click", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); render(); });

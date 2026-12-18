@@ -296,8 +296,8 @@
       if (!items.length) { out.append(q ? h("div", { class: "empty" }, icon("library"), h("h2", { text: "No matches" }), h("p", { text: "Try another search." }))
         : tab === "albums" ? empty("disc", "No saved albums yet", "Save an album with the heart on its page and it appears here.")
         : empty("user", "No artists followed yet", "Follow an artist on their page and they appear here.")); return; }
-      if (grid) out.append(h("div", { class: "cardgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round }))));
-      else out.append(h("div", { style: { display: "grid", gap: "2px", maxWidth: "860px" } }, items.map((i) => h("a", { class: "lib-item", href: i.href }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub }))))));
+      if (grid) out.append(h("div", { class: "cardgrid nv-libgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round, badge: NV.ui.libBadge(i.badge, true) }))));
+      else out.append(h("div", { class: "nv-liblist" }, items.map((i) => h("a", { class: "lib-item lib-card", href: i.href, title: i.title }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { class: "meta", style: { minWidth: 0 } }, NV.ui.libBadge(i.badge), h("div", { class: "t", text: i.title }), i.sub ? h("div", { class: "s", text: i.sub }) : null)))));
     }
     function drawSongs() {
       const nq = NV.norm(q);

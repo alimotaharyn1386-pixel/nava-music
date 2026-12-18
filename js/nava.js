@@ -3845,11 +3845,12 @@ try {
   };
 
   /* card */
-  NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn }) {
+  NV.card = function ({ href, title, sub, art, round, onPlay, why, track, vpn, badge }) {
     return h("div", { class: "card" + (track && onPlay ? " trk" : "") },
       h("div", { class: "art-wrap" }, (() => { const a = h("div", { class: "art" + (round ? " round" : "") }, h("img", { src: art, alt: "", loading: "lazy", decoding: "async", width: 300, height: 300, onerror: /^https?:/.test(art || "") ? (e) => { if (vpn) { e.currentTarget.style.visibility = "hidden"; return; } const c = e.currentTarget.closest(".card"); if (c) c.hidden = true; } : null })); return track && onPlay ? NV.coverPlay(a, track, onPlay, { open: false }) : a; })(),
         vpn ? NV.vpnBadge() : null,
         onPlay ? h("button", { class: "play-fab hover-play", type: "button", "aria-label": "Play " + title, "data-play-track": track || null, "data-play-ctx": track ? null : href, onclick: (e) => { e.preventDefault(); onPlay(); } }, icon("play")) : null),
+      badge || null,
       h("a", { class: "t cover-link", href, text: title }),
       sub ? h("p", { class: "s", text: sub }) : null,
       why ? h("button", { class: "why-btn", type: "button", onclick: why }, h("span", { text: "Why this?" })) : null);
@@ -4172,16 +4173,22 @@ try {
   /* the same four filters as the Library tabs; none pressed = everything (2026-12-15) */
   const FILTERS = [["songs", "Songs"], ["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"]];
   const OLD_F = { imports: "songs", smart: "playlists" };
+  /* a small kind label on every library card: what the card is (my playlist, smart playlist, liked songs, album, artist, import) */
+  ui.libBadge = function (b, short) {
+    if (!b) return null;
+    const label = short && b.short ? b.short : b.label;
+    return h("span", { class: "lib-badge tone-" + (b.tone || "neutral") }, icon(b.icon || "note"), h("span", { text: label }));
+  };
   ui.libItems = function (filter, q) {
     const items = [];
     const likes = NV.store.list("likes").length;
-    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "playlist", href: "#/liked", title: "Liked Songs", sub: `Playlist · ${likes} song${likes === 1 ? "" : "s"}`, art: NV.svgArt({ k: "liked" }), at: Infinity });
-    if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `Playlist · ${p.tracks.length} tracks · local only`, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
-    if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), art: NV.artUrl(a, "album"), at: s.at }); });
-    if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: "Artist", art: NV.artUrl(a, "artist"), round: true, at: s.at }); });
-    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
+    if (filter === "all" || filter === "playlists" || filter === "songs") items.push({ kind: "liked", href: "#/liked", title: "Liked Songs", sub: `${likes} song${likes === 1 ? "" : "s"} · added with the heart`, badge: { label: "Liked", short: "Liked", icon: "heart", tone: "rose" }, art: NV.svgArt({ k: "liked" }), at: Infinity });
+    if (filter === "all" || filter === "playlists") NV.store.playlists().forEach((p) => items.push({ kind: "playlist", href: "#/playlist/" + p.id, title: p.title, sub: `${p.tracks.length} track${p.tracks.length === 1 ? "" : "s"} · this device only`, badge: { label: "My playlist", short: "My playlist", icon: "list", tone: "amber" }, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
+    if (filter === "all" || filter === "albums") NV.store.list("savedAlbums").forEach((s) => { const a = NV.data.AL[s.id]; if (a) items.push({ kind: "album", href: "#/album/" + a.id, title: a.title, sub: (a.type + " · " + (a.artistId ? NV.data.A[a.artistId].name : a.byline)), badge: { label: a.type, short: a.type, icon: "disc", tone: "neutral" }, art: NV.artUrl(a, "album"), at: s.at }); });
+    if (filter === "all" || filter === "artists") NV.store.list("follows").forEach((s) => { const a = NV.data.A[s.id]; if (a) { const kind = a.kind === "classic" ? "Composer" : "Artist"; items.push({ kind: "artist", href: "#/artist/" + a.id, title: a.name, sub: a.kind === "classic" ? "" : a.cat === "open" ? (a.source || "Artist") : "NAVA artist", badge: { label: kind, short: kind, icon: a.kind === "classic" ? "note" : "user", tone: "neutral" }, art: NV.artUrl(a, "artist"), round: true, at: s.at }); } });
+    if ((filter === "all" || filter === "songs" || filter === "imports") && NV.store.imports().length) items.push({ kind: "import", href: "#/library/imports", title: "Imported music", sub: `${NV.store.imports().length} files · this device`, badge: { label: "Imported", short: "Imported", icon: "upload", tone: "neutral" }, art: NV.svgArt({ k: "rings", t: "", c1: "#1d2a24", c2: "#8fd19e" }), at: Date.now() });
     const nq = NV.norm(q);
-    return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at);
+    return items.filter((i) => !nq || NV.norm(i.title + " " + i.sub + " " + (i.badge ? i.badge.label : "")).includes(nq)).sort((a, b) => b.at - a.at);
   };
   function buildSide() {
     const pills = $("lib-pills"), list = $("lib-list"), q = $("lib-q"), viewB = $("lib-view");
@@ -4198,7 +4205,7 @@ try {
       if (!items.length && q.value) list.appendChild(h("p", { class: "note", style: { padding: "12px 8px" }, text: "Nothing in your library matches." }));
       items.forEach((i) => list.appendChild(h("a", { class: "lib-item", href: i.href, title: i.title, "aria-current": location.hash === i.href ? "page" : null },
         h("div", { class: "art" + (i.round ? " round" : "") }, h("img", { src: i.art, alt: "", width: 44, height: 44, loading: "lazy" })),
-        h("div", { class: "meta", style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub })))));
+        h("div", { class: "meta", style: { minWidth: 0 } }, ui.libBadge(i.badge), h("div", { class: "t", text: i.title }), i.sub ? h("div", { class: "s", text: i.sub }) : null))));
     }
     q.addEventListener("input", NV.debounce(render, 150));
     viewB.addEventListener("click", () => { NV.store.setPref("libView", NV.store.pref("libView") === "grid" ? "list" : "grid"); render(); });
@@ -5583,8 +5590,8 @@ try {
       if (!items.length) { out.append(q ? h("div", { class: "empty" }, icon("library"), h("h2", { text: "No matches" }), h("p", { text: "Try another search." }))
         : tab === "albums" ? empty("disc", "No saved albums yet", "Save an album with the heart on its page and it appears here.")
         : empty("user", "No artists followed yet", "Follow an artist on their page and they appear here.")); return; }
-      if (grid) out.append(h("div", { class: "cardgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round }))));
-      else out.append(h("div", { style: { display: "grid", gap: "2px", maxWidth: "860px" } }, items.map((i) => h("a", { class: "lib-item", href: i.href }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { style: { minWidth: 0 } }, h("div", { class: "t", text: i.title }), h("div", { class: "s", text: i.sub }))))));
+      if (grid) out.append(h("div", { class: "cardgrid nv-libgrid" }, items.map((i) => NV.card({ href: i.href, title: i.title, sub: i.sub, art: i.art, round: i.round, badge: NV.ui.libBadge(i.badge, true) }))));
+      else out.append(h("div", { class: "nv-liblist" }, items.map((i) => h("a", { class: "lib-item lib-card", href: i.href, title: i.title }, h("div", { class: "art" + (i.round ? " round" : ""), style: { width: "56px", height: "56px" } }, h("img", { src: i.art, alt: "", width: 56, height: 56, loading: "lazy" })), h("div", { class: "meta", style: { minWidth: 0 } }, NV.ui.libBadge(i.badge), h("div", { class: "t", text: i.title }), i.sub ? h("div", { class: "s", text: i.sub }) : null)))));
     }
     function drawSongs() {
       const nq = NV.norm(q);
@@ -5780,7 +5787,7 @@ try {
 
   /* ---------- SETTINGS ---------- */
   const sw = (on, label, fn) => h("button", { class: "switch", type: "button", role: "switch", "aria-checked": String(!!on), "aria-label": label, onclick: (e) => { const v = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(v)); fn(v); } });
-  const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
+  const seg = (label, opts, cur, fn) => { const g = h("div", { class: "seg" + (opts.length > 3 ? " nv-seg-grid" : ""), role: "group", "aria-label": label }); opts.forEach(([k, l]) => g.appendChild(h("button", { type: "button", "aria-pressed": String(k === cur), text: l, onclick: () => { g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); g.querySelector(`[data-k="${k}"]`).setAttribute("aria-pressed", "true"); fn(k); }, "data-k": k }))); return g; };
   const row = (title, desc, ctl) => h("div", { class: "set" }, h("div", { class: "lbl" }, h("b", { text: title }), desc ? h("span", { text: desc }) : null), ctl);
   const rowId = (id, title, desc, ctl) => { const r = row(title, desc, ctl); r.id = id; return r; };
   let toolN = 0;
@@ -6344,16 +6351,17 @@ try {
 
   /* ---------- library integration ---------- */
   const origLib = ui.libItems;
+  const smartBadge = { label: "Smart playlist", short: "Smart", icon: "sparkle", tone: "mist" };
   ui.libItems = function (filter, q) {
     const items = filter === "smart" ? [] : origLib(filter, q);
-    if (filter === "smart") smartLists().forEach((p) => items.push({ kind: "smart", href: "#/playlist/" + p.id, title: p.title, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
     const c = liveCtx();
+    if (filter === "smart") smartLists().forEach((p) => { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; items.push({ kind: "smart", href: "#/playlist/" + p.id, title: p.title, sub: `${n} track${n === 1 ? "" : "s"} · auto-updating`, badge: smartBadge, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }); });
     items.forEach((i) => {
       const m = /^#\/playlist\/(.+)$/.exec(i.href); const p = m && NV.store.playlist(m[1]);
-      if (isSmart(p)) { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; i.kind = "smart"; i.sub = `Smart · ${n} track${n === 1 ? "" : "s"} · auto-updating`; }
+      if (isSmart(p)) { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; i.kind = "smart"; i.sub = `${n} track${n === 1 ? "" : "s"} · auto-updating`; i.badge = smartBadge; }
     });
     const nq = NV.norm(q);
-    return filter === "smart" ? items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at) : items;
+    return filter === "smart" ? items.filter((i) => !nq || NV.norm(i.title + " " + i.sub + " " + (i.badge ? i.badge.label : "")).includes(nq)).sort((a, b) => b.at - a.at) : items;
   };
   /* "Add to playlist" never offers smart playlists (their tracks come from rules) */
   NV.addToPlaylistItems = function (ids) {

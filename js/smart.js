@@ -203,16 +203,17 @@
 
   /* ---------- library integration ---------- */
   const origLib = ui.libItems;
+  const smartBadge = { label: "Smart playlist", short: "Smart", icon: "sparkle", tone: "mist" };
   ui.libItems = function (filter, q) {
     const items = filter === "smart" ? [] : origLib(filter, q);
-    if (filter === "smart") smartLists().forEach((p) => items.push({ kind: "smart", href: "#/playlist/" + p.id, title: p.title, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }));
     const c = liveCtx();
+    if (filter === "smart") smartLists().forEach((p) => { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; items.push({ kind: "smart", href: "#/playlist/" + p.id, title: p.title, sub: `${n} track${n === 1 ? "" : "s"} · auto-updating`, badge: smartBadge, art: NV.artUrl(p, "playlist"), at: p.updated || 0 }); });
     items.forEach((i) => {
       const m = /^#\/playlist\/(.+)$/.exec(i.href); const p = m && NV.store.playlist(m[1]);
-      if (isSmart(p)) { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; i.kind = "smart"; i.sub = `Smart · ${n} track${n === 1 ? "" : "s"} · auto-updating`; }
+      if (isSmart(p)) { const n = evaluate(Object.assign({ seed: p.id }, p.smart), c).length; i.kind = "smart"; i.sub = `${n} track${n === 1 ? "" : "s"} · auto-updating`; i.badge = smartBadge; }
     });
     const nq = NV.norm(q);
-    return filter === "smart" ? items.filter((i) => !nq || NV.norm(i.title + " " + i.sub).includes(nq)).sort((a, b) => b.at - a.at) : items;
+    return filter === "smart" ? items.filter((i) => !nq || NV.norm(i.title + " " + i.sub + " " + (i.badge ? i.badge.label : "")).includes(nq)).sort((a, b) => b.at - a.at) : items;
   };
   /* "Add to playlist" never offers smart playlists (their tracks come from rules) */
   NV.addToPlaylistItems = function (ids) {

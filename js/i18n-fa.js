@@ -1096,6 +1096,7 @@
     "Web Audio unavailable, plain playback": "پردازش صدا در دسترس نیست؛ پخش ساده",
     "1 hour": "یک ساعت",
     "My playlist": "پلی‌لیست من",
+    "NAVA artist": "هنرمند نوا",
     "fiddle, harmonium": "ویولن محلی، هارمونیوم",
     "bass": "باس",
     "double bass": "کنترباس",
@@ -1283,6 +1284,9 @@
     "Some recordings play from NAVA's own copy on GitHub Pages (transcoded to 64 kbps MP3); Wikimedia Commons is the fallback.": "برخی اجراها از نسخه‌ی خود نوا روی گیت‌هاب پیجز پخش می‌شوند (تبدیل‌شده به MP3 با نرخ ۶۴ کیلوبیت بر ثانیه)؛ ویکی‌مدیا کامنز جایگزین است.",
     },
     patterns: [
+      [/^(\d+) songs? · added with the heart$/, "{1} آهنگ · با زدن قلب اضافه می‌شود"],
+      [/^(\d+) tracks? · this device only$/, "{1} آهنگ · فقط روی این دستگاه"],
+      [/^(\d+) tracks? · auto-updating$/, "{1} آهنگ · خودکار به‌روز می‌شود"],
       [/^✕ (.+)$/, "✕ {1}"],
       [/^✓ (.+)$/, "✓ {1}"],
       [/^poster (\d+) KB, minimal (\d+) KB; menu \+ palette$/, "پوستر {1} کیلوبایت، ساده {2} کیلوبایت؛ منو و فرمان‌ها"],
