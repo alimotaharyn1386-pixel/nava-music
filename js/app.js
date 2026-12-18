@@ -170,7 +170,7 @@
     return "same";
   };
   window.addEventListener("hashchange", () => { NV.closeMenu();
-    clearTabPill();
+    removeTabGhost();
     const de = document.documentElement;
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     de.dataset.nav = dir;
@@ -192,13 +192,13 @@
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { de.classList.add("nv-vt"); /* looping decorations pause while pages swap; content-visibility off */
       const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } clearTabPill(); endCover(); };
+      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); removeTabGhost(); } endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
           { duration: 400, easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; de.classList.remove("nv-vt"); go(); endCover(); } });
+    } catch (e) { NV._vt = null; de.classList.remove("nv-vt"); removeTabGhost(); go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
@@ -319,14 +319,65 @@
   /* With View Transitions the live tab row is a still snapshot, so the pill itself is a named snapshot (nv-tab-ind)
      and its group is carried from the old box to the new one with the same pre-sampled spring (Web Animations,
      transform only). The live indicator snaps to the destination first so the new snapshot is clean. */
+  function tabMoveMs() {
+    const rawMs = getComputedStyle(document.documentElement).getPropertyValue("--nv-tab-ms").trim();
+    return /ms$/.test(rawMs) ? parseFloat(rawMs) : /s$/.test(rawMs) ? parseFloat(rawMs) * 1000 : 280;
+  }
+  function tabSpringVals() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--nv-tab-spring").trim();
+    const m = /^linear\((.*)\)$/.exec(raw);
+    if (!m) return null;
+    const vals = m[1].split(",").map((v) => parseFloat(v));
+    return vals.length > 2 && vals.every((v) => Number.isFinite(v)) ? vals : null;
+  }
+  /* Measure the icon/label block the pill travels over. bar: the pill is as wide as the padded icon box, the glyph is
+     its content width. side: the pill is as tall as the row, the icon and label sit in the middle 20px. */
+  function tabCoverSize(kind, target) {
+    try {
+      const box = target && target.getBoundingClientRect();
+      if (!box || !box.width || !box.height) return { margin: 0, size: 0 };
+      if (kind === "bar") {
+        const gw = parseFloat(getComputedStyle(target).width);
+        const size = Number.isFinite(gw) && gw > 0 ? gw : 20;
+        return { margin: Math.max(0, (box.width - size) / 2), size };
+      }
+      const svg = target.querySelector(":scope > svg");
+      const gh = svg ? parseFloat(getComputedStyle(svg).height) : 20;
+      const size = Number.isFinite(gh) && gh > 0 ? gh : 20;
+      return { margin: Math.max(0, (box.height - size) / 2), size };
+    } catch (e) { return { margin: 0, size: 0 }; }
+  }
+  /* Convert cover progress to time with the same --nv-tab-spring the pill uses. The old colour fades out while the
+     pill uncovers the old block (out0..out1) and the new colour fades in while the pill crosses the new block
+     (in0..in1): colour only changes where the pill is, never on a tab the pill has not reached yet. */
+  function tabCoverTiming(kind, target, oldBox, newBox) {
+    const dx = newBox.left - oldBox.left, dy = newBox.top - oldBox.top, d = Math.hypot(dx, dy);
+    if (d < 0.5) return { out0: 0.2, out1: 0.4, in0: 0.6, in1: 0.8 };
+    const { margin, size } = tabCoverSize(kind, target);
+    const clamp = (p) => Math.min(1, Math.max(0, p));
+    const a = clamp(margin / d), b = clamp((margin + size) / d);
+    const vals = tabSpringVals();
+    const at = (p) => {
+      if (p <= 0) return 0;
+      if (!vals) return clamp(p);
+      for (let i = 1; i < vals.length; i++) {
+        if (vals[i] >= p) {
+          const u = vals[i - 1], v = vals[i];
+          const f = v === u ? 1 : clamp((p - u) / (v - u));
+          return clamp((i - 1 + f) / (vals.length - 1));
+        }
+      }
+      return 1;
+    };
+    return { out0: at(a), out1: at(b), in0: at(1 - b), in1: at(1 - a) };
+  }
   function animateTabPill(oldBox, newBox) {
     const vt = NV._vt; if (!vt || !vt.ready) return;
     const dx = newBox.left - oldBox.left, dy = newBox.top - oldBox.top;
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
     const de = document.documentElement, cs = getComputedStyle(de);
     const raw = cs.getPropertyValue("--nv-tab-spring").trim();
-    const rawMs = cs.getPropertyValue("--nv-tab-ms").trim();
-    const ms = /ms$/.test(rawMs) ? parseFloat(rawMs) : /s$/.test(rawMs) ? parseFloat(rawMs) * 1000 : 280;
+    const ms = tabMoveMs();
     const m = /^linear\((.*)\)$/.exec(raw);
     let frames = null;
     if (m) {
@@ -343,39 +394,109 @@
     if (!tabInd) return;
     const de = document.documentElement, vtActive = !!NV._vt, vtSwap = vtActive && /^(fwd|back)$/.test(de.dataset.nav || "");
     const moves = [];
-    const upd = (entry, target, route) => {
+    const upd = (entry, target, route, kind) => {
+      const prevRoute = entry.el ? entry.el.dataset.route : "";
       if (entry.el) entry.el.dataset.route = target ? route : "";
       const old = entry.box;
       placeTabInd(entry, target, animate && !vtActive);
-      if (vtSwap && old && entry.box && (Math.abs(old.left - entry.box.left) > 0.5 || Math.abs(old.top - entry.box.top) > 0.5)) moves.push({ old, now: entry.box });
+      if (vtSwap && old && entry.box && (Math.abs(old.left - entry.box.left) > 0.5 || Math.abs(old.top - entry.box.top) > 0.5)) moves.push({ old, now: entry.box, kind, prevRoute, route, target });
     };
     const barActive = tabInd.bar.host && tabInd.bar.host.querySelector('a[aria-current="page"]');
     const barIcon = barActive && barActive.querySelector(":scope > svg");
-    upd(tabInd.bar, barIcon, barActive ? barActive.dataset.route : "");
+    upd(tabInd.bar, barIcon, barActive ? barActive.dataset.route : "", "bar");
     const sideActive = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
-    upd(tabInd.side, sideActive, sideActive ? sideActive.dataset.route : "");
-    if (vtSwap && moves.length) { fillTabPill(); animateTabPill(moves[0].old, moves[0].now); }
+    upd(tabInd.side, sideActive, sideActive ? sideActive.dataset.route : "", "side");
+    if (vtSwap && moves.length) { const m = moves[0]; makeTabGhost(m.kind, m.prevRoute, m.route); animateTabGhost(m.prevRoute, m.route, tabCoverTiming(m.kind, m.target, m.old, m.now)); animateTabPill(m.old, m.now); }
   }
-  function clearTabPill() {
-    document.documentElement.classList.remove("nv-tab-move");
-    if (!tabInd) return;
-    if (tabInd.bar && tabInd.bar.el) tabInd.bar.el.replaceChildren();
-    if (tabInd.side && tabInd.side.el) tabInd.side.el.replaceChildren();
+  /* During a View Transition the tab row is a still picture. The pill is lifted into its own snapshot and slides
+     underneath a second, static snapshot of the icons and labels (nv-tab-ghost). The icons never move. The old icon
+     drops its active colour as soon as the pill uncovers it, and the new icon takes its active colour only once the
+     pill fully covers it; between those two moments every icon stays idle. */
+  function dropTabGhostDom() {
+    document.querySelectorAll(".nv-tab-ghost").forEach((n) => n.remove());
   }
-  function fillTabPill() {
-    if (!tabInd) return;
-    const phone = matchMedia("(max-width: 699px)").matches;
-    if (phone && tabInd.bar && tabInd.bar.el) {
-      const active = tabInd.bar.host && tabInd.bar.host.querySelector('a[aria-current="page"]');
-      const glyph = active && active.querySelector(":scope > svg");
-      tabInd.bar.el.replaceChildren(glyph ? glyph.cloneNode(true) : document.createTextNode(""));
-    } else if (!phone && tabInd.side && tabInd.side.el) {
-      const active = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
-      const wrap = h("span", { class: "nv-tab-clone", "aria-hidden": "true" });
-      if (active) [...active.children].forEach((c) => wrap.appendChild(c.cloneNode(true)));
-      tabInd.side.el.replaceChildren(wrap);
+  function removeTabGhost() {
+    const de = document.documentElement;
+    de.classList.remove("nv-tab-ghost-on", "nv-tab-move");
+    de.dataset.tabGhostOld = ""; de.dataset.tabGhostNew = "";
+    de.style.removeProperty("--nv-ghost-idle-label");
+    de.style.removeProperty("--nv-ghost-idle-icon");
+    dropTabGhostDom();
+  }
+  function cloneTabHost(host, r) {
+    const ghost = host.cloneNode(true);
+    ghost.removeAttribute("id");
+    ghost.removeAttribute("aria-label");
+    ghost.querySelectorAll(".nv-tab-ind").forEach((n) => n.remove());
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.classList.add("nv-tab-ghost");
+    ghost.style.setProperty("left", r.left + "px", "important");
+    ghost.style.setProperty("top", r.top + "px", "important");
+    ghost.style.setProperty("right", "auto", "important");
+    ghost.style.setProperty("bottom", "auto", "important");
+    ghost.style.setProperty("width", r.width + "px", "important");
+    ghost.style.setProperty("height", r.height + "px", "important");
+    return ghost;
+  }
+  function makeTabGhost(kind, prevRoute, route) {
+    removeTabGhost();
+    const de = document.documentElement;
+    const host = kind === "bar" ? $("tabbar") : document.querySelector(".navlist");
+    if (!host) return;
+    const r = host.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const active = host.querySelector('a[aria-current="page"]');
+    const anchors = [...host.querySelectorAll("a[data-route]")];
+    const idle = anchors.find((a) => a.getAttribute("aria-current") !== "page" && a.getBoundingClientRect().width > 0) || anchors.find((a) => a.getAttribute("aria-current") !== "page");
+    if (idle) {
+      de.style.setProperty("--nv-ghost-idle-label", getComputedStyle(idle).color);
+      const is = idle.querySelector(":scope > svg");
+      if (is) de.style.setProperty("--nv-ghost-idle-icon", getComputedStyle(is).color);
     }
-    document.documentElement.classList.add("nv-tab-move");
+    const ghost = cloneTabHost(host, r);
+    ghost.querySelectorAll("a[aria-current]").forEach((a) => { a.removeAttribute("aria-current"); if (active && a.dataset.route === active.dataset.route) a.setAttribute("data-ghost-active", ""); });
+    document.body.appendChild(ghost);
+    const layer = (cls, rte) => {
+      if (!rte) return false;
+      const g = cloneTabHost(host, r);
+      let found = false;
+      g.querySelectorAll("a[data-route]").forEach((a) => {
+        a.removeAttribute("aria-current");
+        if (a.dataset.route === rte) { a.setAttribute("aria-current", "page"); a.setAttribute("data-ghost-target", ""); found = true; }
+        else a.style.setProperty("visibility", "hidden", "important");
+      });
+      if (!found) return false;
+      g.classList.add(cls);
+      document.body.appendChild(g);
+      return true;
+    };
+    const hasOld = prevRoute && prevRoute !== route && layer("nv-tab-ghost-old", prevRoute);
+    const hasNew = route && layer("nv-tab-ghost-new", route);
+    de.classList.add("nv-tab-ghost-on");
+    de.dataset.tabGhostOld = hasOld ? "1" : "";
+    de.dataset.tabGhostNew = hasNew ? "1" : "";
+  }
+  function animateTabGhost(prevRoute, route, timing) {
+    const vt = NV._vt; if (!vt || !vt.ready) return;
+    const de = document.documentElement;
+    const oldOn = de.dataset.tabGhostOld === "1", newOn = de.dataset.tabGhostNew === "1";
+    if (!oldOn && !newOn) return;
+    const run = (frames, opts) => { try { const a = de.animate(frames, opts); if (a && a.finished) a.finished.catch(() => {}); return a; } catch (e) { return null; } };
+    const ms = tabMoveMs();
+    const frac = (v, fallback) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : fallback));
+    const tOut0 = Math.round(ms * frac(timing && timing.out0, 0.2));
+    const tOut1 = Math.max(tOut0 + 1, Math.round(ms * frac(timing && timing.out1, 0.4)));
+    const tIn0 = Math.round(ms * frac(timing && timing.in0, 0.6));
+    const tIn1 = Math.max(tIn0 + 1, Math.round(ms * frac(timing && timing.in1, 0.8)));
+    try { vt.ready.then(() => { if (NV._vt !== vt) return;
+      /* Colour follows the pill: old fades out while the pill uncovers it, new fades in while the pill crosses it.
+         No tab changes colour before the pill reaches it, and no idle icon is left alone on the pill. */
+      if (oldOn) run([{ opacity: 1 }, { opacity: 0 }], { duration: tOut1 - tOut0, delay: tOut0, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(nv-tab-ghost-old)" });
+      if (newOn) run([{ opacity: 0 }, { opacity: 1 }], { duration: tIn1 - tIn0, delay: tIn0, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(nv-tab-ghost-new)" });
+      /* The live ghost nodes are only needed for capture; drop them after the pill finishes and just before the View
+         Transition ends, so they can never paint as ordinary DOM for a frame when the pseudo tree goes away. */
+      setTimeout(() => { if (NV._vt === vt) dropTabGhostDom(); }, ms + 12);
+    }).catch(() => {}); } catch (e) {}
   }
   function initTabIndicators() {
     buildTabIndicators();

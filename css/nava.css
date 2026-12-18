@@ -2883,15 +2883,23 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
 ::view-transition-group(nv-tab-ind) { animation: none; transform-origin: 0 0; z-index: 4; }
 ::view-transition-old(nv-tab-ind) { display: none; }
 ::view-transition-new(nv-tab-ind) { animation: none; mix-blend-mode: normal; }
-/* The pill snapshot sits above the bar snapshot. Draw the selected tab's icon (or the whole active
-   sidebar item) inside the pill for the swap and hide it in the bar snapshot, so the icon stays visible
-   for the whole move and is not covered by the pill and then "reloaded" when the transition ends. */
-.nv-tab-ind > svg { position: absolute; left: 0; top: 0; box-sizing: content-box; padding: 4px 20px; border-radius: 16px; color: var(--tab-on); background: transparent; }
-.nv-tab-ind > svg.i .d { fill-opacity: 0.38; }
-.nv-tab-ind > .nv-tab-clone { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 0 12px; color: var(--tab-on); font-weight: 700; }
-.nv-tab-ind > .nv-tab-clone svg.i .d { fill-opacity: 0.38; }
-:root.nv-tab-move .tabbar a[aria-current="page"] > svg { opacity: 0; }
-:root.nv-tab-move .navlist .nav-item[aria-current="page"] > * { opacity: 0; }
+/* During a swap the pill snapshot has no icon or label of its own. A fixed copy of the visible tab row
+   (nv-tab-ghost: icons and labels only, transparent background) is lifted above the pill as a static snapshot,
+   and the live active item takes idle colours until the end, so every icon and label stays in its exact place,
+   fully visible, while the coloured pill glides behind it. Nothing travels across the bar except the pill. */
+.nv-tab-ghost { position: fixed !important; margin: 0 !important; z-index: 8 !important; pointer-events: none !important; background: transparent !important; view-transition-name: nv-tab-ghost !important; }
+.nv-tab-ghost-old { view-transition-name: nv-tab-ghost-old !important; }
+.nv-tab-ghost-new { view-transition-name: nv-tab-ghost-new !important; }
+.nv-tab-ghost, .nv-tab-ghost * { background: transparent !important; box-shadow: none !important; }
+.nv-tab-ghost a { pointer-events: none !important; }
+.nv-tab-ghost a[data-ghost-active] { color: var(--nv-ghost-idle-label, var(--text-2)) !important; font-weight: 700 !important; }
+.nv-tab-ghost a[data-ghost-active] > svg { color: var(--nv-ghost-idle-icon, var(--text-2)) !important; }
+::view-transition-group(nv-tab-ghost) { animation: none !important; z-index: 6; }
+::view-transition-group(nv-tab-ghost-old), ::view-transition-group(nv-tab-ghost-new) { animation: none !important; z-index: 7; }
+::view-transition-old(nv-tab-ghost), ::view-transition-old(nv-tab-ghost-old), ::view-transition-old(nv-tab-ghost-new) { display: none; }
+::view-transition-new(nv-tab-ghost), ::view-transition-new(nv-tab-ghost-new) { animation: none !important; mix-blend-mode: normal; }
+/* The old active icon ends the trip hidden; keep its resting state hidden so removing the fade can never flash it back. */
+::view-transition-new(nv-tab-ghost-old) { animation: none !important; mix-blend-mode: normal; opacity: 0; }
 
 /* 4. Listening Room: the room fades (opacity only on .room, never a transform) while its contents rise/sink
    (transform + opacity on .room-in). The blurred .amb layer stays under a non-transformed ancestor, so the blur
