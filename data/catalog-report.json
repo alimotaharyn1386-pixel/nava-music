@@ -209,10 +209,41 @@
  ],
  "covers": {
   "date": "2026-12-18",
-  "scanned": 16,
+  "scanned": 0,
   "flagged": [],
+  "pending": [
+   {
+    "id": "jm-al-149976",
+    "section": "albums",
+    "title": "30 Sugar Rush ( Female Hip Hop Mix )",
+    "artist": "Hasenchat",
+    "ref": "covers/jm-1253556.jpg"
+   },
+   {
+    "id": "jm-al-168325",
+    "section": "albums",
+    "title": "Electro funk",
+    "artist": "iNDEX",
+    "ref": "covers/jm-1447766.jpg"
+   },
+   {
+    "id": "jm-al-493437",
+    "section": "albums",
+    "title": "JekK - Keep me Alive (After Lofi)",
+    "artist": "JekK",
+    "ref": "covers/jm-1968662.jpg"
+   },
+   {
+    "id": "jm-al-139",
+    "section": "albums",
+    "title": "Kung-Fu Funk",
+    "artist": "Kiff'On",
+    "ref": "covers/jm-853.jpg"
+   }
+  ],
   "toReview": [
    "au-0MGy5z2",
+   "au-1V823",
    "au-EJ5Qr",
    "au-ERb85w",
    "au-N6Om0",
@@ -221,6 +252,7 @@
    "au-YJWpK",
    "au-ablKZag",
    "au-jb5E0",
+   "au-mR39r",
    "au-mvNA5",
    "au-r9o4G",
    "au-rz53g",

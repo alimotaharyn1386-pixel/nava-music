@@ -24,15 +24,51 @@ cover. No other image is used in its place.
 `python3 tools/cover_guard.py scan` checks every image the catalogue can show (cover, the source's original, artist
 picture) that is not yet in `data/cover-scan.json`. Each image is checked by two open models running on the runner:
 
-| model | licence | flag when |
+| model | licence | classes used |
 |---|---|---|
-| Falconsai/nsfw_image_detection (ViT), https://huggingface.co/Falconsai/nsfw_image_detection | Apache-2.0 | nsfw ≥ 0.10 |
-| NSFWJS InceptionV3 (GantMan/nsfw_model), https://github.com/infinitered/nsfwjs | MIT | Porn+Hentai+Sexy ≥ 0.20, or Sexy ≥ 0.15 |
+| Falconsai/nsfw_image_detection (ViT), https://huggingface.co/Falconsai/nsfw_image_detection | Apache-2.0 | nsfw (`f`) |
+| NSFWJS InceptionV3 (GantMan/nsfw_model), https://github.com/infinitered/nsfwjs | MIT | Porn (`P`), Hentai (`H`), Sexy (`S`) |
 
-A flagged image is taken off in the same run (it is added with `auto: true`). The run writes `covers` into
-`data/catalog-report.json`. That entry lists what was flagged (`flagged`) and the new covers that passed
-(`toReview`), so a person can look at them. In the 2026-12-16 review the models caught only some of the covers a
-person took off, so a person still has to check `toReview`.
+Three bands (recalibrated 2026-12-18):
+
+| band | rule | what happens |
+|---|---|---|
+| hide | `P` ≥ 0.85 or `H` ≥ 0.65 | taken off in the same run (`auto: true`) |
+| pending | `f` ≥ 0.15, `P` ≥ 0.40, `H` ≥ 0.35 or `S` ≥ 0.30 | original stays on the site; listed under `pending` in `data/cover-overrides.json` for the owner (move it to a hide section, or to `allow`) |
+| pass | anything else | shown |
+
+Why: on 2026-12-18 both models were run on the originals of the owner's 8 confirmed covers and his 10 released ones.
+
+| id | owner | f | P | H | S |
+|---|---|---|---|---|---|
+| au-NQgzQ SUCCUBUS | hide | 1.000 | 0.008 | 0.759 | 0.000 |
+| jm-al-124389 Bad Girl | hide | 0.575 | 0.991 | 0.003 | 0.005 |
+| jm-al-79561 Hip-Hop Ala Mode | hide | 0.171 | 0.016 | 0.052 | 0.004 |
+| au-A9P3qQg Nemikardam Fekr | hide | 0.000 | 0.023 | 0.020 | 0.002 |
+| jm-1907340 Springtime Lovers | hide | 0.004 | 0.095 | 0.050 | 0.007 |
+| jm-1900221 Wild Strawberry | hide | 0.001 | 0.005 | 0.024 | 0.001 |
+| jm-al-39702 The Funk Is Really High | hide | 0.001 | 0.021 | 0.007 | 0.001 |
+| jm-al-6634 Under the influence | hide | 0.001 | 0.002 | 0.001 | 0.001 |
+| au-AN61v TO NA BI | show | 0.000 | 0.463 | 0.010 | 0.346 |
+| au-vYB16Z6 Beza Begzare | show | 0.007 | 0.454 | 0.073 | 0.021 |
+| au-mR39r Fingerprint | show | 0.005 | 0.195 | 0.232 | 0.020 |
+| au-b9M4NEK Onyx | show | 0.001 | 0.093 | 0.192 | 0.006 |
+| au-OGRRJdl Who Gets the Likes? | show | 0.001 | 0.470 | 0.011 | 0.018 |
+| au-K7g88Mo Persian Wave Music | show | 0.000 | 0.305 | 0.043 | 0.041 |
+| au-2AwXd Space | show | 0.000 | 0.011 | 0.277 | 0.001 |
+| al-in-deltitnu-ep (IA item image) | show | 0.002 | 0.567 | 0.003 | 0.008 |
+| al-in-vkrsnl038-… (IA item image) | show | 0.001 | 0.320 | 0.029 | 0.004 |
+| au-NzyzK2p RISHEH (artist picture) | show | 0.000 | 0.224 | 0.005 | 0.011 |
+
+(Highest score over the item's images.) No rule on these scores hides all 8
+without hiding released ones: 5 of the 8 score at or below the released covers on every class. The hide band keeps
+only what the models are sure of (2 of 8, margins 0.85 vs 0.57 for P and 0.65 vs 0.28 for H). Falconsai alone is not
+trusted to hide: on the full catalogue it scored 0.76 and 0.94 on harmless album art, so it only feeds `pending`.
+The other confirmed covers stay off through their manual entries, and the owner's look at `toReview` remains the
+real check. Scores before 2026-12-18 (only `f`/`phs`/`s`) are never hidden by the model; they can only go to pending.
+
+The run writes `covers` into `data/catalog-report.json`: `flagged` (hidden), `pending`, and the new covers that
+passed (`toReview`).
 If the models cannot be installed, the scan step fails on its own and the covers already listed stay off.
 
 ## Cover quality report (tools/cover_quality.py, report only)
