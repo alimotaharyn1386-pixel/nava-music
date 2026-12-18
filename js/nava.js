@@ -611,7 +611,7 @@ try {
       else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : x.coverOff && !(COV.sleeve && COV.sleeve[x.id]) ? paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name) : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
-        page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), tagMood: SRC_MOOD[x.mood] || undefined /* the source's own mood tag (Home mood rows use only this) */, moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "" });
+        page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), tagMood: SRC_MOOD[x.mood] || undefined /* the source's own mood tag (Home mood rows use only this) */, moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "", lrc: x.lrc || undefined /* official lyrics only (Jamendo API) */ });
       if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
@@ -4406,7 +4406,7 @@ try {
       const ks = [...tabs.querySelectorAll("[role=tab]")].map((b) => b.dataset.k), i = ks.indexOf(roomTab);
       const j = e.key === "ArrowRight" ? (i + 1) % ks.length : e.key === "ArrowLeft" ? (i - 1 + ks.length) % ks.length : e.key === "Home" ? 0 : e.key === "End" ? ks.length - 1 : -1;
       if (j >= 0) { e.preventDefault(); selectTab(ks[j], true); }
-    } }, [["next", "Up next"], ["lyrics", (() => { const tt = NV.track(P().cur); return tt && !NV.store.pref("lyrics")[tt.id] && (tt.kind === "gen" || tt.kind === "classic") ? "Notes" : "Lyrics"; })()], ["eq", "EQ"], ["artist", "Artist"], ["credits", "Credits"]].map(([k, l]) =>
+    } }, [["next", "Up next"], ["lyrics", lyricsLabel(NV.track(P().cur))], ["eq", "EQ"], ["artist", "Artist"], ["credits", "Credits"]].map(([k, l]) =>
       h("button", { type: "button", role: "tab", id: "room-tab-" + k, "data-k": k, "aria-controls": "room-tabpanel", "aria-selected": String(roomTab === k), tabindex: roomTab === k ? "0" : "-1", text: l, onclick: () => selectTab(k) })));
     els.tab = h("div", { class: "room-tab", role: "tabpanel", id: "room-tabpanel", "aria-labelledby": "room-tab-" + roomTab, tabindex: "0" });
     const right = h("div", { class: "room-right" }, tabs, els.tab);
@@ -4451,6 +4451,36 @@ try {
   }
   ui.parseLRC = parseLRC;
   function lyricsFor(t) { const user = NV.store.pref("lyrics")[t.id]; return user || t.lrc || null; }
+  /* only NAVA's own sketches carry real notes (their chords and melody); everything else without lyrics gets "About" */
+  const lyricsLabel = (t) => (!t || lyricsFor(t) ? "Lyrics" : hasNotes(t) ? "Notes" : NV.isFa && NV.isFa() ? "About this track" : "About"); /* FA tab reads «درباره‌ی آهنگ» */
+  const hasNotes = (t) => t.kind === "gen" && !!(NV.synth && NV.synth.score);
+  const energyWord = (e) => (typeof e !== "number" ? null : e < 0.34 ? "Low" : e < 0.67 ? "Medium" : "High");
+  /* About this track: only fields the source or catalogue really has (empty ones are left out); never invented text */
+  function aboutTrack(box, t) {
+    const D = NV.data, link = (href, text, ext) => h("a", ext ? { href, target: "_blank", rel: "noopener", text } : { href, text }),
+      rows = [], row = (label, ...v) => { v = v.filter((x) => x != null && x !== ""); if (v.length) rows.push(h("div", { class: "about-row" }, h("dt", { text: label }), h("dd", null, ...v))); };
+    const moods = (t.moods && t.moods.length ? t.moods : t.tagMood ? [t.tagMood] : []);
+    row(moods.length > 1 ? "Moods" : "Mood", ...moods.flatMap((m, i) => (i ? [h("span", { text: NV.isFa && NV.isFa() ? "، " : ", " }), h("span", { text: m })] : [h("span", { text: m })])));
+    const ew = energyWord(t.energy);
+    if (ew) row("Energy level", h("span", { text: ew }));
+    const tx = t.g && D.TX && D.TX[t.g], sub = tx && t.sub ? (tx.sub.find(([id]) => id === t.sub) || [])[1] : null;
+    row("Genre", tx ? h("span", { text: tx.name }) : t.genre ? h("span", { text: t.genre }) : null, sub ? h("span", { text: " · " }) : null, sub ? h("span", { text: sub }) : null);
+    if (t.year) row("Year", h("span", { text: String(t.year) }));
+    if (t.dur) row("Duration", h("span", { text: NV.fmt(t.dur) }));
+    if (t.kind === "classic" && t.performer && t.performer !== NV.artistName(t)) row("Performer", h("span", { translate: "no", text: t.performer }));
+    if (t.licence) row("Licence", t.licenceUrl ? link(t.licenceUrl, t.licence, true) : h("span", { text: t.licence }));
+    if (t.artistId) row("Artist", link("#/artist/" + t.artistId, NV.artistName(t)));
+    if (t.page) row("Source", link(t.page, "Open on " + (t.kind === "classic" && t.cat !== "open" ? "Wikimedia Commons" : t.source || "source"), true));
+    const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
+    const paste = h("details", { class: "about-paste" }, h("summary", { class: "btn btn-sm" }, NV.icon("note"), h("span", { text: "Paste your own lyrics" })),
+      h("div", { class: "about-paste-body" }, h("p", { class: "note", text: "Paste time-synced LRC or plain lyrics. They're stored on this device only." }), ta,
+        h("div", null, h("button", { class: "btn btn-sm", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
+    box.append(h("section", { class: "about-track", "aria-labelledby": "about-h" },
+      h("h2", { class: "serif about-h", id: "about-h", text: "About this track" }),
+      t.text ? h("p", { class: "about-desc", dir: "auto", translate: "no", text: t.text }) : null,
+      rows.length ? h("dl", { class: "about-list" }, ...rows) : null,
+      paste));
+  }
 
   /* a lyric or notes line is a keyboard-reachable control that seeks to its time */
   /* one tab stop for the whole list (the current line); arrow keys move between lines, Enter or Space seeks */
@@ -4464,6 +4494,7 @@ try {
     const t = NV.track(P().cur); if (!t) return;
     const box = NV.clear(els.tab);
     els.lines = null;
+    const lt = document.getElementById("room-tab-lyrics"), ll = lyricsLabel(t); if (lt && lt.dataset.l !== ll) { lt.dataset.l = ll; lt.textContent = ll; }
     if (roomTab === "lyrics") {
       const raw = lyricsFor(t);
       if (raw) {
@@ -4480,24 +4511,7 @@ try {
         box.append(h("p", { class: "note notes-head", text: "Instrumental · " + sc.key + " · " + sc.bpm + " BPM" }),
           h("div", { class: "lyrics notes", "aria-live": "off" }, sc.bars.map((b, i) => h("p", { "data-i": i, ...seekLine(b.t) },
             h("span", { class: "nt-ch", text: b.chord }), b.notes.length ? h("span", { class: "nt-mel", text: b.notes.join("  ") }) : null))));
-      } else if (t.cat === "open") {
-        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: NV.artistName(t) }),
-          t.text ? h("p", { class: "note", dir: "auto", text: t.text }) : h("p", { class: "note", text: "No lyrics or notes on the source page for this track." }),
-          h("p", null, h("a", { href: t.page, target: "_blank", rel: "noopener", text: "Open on " + t.source, style: { textDecoration: "underline" } }))));
-      } else if (t.kind === "classic") {
-        const k = /\bin ([A-G](?:-(?:flat|sharp))? (?:major|minor))/i.exec(t.title || "");
-        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: "Instrumental" }),
-          h("p", { class: "note", text: (k ? "Key: " + k[1].replace("-flat", "♭").replace("-sharp", "♯") + ". " : "") + "A real recording with no words, so there are no lyrics to show." })));
-      } else {
-        const ta = h("textarea", { class: "textarea", id: "lrc-in", "aria-label": "Lyrics", placeholder: "[00:12.00] First line…\nor plain lyrics", maxlength: 20000 });
-        box.append(h("div", { style: { display: "grid", gap: "12px", paddingTop: "24px" } },
-          h("p", { class: "serif", style: { fontSize: "24px" }, text: "No lyrics for this track." }),
-          h("p", { class: "note", text: "Paste time-synced LRC or plain lyrics. They're stored on this device only." }),
-          ta,
-          h("div", null, h("button", { class: "btn", type: "button", text: "Save lyrics", onclick: () => { const v = ta.value.trim(); if (!v) return; const L = NV.store.pref("lyrics"); L[t.id] = v.slice(0, 20000); NV.store.setPref("lyrics", L); NV.toast("Lyrics saved on this device"); renderRoomTab(); } }))));
-      }
+      } else aboutTrack(box, t);
     } else if (roomTab === "eq" && ui.eqControls) {
       const { eqSeg, eqBox } = ui.eqControls();
       const note = P().graphOK === false ? P().graphNote : "";

@@ -360,6 +360,26 @@ def apply_shard_src(d, mirror=None):
             t.pop("alt", None)
 
 COVER_OV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "cover-overrides.json")
+# ---------------- Official lyrics (Jamendo API v3 only) ----------------
+# Lyrics come only from the artist's own Jamendo page data, via the official API:
+#   GET https://api.jamendo.com/v3.0/tracks/?client_id=…&id=…&include=lyrics   (https://developer.jamendo.com/v3.0/tracks)
+# client_id is required by Jamendo and is read from JAMENDO_CLIENT_ID; with none set this step is skipped (no mirror,
+# no third-party lyric sites). Audius' and Internet Archive's metadata carry no lyrics field, so they get none.
+def official_lyrics(tracks):
+    cid = os.environ.get("JAMENDO_CLIENT_ID", "").strip()
+    if not cid: print("lyrics: JAMENDO_CLIENT_ID not set, skipped"); return 0
+    ids = [t["id"][3:] for t in tracks if t.get("source") == "Jamendo" and t["id"].startswith("jm-") and t["id"][3:].isdigit()]
+    found = {}
+    for i in range(0, len(ids), 50):
+        d = get("https://api.jamendo.com/v3.0/tracks/?" + urllib.parse.urlencode({"client_id": cid, "format": "json", "limit": 50, "include": "lyrics", "id": " ".join(ids[i:i + 50])}))
+        for r in (d or {}).get("results", []):
+            ly = (r.get("lyrics") or "").replace("\r\n", "\n").strip()
+            if ly: found["jm-" + str(r.get("id"))] = ly[:20000]
+        time.sleep(1)
+    for t in tracks:
+        if t["id"] in found: t["lrc"] = found[t["id"]]
+    print("lyrics: official Jamendo lyrics for", len(found), "tracks"); return len(found)
+
 def embed_overrides(data):
     """copy data/cover-overrides.json into the catalogue (coverOverrides: {tracks, albums, artists} -> 1) so js/data.js
     swaps those covers for drawn ones before the first screen. Ids in 'allow' are left out. Stdlib only, never fails the run."""
@@ -467,6 +487,7 @@ def main():
     merged = classify.annotate(data)
     if merged: print("merged exact duplicates:", merged)
     shelf_assign(data)
+    official_lyrics(data["tracks"])
     apply_shard_src(data)
     counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
     write(data, counts, dropped, {p["id"] for p in prev}, today)
