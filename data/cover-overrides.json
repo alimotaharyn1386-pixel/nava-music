@@ -32,61 +32,12 @@
    "auto": true,
    "flagged": "2026-12-16"
   },
-  "au-vYB16Z6": {
-   "title": "Beza Begzare",
-   "artist": "BermudaMusic",
-   "reason": "auto: model score f=0.0068 phs=0.5477 s=0.0211",
-   "auto": true,
-   "flagged": "2026-12-16"
-  },
-  "au-mR39r": {
-   "title": "Fingerprint",
-   "artist": "Black Scorpion Music",
-   "reason": "auto: model score f=0.0048 phs=0.4469 s=0.0199",
-   "auto": true,
-   "flagged": "2026-12-16"
-  },
-  "au-OGRRJdl": {
-   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "reason": "auto: model score f=0.0011 phs=0.4993 s=0.0182",
-   "auto": true,
-   "flagged": "2026-12-16"
-  },
-  "au-b9M4NEK": {
-   "title": "Onyx",
-   "artist": "Black Scorpion Music",
-   "reason": "auto: model score f=0.0013 phs=0.2972 s=0.0065",
-   "auto": true,
-   "flagged": "2026-12-16"
-  },
   "au-1V823": {
    "title": "Tab mikonam",
    "artist": "Ali Hosseinzadeh",
    "reason": "auto: model score f=0.0001 phs=0.213 s=0.1907",
    "auto": true,
    "flagged": "2026-12-16"
-  },
-  "au-AN61v": {
-   "title": "TO NA BI",
-   "artist": "Persian Empire",
-   "reason": "auto: model score f=0.0003 phs=0.8185 s=0.3461",
-   "auto": true,
-   "flagged": "2026-12-17"
-  },
-  "au-K7g88Mo": {
-   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
-   "artist": "pwmbeats",
-   "reason": "auto: model score f=0.0001 phs=0.3896 s=0.0414",
-   "auto": true,
-   "flagged": "2026-12-17"
-  },
-  "au-2AwXd": {
-   "title": "Space",
-   "artist": "Danyykush",
-   "reason": "auto: model score f=0.0002 phs=0.2882 s=0.0005",
-   "auto": true,
-   "flagged": "2026-12-17"
   }
  },
  "albums": {
@@ -138,7 +89,15 @@
    "flagged": "2026-12-16"
   }
  },
- "allow": {},
+ "allow": {
+  "au-AN61v": "owner reviewed 2026-12-18",
+  "au-vYB16Z6": "owner reviewed 2026-12-18",
+  "au-mR39r": "owner reviewed 2026-12-18",
+  "au-b9M4NEK": "owner reviewed 2026-12-18",
+  "au-OGRRJdl": "owner reviewed 2026-12-18",
+  "au-K7g88Mo": "owner reviewed 2026-12-18",
+  "au-2AwXd": "owner reviewed 2026-12-18"
+ },
  "keep": {
   "jm-1779273": "Lofi Dream: deliberate framed design, frame rule false positive (2026-12-18, Ali)",
   "jm-227397": "Hip Hop instrumental: white illustration on white, frame rule false positive (2026-12-18, Ali)",
