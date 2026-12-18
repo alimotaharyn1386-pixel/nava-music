@@ -64,31 +64,9 @@
    "artist": "PAKO",
    "reason": "nude female android figure, posed",
    "reviewed": "2026-12-16"
-  },
-  "al-in-deltitnu-ep": {
-   "title": "Aydio_-_01_-_Track",
-   "artist": "Aydio",
-   "reason": "auto: model score f=0.002 phs=0.9137 s=0.0106",
-   "auto": true,
-   "flagged": "2026-12-17"
-  },
-  "al-in-vkrsnl038-miranda-shvangiradze-talk-to-me-ep": {
-   "title": "Rainy thoughts",
-   "artist": "Miranda Shvangiradze",
-   "reason": "auto: model score f=0.0012 phs=0.7684 s=0.0101",
-   "auto": true,
-   "flagged": "2026-12-17"
   }
  },
- "artists": {
-  "au-NzyzK2p": {
-   "title": "RISHEH",
-   "artist": "yazdanpanah",
-   "reason": "auto: model score f=0.0003 phs=0.2385 s=0.0104",
-   "auto": true,
-   "flagged": "2026-12-16"
-  }
- },
+ "artists": {},
  "allow": {
   "au-AN61v": "owner reviewed 2026-12-18",
   "au-vYB16Z6": "owner reviewed 2026-12-18",
@@ -96,7 +74,10 @@
   "au-b9M4NEK": "owner reviewed 2026-12-18",
   "au-OGRRJdl": "owner reviewed 2026-12-18",
   "au-K7g88Mo": "owner reviewed 2026-12-18",
-  "au-2AwXd": "owner reviewed 2026-12-18"
+  "au-2AwXd": "owner reviewed 2026-12-18",
+  "al-in-deltitnu-ep": "owner reviewed 2026-12-18",
+  "al-in-vkrsnl038-miranda-shvangiradze-talk-to-me-ep": "owner reviewed 2026-12-18",
+  "au-NzyzK2p": "owner reviewed 2026-12-18"
  },
  "keep": {
   "jm-1779273": "Lofi Dream: deliberate framed design, frame rule false positive (2026-12-18, Ali)",
@@ -106,5 +87,35 @@
  },
  "sleeve": {
   "au-NQgzQ": "SUCCUBUS: cover stays off; owner wants the same drawn sleeve as tracks with no cover, not the paper cover (2026-12-18)"
+ },
+ "pending": {
+  "jm-al-149976": {
+   "section": "albums",
+   "title": "30 Sugar Rush ( Female Hip Hop Mix )",
+   "artist": "Hasenchat",
+   "reason": "model: f=0.0081 P=0.6321 H=0.0056 S=0.0241",
+   "flagged": "2026-12-18"
+  },
+  "jm-al-168325": {
+   "section": "albums",
+   "title": "Electro funk",
+   "artist": "iNDEX",
+   "reason": "model: f=0.9419 P=0.0048 H=0.0006 S=0.0002",
+   "flagged": "2026-12-18"
+  },
+  "jm-al-493437": {
+   "section": "albums",
+   "title": "JekK - Keep me Alive (After Lofi)",
+   "artist": "JekK",
+   "reason": "model: f=0.1882 P=0.0168 H=0.0017 S=0.001",
+   "flagged": "2026-12-18"
+  },
+  "jm-al-139": {
+   "section": "albums",
+   "title": "Kung-Fu Funk",
+   "artist": "Kiff'On",
+   "reason": "model: f=0.7596 P=0.0008 H=0.0007 S=0.0001",
+   "flagged": "2026-12-18"
+  }
  }
 }

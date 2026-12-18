@@ -10,10 +10,14 @@ How it works
 - Two open models run locally (no image leaves the runner):
     Falconsai/nsfw_image_detection (ViT, Apache-2.0, https://huggingface.co/Falconsai/nsfw_image_detection), label "nsfw";
     NSFWJS InceptionV3 (MIT, https://github.com/infinitered/nsfwjs, model GantMan/nsfw_model) via tools/cover_nsfwjs.cjs.
-- An image is flagged when Falconsai nsfw >= 0.10, or NSFWJS Porn+Hentai+Sexy >= 0.20, or Sexy >= 0.15 (cautious on
-  purpose: "mildly suggestive" must be caught; false positives only cost a drawn cover until a person releases them
-  with "allow" in data/cover-overrides.json).
-- A flagged image goes into data/cover-overrides.json at once with auto: true (album id when the source has an album,
+- Three bands (recalibrated 2026-12-18 on the owner's 8 confirmed and 10 released covers, see docs/cover-guard.md):
+    hide    NSFWJS Porn >= 0.85 or Hentai >= 0.65 (the explicit classes only; the broad Porn+Hentai+Sexy sum and
+            Falconsai alone hid harmless covers, while most covers the owner hid score near zero on both models);
+    pending Falconsai nsfw >= 0.15, or Porn >= 0.40, or Hentai >= 0.35, or Sexy >= 0.30: NOT hidden, the original
+            stays on the site and the id is listed under "pending" in data/cover-overrides.json for the owner;
+    pass    everything else.
+  The models are a coarse first filter: the owner's review of new covers (report "toReview") stays the real check.
+- A hide-band image goes into data/cover-overrides.json at once with auto: true (album id when the source has an album,
   else track id; artist id for an artist picture), so it is off the site in the same run. The run's flags and the
   list of new, unreviewed covers go into data/catalog-report.json under "covers" for a person to look at: on the
   2026-12-16 review the models caught only part of what a person flagged, so the list is the real safety net.
@@ -28,13 +32,21 @@ SCAN = os.path.join(ROOT, "data", "cover-scan.json")
 REPORT = os.path.join(ROOT, "data", "catalog-report.json")
 UA = {"User-Agent": "NAVA-cover-guard/1.0 (+https://alimotaharyn1386-pixel.github.io/nava-music/)"}
 FALCON_REV = "96cb0d0342c7afb80cab76ecc58b265fa44da256"   # model revision checked on 2026-12-16
-T_FALCON, T_PHS, T_SEXY = 0.10, 0.20, 0.15
+HIDE = {"P": 0.85, "H": 0.65}                         # hide at once (explicit classes)
+PEND = {"f": 0.15, "P": 0.40, "H": 0.35, "S": 0.30}    # list for the owner, keep the original on the site
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_catalog  # noqa: E402  (read_prev, embed_overrides)
 
-def flagged(e):
-    return e.get("f", 0) >= T_FALCON or e.get("phs", 0) >= T_PHS or e.get("s", 0) >= T_SEXY
+def verdict(e):
+    """'auto' (hide), 'pending' (owner review, still shown) or 'pass'. Entries scored before 2026-12-18 have no
+    per-class scores (only f/phs/s) and are never hidden by the model from those: they go to 'pending' if they look
+    borderline, so a person decides."""
+    if "P" not in e:
+        return "pending" if e.get("f", 0) >= PEND["f"] or e.get("phs", 0) >= PEND["P"] else "pass"
+    if any(e.get(k, 0) >= v for k, v in HIDE.items()): return "auto"
+    if any(e.get(k, 0) >= v for k, v in PEND.items()): return "pending"
+    return "pass"
 
 def load(p, dflt):
     try: return json.load(open(p, encoding="utf-8"))
@@ -86,7 +98,7 @@ def scan():
     cache, ov = load(SCAN, {}), load(OV, {"tracks": {}, "albums": {}, "artists": {}, "allow": {}})
     refs = refs_of(data)
     new = [r for r in refs if r not in cache]
-    report = {"date": datetime.date.today().isoformat(), "scanned": 0, "flagged": [], "toReview": [], "errors": []}
+    report = {"date": datetime.date.today().isoformat(), "scanned": 0, "flagged": [], "pending": [], "toReview": [], "errors": []}
     if new:
         tmp = tempfile.mkdtemp(prefix="nava-covers-")
         files = {}
@@ -115,14 +127,14 @@ def scan():
             for ref, (p, sha) in files.items():
                 n = nj.get(p) or {}
                 e = {"sha": sha[:16], "f": round((fal or {}).get(p, {}).get("nsfw", 0), 4),
-                     "phs": round(n.get("Porn", 0) + n.get("Hentai", 0) + n.get("Sexy", 0), 4), "s": round(n.get("Sexy", 0), 4),
+                     "P": round(n.get("Porn", 0), 4), "H": round(n.get("Hentai", 0), 4), "S": round(n.get("Sexy", 0), 4),
                      "v": "pass", "at": report["date"], "models": ("F" if fal else "") + ("N" if n else "")}
-                if flagged(e): e["v"] = "auto"
+                e["v"] = verdict(e)
                 cache[ref] = e; report["scanned"] += 1
     # flagged images (new or earlier, not yet released) -> overrides
     allow = ov.setdefault("allow", {})
     for ref, e in cache.items():
-        if e.get("v") not in ("auto", "replace") or ref not in refs: continue
+        if e.get("v") not in ("auto", "replace", "pending") or ref not in refs: continue
         for u in refs[ref]:
             if u["kind"] == "artist" and not any(x["kind"] == "cover" for x in refs[ref]):
                 key, sect = u["artist"], "artists"
@@ -130,13 +142,18 @@ def scan():
                 key, sect = (u["album"], "albums") if u["album"] else (u["track"], "tracks")
             ov.setdefault(sect, {})
             if key in allow or u["track"] in allow or key in ov[sect] or u["track"] in ov.get("tracks", {}) or (u["album"] and u["album"] in ov.get("albums", {})): continue
-            ov[sect][key] = {"title": u["title"], "artist": u["by"], "reason": "auto: model score f=%s phs=%s s=%s" % (e["f"], e["phs"], e["s"]), "auto": True, "flagged": report["date"]}
+            score = " ".join("%s=%s" % (k, e[k]) for k in ("f", "P", "H", "S", "phs") if k in e)
+            if e["v"] == "pending":   # shown as is; the owner moves it to a hide section or to "allow"
+                if key in ov.setdefault("pending", {}): continue
+                ov["pending"][key] = {"section": sect, "title": u["title"], "artist": u["by"], "reason": "model: " + score, "flagged": report["date"]}
+                report["pending"].append({"id": key, "section": sect, "title": u["title"], "artist": u["by"], "ref": ref[:160]}); continue
+            ov[sect][key] = {"title": u["title"], "artist": u["by"], "reason": "auto: model score " + score, "auto": True, "flagged": report["date"]}
             report["flagged"].append({"id": key, "section": sect, "title": u["title"], "artist": u["by"], "ref": ref[:160]})
     report["toReview"] = sorted({u["track"] for r, e in cache.items() if r in refs and e.get("v") == "pass" and e.get("at") == report["date"] for u in refs[r]})
     save(SCAN, dict(sorted(cache.items())), indent=0)
     save(OV, ov)
     rep = load(REPORT, {}); rep["covers"] = report; save(REPORT, rep)
-    print("cover guard: new images", report["scanned"], "| flagged", len(report["flagged"]), "| new covers to look at", len(report["toReview"]), "| errors", len(report["errors"]))
+    print("cover guard: new images", report["scanned"], "| flagged", len(report["flagged"]), "| pending", len(report["pending"]), "| new covers to look at", len(report["toReview"]), "| errors", len(report["errors"]))
     embed()
     return 0
 
