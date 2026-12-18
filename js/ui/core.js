@@ -130,8 +130,8 @@
     speed: '<path d="M12 13l4-4"/><path d="M3.5 17a9 9 0 1 1 17 0"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
     share: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
-    /* ambience feature entry (top bar, room, settings, palette): Lucide 1.94.0 audio-waveform (ISC); rain stays amb-rain */
-    ambience: '<path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>',
+    /* ambience feature entry (top bar, room, settings, palette): NAVA three-waves, drawn to Lucide rules (24px, 1.75 stroke, round caps); rain stays amb-rain */
+    ambience: '<path d="M4.5 6.5c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0"/><path d="M2 12c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0 2.5-1.3 3.75 0"/><path d="M4.5 17.5c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     /* ambience sounds: Lucide 1.93.0 (ISC; moon derived from Feather, MIT): cloud-rain, flame, waves, moon */
     "amb-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
