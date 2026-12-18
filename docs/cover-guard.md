@@ -11,6 +11,8 @@ cover. No other image is used in its place.
   artist id (only their picture is changed).
 - If an artist's picture is the same image as a cover that was taken off, it goes too. The artist then shows the cover
   of a later track of theirs that is still on, or drawn initials.
+- `sleeve` (`"<track id>": "reason"`, the id also listed in `tracks`) draws that taken-off cover with the same sleeve as a
+  track that has no cover, instead of the paper cover. Since 2026-12-18: au-NQgzQ (SUCCUBUS), owner choice.
 - `allow` lets a cover through after the model flagged it by mistake. Add `"<id>": "reason"` and the cover comes back.
 - Every catalogue run copies the list into `data/catalog.js` as `coverOverrides` (`tools/fetch_catalog.py`,
   `tools/mirror_audio.py`, `tools/cover_guard.py embed`). Tracks found by live search (js/live.js) go through the same
@@ -33,32 +35,35 @@ A flagged image is taken off in the same run (it is added with `auto: true`). Th
 person took off, so a person still has to check `toReview`.
 If the models cannot be installed, the scan step fails on its own and the covers already listed stay off.
 
-## Better covers (tools/cover_quality.py, every catalogue run)
-Tracks whose cover is missing, taken off above, or objectively poor get a better picture, picked with no manual step.
-`python3 tools/cover_quality.py scan` (run by `tools/cover_guard.py` before its model scan and after every embed, so the
-catalogue workflow needs no extra step) measures every track cover once (cached in `data/cover-quality.json`):
+## Cover quality report (tools/cover_quality.py, report only)
+Owner decision 2026-12-18: NAVA never generates or swaps in covers automatically. A track with no source cover, or one
+taken off above, shows the owner's own fallback design drawn in the browser (`svgArt` in js/ui/core.js). The automatic
+replacement added in PR #42 (covers/gen, `replace` in data/cover-overrides.json, `coverOverrides.replace` in the
+catalogue) was removed; old copies of data/cover-overrides.json that still carry `replace` are read without error and
+the key is ignored.
 
-| reason | test (on the image itself) |
+`python3 tools/cover_quality.py scan` (run at the start of `tools/cover_guard.py scan`) only measures every track cover
+and writes the result to `data/cover-quality.json` (one entry per image, plus `_summary`: `flagged`, `byReason`,
+`singleSignal`, `kept`). `python3 tools/cover_quality.py sheet out.png` draws the flagged covers for a person to look at.
+Nothing on the site changes because of it.
+
+| rule | test (on the image itself) |
 |---|---|
-| broken | the reference does not load or decode |
+| broken | the reference does not load or decode (not cached, so a passing network error is measured again next run) |
 | low-res | shortest side < 250 px |
 | aspect | width/height more than 10 % off square |
-| blank | grey-level entropy < 1.6 bits and standard deviation < 12 |
+| blank | grey-level entropy < 1.0 bits and standard deviation < 3 (near-uniform; was 1.6 / 12) |
 | blur | variance of the Laplacian < 20 on a 256×256 grey copy (extreme blur only) |
-| frame | near-uniform bands on all four edges, each ≥ 9 % of the side |
+| frame | solid bands on all four edges, each ≥ 9 %, and the picture inside ≤ 50 % of the side on both axes and < 250 source px (a small image pasted on a canvas; a designed white border passes) |
 | letterbox | equal (±3 %) near-uniform bands ≥ 12 % on two opposite edges, colour > 40 away from the middle |
-| disc | corners and centre share one plain colour and the picture surrounds the centre (a CD label, not a sleeve) |
-| missing / override | the source has no cover / the cover is taken off above |
+| disc | corners and centre share one plain colour and the picture surrounds the centre (a CD label) |
 
-A monochrome cover where two colours fill ≥ 90 % (`text-only?`) is only reported: a typographic cover can be a
-deliberate design, so a person decides.
+A cover is flagged only with ≥ 2 independent signals (or when broken). One signal alone is listed under
+`singleSignal`: a dark, minimal or framed design can trip a rule on purpose. `keep` in data/cover-overrides.json
+(`"<track id>": "reason"`) lists covers a person confirmed as deliberate designs; the report shows them as kept and never
+flags them. Since 2026-12-18 it holds jm-1779273 (Lofi Dream), jm-227397 (Hip Hop instrumental), jm-1268451 (Guitar
+Freak) and jm-266025 (Concept), the four designs PR #42 replaced by mistake.
 
-The replacement, in order: (1) the same item's own official art on its own source, only where it can fix the defect
-(Audius 1000×1000 of the same artwork or Jamendo's album image at width 600 for blur/low-res/broken; the Internet
-Archive item's own front/cover/folder file, or its only picture when that is colour art, for a missing cover). The
-candidate must pass every test, a blur fix must reach twice the blur threshold, and a taken-off cover is never brought
-back in another size. Official art is checked by the cover guard models on the same run. (2) Otherwise a drawn NAVA
-cover: the genre hue, an abstract motif seeded by the track id, title and artist in Vazirmatn with Arabic-script shaping
-and right-to-left order, title contrast ≥ 7:1. Files: `covers/gen/<o|n>-<hash>.webp` (600 px) and `covers/gen/sm/`
-(300 px). Each choice is recorded in `data/cover-overrides.json` under `replace` (reason, detail, kind, source, cover);
-`allow` also releases a track from it. `python3 tools/cover_quality.py sheet out.png` draws a before/after sheet.
+Sources: variance of the Laplacian as a blur measure, https://pyimagesearch.com/2015/09/07/blur-detection-with-opencv/
+(Pech-Pacheco et al. 2000; threshold is dataset dependent); Shannon entropy of an image,
+https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.shannon_entropy.

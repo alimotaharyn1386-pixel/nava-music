@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NAVA cover guard: keep suggestive or partly nude source covers off the site.
 
-  python3 tools/cover_guard.py embed   copy data/cover-overrides.json into data/catalog.js, then run tools/cover_quality.py
+  python3 tools/cover_guard.py embed   copy data/cover-overrides.json into data/catalog.js (stdlib only)
   python3 tools/cover_guard.py scan    classify every cover / artist picture not seen before, auto-flag, then embed
 
 How it works
@@ -43,16 +43,15 @@ def load(p, dflt):
 def save(p, d, indent=1):
     with open(p, "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False, indent=indent); f.write("\n")
 
-def better_covers():
-    """tools/cover_quality.py: missing, taken-off and objectively poor covers get the item's own official art or a drawn
-    NAVA cover. Run at the start of scan (so official art it picks is classified by the models in the same run) and
-    after every embed (so a flag sends that track to a drawn cover at once). Never fails the run."""
+def quality_report():
+    """tools/cover_quality.py, report only: measures every track cover and writes data/cover-quality.json. It never
+    replaces a cover (owner decision 2026-12-18: no auto-generated covers). Never fails the run."""
     try:
-        import PIL, numpy, fontTools, brotli  # noqa: F401
+        import PIL, numpy  # noqa: F401
     except Exception:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow==13.0.0", "numpy==2.5.5", "fonttools==4.61.1", "brotli==1.2.1"], timeout=600)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow==13.0.0", "numpy==2.5.5"], timeout=600)
     try: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "cover_quality.py"), "scan"], cwd=ROOT, timeout=1800)
-    except Exception as e: print("WARN better covers did not run:", e, file=sys.stderr)
+    except Exception as e: print("WARN cover quality report did not run:", e, file=sys.stderr)
 
 def embed():
     raw = open(CAT, encoding="utf-8").read()
@@ -62,7 +61,6 @@ def embed():
     with open(CAT, "w", encoding="utf-8") as f:
         f.write(head + "window.NV_CATALOG = "); json.dump(data, f, ensure_ascii=False, separators=(",", ":")); f.write(";\n")
     print("cover guard: overrides embedded:", {k: len(v) for k, v in (data.get("coverOverrides") or {}).items()})
-    better_covers()
 
 def refs_of(data):
     """every image reference the site can show, with where it is used"""
@@ -71,14 +69,6 @@ def refs_of(data):
         al = (t.get("album") or {}).get("id")
         for ref, kind in ((t.get("cover"), "cover"), (t.get("origCover"), "cover"), (t["artist"].get("img"), "artist")):
             if ref: out.setdefault(ref, []).append({"kind": kind, "track": t["id"], "album": al, "artist": t["artist"]["id"], "title": t["title"], "by": t["artist"]["name"]})
-    # official art picked by tools/cover_quality.py (covers/gen/o-*) is checked like any source cover; a flag sends the
-    # track back to a drawn cover on the next cover_quality run
-    rep = (load(OV, {}).get("replace") or {})
-    by_id = {t["id"]: t for t in data["tracks"]}
-    for tid, r in rep.items():
-        t = by_id.get(tid)
-        if t and r.get("kind") == "official" and r.get("cover"):
-            out.setdefault(r["cover"], []).append({"kind": "cover", "track": tid, "album": (t.get("album") or {}).get("id"), "artist": t["artist"]["id"], "title": t["title"], "by": t["artist"]["name"]})
     return out
 
 def fetch(ref, dst):
@@ -91,7 +81,7 @@ def fetch(ref, dst):
     return hashlib.sha256(b).hexdigest()
 
 def scan():
-    better_covers()
+    quality_report()
     data = fetch_catalog.read_prev()
     cache, ov = load(SCAN, {}), load(OV, {"tracks": {}, "albums": {}, "artists": {}, "allow": {}})
     refs = refs_of(data)
