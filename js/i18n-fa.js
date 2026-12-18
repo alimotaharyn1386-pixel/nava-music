@@ -3,6 +3,16 @@
   const NV = (window.NV = window.NV || {});
   NV.i18nFa = {
     dict: {
+    "About this track": "درباره‌ی آهنگ",
+    "Energy level": "سطح انرژی",
+    "Low": "کم",
+    "Medium": "متوسط",
+    "High": "زیاد",
+    "Duration": "مدت",
+    "Paste your own lyrics": "متن آهنگ را خودتان وارد کنید",
+    "Open on Internet Archive": "باز کردن در Internet Archive",
+    "Open on Incompetech": "باز کردن در Incompetech",
+    "Open on ccMixter": "باز کردن در ccMixter",
     "Save a copy to Library": "ذخیره‌ی یک نسخه در کتابخانه",
     "Save to Library": "ذخیره در کتابخانه",
     "Remove from Library": "حذف از کتابخانه",
@@ -311,7 +321,7 @@
     "The audio engine starts on your first play.": "موتور صدا با اولین پخش شروع می‌شود.",
     "No lyrics for this track.": "این آهنگ متن ندارد.",
     "A real recording with no words, so there are no lyrics to show.": "یک اجرای واقعی بی‌کلام است، پس متنی برای نمایش ندارد.",
-    "Paste time-synced LRC or plain lyrics. They're stored on this device only.": "متن زمان‌بندی‌شده (LRC) یا متن ساده را بچسبانید. فقط روی همین دستگاه ذخیره می‌شود.",
+    "Paste time-synced LRC or plain lyrics. They're stored on this device only.": "متن زمان‌بندی‌شده (LRC) یا متن ساده را بچسبانید. فقط روی همین دستگاه شما ذخیره می‌شود.",
     "Save lyrics": "ذخیره‌ی متن",
     "Remove my lyrics": "حذف متن من",
     "Lyrics saved on this device": "متن روی این دستگاه ذخیره شد",
