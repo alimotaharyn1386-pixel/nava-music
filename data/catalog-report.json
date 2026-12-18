@@ -1,41 +1,47 @@
 {
- "updated": "2026-12-18T13:04Z",
+ "updated": "2026-12-18T22:13Z",
  "counts": {
-  "persian-rap": 29,
+  "persian-rap": 25,
   "persian": 22,
   "hiphop": 62,
-  "funk": 55,
+  "funk": 57,
   "lofi": 56,
-  "electronic": 61,
-  "more": 63
+  "electronic": 63,
+  "more": 84
  },
  "bySource": {
-  "Audius": 51,
+  "Audius": 47,
   "Jamendo": 211,
-  "Internet Archive": 53,
-  "Incompetech": 18,
+  "Internet Archive": 68,
+  "Incompetech": 23,
   "ccMixter": 8,
-  "Wikimedia Commons": 7
+  "Wikimedia Commons": 12
  },
- "total": 348,
- "new": 18,
+ "total": 369,
+ "new": 41,
  "dropped": [
   {
-   "id": "au-ENPp8vJ",
-   "title": "King of the kings",
+   "id": "au-1gqWZyQ",
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-wYaZZPr",
+   "title": "Madare Adam",
    "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-Pgvj0",
-   "title": "Tahamtan - Shame Akhar",
+   "id": "au-OJpGV",
+   "title": "Tahamtan",
    "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-YJWpK",
-   "title": "Unequal War",
-   "artist": "Reduzi",
+   "id": "au-ENPp8vJ",
+   "title": "King of the kings",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
@@ -45,38 +51,62 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-jYoyY2a",
-   "title": "FardinZelzele - Darooghe",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mGgNKQ",
-   "title": "VAGHTESHE",
-   "artist": "yazdanpanah",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-7AoR0k7",
-   "title": "Khodaye Akharam",
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
    "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
-   "id": "au-Pb2YvPN",
-   "title": "collapse",
-   "artist": "Grizzly bear",
+   "id": "au-x5yAz3j",
+   "title": "Cyanide",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
-   "id": "au-DvpJY",
-   "title": "Password",
-   "artist": "Black Scorpion Music",
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-5xlmAj6",
+   "title": "FardinZelzele - Lookaway",
+   "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-OoKkmZX",
+   "title": "Yadesh Bekheir",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-NokAlEN",
+   "title": "FardinZelzele - Rich",
+   "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-N6Om0",
+   "title": "CUE",
+   "artist": "Persian Empire",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-2za8p",
+   "title": "Shezān | شیزان",
+   "artist": "Taraamoon",
    "why": "audio does not stream"
   },
   {
    "id": "au-K9r2yJy",
    "title": "Persian Wave Music - NO NAME",
+   "artist": "pwmbeats",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-K7g88Mo",
+   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
    "artist": "pwmbeats",
    "why": "audio does not stream"
   },
@@ -87,21 +117,33 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-NvqPp",
-   "title": "7.Saeed Dehghan - Oshaghe Bad Eghbal",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-0v1Pj",
    "title": "Makichi - Our Homeland (Iran)",
    "artist": "Makichi",
    "why": "audio does not stream"
   },
   {
+   "id": "au-xk4b7",
+   "title": "Ali Hosseinzadeh - Hava Sarde",
+   "artist": "Ali Hosseinzadeh",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-d07rY0m",
+   "title": "Unusual Frequence",
+   "artist": "Meghraz",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-Wbjk6",
    "title": "2.Saeed Dehghan X Ashkoosha - Khorshide Masnooyi",
    "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-NQgzQ",
+   "title": "SUCCUBUS",
+   "artist": "FARSIDEOFMYHILL",
    "why": "audio does not stream"
   },
   {
@@ -117,45 +159,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-0MGy5z2",
-   "title": "unknown-holocaust",
-   "artist": "KARENVOX",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-NzEdd30",
    "title": "1) Tamam Mehr-e To Ra — Version 04/12 — English—Saltwater Prayer",
    "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
-   "id": "au-QQG4V",
-   "title": "VAMPIRE BIH",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-549dX",
    "title": "9.Saeed Dehghan - Bipayan",
    "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-l5rpw",
-   "title": "4.Saeed Dehghan - Too Cheshmat 3",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-PVbB9jN",
-   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-ogdBVRd",
-   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
-   "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
@@ -171,9 +183,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-8PY97qO",
-   "title": "1)Tamam Mehr-e To Ra — Version 03/12 — Latin — Ab Litore",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-abdYz",
+   "title": "Countdown",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -183,9 +195,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-QKvv4",
-   "title": "Bargard (Come Back)",
-   "artist": "Dream Noize",
+   "id": "au-mvNA5",
+   "title": "Gerye Dare",
+   "artist": "Ali Hosseinzadeh",
    "why": "audio does not stream"
   },
   {
@@ -195,39 +207,48 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-1V823",
-   "title": "Tab mikonam",
-   "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-KlP1Y",
    "title": "Quantum",
    "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-EJ5Qr",
+   "title": "Sheydaei",
+   "artist": "soheilrajab",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-J7ObVKZ",
+   "title": "Shame",
+   "artist": "BermudaMusic",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-GV1QKgj",
+   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
+   "artist": "جیگر دل قلوه",
    "why": "audio does not stream"
   }
  ],
  "covers": {
   "date": "2026-12-18",
-  "scanned": 15,
+  "scanned": 11,
   "flagged": [],
   "pending": [],
   "toReview": [
-   "au-1gqWZyQ",
-   "au-5xlmAj6",
-   "au-A9P3qQg",
-   "au-EJ5Qr",
-   "au-JBao3EZ",
+   "au-JZAEk8o",
    "au-Kl2Zy",
-   "au-N6Om0",
+   "au-Kz1wB",
    "au-Nlpp3pp",
-   "au-NokAlEN",
-   "au-OJpGV",
-   "au-aW2Pw",
-   "au-mvNA5",
+   "au-Pgyd0",
+   "au-QQG4V",
+   "au-WgKV0",
+   "au-jYoyY2a",
+   "au-jb5E0",
+   "au-lZWoyoO",
    "au-o4jm2w2",
-   "au-vJMpY",
-   "au-xk4b7"
+   "au-r9o4G"
   ],
   "errors": []
  }
