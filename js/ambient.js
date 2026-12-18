@@ -30,7 +30,7 @@
   const CAL_DB = 6;
   const REC = {
     rain: [{ f: "rain-light", loop: 24, trim: -1.1 }, { f: "rain-steady", loop: 24, trim: -0.1 }, { f: "rain-heavy", loop: 24, trim: 0.5 }],
-    fire: [{ f: "fire-low", loop: 24, trim: 12.1 }, { f: "fire-high", loop: 24, trim: 3.3 }],
+    fire: [{ f: "fire-low", loop: 24, trim: 12.1 }, { f: "fire-high", loop: 22, trim: 3.2 }],
     ocean: [{ f: "ocean-low", loop: 30, trim: -1.9 }, { f: "ocean-high", loop: 36, trim: 0.5 }],
     night: [{ f: "night-low", loop: 30, trim: -5.4 }, { f: "night-high", loop: 30, trim: 0.4 }],
   };
@@ -40,7 +40,7 @@
     { f: "rain-steady", title: "Garden rainfall", by: "Lionel Allorge", lic: "Free Art License (FAL)", licUrl: "https://artlibre.org/licence/lal/en/", page: "https://commons.wikimedia.org/wiki/File:Garden_rainfall.ogg" },
     { f: "rain-heavy", title: "Het kletteren van regen op straat", by: "Beeld en Geluid", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0/", page: "https://commons.wikimedia.org/wiki/File:Het_kletteren_van_regen_op_straat_-_SoundCloud_-_Beeld_en_Geluid.ogg" },
     { f: "fire-low", title: "Campfire sound ambience", by: "Glaneur de sons", lic: "CC BY 3.0", licUrl: "https://creativecommons.org/licenses/by/3.0/", page: "https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg" },
-    { f: "fire-high", title: "WWS Bonfireburning", by: "Work With Sounds / Werstas", lic: "CC BY 4.0", licUrl: "https://creativecommons.org/licenses/by/4.0/", page: "https://commons.wikimedia.org/wiki/File:WWS_Bonfireburning.ogg" },
+    { f: "fire-high", title: "Dry grass burning in open fireplace", by: "ezwa (via PDSounds)", lic: "Public domain", licUrl: "https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg", page: "https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg" },
     { f: "ocean-low", title: "Atmo – Ufer Wellen", by: "Burkhard Mücke", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0/", page: "https://commons.wikimedia.org/wiki/File:Atmo_%E2%80%93_Ufer_Wellen.mp3" },
     { f: "ocean-high", title: "Branding aan het strand", by: "Beeld en Geluid", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0/", page: "https://commons.wikimedia.org/wiki/File:Branding_aan_het_strand_-_SoundCloud_-_Beeld_en_Geluid.ogg" },
     { f: "night-low", title: "Audio Hörbild Grillenzirpen – nachts um 3 im Föhrenwald Mödling", by: "DrTrumpet", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0/", page: "https://commons.wikimedia.org/wiki/File:Audio_H%C3%B6rbild_Grillenzirpen_-_nachts_um_3_im_F%C3%B6hrenwald_M%C3%B6dling.ogg" },
