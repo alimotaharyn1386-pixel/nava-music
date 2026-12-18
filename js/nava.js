@@ -3255,10 +3255,10 @@ try {
     /* ambience feature entry (top bar, room, settings, palette): NAVA three-waves, drawn to Lucide rules (24px, 1.75 stroke, round caps); rain stays amb-rain */
     ambience: '<path d="M4.5 6.5c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0"/><path d="M2 12c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0 2.5-1.3 3.75 0"/><path d="M4.5 17.5c1.25-1.3 2.5-1.3 3.75 0s2.5 1.3 3.75 0 2.5-1.3 3.75 0 2.5 1.3 3.75 0"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
-    /* ambience sounds: Lucide 1.93.0 (ISC; moon derived from Feather, MIT): cloud-rain, flame, waves, moon */
+    /* ambience sounds: Lucide 1.93.0 (ISC; moon derived from Feather, MIT): cloud-rain, flame, moon; ocean = Lucide 1.94.0 shell (ISC) so it no longer looks like the three-waves Ambience icon */
     "amb-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
     "amb-fire": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
-    "amb-ocean": '<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
+    "amb-ocean": '<path d="M14 11a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 1 1-20 0 11.93 11.93 0 0 1 2.42-7.22 2 2 0 1 1 3.16 2.44"/>',
     "amb-night": '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
     command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
     bolt: '<path d="M13.2 2.5 4.8 13.6h6.4l-1.2 7.9 8.4-11.1H12z"/>',
