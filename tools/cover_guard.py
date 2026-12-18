@@ -14,7 +14,8 @@ How it works
     hide    NSFWJS Porn >= 0.85 or Hentai >= 0.65 (the explicit classes only; the broad Porn+Hentai+Sexy sum and
             Falconsai alone hid harmless covers, while most covers the owner hid score near zero on both models);
     pending Falconsai nsfw >= 0.15, or Porn >= 0.40, or Hentai >= 0.35, or Sexy >= 0.30: NOT hidden, the original
-            stays on the site and the id is listed under "pending" in data/cover-overrides.json for the owner;
+            stays on the site and the id is listed under "pending" in data/cover-overrides.json for the owner
+            (report only: nothing reads "pending" for display; js/data.js never sees it);
     pass    everything else.
   The models are a coarse first filter: the owner's review of new covers (report "toReview") stays the real check.
 - A hide-band image goes into data/cover-overrides.json at once with auto: true (album id when the source has an album,
@@ -134,7 +135,11 @@ def scan():
     # flagged images (new or earlier, not yet released) -> overrides
     allow = ov.setdefault("allow", {})
     for ref, e in cache.items():
-        if e.get("v") not in ("auto", "replace", "pending") or ref not in refs: continue
+        # the band comes from the scores every run, never from a stored verdict: older verdicts ("replace", the
+        # 2026-12-16/17 "auto" from the Porn+Hentai+Sexy sum) must not hide anything (owner rule 2026-12-18: only
+        # explicit covers are hidden, everything else keeps its original). "pending" is a list only, never a hide.
+        v = verdict(e)
+        if v not in ("auto", "pending") or ref not in refs: continue
         for u in refs[ref]:
             if u["kind"] == "artist" and not any(x["kind"] == "cover" for x in refs[ref]):
                 key, sect = u["artist"], "artists"
@@ -143,7 +148,7 @@ def scan():
             ov.setdefault(sect, {})
             if key in allow or u["track"] in allow or key in ov[sect] or u["track"] in ov.get("tracks", {}) or (u["album"] and u["album"] in ov.get("albums", {})): continue
             score = " ".join("%s=%s" % (k, e[k]) for k in ("f", "P", "H", "S", "phs") if k in e)
-            if e["v"] == "pending":   # shown as is; the owner moves it to a hide section or to "allow"
+            if v == "pending":   # shown as is; the owner moves it to a hide section or to "allow"
                 if key in ov.setdefault("pending", {}): continue
                 ov["pending"][key] = {"section": sect, "title": u["title"], "artist": u["by"], "reason": "model: " + score, "flagged": report["date"]}
                 report["pending"].append({"id": key, "section": sect, "title": u["title"], "artist": u["by"], "ref": ref[:160]}); continue

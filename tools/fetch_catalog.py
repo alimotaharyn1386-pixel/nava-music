@@ -66,8 +66,10 @@ def own_work(t, u):
     return True
 
 import functools
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 @functools.lru_cache(maxsize=None)
 def alive(url):
+    if (url or "").startswith("covers/"): return os.path.exists(os.path.join(ROOT, url))   # a cover mirrored in this repo
     try:
         # the site loads covers in CORS mode (it reads their colours), and some Audius nodes answer such requests
         # with 503 while plain ones get 200: check the way the browser asks
@@ -202,6 +204,13 @@ def ia_meta(page):
         _IA[m.group(1)] = (get("https://archive.org/metadata/" + m.group(1) + "/metadata", tries=2) or {}).get("result") or {}
     return _IA[m.group(1)]
 
+def ia_item_cover(page):
+    """an Internet Archive item's own cover art, mirrored by tools/ia_cover.py into covers/ia-<item>.jpg for items a person
+    reviewed (owner, 2026-12-18); other IA items have none and keep the drawn sleeve."""
+    m = re.search(r"archive\.org/details/([^/?#]+)", page or "")
+    p = "covers/ia-%s.jpg" % re.sub(r"[^A-Za-z0-9_-]", "_", m.group(1)) if m else None
+    return p if p and os.path.exists(os.path.join(ROOT, p)) else None
+
 def shard_track(tr, url, n):
     src = SHARD_SOURCE[tr["source"]]
     ex = tr.get("extra") or {}
@@ -225,7 +234,7 @@ def shard_track(tr, url, n):
     return {
         "id": tr["id"], "title": clean(tidy_title(tr.get("title"), artist), 120), "cat": None, "source": src,
         "artist": {"id": "x-" + slug(artist), "name": artist, "img": None, "bio": "", "page": page_a, "verified": False},
-        "cover": None, "src": url,
+        "cover": ia_item_cover(tr.get("sourcePage")) if tr["source"] == "internetarchive" else None, "src": url,
         # an Internet Archive item holds a whole album: the track's own page is the item page with the file name
         "page": (tr.get("sourcePage") or "") + ("/" + urllib.parse.quote(ex["iaFile"]) if ex.get("iaFile") else ""),
         "licence": tr.get("licenceName") or tr.get("licence"), "licenceUrl": tr.get("licenceUrl"),
