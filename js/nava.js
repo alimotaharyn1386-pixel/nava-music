@@ -3233,7 +3233,8 @@ try {
     speed: '<path d="M12 13l4-4"/><path d="M3.5 17a9 9 0 1 1 17 0"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
     share: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
-    ambience: '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+    /* ambience feature entry (top bar, room, settings, palette): Lucide 1.94.0 audio-waveform (ISC); rain stays amb-rain */
+    ambience: '<path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>',
     stats: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     /* ambience sounds: Lucide 1.93.0 (ISC; moon derived from Feather, MIT): cloud-rain, flame, waves, moon */
     "amb-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
@@ -6369,7 +6370,7 @@ try {
   const CAL_DB = 6;
   const REC = {
     rain: [{ f: "rain-light", loop: 24, trim: -1.1 }, { f: "rain-steady", loop: 24, trim: -0.1 }, { f: "rain-heavy", loop: 24, trim: 0.5 }],
-    fire: [{ f: "fire-low", loop: 24, trim: 12.1 }, { f: "fire-high", loop: 24, trim: 3.3 }],
+    fire: [{ f: "fire-low", loop: 24, trim: 12.1 }, { f: "fire-high", loop: 22, trim: 3.2 }],
     ocean: [{ f: "ocean-low", loop: 30, trim: -1.9 }, { f: "ocean-high", loop: 36, trim: 0.5 }],
     night: [{ f: "night-low", loop: 30, trim: -5.4 }, { f: "night-high", loop: 30, trim: 0.4 }],
   };
@@ -6379,7 +6380,7 @@ try {
     { f: "rain-steady", title: "Garden rainfall", by: "Lionel Allorge", lic: "Free Art License (FAL)", licUrl: "https://artlibre.org/licence/lal/en/", page: "https://commons.wikimedia.org/wiki/File:Garden_rainfall.ogg" },
     { f: "rain-heavy", title: "Het kletteren van regen op straat", by: "Beeld en Geluid", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0/", page: "https://commons.wikimedia.org/wiki/File:Het_kletteren_van_regen_op_straat_-_SoundCloud_-_Beeld_en_Geluid.ogg" },
     { f: "fire-low", title: "Campfire sound ambience", by: "Glaneur de sons", lic: "CC BY 3.0", licUrl: "https://creativecommons.org/licenses/by/3.0/", page: "https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg" },
-    { f: "fire-high", title: "WWS Bonfireburning", by: "Work With Sounds / Werstas", lic: "CC BY 4.0", licUrl: "https://creativecommons.org/licenses/by/4.0/", page: "https://commons.wikimedia.org/wiki/File:WWS_Bonfireburning.ogg" },
+    { f: "fire-high", title: "Dry grass burning in open fireplace", by: "ezwa (via PDSounds)", lic: "Public domain", licUrl: "https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg", page: "https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg" },
     { f: "ocean-low", title: "Atmo – Ufer Wellen", by: "Burkhard Mücke", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0/", page: "https://commons.wikimedia.org/wiki/File:Atmo_%E2%80%93_Ufer_Wellen.mp3" },
     { f: "ocean-high", title: "Branding aan het strand", by: "Beeld en Geluid", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0/", page: "https://commons.wikimedia.org/wiki/File:Branding_aan_het_strand_-_SoundCloud_-_Beeld_en_Geluid.ogg" },
     { f: "night-low", title: "Audio Hörbild Grillenzirpen – nachts um 3 im Föhrenwald Mödling", by: "DrTrumpet", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0/", page: "https://commons.wikimedia.org/wiki/File:Audio_H%C3%B6rbild_Grillenzirpen_-_nachts_um_3_im_F%C3%B6hrenwald_M%C3%B6dling.ogg" },

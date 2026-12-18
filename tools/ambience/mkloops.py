@@ -37,11 +37,18 @@ def lufs(path_or_arr):
     return I,TP
 def wav(p,a):
     import wave; a16=np.clip(a,-1,1); w=wave.open(p,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a16*32767).astype("<i2").tobytes()); w.close()
+def tame(seg,crest):
+    """optional per layer: look-ahead peak limiter (1 ms attack, 50 ms release) so peaks sit at most `crest` dB above the
+    loudness; keeps very impulsive sources (fire crackle) from slamming the mixer's limiter once trimmed up to level"""
+    I,_=lufs(seg); seg=seg*10**((-30-I)/20); wav("/tmp/_t.wav",seg)
+    raw=subprocess.run(["ffmpeg","-v","error","-i","/tmp/_t.wav","-af",f"alimiter=limit={10**((crest-30)/20):.4f}:attack=1:release=50:level=disabled:asc=1","-f","f32le","-"],capture_output=True,check=True).stdout
+    return np.frombuffer(raw,np.float32).astype(np.float64)[:len(seg)]
 os.makedirs(OUT,exist_ok=True); report={}
 for name,c in L.items():
     x=load(os.path.join(RAW,c["file"]),c["from"],c["to"]-c["from"])
     s=choose(x,c["len"],c.get("trough",False)); i0=int(s*SR)
     seg=x[i0:i0+int((c["len"]+X+0.1)*SR)]
+    if c.get("crest"): seg=tame(seg,c["crest"])
     y=make_loop(seg,c["len"])
     I,TP=lufs(y); gdb=min(-23-I,-1.5-TP); y=y*10**(gdb/20)   # -23 LUFS, or less when true peak would pass -1.5 dBTP
     n=len(y); p=int(PAD*SR); padded=np.concatenate([y[n-p:],y,y[:p]])

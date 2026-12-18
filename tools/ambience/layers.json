@@ -28,11 +28,12 @@
   "commons": "Campfire sound ambience.ogg"
  },
  "fire-high": {
-  "file": "WWS_Bonfireburning.ogg",
-  "from": 1,
-  "to": 51,
-  "len": 24,
-  "commons": "WWS Bonfireburning.ogg"
+  "file": "Dry_grass_burning_in_open_fireplace.ogg",
+  "from": 0,
+  "to": 25.5,
+  "len": 22,
+  "commons": "Dry grass burning in open fireplace.ogg",
+  "crest": 23
  },
  "ocean-low": {
   "file": "Atmo_Ufer_Wellen.mp3",
