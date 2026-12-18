@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-17T22:19Z",
+ "updated": "2026-12-18T05:40Z",
  "counts": {
-  "persian-rap": 31,
-  "persian": 33,
+  "persian-rap": 17,
+  "persian": 34,
   "hiphop": 62,
   "funk": 55,
   "lofi": 56,
@@ -10,16 +10,52 @@
   "more": 63
  },
  "bySource": {
-  "Audius": 64,
+  "Audius": 51,
   "Jamendo": 211,
   "Internet Archive": 53,
   "Incompetech": 18,
   "ccMixter": 8,
   "Wikimedia Commons": 7
  },
- "total": 361,
- "new": 21,
+ "total": 348,
+ "new": 11,
  "dropped": [
+  {
+   "id": "au-Kz1wB",
+   "title": "Saat Sheni (Freestyle)",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-wYaZZPr",
+   "title": "Madare Adam",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-OJpGV",
+   "title": "Tahamtan",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-o4jm2w2",
+   "title": "Bude Bad",
+   "artist": "Amir Fiend",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ENPp8vJ",
+   "title": "King of the kings",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-lZWoyoO",
+   "title": "Ghab",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
   {
    "id": "au-dao6QV5",
    "title": "Niyam-Gofatm.Gofty",
@@ -33,9 +69,33 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-A7OKv",
+   "title": "2. Salek",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-x5yAz3j",
    "title": "Cyanide",
    "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-jYoyY2a",
+   "title": "FardinZelzele - Darooghe",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
@@ -51,39 +111,33 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-N6Om0",
-   "title": "CUE",
-   "artist": "Persian Empire",
+   "id": "au-NokAlEN",
+   "title": "FardinZelzele - Rich",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
-   "id": "au-pGKWPRY",
-   "title": "Persian Wave Music - Neon Elegance",
-   "artist": "pwmbeats",
+   "id": "au-mGgNKQ",
+   "title": "VAGHTESHE",
+   "artist": "yazdanpanah",
    "why": "audio does not stream"
   },
   {
-   "id": "au-aW2Pw",
-   "title": "Tehran (Night Mix)",
-   "artist": "HEEN",
+   "id": "au-A9P3qQg",
+   "title": "FardinZelzele - Nemikardam Fekr",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
-   "id": "au-JZAEk8o",
-   "title": "Persian Wave Music - 🎵 Dance of Water",
-   "artist": "pwmbeats",
+   "id": "au-7AoR0k7",
+   "title": "Khodaye Akharam",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
-   "id": "au-K9r2yJy",
-   "title": "Persian Wave Music - NO NAME",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-ablKZag",
-   "title": "Persian Wave Music - الغربة Estrangement",
-   "artist": "pwmbeats",
+   "id": "au-2za8p",
+   "title": "Shezān | شیزان",
+   "artist": "Taraamoon",
    "why": "audio does not stream"
   },
   {
@@ -93,21 +147,33 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-xk4b7",
-   "title": "Ali Hosseinzadeh - Hava Sarde",
-   "artist": "Ali Hosseinzadeh",
+   "id": "au-0v1Pj",
+   "title": "Makichi - Our Homeland (Iran)",
+   "artist": "Makichi",
    "why": "audio does not stream"
   },
   {
-   "id": "au-PVbB9jN",
-   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-d07rY0m",
+   "title": "Unusual Frequence",
+   "artist": "Meghraz",
    "why": "audio does not stream"
   },
   {
-   "id": "au-ogdBVRd",
-   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-Wbjk6",
+   "title": "2.Saeed Dehghan X Ashkoosha - Khorshide Masnooyi",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-549dX",
+   "title": "9.Saeed Dehghan - Bipayan",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-023Bm",
+   "title": "Dj Mamsi - Divaneh",
+   "artist": "Mamsi",
    "why": "audio does not stream"
   },
   {
@@ -117,91 +183,48 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-1V823",
-   "title": "Tab mikonam",
-   "artist": "Ali Hosseinzadeh",
+   "id": "au-Kl2Zy",
+   "title": "Dream Noize - Mibinamet (I See You)",
+   "artist": "Dream Noize",
    "why": "audio does not stream"
   },
   {
-   "id": "au-EJ5Qr",
-   "title": "Sheydaei",
-   "artist": "soheilrajab",
+   "id": "au-QKvv4",
+   "title": "Bargard (Come Back)",
+   "artist": "Dream Noize",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KlP1Y",
+   "title": "Quantum",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-GV1QKgj",
+   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
+   "artist": "جیگر دل قلوه",
    "why": "audio does not stream"
   }
  ],
  "covers": {
-  "date": "2026-12-17",
-  "scanned": 33,
-  "flagged": [
-   {
-    "id": "au-2AwXd",
-    "section": "tracks",
-    "title": "Space",
-    "artist": "Danyykush",
-    "ref": "https://audius-04.staked.cloud/content/QmUmHuLmFDc6nmSVXY9oP3kRj5ifmyiwzzWKu7d43pEgyg/480x480.jpg"
-   },
-   {
-    "id": "al-in-deltitnu-ep",
-    "section": "albums",
-    "title": "Aydio_-_01_-_Track",
-    "artist": "Aydio",
-    "ref": "covers/gen/o-682d8e7d1666.webp"
-   },
-   {
-    "id": "al-in-vkrsnl038-miranda-shvangiradze-talk-to-me-ep",
-    "section": "albums",
-    "title": "Rainy thoughts",
-    "artist": "Miranda Shvangiradze",
-    "ref": "covers/gen/o-328180a31c35.webp"
-   }
-  ],
+  "date": "2026-12-18",
+  "scanned": 16,
+  "flagged": [],
   "toReview": [
-   "au-023Bm",
    "au-0MGy5z2",
-   "au-0v1Pj",
-   "au-1gqWZyQ",
-   "au-2za8p",
-   "au-549dX",
-   "au-7AoR0k7",
-   "au-9Ogdw",
-   "au-A7OKv",
-   "au-A9P3qQg",
-   "au-DvpJY",
-   "au-GV1QKgj",
-   "au-K7g88Mo",
-   "au-Kl2Zy",
-   "au-KlP1Y",
-   "au-NokAlEN",
-   "au-OJpGV",
-   "au-Pb2YvPN",
-   "au-Pgvj0",
+   "au-EJ5Qr",
+   "au-ERb85w",
+   "au-N6Om0",
    "au-Pgyd0",
-   "au-QKvv4",
-   "au-QQG4V",
-   "au-Wbjk6",
    "au-WgKV0",
-   "au-WkjXj",
    "au-YJWpK",
-   "au-YaqKk",
-   "au-aARPvXA",
-   "au-b4dzb",
-   "au-d918M",
-   "au-jYoyY2a",
-   "au-l5rpw",
-   "au-lZWoyoO",
-   "au-mGgNKQ",
+   "au-ablKZag",
+   "au-jb5E0",
    "au-mvNA5",
-   "au-o4jm2w2",
-   "au-qyX9JAb",
    "au-r9o4G",
    "au-rz53g",
-   "au-vYB16Z6",
-   "ia-DWK123--ProleteR_-_01_-_April_Showers",
-   "ia-DWK123--ProleteR_-_02_-_Downtown_Irony",
-   "ia-MIXG032--01_Zipp_-_Pour_Quoi_Royale",
-   "ia-MIXG032--02_Dog_On_Springs_-_Footloose_feat_Paul_Whiteman",
-   "ia-MattGetsBlue--01MensLiberation",
-   "ia-MattGetsBlue--02VibratorBlues"
+   "au-vJMpY"
   ],
   "errors": []
  }
