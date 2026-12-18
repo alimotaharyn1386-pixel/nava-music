@@ -110,10 +110,9 @@
     const items = [...view.querySelectorAll(ENTER[name])].slice(0, 8);
     if (!items.length) return;
     const phone = matchMedia("(max-width: 699px)").matches, tabSwap = /^(fwd|back)$/.test(de.dataset.nav || "");
-    /* PR motion (2026-12-17): with View Transitions a swap already runs two animations (old page out, new page in).
-       Phones add nothing on top; a top-level tab switch adds nothing on any screen (M3 "top level": one fade, no
-       per-item choreography). Opening a page (album, settings...) on a larger screen keeps the short stagger. */
-    if (document.startViewTransition && (phone || tabSwap)) return;
+    /* Final navigation motion (2026-12-18): at most two layers move on a route change (the page and the tab pill).
+       No card stagger runs under a page swap (.nv-vt), including nested pages on a larger screen. */
+    if (de.classList.contains("nv-vt") || (document.startViewTransition && (phone || tabSwap))) return;
     if (phone) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
     setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
@@ -171,30 +170,34 @@
     return "same";
   };
   window.addEventListener("hashchange", () => { NV.closeMenu();
+    const de = document.documentElement;
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
-    document.documentElement.dataset.nav = dir;
-    const still = document.documentElement.getAttribute("data-motion") === "reduce";
-    /* cover → album (prompt 02): the tapped cover flies to the album header (340 ms, transform only, driven below);
-       the rest of the page cross-fades. Needs View Transitions; elsewhere the page fades in as before. */
+    de.dataset.nav = dir;
+    /* Reduced motion: the setting (data-motion=reduce) and the device media query both cut at once. */
+    const still = de.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* cover → album (prompt 02): the tapped cover flies to the album header (400 ms, transform only, driven below);
+       the rest of the page cross-fades. Needs View Transitions; elsewhere the page enters without it. */
     const cs = NV._coverSrc; NV._coverSrc = null;
     let cover = null;
     if (cs && !still && document.startViewTransition && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
-      const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; document.documentElement.dataset.nav = "cover"; NV._coverVT = true; }
+      const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; de.dataset.nav = "cover"; NV._coverVT = true; }
     }
     const go = () => { render(false);
       if (cover) { const ni = $("scroller").querySelector(".phead .art img"); if (ni) { cover.n = ni; ni.style.viewTransitionName = "nv-cover"; if (!ni.complete && cover.img.currentSrc) { cover.full = ni.src; ni.src = cover.img.currentSrc; } cover.r = ni.getBoundingClientRect(); } }
-      if (!document.startViewTransition && dir !== "same") { const v = $("scroller").querySelector(".view"); if (v) v.classList.add("nv-swap"); } };
+      /* browsers without View Transitions: only the new page enters (nv-swap), no old snapshot to slide out;
+         nv-vt turns off content-visibility for the duration so the incoming page is never empty */
+      if (!document.startViewTransition && dir !== "same" && !still) { const v = $("scroller").querySelector(".view"); de.classList.add("nv-vt"); if (v) v.classList.add("nv-swap"); setTimeout(() => { if (!NV._vt) de.classList.remove("nv-vt"); }, 360); } };
     const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
-    try { const de = document.documentElement; de.classList.add("nv-vt"); /* looping decorations pause while pages swap */
+    try { de.classList.add("nv-vt"); /* looping decorations pause while pages swap; content-visibility off */
       const t = document.startViewTransition(go); NV._vt = t;
       const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
-          { duration: NV.motion.dur("medium4"), easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
+          { duration: 400, easing: NV.motion.ease.emphDecel, fill: "both", pseudoElement: "::view-transition-group(nv-cover)" }); }).catch(() => {});
       t.finished.then(done, done);
-    } catch (e) { NV._vt = null; document.documentElement.classList.remove("nv-vt"); go(); endCover(); } });
+    } catch (e) { NV._vt = null; de.classList.remove("nv-vt"); go(); endCover(); } });
   /* remember which cover was tapped, for the cover → album transition */
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[href^='#/album/']"); if (!a) return;
@@ -278,6 +281,92 @@
     NV.bus.on("route", () => NV.measure(upd));
   }
 
+  /* ---------- tab indicator (2026-12-18): one layer per tab row, moved with translate only ----------
+     Phone tab bar: the pill sits behind the active icon and slides horizontally. Desktop sidebar: the same layer
+     wraps the active nav item and slides vertically. Width and height are fixed per row and only written when the
+     layout size changes (never animated); transform carries the motion (css/motion.css, fixed 280 ms spring).
+     dataset.route switches the --tab-* colour at once with no background transition. */
+  let tabInd = null, tabIndSeen = false;
+  function buildTabIndicators() {
+    if (tabInd) return;
+    const mk = (host, kind) => {
+      if (!host) return null;
+      let el = host.querySelector(":scope > .nv-tab-ind");
+      if (!el) { el = h("span", { class: "nv-tab-ind nv-tab-ind-" + kind, "aria-hidden": "true" }); host.prepend(el); }
+      return el;
+    };
+    const bar = $("tabbar"), side = document.querySelector(".navlist");
+    tabInd = { bar: { el: mk(bar, "bar"), host: bar, size: "" }, side: { el: mk(side, "side"), host: side, size: "" } };
+  }
+  function placeTabInd(entry, target, animate) {
+    if (!entry || !entry.el || !entry.host) return;
+    const el = entry.el;
+    if (!target) { el.style.opacity = "0"; entry.box = null; return; }
+    const hr = entry.host.getBoundingClientRect(), tr = target.getBoundingClientRect();
+    if (!tr.width || !tr.height) { el.style.opacity = "0"; entry.box = null; return; }
+    const size = Math.round(tr.width) + "x" + Math.round(tr.height);
+    const x = tr.left - hr.left, y = tr.top - hr.top;
+    const reduce = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const snap = !animate || size !== entry.size || reduce;
+    if (snap) el.style.transition = "none";
+    if (size !== entry.size) { el.style.width = tr.width + "px"; el.style.height = tr.height + "px"; entry.size = size; }
+    el.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
+    el.style.opacity = "1";
+    entry.box = { left: tr.left, top: tr.top };
+    if (snap) { void el.offsetWidth; el.style.transition = ""; }
+  }
+  /* With View Transitions the live tab row is a still snapshot, so the pill itself is a named snapshot (nv-tab-ind)
+     and its group is carried from the old box to the new one with the same pre-sampled spring (Web Animations,
+     transform only). The live indicator snaps to the destination first so the new snapshot is clean. */
+  function animateTabPill(oldBox, newBox) {
+    const vt = NV._vt; if (!vt || !vt.ready) return;
+    const dx = newBox.left - oldBox.left, dy = newBox.top - oldBox.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    const de = document.documentElement, cs = getComputedStyle(de);
+    const raw = cs.getPropertyValue("--nv-tab-spring").trim();
+    const rawMs = cs.getPropertyValue("--nv-tab-ms").trim();
+    const ms = /ms$/.test(rawMs) ? parseFloat(rawMs) : /s$/.test(rawMs) ? parseFloat(rawMs) * 1000 : 280;
+    const m = /^linear\((.*)\)$/.exec(raw);
+    let frames = null;
+    if (m) {
+      const vals = m[1].split(",").map((v) => parseFloat(v));
+      if (vals.length > 2 && vals.every((v) => Number.isFinite(v))) frames = vals.map((v, i) => ({
+        offset: i / (vals.length - 1), easing: "linear",
+        transform: "translate(" + (oldBox.left + dx * v).toFixed(2) + "px, " + (oldBox.top + dy * v).toFixed(2) + "px)"
+      }));
+    }
+    if (!frames) frames = [{ transform: "translate(" + oldBox.left + "px, " + oldBox.top + "px)" }, { transform: "translate(" + newBox.left + "px, " + newBox.top + "px)" }];
+    try { vt.ready.then(() => { if (NV._vt !== vt) return; const a = de.animate(frames, { duration: ms, fill: "both", pseudoElement: "::view-transition-group(nv-tab-ind)" }); if (a && a.finished) a.finished.catch(() => {}); }).catch(() => {}); } catch (e) {}
+  }
+  function syncTabIndicators(animate) {
+    if (!tabInd) return;
+    const de = document.documentElement, vtActive = !!NV._vt, vtSwap = vtActive && /^(fwd|back)$/.test(de.dataset.nav || "");
+    const moves = [];
+    const upd = (entry, target, route) => {
+      if (entry.el) entry.el.dataset.route = target ? route : "";
+      const old = entry.box;
+      placeTabInd(entry, target, animate && !vtActive);
+      if (vtSwap && old && entry.box && (Math.abs(old.left - entry.box.left) > 0.5 || Math.abs(old.top - entry.box.top) > 0.5)) moves.push({ old, now: entry.box });
+    };
+    const barActive = tabInd.bar.host && tabInd.bar.host.querySelector('a[aria-current="page"]');
+    const barIcon = barActive && barActive.querySelector(":scope > svg");
+    upd(tabInd.bar, barIcon, barActive ? barActive.dataset.route : "");
+    const sideActive = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
+    upd(tabInd.side, sideActive, sideActive ? sideActive.dataset.route : "");
+    if (vtSwap && moves.length) animateTabPill(moves[0].old, moves[0].now);
+  }
+  function initTabIndicators() {
+    buildTabIndicators();
+    NV.bus.on("route", () => { syncTabIndicators(tabIndSeen); tabIndSeen = true; });
+    NV.bus.on("lang", () => syncTabIndicators(false));
+    window.addEventListener("resize", () => syncTabIndicators(false));
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => syncTabIndicators(false));
+      if (tabInd.bar.host) ro.observe(tabInd.bar.host);
+      if (tabInd.side.host) ro.observe(tabInd.side.host);
+    }
+  }
+
   /* ---------- boot ---------- */
   const bootStep = (s) => { try { window.NVBoot && window.NVBoot.step(s); } catch (e) {} };
   bootStep("scripts"); // app.js is the last script: everything before it has executed
@@ -297,6 +386,7 @@
     NV.ui.buildBar();
     NV.ui.buildSide();
     syncStatsTab();
+    initTabIndicators();
     /* a link or a refresh opens the page it names (2026-12-14: #/settings, #/library, #/stats… used to fall back to Home);
        only an unknown or empty route opens Home */
     { const n = parse().name; if (!location.hash || !V[n] || n === "notfound") history.replaceState(null, "", "#/home"); else try { history.replaceState({ nvDepth: 0 }, ""); } catch (e) {} }

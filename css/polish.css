@@ -17,15 +17,23 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
    Tokens in css/tokens.css (--tab-<route> = M3 active-indicator container, --tab-<route>-on = on-container).
    Selection is never colour alone: a filled pill (shape) plus a bolder label (weight). M3 navigation bar: 64x32
    active indicator around the icon; navigation drawer (desktop sidebar): full-width pill, label in on-container. */
-.tabbar a[data-route="home"], .nav-item[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
-.tabbar a[data-route="search"], .nav-item[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
-.tabbar a[data-route="drift"], .nav-item[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
-.tabbar a[data-route="library"], .nav-item[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
-.tabbar a[data-route="stats"], .nav-item[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
+.tabbar a[data-route="home"], .nav-item[data-route="home"], .nv-tab-ind[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
+.tabbar a[data-route="search"], .nav-item[data-route="search"], .nv-tab-ind[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
+.tabbar a[data-route="drift"], .nav-item[data-route="drift"], .nv-tab-ind[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
+.tabbar a[data-route="library"], .nav-item[data-route="library"], .nv-tab-ind[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
+.tabbar a[data-route="stats"], .nav-item[data-route="stats"], .nv-tab-ind[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
 .tabbar a > svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; }
+/* One indicator layer per tab row: it moves with translate only (css/motion.css) and takes the target tab's own
+   --tab-* colour at once. The active control itself stays transparent; its icon/label take --tab-on. */
+.navlist { position: relative; }
+.tabbar a, .nav-item { position: relative; z-index: 1; }
+.nv-tab-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; background: var(--tab-ind); will-change: transform; }
+.nv-tab-ind-bar { border-radius: 16px; }
+.nv-tab-ind-side { border-radius: var(--r-pill); }
 :root .tabbar a[aria-current="page"][data-route] { color: var(--text); font-weight: 700; }
-:root .tabbar a[aria-current="page"][data-route] > svg { background: var(--tab-ind); color: var(--tab-on); filter: none; }
-:root .nav-item[aria-current="page"][data-route] { background: var(--tab-ind); color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .tabbar a[aria-current="page"][data-route] > svg { background: transparent; color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route] { background: transparent; color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .nav-item[aria-current="page"][data-route]:hover { background: transparent; }
 :root .nav-item[aria-current="page"][data-route] svg { color: var(--tab-on); filter: none; }
 :root .nav-item[aria-current="page"][data-route]::before { display: none; }
 /* 2026-12-17 (PR #39): the Settings buttons (desktop side rail, phone app bar) show the same active indicator when

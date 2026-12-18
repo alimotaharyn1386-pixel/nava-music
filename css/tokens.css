@@ -81,6 +81,23 @@
   --tab-library: #e6a4e0; --tab-library-on: #2f132d;
   --tab-stats: #a6cc80; --tab-stats-on: #152502;
   --tab-settings: #6dcaf8; --tab-settings-on: #012332; /* 2026-12-17 (PR #39): Settings, hue 232, same recipe */
+
+  /* Final navigation motion (2026-12-18). Fixed values, independent of --dur-k: desktop and phone keep the same
+     numbers and nothing here is shortened by the 20% desktop factor. Only transform and opacity are animated.
+     Tab pill: spring stiffness 460, damping 36, mass 1, 280 ms (analytic overshoot 0.78%, sampled peak 0.69%).
+     Tab swap: old page out 90 ms + new page in 220 ms after 40 ms (overlap, total 260 ms).
+     Nested page enter 280 ms, exit 160 ms. Room open 320 ms, close 180 ms. Mini player first appearance 300 ms. */
+  --nv-tab-spring: linear(0.0000, 0.0159, 0.0571, 0.1155, 0.1849, 0.2600, 0.3371, 0.4134, 0.4867, 0.5557, 0.6194, 0.6774, 0.7294, 0.7755, 0.8159, 0.8510, 0.8810, 0.9065, 0.9280, 0.9458, 0.9604, 0.9723, 0.9818, 0.9893, 0.9951, 0.9994, 1.0026, 1.0049, 1.0064, 1.0068, 1.0048, 1.0024, 1.0000);
+  --nv-tab-ms: 280ms;
+  --nv-tab-out-ms: 90ms;
+  --nv-tab-in-ms: 220ms;
+  --nv-tab-in-delay: 40ms;
+  --nv-page-in-ms: 280ms;
+  --nv-page-out-ms: 160ms;
+  --nv-room-in-ms: 320ms;
+  --nv-room-out-ms: 180ms;
+  --nv-mini-in-ms: 300ms;
+  --nv-swap-dx: 20px;
 }
 
 :root[data-theme="paper"] {

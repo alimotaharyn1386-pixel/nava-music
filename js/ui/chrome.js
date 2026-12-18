@@ -217,7 +217,11 @@
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
       NV.clear(sub); const fl = NV.trackFlags(t); if (fl) sub.append(fl); sub.append(t.artistId ? h("a", { href: "#/artist/" + t.artistId, text: NV.artistName(t) }) : NV.artistName(t));
       NV.clear(mArt); mArt.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 44, height: 44 }));
-      mT.textContent = t.title; NV.clear(mS); { const mf = NV.trackFlags(t); if (mf) mS.append(mf); } mS.append(NV.artistName(t)); mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
+      mT.textContent = t.title; NV.clear(mS); { const mf = NV.trackFlags(t); if (mf) mS.append(mf); } mS.append(NV.artistName(t));
+      /* mini player entrance runs only the first time it leaves the empty state (300 ms fixed; not on tab switches) */
+      const wasEmpty = mini.classList.contains("empty");
+      mini.classList.remove("empty"); document.documentElement.classList.add("has-mini");
+      if (wasEmpty) { mini.classList.remove("nv-mini-enter"); void mini.offsetWidth; mini.classList.add("nv-mini-enter"); setTimeout(() => mini.classList.remove("nv-mini-enter"), 320); }
       tDur.textContent = NV.fmt(P().duration());
       ui.wavePeaks = P().peaks(t.id) || null; ui.waveId = t.id; ui.waveLock = null; /* waveform is decided when a track starts: shown from the first second, or not at all for this play */
       seek.setPeaks(ui.wavePeaks);

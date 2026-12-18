@@ -6,6 +6,7 @@
   const ui = (NV.ui = NV.ui || {});
   const $ = (id) => document.getElementById(id);
   const reduced = () => NV.store.pref("reducedMotion") === "reduce" || (NV.store.pref("reducedMotion") === "system" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const stillMotion = () => document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   ui.reduced = reduced;
 
   /* ---------- queue rows ---------- */
@@ -136,11 +137,12 @@
   ui.closeRoom = function (fromPop) {
     if (!roomOpen) return;
     roomOpen = false; cancelAnimationFrame(raf); document.documentElement.classList.remove("room-open");
-    /* play the exit animation, then hide; reduced motion hides at once */
-    const room = $("room"), fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
-    const onEnd = (e) => { if (e.target === room) fin(); };
+    /* play the 180 ms exit on .room-in, then hide; reduced motion hides at once (the fixed 180 ms is not --dur-k) */
+    const room = $("room"), inner = room.querySelector(".room-in");
+    const fin = () => { clearTimeout(closeT); room.removeEventListener("animationend", onEnd); if (!roomOpen) room.classList.remove("open", "closing"); };
+    const onEnd = (e) => { if (e.target === room || e.target === inner) fin(); };
     clearTimeout(closeT);
-    if (reduced()) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, NV.motion.dur("medium1") + 80); }
+    if (stillMotion() || !inner) fin(); else { room.classList.add("closing"); room.addEventListener("animationend", onEnd); closeT = setTimeout(fin, 180 + 80); }
     if (prevFocus && prevFocus.focus) prevFocus.focus();
     if (!fromPop && history.state && history.state.room) history.back();
   };

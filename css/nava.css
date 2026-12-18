@@ -82,6 +82,23 @@
   --tab-library: #e6a4e0; --tab-library-on: #2f132d;
   --tab-stats: #a6cc80; --tab-stats-on: #152502;
   --tab-settings: #6dcaf8; --tab-settings-on: #012332; /* 2026-12-17 (PR #39): Settings, hue 232, same recipe */
+
+  /* Final navigation motion (2026-12-18). Fixed values, independent of --dur-k: desktop and phone keep the same
+     numbers and nothing here is shortened by the 20% desktop factor. Only transform and opacity are animated.
+     Tab pill: spring stiffness 460, damping 36, mass 1, 280 ms (analytic overshoot 0.78%, sampled peak 0.69%).
+     Tab swap: old page out 90 ms + new page in 220 ms after 40 ms (overlap, total 260 ms).
+     Nested page enter 280 ms, exit 160 ms. Room open 320 ms, close 180 ms. Mini player first appearance 300 ms. */
+  --nv-tab-spring: linear(0.0000, 0.0159, 0.0571, 0.1155, 0.1849, 0.2600, 0.3371, 0.4134, 0.4867, 0.5557, 0.6194, 0.6774, 0.7294, 0.7755, 0.8159, 0.8510, 0.8810, 0.9065, 0.9280, 0.9458, 0.9604, 0.9723, 0.9818, 0.9893, 0.9951, 0.9994, 1.0026, 1.0049, 1.0064, 1.0068, 1.0048, 1.0024, 1.0000);
+  --nv-tab-ms: 280ms;
+  --nv-tab-out-ms: 90ms;
+  --nv-tab-in-ms: 220ms;
+  --nv-tab-in-delay: 40ms;
+  --nv-page-in-ms: 280ms;
+  --nv-page-out-ms: 160ms;
+  --nv-room-in-ms: 320ms;
+  --nv-room-out-ms: 180ms;
+  --nv-mini-in-ms: 300ms;
+  --nv-swap-dx: 20px;
 }
 
 :root[data-theme="paper"] {
@@ -430,8 +447,7 @@ h1.title { font: 600 var(--fs-40)/1.1 var(--serif); }
 
 /* Listening Room */
 .room { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: none; overflow: hidden; }
-.room.open { display: block; animation: roomIn var(--t3) var(--ease); }
-@keyframes roomIn { from { opacity: 0; transform: translateY(24px); } }
+.room.open { display: block; }
 .room .amb { position: absolute; inset: -10%; background-size: cover; background-position: center; filter: blur(70px) saturate(1.4) brightness(0.55); transform: scale(1.1); }
 .room .amb.amb-c, :root[data-theme="paper"] .room .amb.amb-c { filter: none; }
 .room .amb.amb-c > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -1440,43 +1456,9 @@ input[type="range"] { touch-action: none; }
 .tile:active, .card:active { transform: translateY(-1px) scale(0.99); transition-duration: var(--dur-short3); }
 
 /* list entrance after navigation: see "signature entrances" in Motion v2 at the end of this file */
-/* route swaps: only the main column cross-fades (sidebar, player and tab bar stay perfectly still) */
+/* route swaps: only the main column animates (sidebar, player and tab bar stay perfectly still).
+   Every directional tab/page timing and keyframe lives in css/motion.css (loaded last). */
 .main { view-transition-name: nv-main; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-medium3); animation-timing-function: var(--ease-emph-decel); }
-::view-transition-group(nv-main) { animation-duration: 0s; }
-/* 2026-12-12: directional swaps, transform + opacity only (GPU, no layout work, no lag).
-   --nv-dx is the slide distance; Persian mirrors it because its tab bar runs right to left. */
-:root { --nv-dx: 28px; --nv-swap-ease: var(--ease-emph-decel); }
-:root[dir="rtl"], [dir="rtl"] { --nv-dx: -28px; }
-::view-transition-old(nv-main) { animation: nv-vt-out var(--dur-medium1) var(--ease-emph-accel) both; }
-::view-transition-new(nv-main) { animation: nv-vt-in var(--dur-medium3) var(--nv-swap-ease) both; }
-/* taps never get swallowed while a page is still settling in */
-:root::view-transition { pointer-events: none; }
-:root[data-nav="fwd"]::view-transition-old(nv-main) { animation-name: nv-vt-out-fwd; }
-:root[data-nav="fwd"]::view-transition-new(nv-main) { animation-name: nv-vt-in-fwd; }
-:root[data-nav="back"]::view-transition-old(nv-main) { animation-name: nv-vt-out-back; }
-:root[data-nav="back"]::view-transition-new(nv-main) { animation-name: nv-vt-in-back; }
-:root[data-nav="in"]::view-transition-old(nv-main) { animation-name: nv-vt-out-in; }
-:root[data-nav="in"]::view-transition-new(nv-main) { animation-name: nv-vt-in-in; }
-:root[data-nav="out"]::view-transition-old(nv-main) { animation-name: nv-vt-out-out; }
-:root[data-nav="out"]::view-transition-new(nv-main) { animation-name: nv-vt-in-out; }
-@keyframes nv-vt-out { to { opacity: 0; } }
-@keyframes nv-vt-in { from { opacity: 0; } }
-@keyframes nv-vt-out-fwd { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -0.6), 0, 0); } }
-@keyframes nv-vt-in-fwd { from { opacity: 0; transform: translate3d(var(--nv-dx), 0, 0); } }
-@keyframes nv-vt-out-back { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * 0.6), 0, 0); } }
-@keyframes nv-vt-in-back { from { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -1), 0, 0); } }
-@keyframes nv-vt-out-in { to { opacity: 0; transform: scale(0.985); } }
-@keyframes nv-vt-in-in { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(1.01); } }
-@keyframes nv-vt-out-out { to { opacity: 0; transform: translate3d(0, 14px, 0); } }
-@keyframes nv-vt-in-out { from { opacity: 0; transform: scale(0.985); } }
-/* browsers without View Transitions (older iPhones): the new page still eases in the same way */
-.view.nv-swap { animation: nv-vt-in var(--dur-medium3) var(--nv-swap-ease) both; }
-:root[data-nav="fwd"] .view.nv-swap { animation-name: nv-vt-in-fwd; }
-:root[data-nav="back"] .view.nv-swap { animation-name: nv-vt-in-back; }
-:root[data-nav="in"] .view.nv-swap { animation-name: nv-vt-in-in; }
-:root[data-nav="out"] .view.nv-swap { animation-name: nv-vt-in-out; }
-:root[data-motion="reduce"] .view.nv-swap { animation: none; }
 
 /* overlays: enter with ease-out, leave faster with ease-in (NV.dismiss adds .closing) */
 @keyframes nv-fade-in { from { opacity: 0; } }
@@ -1492,20 +1474,13 @@ input[type="range"] { touch-action: none; }
 .toast { animation: nv-toast-in var(--dur-medium2) var(--ease-emph-decel); }
 @keyframes nv-toast-in { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); } }
 
-/* Listening Room: rise in, sink out (room.js adds .closing and hides after animationend) */
-.room.open { animation: nv-room-in var(--dur-long1) var(--ease-emph-decel); }
-.room.open.closing { animation: nv-room-out var(--dur-medium1) var(--ease-emph-accel) forwards; pointer-events: none; }
-@keyframes nv-room-in { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.99); } }
-@keyframes nv-room-out { to { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.99); } }
-.room::before { will-change: transform, opacity; }
+/* Listening Room: rise in, sink out (final 320/180 ms keyframes on .room-in live in css/motion.css;
+   room.js adds .closing and hides after the inner animation ends) */
 
-/* queue / now-playing panel and the mobile mini player slide in */
+/* queue / now-playing panel slides in; the mobile mini player enters only once when it first leaves empty
+   (class nv-mini-enter, added by js/ui/chrome.js; keyframes in css/motion.css) */
 .app.panel-open .panel { animation: nv-panel-in var(--dur-medium3) var(--ease-emph-decel); }
 @keyframes nv-panel-in { from { opacity: 0; transform: translate3d(14px, 0, 0); } }
-@media (max-width: 699px) {
-  .mini:not(.empty) { animation: nv-mini-in var(--dur-medium2) var(--ease-emph-decel); }
-  @keyframes nv-mini-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
-}
 
 /* equaliser glyph on the playing row: scale bars instead of animating their height */
 .eqg i { height: 14px; transform-origin: 50% 100%; animation: nv-eq 900ms var(--ease-in-out) infinite alternate; }
@@ -2271,7 +2246,7 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 @media (prefers-reduced-motion: reduce) { .nv-in { animation: none; } }
 /* cover → album: app.js drives the cover group with a transform-only animation; the page itself only cross-fades */
 ::view-transition-group(nv-cover) { animation: none; transform-origin: 0 0; z-index: 5; }
-::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: var(--dur-medium4); animation-timing-function: var(--ease-emph-decel); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
+::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: 400ms; animation-timing-function: var(--ease-emph-decel); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
 :root[data-nav="cover"]::view-transition-old(nv-main) { animation: nv-vt-fade-out var(--dur-medium1) var(--ease-emph-accel) both; }
 :root[data-nav="cover"]::view-transition-new(nv-main) { animation: nv-vt-fade-in var(--dur-medium3) var(--ease-emph-decel) both; }
 @keyframes nv-vt-fade-out { to { opacity: 0; } }
@@ -2665,15 +2640,23 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
    Tokens in css/tokens.css (--tab-<route> = M3 active-indicator container, --tab-<route>-on = on-container).
    Selection is never colour alone: a filled pill (shape) plus a bolder label (weight). M3 navigation bar: 64x32
    active indicator around the icon; navigation drawer (desktop sidebar): full-width pill, label in on-container. */
-.tabbar a[data-route="home"], .nav-item[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
-.tabbar a[data-route="search"], .nav-item[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
-.tabbar a[data-route="drift"], .nav-item[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
-.tabbar a[data-route="library"], .nav-item[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
-.tabbar a[data-route="stats"], .nav-item[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
+.tabbar a[data-route="home"], .nav-item[data-route="home"], .nv-tab-ind[data-route="home"] { --tab-ind: var(--tab-home); --tab-on: var(--tab-home-on); }
+.tabbar a[data-route="search"], .nav-item[data-route="search"], .nv-tab-ind[data-route="search"] { --tab-ind: var(--tab-search); --tab-on: var(--tab-search-on); }
+.tabbar a[data-route="drift"], .nav-item[data-route="drift"], .nv-tab-ind[data-route="drift"] { --tab-ind: var(--tab-drift); --tab-on: var(--tab-drift-on); }
+.tabbar a[data-route="library"], .nav-item[data-route="library"], .nv-tab-ind[data-route="library"] { --tab-ind: var(--tab-library); --tab-on: var(--tab-library-on); }
+.tabbar a[data-route="stats"], .nav-item[data-route="stats"], .nv-tab-ind[data-route="stats"] { --tab-ind: var(--tab-stats); --tab-on: var(--tab-stats-on); }
 .tabbar a > svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; }
+/* One indicator layer per tab row: it moves with translate only (css/motion.css) and takes the target tab's own
+   --tab-* colour at once. The active control itself stays transparent; its icon/label take --tab-on. */
+.navlist { position: relative; }
+.tabbar a, .nav-item { position: relative; z-index: 1; }
+.nv-tab-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; background: var(--tab-ind); will-change: transform; }
+.nv-tab-ind-bar { border-radius: 16px; }
+.nv-tab-ind-side { border-radius: var(--r-pill); }
 :root .tabbar a[aria-current="page"][data-route] { color: var(--text); font-weight: 700; }
-:root .tabbar a[aria-current="page"][data-route] > svg { background: var(--tab-ind); color: var(--tab-on); filter: none; }
-:root .nav-item[aria-current="page"][data-route] { background: var(--tab-ind); color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .tabbar a[aria-current="page"][data-route] > svg { background: transparent; color: var(--tab-on); filter: none; }
+:root .nav-item[aria-current="page"][data-route] { background: transparent; color: var(--tab-on); font-weight: 700; border-radius: var(--r-pill); }
+:root .nav-item[aria-current="page"][data-route]:hover { background: transparent; }
 :root .nav-item[aria-current="page"][data-route] svg { color: var(--tab-on); filter: none; }
 :root .nav-item[aria-current="page"][data-route]::before { display: none; }
 /* 2026-12-17 (PR #39): the Settings buttons (desktop side rail, phone app bar) show the same active indicator when
@@ -2778,44 +2761,131 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
 }
 
 /* ---- css/motion.css ---- */
-/* NAVA — motion, theme (PR "motion, theme & settings", 2026-12-17). Loaded after home.css.
+/* NAVA — motion (final navigation formula, 2026-12-18). Loaded after home.css.
 
-   Tab switches (tab bar, sidebar) follow Material 3's "top level" pattern: the old page fades out quickly, then the
-   new one fades in, so two half-transparent pages never overlap (m3.material.io/styles/motion/transitions,
-   "Top level" and "Clean fades"). Tokens from css/tokens.css: exit short2 (100 ms) with emphasized accelerate,
-   enter medium1 (250 ms) with emphasized decelerate, starting when the exit ends. Opacity and one 1.5 % scale only,
-   so the compositor runs it; on phones exactly two animations run (old page out, new page in). The rest of the
-   window (sidebar, player, tab bar) does not animate on a route change: it shows its new state at once.
-   Opening a page (album, artist, settings) keeps its own rise-in from refine.css. */
+   Only transform and opacity move. Durations are fixed in css/tokens.css and never use --dur-k, so desktop and
+   phone share the same numbers. At most two things animate on a route change: the page body and the tab pill.
+   The player bar, mini player, sidebar and tab bar stay still (their view-transition names and animation: none
+   rules live in css/refine.css); the Settings gear ring keeps its own small transition.
+
+   1. Top-level tabs (home, search, drift, library, stats), data-nav=fwd|back:
+      old page 90 ms to opacity 0 and 20 px opposite to the tab direction, --ease-emph-accel;
+      new page 220 ms after a 40 ms delay (overlapping the exit) from opacity 0 and 20 px in the tab direction,
+      --ease-emph-decel. No scale; the group snaps, only the snapshots move. In RTL the horizontal axis mirrors.
+   2. Nested pages: data-nav=in enters 280 ms from opacity 0 / translateY(12px), no scale; data-nav=out (back to a
+      tab) leaves in 160 ms to opacity 0 / translateY(12px). Old scale keyframes are gone.
+   3. Tab pill: one layer moved only with translate, 280 ms spring (stiffness 460, damping 36, mass 1: < 1 %
+      overshoot), sampled in --nv-tab-spring (css/tokens.css). Horizontal in the phone tab bar, vertical in the
+      desktop sidebar; the route's own --tab-* colour changes at once with no colour transition.
+   4. Listening Room: open 320 ms / close 180 ms, opacity + translateY only. .room fades opacity only (never a
+      transform) while .room-in rises/sinks; the blurred .amb layer stays under a non-transformed ancestor, so its
+      blur is not re-rasterised every frame.
+   5. Mini player: first appearance only (class nv-mini-enter added by js/ui/chrome.js), 300 ms, opacity + 12 px.
+   6. Cover → album: driven by js/app.js and nv-cover in css/refine.css (medium4, 400 ms, transform only), untouched.
+
+   Reduced motion (setting or device media query): instant cuts, duration 0. */
+
+:root { --nv-tab-x: var(--nv-swap-dx); }
+:root[dir="rtl"] { --nv-tab-x: calc(var(--nv-swap-dx) * -1); }
+:root[data-nav="back"] { --nv-tab-x: calc(var(--nv-swap-dx) * -1); }
+:root[dir="rtl"][data-nav="back"] { --nv-tab-x: var(--nv-swap-dx); }
+
+/* root snapshots never animate on a route change (only the theme reveal below may use them) */
 :root:not(.nv-theming)::view-transition-old(root), :root:not(.nv-theming)::view-transition-new(root) { animation: none; }
-:root[data-nav="fwd"]::view-transition-old(nv-main), :root[data-nav="back"]::view-transition-old(nv-main) { animation: nv-ft-out var(--dur-short2) var(--ease-emph-accel) both; }
-:root[data-nav="fwd"]::view-transition-new(nv-main), :root[data-nav="back"]::view-transition-new(nv-main) { animation: nv-ft-in var(--dur-medium1) var(--ease-emph-decel) var(--dur-short2) both; }
-/* the group would also run the browser's default size/position morph when the two pages differ in height: a third
-   animation with layout-dependent keyframes. Top-level switches snap the box and only fade. */
-:root[data-nav="fwd"]::view-transition-group(nv-main), :root[data-nav="back"]::view-transition-group(nv-main) { animation: none; }
-@keyframes nv-ft-out { to { opacity: 0; } }
-@keyframes nv-ft-in { from { opacity: 0; transform: scale(0.985); } }
-/* without View Transitions the new page alone fades in the same way */
-:root[data-nav="fwd"] .view.nv-swap, :root[data-nav="back"] .view.nv-swap { animation: nv-ft-in var(--dur-medium1) var(--ease-emph-decel) both; }
-:root[data-motion="reduce"] .view.nv-swap { animation: none; }
-/* the root group would run the browser's default size/position animation too: nothing moves outside the main area */
 :root:not(.nv-theming)::view-transition-group(root) { animation: none; }
-/* looping decorations (Drift orb) hold still while pages swap, and phones draw loading covers as a still tone instead
-   of a pulse, so a phone never runs more than the two swap animations */
+:root::view-transition { pointer-events: none; }
+::view-transition-group(nv-main) { animation: none; }
+
+/* 1. top-level tab switches */
+:root[data-nav="fwd"]::view-transition-old(nv-main), :root[data-nav="back"]::view-transition-old(nv-main) {
+  animation: nv-tab-out var(--nv-tab-out-ms) var(--ease-emph-accel) both;
+}
+:root[data-nav="fwd"]::view-transition-new(nv-main), :root[data-nav="back"]::view-transition-new(nv-main) {
+  animation: nv-tab-in var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both;
+}
+@keyframes nv-tab-out { to { opacity: 0; transform: translate3d(calc(var(--nv-tab-x) * -1), 0, 0); } }
+@keyframes nv-tab-in { from { opacity: 0; transform: translate3d(var(--nv-tab-x), 0, 0); } }
+
+/* 2. nested pages: enter (in) and return to a tab (out) */
+:root[data-nav="in"]::view-transition-old(nv-main) { animation: nv-in-old var(--nv-tab-out-ms) var(--ease-emph-accel) both; }
+:root[data-nav="in"]::view-transition-new(nv-main) { animation: nv-page-in var(--nv-page-in-ms) var(--ease-emph-decel) both; }
+:root[data-nav="out"]::view-transition-old(nv-main) { animation: nv-page-out var(--nv-page-out-ms) var(--ease-emph-accel) both; }
+:root[data-nav="out"]::view-transition-new(nv-main) { animation: nv-tab-fade var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
+@keyframes nv-in-old { to { opacity: 0; } }
+@keyframes nv-page-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@keyframes nv-page-out { to { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@keyframes nv-tab-fade { from { opacity: 0; } }
+
+/* fallback without View Transitions (older phones): only the new page animates in; there is no old snapshot */
+.view.nv-swap { animation: nv-tab-in var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
+:root[data-nav="in"] .view.nv-swap { animation: nv-page-in var(--nv-page-in-ms) var(--ease-emph-decel) both; }
+:root[data-nav="out"] .view.nv-swap { animation: nv-tab-fade var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
+
+/* 3. tab pill: translate only, fixed 280 ms spring; colour comes from the data-route token, no background transition.
+   With View Transitions the live tab row is a still image, so the pill is lifted as its own snapshot (nv-tab-ind,
+   only on top-level fwd/back, only the visible row) and js/app.js moves its group from the old box to the new one
+   with the same spring (Web Animations, transform only). Old snapshot hidden, new snapshot shown at full opacity:
+   the new tab's colour appears at once. Nested pages and covers have no pill snapshot. */
+.nv-tab-ind { transition: transform var(--nv-tab-ms) var(--nv-tab-spring); }
+.navlist .nv-tab-ind, .tabbar .nv-tab-ind { view-transition-name: none; }
+@media (max-width: 699px) {
+  :root[data-nav="fwd"] .tabbar .nv-tab-ind, :root[data-nav="back"] .tabbar .nv-tab-ind { view-transition-name: nv-tab-ind; }
+}
+@media (min-width: 700px) {
+  :root[data-nav="fwd"] .navlist .nv-tab-ind, :root[data-nav="back"] .navlist .nv-tab-ind { view-transition-name: nv-tab-ind; }
+}
+::view-transition-group(nv-tab-ind) { animation: none; transform-origin: 0 0; z-index: 4; }
+::view-transition-old(nv-tab-ind) { display: none; }
+::view-transition-new(nv-tab-ind) { animation: none; mix-blend-mode: normal; }
+
+/* 4. Listening Room: the room fades (opacity only on .room, never a transform) while its contents rise/sink
+   (transform + opacity on .room-in). The blurred .amb layer stays under a non-transformed ancestor, so the blur
+   is rasterised once and never redrawn per frame. */
+.room.open { animation: nv-room-fade var(--nv-room-in-ms) var(--ease-emph-decel) both; }
+.room.open .room-in { animation: nv-room-in var(--nv-room-in-ms) var(--ease-emph-decel) both; }
+.room.open.closing { animation: nv-room-fade-out var(--nv-room-out-ms) var(--ease-emph-accel) forwards; pointer-events: none; }
+.room.open.closing .room-in { animation: nv-room-out var(--nv-room-out-ms) var(--ease-emph-accel) forwards; pointer-events: none; }
+@keyframes nv-room-fade { from { opacity: 0; } }
+@keyframes nv-room-fade-out { to { opacity: 0; } }
+@keyframes nv-room-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+@keyframes nv-room-out { to { opacity: 0; transform: translate3d(0, 16px, 0); } }
+
+/* 5. mini player: one entrance when it first leaves the empty state (never on tab switches) */
+@keyframes nv-mini-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@media (max-width: 699px) {
+  .mini.nv-mini-enter { animation: nv-mini-in var(--nv-mini-in-ms) var(--ease-emph-decel) both; }
+}
+
+/* looping decorations (Drift orb, cover drift) hold still while pages swap; loading covers stay still on phones */
 :root.nv-vt .orb { animation-play-state: paused; }
-/* Drift review (2026-12-17): the orb holds still while scrolled off screen (views2.js IntersectionObserver) */
 .orb.nv-off { animation-play-state: paused; }
 @media (max-width: 699px) { .view .art:has(> img):not(.x-loaded), .lib-item .art:has(> img):not(.x-loaded) { animation: none; } }
 
-/* Rendering work (PR motion, 2026-12-17). Tab pages skip style, layout and paint for sections that are off screen
-   until they come near (content-visibility: auto; web.dev/articles/content-visibility). "auto" in the size keeps a
-   section's real height once it has been drawn. Home keeps its own rule (refine.css). A page that reopens mid-way
-   (.nv-whole) renders in full so the remembered scroll lands on the same content. */
+/* Rendering work. Tab pages skip style, layout and paint for sections that are off screen until they come near
+   (content-visibility: auto; web.dev/articles/content-visibility). "auto" in the size keeps a section's real height
+   once it has been drawn. Home keeps its own rule (css/refine.css). A page that reopens mid-way (.nv-whole) renders
+   in full so the remembered scroll lands on the same content. During a route swap (:root.nv-vt) every section is
+   rendered in full, otherwise the new page would fade in empty and its content would pop in afterwards. */
 body:is([data-section="search"], [data-section="drift"], [data-section="library"], [data-section="stats"]) .view:not(.nv-whole) section.sec { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+:root.nv-vt .view section.sec { content-visibility: visible !important; }
+
+/* Reduced motion: every motion above becomes an instant cut (the setting and the device media query both apply). */
+:root[data-motion="reduce"] .nv-tab-ind,
+:root[data-motion="reduce"] .view.nv-swap,
+:root[data-motion="reduce"] .mini.nv-mini-enter,
+:root[data-motion="reduce"] .room.open,
+:root[data-motion="reduce"] .room.open .room-in,
+:root[data-motion="reduce"] .room.open.closing,
+:root[data-motion="reduce"] .room.open.closing .room-in { transition: none !important; animation: none !important; }
+:root[data-motion="reduce"]::view-transition-old(nv-main), :root[data-motion="reduce"]::view-transition-new(nv-main) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nv-tab-ind, .view.nv-swap, .mini.nv-mini-enter, .room.open, .room.open .room-in, .room.open.closing, .room.open.closing .room-in { transition: none !important; animation: none !important; }
+  ::view-transition-old(nv-main), ::view-transition-new(nv-main) { animation: none !important; }
+}
 
 /* Theme reveal (PR motion, 2026-12-17): when the switch starts from a control, both root snapshots stop their
    cross-fade and the new theme is uncovered by a circle that grows from the control (clip-path animated from
-   js/app.js with the Web Animations API, long2 = 500 ms, standard easing). */
+   js/app.js with the Web Animations API, long2 = 500 ms, standard easing). Kept separate from tab swaps. */
 :root.nv-theming.nv-reveal::view-transition-old(root), :root.nv-theming.nv-reveal::view-transition-new(root) { animation: none !important; mix-blend-mode: normal; }
 :root.nv-theming.nv-reveal::view-transition-new(root) { z-index: 1; }
 

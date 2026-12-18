@@ -68,43 +68,9 @@
 .tile:active, .card:active { transform: translateY(-1px) scale(0.99); transition-duration: var(--dur-short3); }
 
 /* list entrance after navigation: see "signature entrances" in Motion v2 at the end of this file */
-/* route swaps: only the main column cross-fades (sidebar, player and tab bar stay perfectly still) */
+/* route swaps: only the main column animates (sidebar, player and tab bar stay perfectly still).
+   Every directional tab/page timing and keyframe lives in css/motion.css (loaded last). */
 .main { view-transition-name: nv-main; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-medium3); animation-timing-function: var(--ease-emph-decel); }
-::view-transition-group(nv-main) { animation-duration: 0s; }
-/* 2026-12-12: directional swaps, transform + opacity only (GPU, no layout work, no lag).
-   --nv-dx is the slide distance; Persian mirrors it because its tab bar runs right to left. */
-:root { --nv-dx: 28px; --nv-swap-ease: var(--ease-emph-decel); }
-:root[dir="rtl"], [dir="rtl"] { --nv-dx: -28px; }
-::view-transition-old(nv-main) { animation: nv-vt-out var(--dur-medium1) var(--ease-emph-accel) both; }
-::view-transition-new(nv-main) { animation: nv-vt-in var(--dur-medium3) var(--nv-swap-ease) both; }
-/* taps never get swallowed while a page is still settling in */
-:root::view-transition { pointer-events: none; }
-:root[data-nav="fwd"]::view-transition-old(nv-main) { animation-name: nv-vt-out-fwd; }
-:root[data-nav="fwd"]::view-transition-new(nv-main) { animation-name: nv-vt-in-fwd; }
-:root[data-nav="back"]::view-transition-old(nv-main) { animation-name: nv-vt-out-back; }
-:root[data-nav="back"]::view-transition-new(nv-main) { animation-name: nv-vt-in-back; }
-:root[data-nav="in"]::view-transition-old(nv-main) { animation-name: nv-vt-out-in; }
-:root[data-nav="in"]::view-transition-new(nv-main) { animation-name: nv-vt-in-in; }
-:root[data-nav="out"]::view-transition-old(nv-main) { animation-name: nv-vt-out-out; }
-:root[data-nav="out"]::view-transition-new(nv-main) { animation-name: nv-vt-in-out; }
-@keyframes nv-vt-out { to { opacity: 0; } }
-@keyframes nv-vt-in { from { opacity: 0; } }
-@keyframes nv-vt-out-fwd { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -0.6), 0, 0); } }
-@keyframes nv-vt-in-fwd { from { opacity: 0; transform: translate3d(var(--nv-dx), 0, 0); } }
-@keyframes nv-vt-out-back { to { opacity: 0; transform: translate3d(calc(var(--nv-dx) * 0.6), 0, 0); } }
-@keyframes nv-vt-in-back { from { opacity: 0; transform: translate3d(calc(var(--nv-dx) * -1), 0, 0); } }
-@keyframes nv-vt-out-in { to { opacity: 0; transform: scale(0.985); } }
-@keyframes nv-vt-in-in { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(1.01); } }
-@keyframes nv-vt-out-out { to { opacity: 0; transform: translate3d(0, 14px, 0); } }
-@keyframes nv-vt-in-out { from { opacity: 0; transform: scale(0.985); } }
-/* browsers without View Transitions (older iPhones): the new page still eases in the same way */
-.view.nv-swap { animation: nv-vt-in var(--dur-medium3) var(--nv-swap-ease) both; }
-:root[data-nav="fwd"] .view.nv-swap { animation-name: nv-vt-in-fwd; }
-:root[data-nav="back"] .view.nv-swap { animation-name: nv-vt-in-back; }
-:root[data-nav="in"] .view.nv-swap { animation-name: nv-vt-in-in; }
-:root[data-nav="out"] .view.nv-swap { animation-name: nv-vt-in-out; }
-:root[data-motion="reduce"] .view.nv-swap { animation: none; }
 
 /* overlays: enter with ease-out, leave faster with ease-in (NV.dismiss adds .closing) */
 @keyframes nv-fade-in { from { opacity: 0; } }
@@ -120,20 +86,13 @@
 .toast { animation: nv-toast-in var(--dur-medium2) var(--ease-emph-decel); }
 @keyframes nv-toast-in { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); } }
 
-/* Listening Room: rise in, sink out (room.js adds .closing and hides after animationend) */
-.room.open { animation: nv-room-in var(--dur-long1) var(--ease-emph-decel); }
-.room.open.closing { animation: nv-room-out var(--dur-medium1) var(--ease-emph-accel) forwards; pointer-events: none; }
-@keyframes nv-room-in { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.99); } }
-@keyframes nv-room-out { to { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.99); } }
-.room::before { will-change: transform, opacity; }
+/* Listening Room: rise in, sink out (final 320/180 ms keyframes on .room-in live in css/motion.css;
+   room.js adds .closing and hides after the inner animation ends) */
 
-/* queue / now-playing panel and the mobile mini player slide in */
+/* queue / now-playing panel slides in; the mobile mini player enters only once when it first leaves empty
+   (class nv-mini-enter, added by js/ui/chrome.js; keyframes in css/motion.css) */
 .app.panel-open .panel { animation: nv-panel-in var(--dur-medium3) var(--ease-emph-decel); }
 @keyframes nv-panel-in { from { opacity: 0; transform: translate3d(14px, 0, 0); } }
-@media (max-width: 699px) {
-  .mini:not(.empty) { animation: nv-mini-in var(--dur-medium2) var(--ease-emph-decel); }
-  @keyframes nv-mini-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
-}
 
 /* equaliser glyph on the playing row: scale bars instead of animating their height */
 .eqg i { height: 14px; transform-origin: 50% 100%; animation: nv-eq 900ms var(--ease-in-out) infinite alternate; }
@@ -899,7 +858,7 @@ body[data-section="settings"] .nv-in { animation-name: nv-in-fade; }
 @media (prefers-reduced-motion: reduce) { .nv-in { animation: none; } }
 /* cover → album: app.js drives the cover group with a transform-only animation; the page itself only cross-fades */
 ::view-transition-group(nv-cover) { animation: none; transform-origin: 0 0; z-index: 5; }
-::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: var(--dur-medium4); animation-timing-function: var(--ease-emph-decel); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
+::view-transition-old(nv-cover), ::view-transition-new(nv-cover) { animation-duration: 400ms; animation-timing-function: var(--ease-emph-decel); height: 100%; object-fit: cover; border-radius: 10px; overflow: hidden; }
 :root[data-nav="cover"]::view-transition-old(nv-main) { animation: nv-vt-fade-out var(--dur-medium1) var(--ease-emph-accel) both; }
 :root[data-nav="cover"]::view-transition-new(nv-main) { animation: nv-vt-fade-in var(--dur-medium3) var(--ease-emph-decel) both; }
 @keyframes nv-vt-fade-out { to { opacity: 0; } }
