@@ -8,7 +8,7 @@
      so the browser streams with byte ranges as usual. Offline saves stay in NAVA's own storage as before.
    A network read that answers 429/5xx with nothing cached is tried once more after a jittered backoff (Retry-After up to
    8 s honoured). VERSION is set by tools/build.mjs. */
-const VERSION = "1563d970";
+const VERSION = "bf1590fa";
 const SHELL = "nava-shell-" + VERSION;
 const DATA = "nava-data-1";
 const ART = "nava-art-1", ART_MAX = 250;
