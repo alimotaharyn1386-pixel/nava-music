@@ -728,6 +728,25 @@ try {
 (function () {
   const NV = (window.NV = window.NV || {});
 
+  /* Profile name (2026-12-18): a display name, not a message. Unicode letters in any script (Persian,
+     Latin, Arabic, ...), combining marks, ZWNJ, spaces, hyphen and apostrophe; no digits, emoji, symbols or
+     control characters; at most 30 characters. keepEdge lets the Settings field keep one trailing space while
+     someone is typing a second word; everything saved is trimmed and collapsed. */
+  const PROFILE_NAME_MAX = 30;
+  function cleanProfileName(v, keepEdge) {
+    if (typeof v !== "string") return "";
+    let s = v.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").normalize("NFC");
+    s = s.replace(/[’‘‚`´]/g, "'").replace(/[‐‑‒–—―]/g, "-");
+    s = s.replace(/[^\p{L}\p{M}\u200c '\-]/gu, "");
+    s = s.replace(/[ \t]+/g, " ");
+    s = s.replace(/^[\s'\-\u200c]+/, "");
+    if (!keepEdge) s = s.replace(/[\s'\-\u200c]+$/, "");
+    s = Array.from(s).slice(0, PROFILE_NAME_MAX).join("");
+    return keepEdge ? s : s.trim();
+  }
+  NV.cleanProfileName = cleanProfileName;
+  NV.PROFILE_NAME_MAX = PROFILE_NAME_MAX;
+
   /* ---------- event bus ---------- */
   const handlers = {};
   NV.bus = {
@@ -833,7 +852,7 @@ try {
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
-    profileName: (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40) : ""),
+    profileName: (v) => cleanProfileName(v),
     profileAvatar: (v) => (typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 120000 ? v : ""),
     libTab: (v) => (["songs", "albums", "artists", "playlists"].includes(v) ? v : "playlists"),
     eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
@@ -859,7 +878,7 @@ try {
     _raw: { put, del, get, clear, mem },
 
     /* prefs */
-    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
+    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return k === "profileName" ? cleanProfileName(v) : v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
     setPref(k, v) { put("prefs", k, v); NV.bus.emit("pref", { k, v }); },
     defaults: DEFAULT_PREFS,
 
@@ -5796,12 +5815,34 @@ try {
       if (S.pref("profileAvatar") !== url) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); return; }
       redrawAv(); NV.toast("Picture saved on this device"); });
     const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
-    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
-    nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
+    const profMax = NV.PROFILE_NAME_MAX || 30;
+    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: String(profMax), autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-hint nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
+    const applyName = (final) => {
+      const raw = nameIn.value, pos = nameIn.selectionStart == null ? raw.length : nameIn.selectionStart;
+      const before = NV.cleanProfileName(raw.slice(0, pos), !final).length;
+      const clean = NV.cleanProfileName(raw, !final);
+      if (clean !== raw) {
+        nameIn.value = clean;
+        try { const at = Math.max(0, Math.min(before, clean.length)); nameIn.setSelectionRange(at, at); } catch (e) {}
+      }
+      return NV.cleanProfileName(clean, false);
+    };
+    const saveName = (final) => {
+      const v = applyName(final);
+      if (pr("profileName") !== v) { S.setPref("profileName", v); if (!pr("profileAvatar")) redrawAv(); }
+    };
+    const queueName = NV.debounce(() => {
+      const v = NV.cleanProfileName(nameIn.value, false);
+      if (pr("profileName") !== v) { S.setPref("profileName", v); if (!pr("profileAvatar")) redrawAv(); }
+    }, 300);
+    nameIn.addEventListener("input", () => { applyName(false); queueName(); });
+    nameIn.addEventListener("change", () => saveName(true));
+    nameIn.addEventListener("blur", () => saveName(true));
     const profH = h("h2", { class: "serif", id: "set-profile-h", tabindex: "-1", style: { fontSize: "24px" }, text: "Profile" });
     const profile = h("section", { class: "sec set-list nv-profile", id: "set-profile", "aria-labelledby": "set-profile-h" }, profH,
       h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
         h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
+        h("p", { class: "note", id: "nv-profile-hint", style: { margin: "0 0 8px" }, text: "Up to 30 letters, spaces, hyphens or apostrophes." }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
       h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
     v.append(profile);
@@ -8237,6 +8278,7 @@ try {
     return "same";
   };
   window.addEventListener("hashchange", () => { NV.closeMenu();
+    clearTabPill();
     const de = document.documentElement;
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     de.dataset.nav = dir;
@@ -8258,7 +8300,7 @@ try {
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { de.classList.add("nv-vt"); /* looping decorations pause while pages swap; content-visibility off */
       const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } endCover(); };
+      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } clearTabPill(); endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
@@ -8372,7 +8414,7 @@ try {
     const hr = entry.host.getBoundingClientRect(), tr = target.getBoundingClientRect();
     if (!tr.width || !tr.height) { el.style.opacity = "0"; entry.box = null; return; }
     const size = Math.round(tr.width) + "x" + Math.round(tr.height);
-    const x = tr.left - hr.left, y = tr.top - hr.top;
+    const x = tr.left - hr.left - entry.host.clientLeft, y = tr.top - hr.top - entry.host.clientTop;
     const reduce = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const snap = !animate || size !== entry.size || reduce;
     if (snap) el.style.transition = "none";
@@ -8420,7 +8462,28 @@ try {
     upd(tabInd.bar, barIcon, barActive ? barActive.dataset.route : "");
     const sideActive = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
     upd(tabInd.side, sideActive, sideActive ? sideActive.dataset.route : "");
-    if (vtSwap && moves.length) animateTabPill(moves[0].old, moves[0].now);
+    if (vtSwap && moves.length) { fillTabPill(); animateTabPill(moves[0].old, moves[0].now); }
+  }
+  function clearTabPill() {
+    document.documentElement.classList.remove("nv-tab-move");
+    if (!tabInd) return;
+    if (tabInd.bar && tabInd.bar.el) tabInd.bar.el.replaceChildren();
+    if (tabInd.side && tabInd.side.el) tabInd.side.el.replaceChildren();
+  }
+  function fillTabPill() {
+    if (!tabInd) return;
+    const phone = matchMedia("(max-width: 699px)").matches;
+    if (phone && tabInd.bar && tabInd.bar.el) {
+      const active = tabInd.bar.host && tabInd.bar.host.querySelector('a[aria-current="page"]');
+      const glyph = active && active.querySelector(":scope > svg");
+      tabInd.bar.el.replaceChildren(glyph ? glyph.cloneNode(true) : document.createTextNode(""));
+    } else if (!phone && tabInd.side && tabInd.side.el) {
+      const active = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
+      const wrap = h("span", { class: "nv-tab-clone", "aria-hidden": "true" });
+      if (active) [...active.children].forEach((c) => wrap.appendChild(c.cloneNode(true)));
+      tabInd.side.el.replaceChildren(wrap);
+    }
+    document.documentElement.classList.add("nv-tab-move");
   }
   function initTabIndicators() {
     buildTabIndicators();

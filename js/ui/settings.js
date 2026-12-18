@@ -94,12 +94,34 @@
       if (S.pref("profileAvatar") !== url) { NV.toast("That picture couldn't be used. Try a JPEG or PNG.", { err: true }); return; }
       redrawAv(); NV.toast("Picture saved on this device"); });
     const rmB = h("button", { class: "btn btn-sm", type: "button", hidden: !pr("profileAvatar"), text: "Remove picture", onclick: () => { S.setPref("profileAvatar", ""); redrawAv(); } });
-    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: "40", autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
-    nameIn.addEventListener("input", NV.debounce(() => { S.setPref("profileName", nameIn.value.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40)); if (!pr("profileAvatar")) redrawAv(); }, 300));
+    const profMax = NV.PROFILE_NAME_MAX || 30;
+    const nameIn = h("input", { class: "input", id: "nv-profile-name", type: "text", maxlength: String(profMax), autocomplete: "nickname", value: pr("profileName"), placeholder: "Your name", "aria-describedby": "nv-profile-hint nv-profile-note", style: { maxWidth: "260px", minHeight: "44px" } });
+    const applyName = (final) => {
+      const raw = nameIn.value, pos = nameIn.selectionStart == null ? raw.length : nameIn.selectionStart;
+      const before = NV.cleanProfileName(raw.slice(0, pos), !final).length;
+      const clean = NV.cleanProfileName(raw, !final);
+      if (clean !== raw) {
+        nameIn.value = clean;
+        try { const at = Math.max(0, Math.min(before, clean.length)); nameIn.setSelectionRange(at, at); } catch (e) {}
+      }
+      return NV.cleanProfileName(clean, false);
+    };
+    const saveName = (final) => {
+      const v = applyName(final);
+      if (pr("profileName") !== v) { S.setPref("profileName", v); if (!pr("profileAvatar")) redrawAv(); }
+    };
+    const queueName = NV.debounce(() => {
+      const v = NV.cleanProfileName(nameIn.value, false);
+      if (pr("profileName") !== v) { S.setPref("profileName", v); if (!pr("profileAvatar")) redrawAv(); }
+    }, 300);
+    nameIn.addEventListener("input", () => { applyName(false); queueName(); });
+    nameIn.addEventListener("change", () => saveName(true));
+    nameIn.addEventListener("blur", () => saveName(true));
     const profH = h("h2", { class: "serif", id: "set-profile-h", tabindex: "-1", style: { fontSize: "24px" }, text: "Profile" });
     const profile = h("section", { class: "sec set-list nv-profile", id: "set-profile", "aria-labelledby": "set-profile-h" }, profH,
       h("div", { class: "nv-prof-row" }, avBox, h("div", { class: "nv-prof-ctl" },
         h("label", { for: "nv-profile-name", class: "nv-prof-lbl", text: "Name" }), nameIn,
+        h("p", { class: "note", id: "nv-profile-hint", style: { margin: "0 0 8px" }, text: "Up to 30 letters, spaces, hyphens or apostrophes." }),
         h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, h("label", { class: "btn btn-sm", for: "nv-avatar-file", tabindex: "0", onkeydown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pic.click()), text: "Choose picture" }), pic, rmB))),
       h("p", { class: "note", id: "nv-profile-note", text: "Your profile, like all your settings, stays on this device. NAVA has no accounts and sends none of it anywhere. Export backup (below) is the only way it leaves, and only when you choose." }));
     v.append(profile);

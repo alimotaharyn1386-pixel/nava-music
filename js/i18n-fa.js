@@ -28,6 +28,7 @@
     "Move left": "به چپ بردن",
     "Move right": "به راست بردن",
     "Your name": "نام شما",
+    "Up to 30 letters, spaces, hyphens or apostrophes.": "حداکثر ۳۰ حرف، فاصله، خط تیره یا آپوستروف.",
     "Choose picture": "انتخاب تصویر",
     "Remove picture": "حذف تصویر",
     "Picture saved on this device": "تصویر روی همین دستگاه ذخیره شد",

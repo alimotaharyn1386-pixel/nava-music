@@ -170,6 +170,7 @@
     return "same";
   };
   window.addEventListener("hashchange", () => { NV.closeMenu();
+    clearTabPill();
     const de = document.documentElement;
     const to = parse().name, dir = navDir(lastRoute, to); lastRoute = to;
     de.dataset.nav = dir;
@@ -191,7 +192,7 @@
     if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
     try { de.classList.add("nv-vt"); /* looping decorations pause while pages swap; content-visibility off */
       const t = document.startViewTransition(go); NV._vt = t;
-      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } endCover(); };
+      const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); } clearTabPill(); endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;
         document.documentElement.animate({ transform: [`translate(${o.left}px, ${o.top}px) scale(${o.width / r.width}, ${o.height / r.height})`, `translate(${r.left}px, ${r.top}px)`] },
@@ -305,7 +306,7 @@
     const hr = entry.host.getBoundingClientRect(), tr = target.getBoundingClientRect();
     if (!tr.width || !tr.height) { el.style.opacity = "0"; entry.box = null; return; }
     const size = Math.round(tr.width) + "x" + Math.round(tr.height);
-    const x = tr.left - hr.left, y = tr.top - hr.top;
+    const x = tr.left - hr.left - entry.host.clientLeft, y = tr.top - hr.top - entry.host.clientTop;
     const reduce = document.documentElement.getAttribute("data-motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const snap = !animate || size !== entry.size || reduce;
     if (snap) el.style.transition = "none";
@@ -353,7 +354,28 @@
     upd(tabInd.bar, barIcon, barActive ? barActive.dataset.route : "");
     const sideActive = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
     upd(tabInd.side, sideActive, sideActive ? sideActive.dataset.route : "");
-    if (vtSwap && moves.length) animateTabPill(moves[0].old, moves[0].now);
+    if (vtSwap && moves.length) { fillTabPill(); animateTabPill(moves[0].old, moves[0].now); }
+  }
+  function clearTabPill() {
+    document.documentElement.classList.remove("nv-tab-move");
+    if (!tabInd) return;
+    if (tabInd.bar && tabInd.bar.el) tabInd.bar.el.replaceChildren();
+    if (tabInd.side && tabInd.side.el) tabInd.side.el.replaceChildren();
+  }
+  function fillTabPill() {
+    if (!tabInd) return;
+    const phone = matchMedia("(max-width: 699px)").matches;
+    if (phone && tabInd.bar && tabInd.bar.el) {
+      const active = tabInd.bar.host && tabInd.bar.host.querySelector('a[aria-current="page"]');
+      const glyph = active && active.querySelector(":scope > svg");
+      tabInd.bar.el.replaceChildren(glyph ? glyph.cloneNode(true) : document.createTextNode(""));
+    } else if (!phone && tabInd.side && tabInd.side.el) {
+      const active = tabInd.side.host && tabInd.side.host.querySelector('.nav-item[aria-current="page"]');
+      const wrap = h("span", { class: "nv-tab-clone", "aria-hidden": "true" });
+      if (active) [...active.children].forEach((c) => wrap.appendChild(c.cloneNode(true)));
+      tabInd.side.el.replaceChildren(wrap);
+    }
+    document.documentElement.classList.add("nv-tab-move");
   }
   function initTabIndicators() {
     buildTabIndicators();

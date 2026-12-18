@@ -2,6 +2,25 @@
 (function () {
   const NV = (window.NV = window.NV || {});
 
+  /* Profile name (2026-12-18): a display name, not a message. Unicode letters in any script (Persian,
+     Latin, Arabic, ...), combining marks, ZWNJ, spaces, hyphen and apostrophe; no digits, emoji, symbols or
+     control characters; at most 30 characters. keepEdge lets the Settings field keep one trailing space while
+     someone is typing a second word; everything saved is trimmed and collapsed. */
+  const PROFILE_NAME_MAX = 30;
+  function cleanProfileName(v, keepEdge) {
+    if (typeof v !== "string") return "";
+    let s = v.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").normalize("NFC");
+    s = s.replace(/[’‘‚`´]/g, "'").replace(/[‐‑‒–—―]/g, "-");
+    s = s.replace(/[^\p{L}\p{M}\u200c '\-]/gu, "");
+    s = s.replace(/[ \t]+/g, " ");
+    s = s.replace(/^[\s'\-\u200c]+/, "");
+    if (!keepEdge) s = s.replace(/[\s'\-\u200c]+$/, "");
+    s = Array.from(s).slice(0, PROFILE_NAME_MAX).join("");
+    return keepEdge ? s : s.trim();
+  }
+  NV.cleanProfileName = cleanProfileName;
+  NV.PROFILE_NAME_MAX = PROFILE_NAME_MAX;
+
   /* ---------- event bus ---------- */
   const handlers = {};
   NV.bus = {
@@ -107,7 +126,7 @@
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
-    profileName: (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40) : ""),
+    profileName: (v) => cleanProfileName(v),
     profileAvatar: (v) => (typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 120000 ? v : ""),
     libTab: (v) => (["songs", "albums", "artists", "playlists"].includes(v) ? v : "playlists"),
     eq: (v) => (typeof v === "string" ? v.slice(0, 40) : "Flat"),
@@ -133,7 +152,7 @@
     _raw: { put, del, get, clear, mem },
 
     /* prefs */
-    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
+    pref(k) { if (mem.prefs.has(k)) { const v = mem.prefs.get(k); if (shapeOk(k, v)) return k === "profileName" ? cleanProfileName(v) : v; } return structuredCloneSafe(DEFAULT_PREFS[k]); },
     setPref(k, v) { put("prefs", k, v); NV.bus.emit("pref", { k, v }); },
     defaults: DEFAULT_PREFS,
 
