@@ -23,7 +23,7 @@ self.addEventListener("activate", (e) => {
 });
 
 const AUDIO = /\.(mp3|m4a|ogg|oga|opus|wav|flac|webm|aac)(\?|$)/i;
-const SHELL_ASSET = /\/(css\/nava\.min\.css|js\/nava\.min\.js|js\/lazy\/[^/]+\.js|data\/i18n-fa\.json|fonts\/[^/]+\.woff2|icons\/[^/]+|sm\/[^/]+\.webp|cursors\/[^/]+\.svg)(\?|$)/;
+const SHELL_ASSET = /\/(css\/nava\.min\.css|js\/nava\.min\.js|js\/lazy\/[^/]+\.js|data\/i18n-fa\.json|legal\.html|js\/legal-link\.js|fonts\/[^/]+\.woff2|icons\/[^/]+|sm\/[^/]+\.webp|cursors\/[^/]+\.svg)(\?|$)/;
 const ART_ASSET = /\/(covers\/[^/]+\.(jpg|jpeg|png|webp)|(art|artist|cover|portrait|mix)_[^/]+\.webp|og\.jpg)$/;
 const busy = (res) => res.status === 429 || res.status >= 500;
 const wait = (res, n) => { const ra = +res.headers.get("retry-after"); const ms = isFinite(ra) && ra >= 0 && ra <= 8 ? ra * 1000 : Math.min(4000, 600 * 2 ** n) * (0.5 + Math.random() * 0.5); return new Promise((r) => setTimeout(r, ms)); };
