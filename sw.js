@@ -12,7 +12,7 @@ const VERSION = "f8d6d497";
 const SHELL = "nava-shell-" + VERSION;
 const DATA = "nava-data-1";
 const ART = "nava-art-1", ART_MAX = 250;
-const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.svg"];
+const CORE = ["./", "index.html", "legal.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
