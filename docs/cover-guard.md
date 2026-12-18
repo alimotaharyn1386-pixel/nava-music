@@ -14,6 +14,15 @@ cover. No other image is used in its place.
 - `sleeve` (`"<track id>": "reason"`, the id also listed in `tracks`) draws that taken-off cover with the same sleeve as a
   track that has no cover, instead of the paper cover. Since 2026-12-18: au-NQgzQ (SUCCUBUS), owner choice.
 - `allow` lets a cover through after the model flagged it by mistake. Add `"<id>": "reason"` and the cover comes back.
+- Owner rule (2026-12-18): only explicit covers like the 8 he confirmed are hidden or changed; every other cover stays
+  original. The model hides only the hide band below. `pending` is a report-only list: nothing reads it for display, and
+  the band is worked out from the scores on every run (a stored verdict such as an old `replace` or sum-based `auto`
+  never hides anything). The owner moves a pending id to `allow` (shown, never listed again) or to a hide section.
+- Internet Archive items have no cover in the shard data. `python3 tools/ia_cover.py <item>` mirrors a reviewed item's
+  own art (largest original front/cover JPEG/PNG in its files, else archive.org/services/img/<item>; never generated)
+  into `covers/ia-<item>.jpg` at the standard 300×300; `tools/fetch_catalog.py` then gives that item's tracks, album and
+  artist that cover. Items without a mirrored file keep the drawn sleeve. Since 2026-12-18: DWK031 (al-in-deltitnu-ep)
+  and Vkrsnl038MirandaShvangiradzeTalkToMeEp (al-in-vkrsnl038-…).
 - Every catalogue run copies the list into `data/catalog.js` as `coverOverrides` (`tools/fetch_catalog.py`,
   `tools/mirror_audio.py`, `tools/cover_guard.py embed`). Tracks found by live search (js/live.js) go through the same
   check in `addOpen`.
