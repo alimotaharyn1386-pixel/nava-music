@@ -8,7 +8,7 @@
      so the browser streams with byte ranges as usual. Offline saves stay in NAVA's own storage as before.
    A network read that answers 429/5xx with nothing cached is tried once more after a jittered backoff (Retry-After up to
    8 s honoured). VERSION is set by tools/build.mjs. */
-const VERSION = "cb71776c";
+const VERSION = "cca346fc";
 const SHELL = "nava-shell-" + VERSION;
 const DATA = "nava-data-1";
 const ART = "nava-art-1", ART_MAX = 250;
@@ -24,7 +24,7 @@ self.addEventListener("activate", (e) => {
 
 const AUDIO = /\.(mp3|m4a|ogg|oga|opus|wav|flac|webm|aac)(\?|$)/i;
 const SHELL_ASSET = /\/(css\/nava\.min\.css|js\/nava\.min\.js|js\/lazy\/[^/]+\.js|data\/i18n-fa\.json|fonts\/[^/]+\.woff2|icons\/[^/]+|sm\/[^/]+\.webp|cursors\/[^/]+\.svg)(\?|$)/;
-const ART_ASSET = /\/(covers\/(?:gen\/(?:sm\/)?)?[^/]+\.(jpg|jpeg|png|webp)|(art|artist|cover|portrait|mix)_[^/]+\.webp|og\.jpg)$/;
+const ART_ASSET = /\/(covers\/[^/]+\.(jpg|jpeg|png|webp)|(art|artist|cover|portrait|mix)_[^/]+\.webp|og\.jpg)$/;
 const busy = (res) => res.status === 429 || res.status >= 500;
 const wait = (res, n) => { const ra = +res.headers.get("retry-after"); const ms = isFinite(ra) && ra >= 0 && ra <= 8 ? ra * 1000 : Math.min(4000, 600 * 2 ** n) * (0.5 + Math.random() * 0.5); return new Promise((r) => setTimeout(r, ms)); };
 /* network read with one bounded retry on 429/5xx */
