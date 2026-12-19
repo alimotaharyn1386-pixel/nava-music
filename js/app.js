@@ -103,6 +103,11 @@
   NV.tabOf = (n) => TAB_OF[n] || n;
   const ENTER = { home: ".card, .cont, .trow", search: ".tile, .top-result, .trow, .card", drift: ".nv-drow, .card, .trow", library: ".lib-item, .trow, .card",
     liked: ".trow", stats: ".x-chart, .x-top > li, .card", history: ".trow, .card", settings: ".set-list", classics: ".card, .trow", genres: ".nv-genre", genre: ".card, .trow", artists: ".card", albums: ".card" };
+  /* 2026-12-19: page and tab swaps use View Transitions only outside WebKit. In WebKit (Safari and every iPhone
+     browser) the fixed tab bar's snapshot jumped up and slid across during a swap, so icons moved; there the swap runs
+     the same path as Firefox: the page enters on its own and only the tab pill slides, live. Theme change keeps its own. */
+  const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
+  const ROUTE_VT = !WEBKIT && document.startViewTransition ? (cb) => document.startViewTransition(cb) : null;
   function enter(view, name) {
     const de = document.documentElement;
     if (document.hidden || de.getAttribute("data-motion") === "reduce" || NV._coverVT || !ENTER[name]) return;
@@ -112,7 +117,7 @@
     const phone = matchMedia("(max-width: 699px)").matches, tabSwap = /^(fwd|back)$/.test(de.dataset.nav || "");
     /* Final navigation motion (2026-12-18): at most two layers move on a route change (the page and the tab pill).
        No card stagger runs under a page swap (.nv-vt), including nested pages on a larger screen. */
-    if (de.classList.contains("nv-vt") || (document.startViewTransition && (phone || tabSwap))) return;
+    if (de.classList.contains("nv-vt") || (ROUTE_VT && (phone || tabSwap))) return;
     if (phone) { const g = items[0].closest(".shelf, .cardgrid, .tiles, section, ol, ul, [role=list]") || items[0]; g.classList.add("nv-in"); g.style.setProperty("--i", 0); }
     else items.forEach((e, i) => { e.classList.add("nv-in"); e.style.setProperty("--i", i); });
     setTimeout(() => view.querySelectorAll(".nv-in").forEach((e) => e.classList.remove("nv-in")), 8 * NV.motion.dur("short1") + NV.motion.dur("medium4") + 200); /* last stagger + longest entrance */
@@ -180,18 +185,18 @@
        the rest of the page cross-fades. Needs View Transitions; elsewhere the page enters without it. */
     const cs = NV._coverSrc; NV._coverSrc = null;
     let cover = null;
-    if (cs && !still && document.startViewTransition && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
+    if (cs && !still && ROUTE_VT && !document.hidden && to === "album" && location.hash === cs.hash && performance.now() - cs.t < 1000 && cs.img.isConnected) {
       const o = cs.img.getBoundingClientRect(); if (o.width > 20 && o.bottom > 0 && o.top < innerHeight) { cover = { o, img: cs.img }; cs.img.style.viewTransitionName = "nv-cover"; de.dataset.nav = "cover"; NV._coverVT = true; }
     }
     const go = () => { render(false);
       if (cover) { const ni = $("scroller").querySelector(".phead .art img"); if (ni) { cover.n = ni; ni.style.viewTransitionName = "nv-cover"; if (!ni.complete && cover.img.currentSrc) { cover.full = ni.src; ni.src = cover.img.currentSrc; } cover.r = ni.getBoundingClientRect(); } }
       /* browsers without View Transitions: only the new page enters (nv-swap), no old snapshot to slide out;
          nv-vt turns off content-visibility for the duration so the incoming page is never empty */
-      if (!document.startViewTransition && dir !== "same" && !still) { const v = $("scroller").querySelector(".view"); de.classList.add("nv-vt"); if (v) v.classList.add("nv-swap"); setTimeout(() => { if (!NV._vt) de.classList.remove("nv-vt"); }, 360); } };
+      if (!ROUTE_VT && dir !== "same" && !still) { const v = $("scroller").querySelector(".view"); de.classList.add("nv-vt"); if (v) v.classList.add("nv-swap"); setTimeout(() => { if (!NV._vt) de.classList.remove("nv-vt"); }, 360); } };
     const endCover = () => { NV._coverVT = false; if (cover && cover.n) { cover.n.style.viewTransitionName = ""; if (cover.full) cover.n.src = cover.full; } };
-    if (!document.startViewTransition || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !document.startViewTransition) { go(); endCover(); return; } }
+    if (!ROUTE_VT || still || NV._vt) { if (NV._vt) { try { NV._vt.skipTransition(); } catch (e) {} } if (still || !ROUTE_VT) { go(); endCover(); return; } }
     try { de.classList.add("nv-vt"); /* looping decorations pause while pages swap; content-visibility off */
-      const t = document.startViewTransition(go); NV._vt = t;
+      const t = ROUTE_VT(go); NV._vt = t;
       const done = () => { if (NV._vt === t) { NV._vt = null; de.classList.remove("nv-vt"); removeTabGhost(); } endCover(); };
       [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
       if (cover) t.ready.then(() => { const { o, r } = cover; if (!r || !r.width) return;

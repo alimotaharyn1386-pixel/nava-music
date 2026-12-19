@@ -135,10 +135,12 @@
       ((t.kind === "gen" && t.year && +t.year >= 2025) || (t.added && now - Date.parse(t.added) < 21 * 864e5)) }), 12, 2); },
     similarArtists() {
       const P = profile();
-      const seedA = Object.entries(P.artist).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
+      /* 2026-12-19: only artists still in the catalogue. A play, like or follow can point at an artist a catalogue
+         update removed; reading it threw and Search and Drift showed "Something went wrong". */
+      const A = NV.data.A, seedA = Object.entries(P.artist).filter(([a]) => A[a]).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
       const sc = {};
-      seedA.forEach((a) => (NV.data.A[a].related || []).forEach((r) => { if (!P.follows.has(r) && !seedA.includes(r)) sc[r] = (sc[r] || 0) + 1 + (P.genre[NV.data.A[r].genres[0]] || 0); }));
-      const out = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, because: seedA.find((a) => NV.data.A[a].related.includes(id)) }));
+      seedA.forEach((a) => (A[a].related || []).forEach((r) => { if (A[r] && !P.follows.has(r) && !seedA.includes(r)) sc[r] = (sc[r] || 0) + 1 + (P.genre[(A[r].genres || [])[0]] || 0); }));
+      const out = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, because: seedA.find((a) => (A[a].related || []).includes(id)) }));
       if (!out.length) return [];   /* no taste yet: the balanced Artists shelf in Search picks (it used to show NAVA's own sketch artists first) */
       return out.slice(0, 8);
     },
