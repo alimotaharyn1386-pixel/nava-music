@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-19T05:30Z",
+ "updated": "2026-12-19T12:35Z",
  "counts": {
-  "persian-rap": 22,
-  "persian": 30,
+  "persian-rap": 27,
+  "persian": 28,
   "hiphop": 62,
   "funk": 57,
   "lofi": 56,
@@ -10,16 +10,28 @@
   "more": 84
  },
  "bySource": {
-  "Audius": 52,
+  "Audius": 55,
   "Jamendo": 211,
   "Internet Archive": 68,
   "Incompetech": 23,
   "ccMixter": 8,
   "Wikimedia Commons": 12
  },
- "total": 374,
- "new": 21,
+ "total": 377,
+ "new": 14,
  "dropped": [
+  {
+   "id": "au-qyX9JAb",
+   "title": "Rangeo>persian rap",
+   "artist": "$EJI",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-1gqWZyQ",
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
+   "why": "audio does not stream"
+  },
   {
    "id": "au-Kz1wB",
    "title": "Saat Sheni (Freestyle)",
@@ -33,21 +45,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-lZWoyoO",
-   "title": "Ghab",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Pgvj0",
-   "title": "Tahamtan - Shame Akhar",
-   "artist": "TAHAMTAN | تهمتن",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-YJWpK",
-   "title": "Unequal War",
-   "artist": "Reduzi",
+   "id": "au-o4jm2w2",
+   "title": "Bude Bad",
+   "artist": "Amir Fiend",
    "why": "audio does not stream"
   },
   {
@@ -69,39 +69,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-vYB16Z6",
-   "title": "Beza Begzare",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-xdrRgbw",
-   "title": "Zhaleh",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-jYoyY2a",
-   "title": "FardinZelzele - Darooghe",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-5xlmAj6",
-   "title": "FardinZelzele - Lookaway",
-   "artist": "FardinZelzele",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OoKkmZX",
-   "title": "Yadesh Bekheir",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-A9P3qQg",
    "title": "FardinZelzele - Nemikardam Fekr",
    "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-N6Om0",
+   "title": "CUE",
+   "artist": "Persian Empire",
    "why": "audio does not stream"
   },
   {
@@ -117,6 +93,18 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-aW2Pw",
+   "title": "Tehran (Night Mix)",
+   "artist": "HEEN",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-aARPvXA",
+   "title": "Persian Wave Music - Unspoken",
+   "artist": "pwmbeats",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-2za8p",
    "title": "Shezān | شیزان",
    "artist": "Taraamoon",
@@ -129,20 +117,20 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-K7g88Mo",
-   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-d07rY0m",
-   "title": "Unusual Frequence",
-   "artist": "Meghraz",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-Wbjk6",
    "title": "2.Saeed Dehghan X Ashkoosha - Khorshide Masnooyi",
+   "artist": "Saeed Dehghan",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-NzEdd30",
+   "title": "1) Tamam Mehr-e To Ra — Version 04/12 — English—Saltwater Prayer",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-YaqKk",
+   "title": "6.Saeed Dehghan X Najwa X Pari Eskandari - Giahe Vahshi",
    "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
@@ -159,12 +147,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-WkjXj",
-   "title": "Dream Noize - Begir Dastamo (Hold My Hands)",
-   "artist": "Dream Noize",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-Kl2Zy",
    "title": "Dream Noize - Mibinamet (I See You)",
    "artist": "Dream Noize",
@@ -177,15 +159,21 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-1V823",
-   "title": "Tab mikonam",
+   "id": "au-mvNA5",
+   "title": "Gerye Dare",
    "artist": "Ali Hosseinzadeh",
    "why": "audio does not stream"
   },
   {
-   "id": "au-EJ5Qr",
-   "title": "Sheydaei",
-   "artist": "soheilrajab",
+   "id": "au-b9M4NEK",
+   "title": "Onyx",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KlP1Y",
+   "title": "Quantum",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -193,23 +181,30 @@
    "title": "Shame",
    "artist": "BermudaMusic",
    "why": "audio does not stream"
-  },
-  {
-   "id": "au-r9o4G",
-   "title": "Bood O Naboodam",
-   "artist": "Mamsi",
-   "why": "audio does not stream"
   }
  ],
  "covers": {
   "date": "2026-12-19",
-  "scanned": 3,
+  "scanned": 11,
   "flagged": [],
   "pending": [],
   "toReview": [
-   "au-b9M4NEK",
-   "au-xk4b7"
+   "au-EJ5Qr",
+   "au-ERb85w",
+   "au-JbY9p",
+   "au-Nlpp3pp",
+   "au-QQG4V",
+   "au-WkjXj",
+   "au-abdYz",
+   "au-d07rY0m",
+   "au-jb5E0",
+   "au-mGgNKQ"
   ],
-  "errors": []
+  "errors": [
+   {
+    "ref": "https://cn3.mainnet.audiusindex.org/content/Qmeth2AAb5qWQGgu6p3iPsfzAiNGsJKbzkVMd6vb1zL1Di/480x480.jpg",
+    "why": "HTTP Error 503: Service Unavailable"
+   }
+  ]
  }
 }
