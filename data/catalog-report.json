@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-18T22:13Z",
+ "updated": "2026-12-19T05:30Z",
  "counts": {
-  "persian-rap": 25,
-  "persian": 22,
+  "persian-rap": 22,
+  "persian": 30,
   "hiphop": 62,
   "funk": 57,
   "lofi": 56,
@@ -10,26 +10,20 @@
   "more": 84
  },
  "bySource": {
-  "Audius": 47,
+  "Audius": 52,
   "Jamendo": 211,
   "Internet Archive": 68,
   "Incompetech": 23,
   "ccMixter": 8,
   "Wikimedia Commons": 12
  },
- "total": 369,
- "new": 41,
+ "total": 374,
+ "new": 21,
  "dropped": [
   {
-   "id": "au-1gqWZyQ",
-   "title": "RISHEH",
-   "artist": "yazdanpanah",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-wYaZZPr",
-   "title": "Madare Adam",
-   "artist": "Mashkook",
+   "id": "au-Kz1wB",
+   "title": "Saat Sheni (Freestyle)",
+   "artist": "Joupeen",
    "why": "audio does not stream"
   },
   {
@@ -39,9 +33,21 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-ENPp8vJ",
-   "title": "King of the kings",
+   "id": "au-lZWoyoO",
+   "title": "Ghab",
    "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Pgvj0",
+   "title": "Tahamtan - Shame Akhar",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-YJWpK",
+   "title": "Unequal War",
+   "artist": "Reduzi",
    "why": "audio does not stream"
   },
   {
@@ -51,21 +57,33 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-JBao3EZ",
+   "title": "Chalam kon",
+   "artist": "SaPuya",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-A7OKv",
+   "title": "2. Salek",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-vYB16Z6",
    "title": "Beza Begzare",
    "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
-   "id": "au-x5yAz3j",
-   "title": "Cyanide",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-xdrRgbw",
    "title": "Zhaleh",
    "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-jYoyY2a",
+   "title": "FardinZelzele - Darooghe",
+   "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
@@ -81,14 +99,20 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-NokAlEN",
-   "title": "FardinZelzele - Rich",
+   "id": "au-A9P3qQg",
+   "title": "FardinZelzele - Nemikardam Fekr",
    "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
   {
-   "id": "au-N6Om0",
-   "title": "CUE",
+   "id": "au-WgKV0",
+   "title": "Trancscendentyfuse",
+   "artist": "Matin Habibian",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-AN61v",
+   "title": "TO NA BI",
    "artist": "Persian Empire",
    "why": "audio does not stream"
   },
@@ -111,24 +135,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-ablKZag",
-   "title": "Persian Wave Music - الغربة Estrangement",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-0v1Pj",
-   "title": "Makichi - Our Homeland (Iran)",
-   "artist": "Makichi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-xk4b7",
-   "title": "Ali Hosseinzadeh - Hava Sarde",
-   "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-d07rY0m",
    "title": "Unusual Frequence",
    "artist": "Meghraz",
@@ -141,33 +147,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-NQgzQ",
-   "title": "SUCCUBUS",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mR39r",
-   "title": "Fingerprint",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OGRRJdl",
-   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
+   "id": "au-PVbB9jN",
+   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
    "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
-   "id": "au-NzEdd30",
-   "title": "1) Tamam Mehr-e To Ra — Version 04/12 — English—Saltwater Prayer",
+   "id": "au-ogdBVRd",
+   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
    "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-549dX",
-   "title": "9.Saeed Dehghan - Bipayan",
-   "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
   {
@@ -177,39 +165,21 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-ERb85w",
-   "title": "11) _ MASTER TRACK _FARSI _ 01",
-   "artist": "Salahaddin Ahmad Lavasani",
+   "id": "au-Kl2Zy",
+   "title": "Dream Noize - Mibinamet (I See You)",
+   "artist": "Dream Noize",
    "why": "audio does not stream"
   },
   {
-   "id": "au-abdYz",
-   "title": "Countdown",
-   "artist": "Black Scorpion Music",
+   "id": "au-QKvv4",
+   "title": "Bargard (Come Back)",
+   "artist": "Dream Noize",
    "why": "audio does not stream"
   },
   {
-   "id": "au-023Bm",
-   "title": "Dj Mamsi - Divaneh",
-   "artist": "Mamsi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mvNA5",
-   "title": "Gerye Dare",
+   "id": "au-1V823",
+   "title": "Tab mikonam",
    "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-b9M4NEK",
-   "title": "Onyx",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-KlP1Y",
-   "title": "Quantum",
-   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -225,30 +195,20 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-GV1QKgj",
-   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
-   "artist": "جیگر دل قلوه",
+   "id": "au-r9o4G",
+   "title": "Bood O Naboodam",
+   "artist": "Mamsi",
    "why": "audio does not stream"
   }
  ],
  "covers": {
-  "date": "2026-12-18",
-  "scanned": 11,
+  "date": "2026-12-19",
+  "scanned": 3,
   "flagged": [],
   "pending": [],
   "toReview": [
-   "au-JZAEk8o",
-   "au-Kl2Zy",
-   "au-Kz1wB",
-   "au-Nlpp3pp",
-   "au-Pgyd0",
-   "au-QQG4V",
-   "au-WgKV0",
-   "au-jYoyY2a",
-   "au-jb5E0",
-   "au-lZWoyoO",
-   "au-o4jm2w2",
-   "au-r9o4G"
+   "au-b9M4NEK",
+   "au-xk4b7"
   ],
   "errors": []
  }
