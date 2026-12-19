@@ -1,77 +1,65 @@
 {
- "updated": "2026-12-19T12:35Z",
+ "updated": "2026-12-19T21:33Z",
  "counts": {
-  "persian-rap": 27,
-  "persian": 28,
+  "persian-rap": 29,
+  "persian": 31,
   "hiphop": 62,
-  "funk": 57,
+  "funk": 59,
   "lofi": 56,
-  "electronic": 63,
-  "more": 84
+  "electronic": 65,
+  "more": 105
  },
  "bySource": {
-  "Audius": 55,
+  "Audius": 60,
   "Jamendo": 211,
-  "Internet Archive": 68,
-  "Incompetech": 23,
+  "Internet Archive": 83,
+  "Incompetech": 28,
   "ccMixter": 8,
-  "Wikimedia Commons": 12
+  "Wikimedia Commons": 17
  },
- "total": 377,
- "new": 14,
+ "total": 407,
+ "new": 49,
  "dropped": [
   {
-   "id": "au-qyX9JAb",
-   "title": "Rangeo>persian rap",
-   "artist": "$EJI",
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
-   "id": "au-1gqWZyQ",
-   "title": "RISHEH",
+   "id": "au-xdrRgbw",
+   "title": "Zhaleh",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-5xlmAj6",
+   "title": "FardinZelzele - Lookaway",
+   "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-OoKkmZX",
+   "title": "Yadesh Bekheir",
+   "artist": "Mashkook",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-NokAlEN",
+   "title": "FardinZelzele - Rich",
+   "artist": "FardinZelzele",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-mGgNKQ",
+   "title": "VAGHTESHE",
    "artist": "yazdanpanah",
    "why": "audio does not stream"
   },
   {
-   "id": "au-Kz1wB",
-   "title": "Saat Sheni (Freestyle)",
-   "artist": "Joupeen",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OJpGV",
-   "title": "Tahamtan",
-   "artist": "TAHAMTAN | تهمتن",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-o4jm2w2",
-   "title": "Bude Bad",
-   "artist": "Amir Fiend",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-dao6QV5",
-   "title": "Niyam-Gofatm.Gofty",
-   "artist": "NimaNiyam",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-JBao3EZ",
-   "title": "Chalam kon",
-   "artist": "SaPuya",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-A7OKv",
-   "title": "2. Salek",
-   "artist": "TAHAMTAN | تهمتن",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-A9P3qQg",
-   "title": "FardinZelzele - Nemikardam Fekr",
-   "artist": "FardinZelzele",
+   "id": "au-7AoR0k7",
+   "title": "Khodaye Akharam",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
@@ -81,99 +69,69 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-Pb2YvPN",
+   "title": "collapse",
+   "artist": "Grizzly bear",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-DvpJY",
+   "title": "Password",
+   "artist": "Black Scorpion Music",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-WgKV0",
    "title": "Trancscendentyfuse",
    "artist": "Matin Habibian",
    "why": "audio does not stream"
   },
   {
-   "id": "au-AN61v",
-   "title": "TO NA BI",
-   "artist": "Persian Empire",
+   "id": "au-0v1Pj",
+   "title": "Makichi - Our Homeland (Iran)",
+   "artist": "Makichi",
    "why": "audio does not stream"
   },
   {
-   "id": "au-aW2Pw",
-   "title": "Tehran (Night Mix)",
-   "artist": "HEEN",
+   "id": "au-d07rY0m",
+   "title": "Unusual Frequence",
+   "artist": "Meghraz",
    "why": "audio does not stream"
   },
   {
-   "id": "au-aARPvXA",
-   "title": "Persian Wave Music - Unspoken",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-2za8p",
-   "title": "Shezān | شیزان",
-   "artist": "Taraamoon",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-K9r2yJy",
-   "title": "Persian Wave Music - NO NAME",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Wbjk6",
-   "title": "2.Saeed Dehghan X Ashkoosha - Khorshide Masnooyi",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NzEdd30",
-   "title": "1) Tamam Mehr-e To Ra — Version 04/12 — English—Saltwater Prayer",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-YaqKk",
-   "title": "6.Saeed Dehghan X Najwa X Pari Eskandari - Giahe Vahshi",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-PVbB9jN",
-   "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-ogdBVRd",
-   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
-   "artist": "Salahaddin Ahmad Lavasani",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Kl2Zy",
-   "title": "Dream Noize - Mibinamet (I See You)",
-   "artist": "Dream Noize",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-QKvv4",
-   "title": "Bargard (Come Back)",
-   "artist": "Dream Noize",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mvNA5",
-   "title": "Gerye Dare",
-   "artist": "Ali Hosseinzadeh",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-b9M4NEK",
-   "title": "Onyx",
+   "id": "au-mR39r",
+   "title": "Fingerprint",
    "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
-   "id": "au-KlP1Y",
-   "title": "Quantum",
-   "artist": "Black Scorpion Music",
+   "id": "au-OGRRJdl",
+   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-0MGy5z2",
+   "title": "unknown-holocaust",
+   "artist": "KARENVOX",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-QQG4V",
+   "title": "VAMPIRE BIH",
+   "artist": "FARSIDEOFMYHILL",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ERb85w",
+   "title": "11) _ MASTER TRACK _FARSI _ 01",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-EJ5Qr",
+   "title": "Sheydaei",
+   "artist": "soheilrajab",
    "why": "audio does not stream"
   },
   {
@@ -181,30 +139,31 @@
    "title": "Shame",
    "artist": "BermudaMusic",
    "why": "audio does not stream"
+  },
+  {
+   "id": "au-GV1QKgj",
+   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
+   "artist": "جیگر دل قلوه",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-r9o4G",
+   "title": "Bood O Naboodam",
+   "artist": "Mamsi",
+   "why": "audio does not stream"
   }
  ],
  "covers": {
   "date": "2026-12-19",
-  "scanned": 11,
+  "scanned": 3,
   "flagged": [],
   "pending": [],
   "toReview": [
-   "au-EJ5Qr",
-   "au-ERb85w",
+   "au-8PY97qO",
    "au-JbY9p",
-   "au-Nlpp3pp",
-   "au-QQG4V",
-   "au-WkjXj",
-   "au-abdYz",
-   "au-d07rY0m",
-   "au-jb5E0",
-   "au-mGgNKQ"
+   "au-dao6QV5",
+   "au-jb5E0"
   ],
-  "errors": [
-   {
-    "ref": "https://cn3.mainnet.audiusindex.org/content/Qmeth2AAb5qWQGgu6p3iPsfzAiNGsJKbzkVMd6vb1zL1Di/480x480.jpg",
-    "why": "HTTP Error 503: Service Unavailable"
-   }
-  ]
+  "errors": []
  }
 }
