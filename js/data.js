@@ -319,10 +319,14 @@
      EQ); Wikimedia Commons stays as the fallback */
   if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
+  /* id indexes so adding thousands of catalogue tracks stays linear */
+  const TID = new Set(tracks.map((t) => t.id)), AID = new Map(), ALID = new Map();
   function addOpen(x) {
     const M = NV.data && NV.data.T ? NV.data : null;
       /* a track from NAVA's audio shards may have no cover from its source: it gets a drawn one (never a borrowed image) */
-      if (!x || !x.id || !x.src || !(x.cover || x.shard) || !x.artist || !x.artist.id || tracks.some((t) => t.id === x.id)) return false;
+      /* 2026-12-20: Internet Archive tracks come without a cover (owner rule: IA art only after review) and show the drawn sleeve */
+      if (!x || !x.id || !x.src || !(x.cover || x.shard || x.source === "Internet Archive") || !x.artist || !x.artist.id || TID.has(x.id)) return false;
+      TID.add(x.id);
       if (coverOff(x) || artistImgOff(x)) {
         const off = coverOff(x), img = x.artist.img && (artistImgOff(x) || (off && x.artist.img === x.cover)) ? null : x.artist.img;
         x = Object.assign({}, x, { cover: off ? null : x.cover, coverOff: off || undefined, artist: Object.assign({}, x.artist, { img }) });
@@ -341,16 +345,17 @@
       if (!seenA.has(x.artist.id)) {
         seenA.add(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
-          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) });
-      } else { const a = artists.find((y) => y.id === x.artist.id);
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) }); AID.set(x.artist.id, artists[artists.length - 1]);
+      } else { const a = AID.get(x.artist.id) || artists.find((y) => y.id === x.artist.id);
         /* an artist whose first track lost its cover takes the picture of a later track of theirs that kept it */
         if (a && a.imgOff && !x.coverOff && !artistImgOff(x) && (x.artist.img || x.cover)) { a.img = x.artist.img || x.cover; a.imgHi = hiOf(x); a.art = undefined; a.imgOff = undefined; }
         if (a && !a.genres.includes(g)) a.genres.push(g); if (a && a.gs && !a.gs.includes(tg)) a.gs.push(tg); }
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
-      const have = alId !== "al-" + x.id && albums.find((y) => y.id === alId);
+      const have = alId !== "al-" + x.id && (ALID.get(alId) || albums.find((y) => y.id === alId));
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
       else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : x.coverOff && !(COV.sleeve && COV.sleeve[x.id]) ? paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name) : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      if (!have) ALID.set(alId, albums[albums.length - 1]);
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), tagMood: SRC_MOOD[x.mood] || undefined /* the source's own mood tag (Home mood rows use only this) */, moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, text: x.text || "", lrc: x.lrc || undefined /* official lyrics only (Jamendo API) */ });
@@ -430,9 +435,13 @@
     return out;
   }
   NV.balance = balance;
-  const vpnOfT = (t) => !!(t.vpn || (t.albumId && albums.find((a) => a.id === t.albumId && a.vpn)));
-  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => (NV.data ? NV.data.T[id] : tracks.find((t) => t.id === id))).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added })), opts).map((x) => x.id);
-  NV.balanceAlbums = (als, opts) => { const T = (id) => (NV.data ? NV.data.T[id] : tracks.find((t) => t.id === id));
+  /* 2026-12-20: id maps instead of find() per track, so thousands of catalogue tracks build in linear time */
+  let TMAP = null, ALMAP = null;
+  const tOf = (id) => (NV.data ? NV.data.T[id] : (TMAP || (TMAP = new Map(tracks.map((t) => [t.id, t])))).get(id));
+  const alOf = (id) => (NV.data ? NV.data.AL[id] : (ALMAP || (ALMAP = new Map(albums.map((a) => [a.id, a])))).get(id));
+  const vpnOfT = (t) => !!(t.vpn || (t.albumId && (alOf(t.albumId) || {}).vpn));
+  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => tOf(id)).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added })), opts).map((x) => x.id);
+  NV.balanceAlbums = (als, opts) => { const T = tOf;
     return balance(als.map((a) => { const t = T(a.tracks[0]); return { id: a.id, a, src: srcOf(t), artist: a.artistId || "by:" + (a.byline || a.id), vpn: !!a.vpn, added: t && t.added }; }), opts).map((x) => x.a); };
 
   const old = Object.fromEntries(playlists.map((p) => [p.id, p]));
@@ -450,7 +459,8 @@
   /* G names every genre id: the original NAVA ids first, then main genres and subgenres of the tree */
   const G = byId(GENRES);
   TAX.forEach((m) => { if (!G[m.id]) G[m.id] = { id: m.id, name: m.name, hue: m.hue }; m.sub.forEach(([id, name]) => { if (!G[id]) G[id] = { id, name, hue: m.hue, parent: m.id }; }); });
-  artists.forEach((a) => { if (!a.gs) a.gs = [...new Set(tracks.filter((t) => t.artistId === a.id && t.g).map((t) => t.g))]; });
+  { const gsBy = new Map(); tracks.forEach((t) => { if (t.g) { if (!gsBy.has(t.artistId)) gsBy.set(t.artistId, new Set()); gsBy.get(t.artistId).add(t.g); } });
+    artists.forEach((a) => { if (!a.gs) a.gs = [...(gsBy.get(a.id) || [])]; }); }
   NV.data = {
     MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
     A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists.concat(extraLists)), extraLists,

@@ -9,6 +9,8 @@ APP = "NAVA"
 UA = {"User-Agent": "NAVA-catalog/1.0 (+https://alimotaharyn1386-pixel.github.io/nava-music/)"}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "catalog.js")
 PER_SHELF = 60
+# data/catalog.js loads before the first screen; past this size the catalogue must be split into pages first
+CATALOG_MAX = int(os.environ.get("CATALOG_MAX", "4000"))
 
 # NAVA's own audio mirrors (nava-audio-1, -2, ...): shards.json lists every shard, each shard's manifest.json lists its
 # files with the source's own metadata (title, artist, album, licence, attribution, source page).
@@ -244,7 +246,8 @@ def shard_track(tr, url, n):
         "origTitle": clean(tr.get("title"), 160) if clean(tidy_title(tr.get("title"), artist), 120) != clean(tr.get("title"), 120) else None,
     }
 
-SHELF_OF = {"hiphop": "hiphop", "funk-soul": "funk"}
+SHELF_OF = {"hiphop": "hiphop", "funk-soul": "funk", "rock": "rock", "pop": "pop", "classical": "classical", "jazz-blues": "jazz",
+            "folk-regional": "folk", "world": "folk"}
 def shelf_for(t):
     """a track from the shards joins the Home shelf of its classified genre; anything outside those goes to 'more'."""
     if t.get("g") == "electronic": return "lofi" if t.get("sub") in ("lofi", "ambient", "downtempo") else "electronic"
@@ -292,7 +295,7 @@ def merge_shards(tracks, data):
 
 def shelf_assign(data):
     for t in data["tracks"]:
-        if t.get("shard"): t["cat"] = shelf_for(t)
+        if t.get("shard") or not t.get("cat"): t["cat"] = shelf_for(t)
 
 SHELVES = [
     # (cat id, English title, Persian title)
@@ -302,6 +305,11 @@ SHELVES = [
     ("funk", "Funk & soul", "فانک و سول"),
     ("lofi", "Lo-fi", "لوفای"),
     ("electronic", "Electronic", "الکترونیک"),
+    ("rock", "Rock", "راک"),
+    ("pop", "Pop", "پاپ"),
+    ("classical", "Classical", "کلاسیک"),
+    ("jazz", "Jazz & blues", "جز و بلوز"),
+    ("folk", "Folk & world", "فولک و جهان"),
     ("more", "More open music", "موسیقی آزاد بیشتر"),
 ]
 
@@ -322,10 +330,10 @@ def validate(tracks):
     def check(t):
         if not t.get("title") or not t["artist"].get("name"): return "missing title or artist"
         if t.get("cover") and not alive(t["cover"]): return "cover does not load"
-        if not t.get("cover") and not t.get("shard"): return "no cover"
+        if not t.get("cover") and not t.get("shard") and t.get("source") != "Internet Archive": return "no cover"   # IA: NAVA's drawn sleeve
         if not audio_ok(t["src"]): return "audio does not stream"
         return None
-    with ThreadPoolExecutor(12) as ex: why = list(ex.map(check, tracks))
+    with ThreadPoolExecutor(32) as ex: why = list(ex.map(check, tracks))
     good = [t for t, w in zip(tracks, why) if not w]
     dropped = [{"id": t["id"], "title": t["title"], "artist": t["artist"]["name"], "why": w} for t, w in zip(tracks, why) if w]
     return good, dropped
@@ -405,8 +413,15 @@ def write(data, counts, dropped, prev_ids, today):
         f.write(";\n")
     by_src = {}
     for t in data["tracks"]: by_src[t["source"]] = by_src.get(t["source"], 0) + 1
-    with open(os.path.join(os.path.dirname(OUT), "catalog-report.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": data["updated"], "counts": counts, "bySource": by_src, "total": len(data["tracks"]), "new": sum(1 for t in data["tracks"] if t.get("added") == today and t["id"] not in prev_ids), "dropped": dropped}, f, ensure_ascii=False, indent=1)
+    rp = os.path.join(os.path.dirname(OUT), "catalog-report.json")
+    try: ia_read = json.load(open(rp, encoding="utf-8")).get("iaRead")
+    except Exception: ia_read = None
+    try:
+        import sources_open
+        if sources_open.IA_READ is not None: ia_read = sources_open.IA_READ
+    except Exception: pass
+    with open(rp, "w", encoding="utf-8") as f:
+        json.dump({"updated": data["updated"], "counts": counts, "bySource": by_src, "total": len(data["tracks"]), "new": sum(1 for t in data["tracks"] if t.get("added") == today and t["id"] not in prev_ids), "dropped": dropped, "iaRead": ia_read or []}, f, ensure_ascii=False, indent=1)
 
 def read_prev():
     raw = open(OUT, encoding="utf-8").read()
@@ -437,10 +452,12 @@ def main():
     block = json.load(open(BLOCK)) if os.path.exists(BLOCK) else {"tracks": [], "artists": []}
     tracks += audius(["rap farsi", "persian rap", "رپ فارسی", "رپ", "farsi rap", "iranian rap", "persian hip hop", "persian trap", "tehran rap", "رپفا", "هیپ هاپ", "persian drill", "farsi trap"], True, "persian-rap")
     tracks += audius(["persian", "farsi", "iranian", "موسیقی ایرانی", "persian pop", "persian music", "ایرانی", "سنتی", "tar setar", "santoor", "persian instrumental", "iranian music", "آهنگ جدید", "پاپ", "persian electronic", "persian indie", "tehran"], False, "persian")
-    tracks += openverse("hip hop", "hiphop", "Hip-hop")
-    tracks += openverse("funk", "funk", "Funk")
-    tracks += openverse("lofi", "lofi", "Lo-fi")
-    tracks += openverse("electronic", "electronic", "Electronic")
+    # No new Jamendo tracks (owner rule): the Openverse/Jamendo search is off; the 211 Jamendo tracks already in stay.
+    # Owner-approved open sources (2026-12-20): Audius tracks whose own licence allows commercial use, and Internet Archive
+    # Netlabels + archived Jamendo albums under CC BY / BY-SA / BY-ND / CC0 / PD, all through the same quality gate.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sources_open
+    tracks += sources_open.audius_open(BAD, own_work, working_image, clean, APP)
     # keep everything found before: earlier tracks stay unless the source removed them
     prev = []
     if os.path.exists(OUT):
@@ -463,6 +480,15 @@ def main():
         if t["id"] not in new_ids: tracks.append(t)
         else:
             nt = next(x for x in tracks if x["id"] == t["id"]); nt["added"] = t.get("added", today)
+    if len(tracks) < CATALOG_MAX:
+        taken = {}
+        for t in tracks: taken[t["artist"]["id"]] = taken.get(t["artist"]["id"], 0) + 1
+        have = {t["id"] for t in tracks}
+        grown = [t for t in sources_open.ia_grow(taken) if t["id"] not in have][: max(0, CATALOG_MAX - len(tracks))]
+        for t in grown: t["added"] = today; new_ids.add(t["id"])
+        tracks += grown
+    else:
+        print(f"catalogue at its {CATALOG_MAX}-track cap: Internet Archive growth waits for the paged catalogue", file=sys.stderr)
     tracks = merge_shards(tracks, data_extra)
     heal_all(tracks)
     seen, uniq = set(), []
@@ -472,10 +498,16 @@ def main():
     checked, dropped = validate(uniq)
     # one failed check can be a passing outage: an earlier track is removed only after 3 failed runs in a row
     good_ids = {t["id"] for t in checked}
+    prev_ids = {p["id"] for p in prev}
+    for t in uniq:   # carry the fail count of a track a search found again
+        if t["id"] in prev_ids and "fails" not in t:
+            old = next((p for p in prev if p["id"] == t["id"]), {})
+            if old.get("fails"): t["fails"] = old["fails"]
     uniq2 = []
     for t in uniq:
         if t["id"] in good_ids: t.pop("fails", None); uniq2.append(t)
-        elif t["id"] not in new_ids and t.get("fails", 0) + 1 < 3: t["fails"] = t.get("fails", 0) + 1; uniq2.append(t)
+        # a track already on the site gets 3 runs, even when a search found it again
+        elif t["id"] in prev_ids and t.get("fails", 0) + 1 < 3: t["fails"] = t.get("fails", 0) + 1; uniq2.append(t)
     uniq = uniq2
     data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "shelves": [{"id": s[0], "title": s[1], "fa": s[2]} for s in SHELVES], "tracks": uniq}
     data.update(data_extra)
@@ -490,6 +522,13 @@ def main():
     official_lyrics(data["tracks"])
     apply_shard_src(data)
     counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
+    # owner rule (step 6): a run that would take out more than 5% of the catalogue stops and keeps the previous one
+    gone = {p["id"] for p in prev} - {t["id"] for t in data["tracks"]} - {m["id"] for m in (data.get("merged") or [])}
+    if prev and len(gone) > 0.05 * len(prev) and not os.environ.get("NAVA_ALLOW_BIG_REMOVAL"):
+        for p in prev:
+            if p["id"] in gone: print("  would remove:", p["id"], p.get("source"), p.get("title"), "| fails:", p.get("fails"), file=sys.stderr)
+        print(f"STOP: this run would remove {len(gone)} of {len(prev)} tracks (>5%); keeping the previous catalogue for a person to check", file=sys.stderr)
+        sys.exit(1)
     write(data, counts, dropped, {p["id"] for p in prev}, today)
     print("catalog:", counts, "total", len(data["tracks"]), "dropped", len(dropped))
 
