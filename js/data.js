@@ -314,7 +314,7 @@
   const coverOff = (x) => !!((COV.tracks && COV.tracks[x.id]) || (x.album && x.album.id && COV.albums && COV.albums[x.album.id]));
   const artistImgOff = (x) => !!(COV.artists && COV.artists[x.artist.id]);
   NV.coverOff = coverOff;
-  function paperCover(id, title, artist) { const p = DRAWN[hash("c" + String(id)) % DRAWN.length]; return { k: "cover", t: title || "", a: artist || "", c1: p[0], c2: p[1] }; }
+  function paperCover(id, title, artist) { const p = DRAWN[hash("c" + String(id)) % DRAWN.length]; return { k: "cover", t: title || "", a: artist || "", c1: p[0], c2: p[1], c3: p[2] }; }
   /* NAVA Classics recordings that have a copy on a NAVA audio shard play from the copy (reachable in Iran, CORS for
      EQ); Wikimedia Commons stays as the fallback */
   if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
@@ -327,6 +327,9 @@
       /* 2026-12-20: Internet Archive tracks come without a cover (owner rule: IA art only after review) and show the drawn sleeve */
       if (!x || !x.id || !x.src || !(x.cover || x.shard || x.source === "Internet Archive") || !x.artist || !x.artist.id || TID.has(x.id)) return false;
       TID.add(x.id);
+      /* 2026-12-20: the VPN mark follows where the audio really comes from, so a catalogue run whose copy step failed
+         can never drop it: only NAVA's own copies (relative paths, GitHub Pages/Releases) play in Iran without a VPN */
+      if (!x.vpn && !/^(?!https?:)|^https:\/\/([a-z0-9-]+\.github\.io|github\.com|objects\.githubusercontent\.com)\//i.test(x.src)) x.vpn = true;
       if (coverOff(x) || artistImgOff(x)) {
         const off = coverOff(x), img = x.artist.img && (artistImgOff(x) || (off && x.artist.img === x.cover)) ? null : x.artist.img;
         x = Object.assign({}, x, { cover: off ? null : x.cover, coverOff: off || undefined, artist: Object.assign({}, x.artist, { img }) });
@@ -354,7 +357,7 @@
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && (ALID.get(alId) || albums.find((y) => y.id === alId));
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : x.coverOff && !(COV.sleeve && COV.sleeve[x.id]) ? paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name) : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       if (!have) ALID.set(alId, albums[albums.length - 1]);
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,

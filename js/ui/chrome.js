@@ -212,6 +212,8 @@
     const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); btn.setAttribute("aria-busy", busy ? "true" : "false"); };
     function onTrack() {
       const t = NV.track(P().cur);
+      /* 2026-12-20 (Ali): no empty "Nothing playing" bar; the desktop bar appears with the first track */
+      document.documentElement.classList.toggle("nv-notrack", !t);
       if (!t) return;
       NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
@@ -256,7 +258,7 @@
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
     onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
-    if (P().cur) onTrack();
+    if (P().cur) onTrack(); else document.documentElement.classList.add("nv-notrack");
   }
   ui.buildBar = buildBar;
 

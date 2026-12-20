@@ -203,6 +203,18 @@
           h("p", { class: "s2" }, g ? h("span", { text: g.name }) : null, g && NV.srcOf(t) ? " · " : null, h("span", { text: NV.srcOf(t) }))),
         h("button", { class: "play-fab nv-totd-play", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: play }, icon("play"))));
   }
+  /* the collections Home rows and Search tiles share; "Show all" opens them whole (Search, ?see=) */
+  ui.collections = function () {
+    const T = D().tracks.filter((t) => t.kind !== "import"), y = new Date().getFullYear() - 2;
+    const bySrc = {}; T.filter((t) => t.cat === "open" && t.plays > 0).forEach((t) => (bySrc[t.source] = bySrc[t.source] || []).push(t));
+    const top = []; Object.values(bySrc).forEach((arr) => { arr.sort((a, b) => b.plays - a.plays); top.push(...arr.slice(0, Math.max(8, Math.ceil(arr.length * 0.12)))); });
+    top.sort((a, b) => b.plays / ((bySrc[b.source][0] || b).plays || 1) - a.plays / ((bySrc[a.source][0] || a).plays || 1));
+    return {
+      popular: { title: "Popular", sub: "Most played where they were published", ids: top.map((t) => t.id) },
+      new: { title: "New releases", sub: `Released in ${y} or later`, ids: T.filter((t) => t.cat === "open" && +t.year >= y).sort((a, b) => b.year - a.year).map((t) => t.id) },
+      instrumental: { title: "Instrumental", sub: "No vocals, for focus and work", ids: T.filter((t) => t.vocal === "instrumental").map((t) => t.id) },
+    };
+  };
   function homeRows(recent) {
     const T = D().tracks.filter((t) => t.kind !== "import"), rows = [], now = Date.now();
     const add = (r) => { if (r.pool.length >= (r.min || ROW_MIN)) rows.push(r); };
@@ -217,19 +229,23 @@
     const counts = {}; D().tracks.forEach((t) => { if (t.artistId) counts[t.artistId] = (counts[t.artistId] || 0) + 1; });
     add({ key: "artists", kind: "artist", title: "Artists", sub: "Artists with more than one recording on NAVA", more: "#/artists", moreLabel: "All artists", pool: D().artists.filter((a) => counts[a.id] >= 2).map((a) => a.id) });
     add({ key: "albums", kind: "album", title: "Albums", sub: "Albums and collections, not singles", more: "#/albums", moreLabel: "All albums", pool: D().albums.filter((a) => a.tracks.length >= 2).map((a) => a.id) });
-    /* 2026-12-20 (Ali: show the whole catalogue in the sections that suit it): the most played at their source, recent
-       releases, instrumental, then every main genre with its size, then the largest subgenres of each */
-    { const bySrc = {}; T.filter((t) => t.cat === "open" && t.plays > 0).forEach((t) => (bySrc[t.source] = bySrc[t.source] || []).push(t));
-      const top = []; Object.values(bySrc).forEach((arr) => { arr.sort((a, b) => b.plays - a.plays); top.push(...arr.slice(0, Math.max(8, Math.ceil(arr.length * 0.12)))); });
-      add({ key: "popular", title: "Most played at the source", sub: "The most played or downloaded where they were published", pool: top.map((t) => t.id) }); }
-    add({ key: "fresh", title: "Recent releases", sub: "Released in 2020 or later", pool: T.filter((t) => t.cat === "open" && +t.year >= 2020).map((t) => t.id) });
-    D().genreTree().filter((g) => g.ids.length >= ROW_MIN).sort((a, b) => b.ids.length - a.ids.length)
-      .forEach((g, i) => add({ key: "g:" + g.id, title: g.name, sub: g.ids.length + " tracks", more: "#/genre/" + g.id, moreLabel: "Show all", href: "#/genre/" + g.id, links: i === 0 ? [["#/genres", "All genres"]] : null, pool: g.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") }));
-    add({ key: "instr", title: "Instrumental", sub: "No vocals, for focus and work", pool: T.filter((t) => t.vocal === "instrumental").map((t) => t.id) });
-    D().genreTree().sort((a, b) => b.ids.length - a.ids.length).forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).sort((a, b) => b.ids.length - a.ids.length).slice(0, 2)
-      .forEach((x) => add({ key: "s:" + x.id, title: x.name, sub: "Part of " + g.name, more: "#/genre/" + g.id + "?sub=" + x.id, moreLabel: "Show all", href: "#/genre/" + g.id + "?sub=" + x.id, pool: x.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") })));
-    D().MOODS.forEach((m) => add({ key: "m:" + m, title: m, sub: "Mood tagged by the artists themselves", pool: T.filter((t) => t.tagMood === m).map((t) => t.id) }));
+    /* 2026-12-20 (Ali 15:42: Home was crowded; genres belong in Search). Home is for passive discovery (popular, new,
+       personal), Search for browsing by genre and style: Spotify and YouTube Music split it the same way
+       (IJOC 2024 "Critically Analyzing Platform Interfaces"; 9to5google 2026-06-10). */
+    { const C = ui.collections();
+      rows.splice(Math.min(1, rows.length), 0, ...[{ key: "popular", title: C.popular.title, sub: C.popular.sub, more: "#/search?see=popular", moreLabel: "Show all", pool: C.popular.ids }].filter((r) => r.pool.length >= ROW_MIN));
+      add({ key: "fresh", title: C.new.title, sub: C.new.sub, more: "#/search?see=new", moreLabel: "Show all", pool: C.new.ids }); }
+    { /* more of what you play: the genre you played or liked most, tracks you have not played yet */
+      const st = NV.store.stats(), likes = (NV.store.list ? NV.store.list("likes") : []).map((x) => (typeof x === "string" ? x : x && x.id));
+      const w = {}; Object.keys(st).concat(likes).forEach((id) => { const t = NV.track(id); if (t && t.g) w[t.g] = (w[t.g] || 0) + 1; });
+      const g = Object.keys(w).sort((a, b) => w[b] - w[a])[0], G = g && D().G[g];
+      if (G && w[g] >= 3) add({ key: "like:" + g, title: "More " + G.name, sub: "Because you listen to " + G.name, more: "#/genre/" + g, moreLabel: "Show all", pool: T.filter((t) => t.g === g && !st[t.id]).map((t) => t.id) }); }
+    { const C = ui.collections(); add({ key: "instr", title: C.instrumental.title, sub: C.instrumental.sub, more: "#/search?see=instrumental", moreLabel: "Show all", pool: C.instrumental.ids }); }
+    /* mood rows moved to Search › Moods (2026-12-20, Ali: Home was crowded) */
     add({ key: "classics", title: "NAVA Classics", sub: "Public-domain and Creative Commons recordings", more: "#/classics", moreLabel: "Show all", href: "#/classics", pool: T.filter((t) => t.kind === "classic" && t.cat !== "open").map((t) => t.id) });
+    const ORDER = ["new", "popular", "fresh", "persian", "like:", "rediscover", "instr", "artists", "albums", "classics"];
+    const rank = (r) => { const k = ORDER.findIndex((o) => r.key === o || (o.endsWith(":") && r.key.startsWith(o))); return k < 0 ? ORDER.length : k; };
+    rows.sort((a, b) => rank(a) - rank(b));
     return rows;
   }
 

@@ -572,7 +572,7 @@ try {
   const coverOff = (x) => !!((COV.tracks && COV.tracks[x.id]) || (x.album && x.album.id && COV.albums && COV.albums[x.album.id]));
   const artistImgOff = (x) => !!(COV.artists && COV.artists[x.artist.id]);
   NV.coverOff = coverOff;
-  function paperCover(id, title, artist) { const p = DRAWN[hash("c" + String(id)) % DRAWN.length]; return { k: "cover", t: title || "", a: artist || "", c1: p[0], c2: p[1] }; }
+  function paperCover(id, title, artist) { const p = DRAWN[hash("c" + String(id)) % DRAWN.length]; return { k: "cover", t: title || "", a: artist || "", c1: p[0], c2: p[1], c3: p[2] }; }
   /* NAVA Classics recordings that have a copy on a NAVA audio shard play from the copy (reachable in Iran, CORS for
      EQ); Wikimedia Commons stays as the fallback */
   if (CAT && CAT.classicsMirror) tracks.forEach((t) => { const m = CAT.classicsMirror[t.id]; if (m && t.kind === "classic") { t.alt = [t.src]; t.src = m; t.shard = 1; } });
@@ -585,6 +585,9 @@ try {
       /* 2026-12-20: Internet Archive tracks come without a cover (owner rule: IA art only after review) and show the drawn sleeve */
       if (!x || !x.id || !x.src || !(x.cover || x.shard || x.source === "Internet Archive") || !x.artist || !x.artist.id || TID.has(x.id)) return false;
       TID.add(x.id);
+      /* 2026-12-20: the VPN mark follows where the audio really comes from, so a catalogue run whose copy step failed
+         can never drop it: only NAVA's own copies (relative paths, GitHub Pages/Releases) play in Iran without a VPN */
+      if (!x.vpn && !/^(?!https?:)|^https:\/\/([a-z0-9-]+\.github\.io|github\.com|objects\.githubusercontent\.com)\//i.test(x.src)) x.vpn = true;
       if (coverOff(x) || artistImgOff(x)) {
         const off = coverOff(x), img = x.artist.img && (artistImgOff(x) || (off && x.artist.img === x.cover)) ? null : x.artist.img;
         x = Object.assign({}, x, { cover: off ? null : x.cover, coverOff: off || undefined, artist: Object.assign({}, x.artist, { img }) });
@@ -612,7 +615,7 @@ try {
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && (ALID.get(alId) || albums.find((y) => y.id === alId));
       if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : x.coverOff && !(COV.sleeve && COV.sleeve[x.id]) ? paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name) : drawn(alId, "sleeve", firstLetter((x.album && x.album.title) || x.title)), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
       if (!have) ALID.set(alId, albums[albums.length - 1]);
       tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
@@ -3411,9 +3414,13 @@ try {
       const x = tf ? 356 : 44, anc = tf ? ' text-anchor="end"' : "", y0 = 300 - (lines.length - 1) * fs * 1.08;
       const tt = lines.map((l, i) => `<text x="${x}" y="${Math.round(y0 + i * fs * 1.08)}"${anc} font-family="${tf ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="${fs}" fill="#1b1208">${escX(l)}</text>`).join("");
       const at = s.a ? `<text x="${af ? 356 : 44}" y="352"${af ? ' text-anchor="end"' : ""} font-family="${af ? "Vazirmatn,Tahoma,sans-serif" : "Georgia,serif"}" font-style="${af ? "normal" : "italic"}" font-size="22" fill="${PAPER[1]}">${escX(String(s.a).slice(0, 34))}</text>` : "";
-      let rings = ""; const cx = 300 + (r % 60), cy = 70 + ((r >> 4) % 50);
-      for (let i = 0; i < 7; i++) rings += `<circle cx="${cx}" cy="${cy}" r="${16 + i * 15}" fill="none" stroke="${PAPER[1]}" stroke-opacity="${0.5 - i * 0.06}" stroke-width="${i % 3 ? 1 : 2.2}"/>`;
-      return wrapS(`<defs>${fx("c")}</defs><rect width="400" height="400" fill="${PAPER[0]}"/>${rings}<circle cx="${cx}" cy="${cy}" r="7" fill="#f2a541"/><line x1="44" x2="356" y1="${Math.round(y0 - fs - 12)}" y2="${Math.round(y0 - fs - 12)}" stroke="${PAPER[1]}" stroke-opacity=".35"/>${tt}${at}<rect width="400" height="400" filter="url(#nc)" opacity=".6"/><rect x="10" y="10" width="380" height="380" fill="none" stroke="${PAPER[1]}" stroke-opacity=".25"/>`);
+      /* 2026-12-20 (Ali: the ring-and-dot sleeve looked empty): a typographic sleeve in the release's own palette
+         (DRAWN in js/data.js, seeded by the id): dark ground, three bold bands, the title large, the artist below */
+      const C1 = s.c1 || "#2a1435", C2 = s.c2 || "#ff8fb8", C3 = s.c3 || "#ffd166", tilt = (r % 2 ? 1 : -1) * (8 + (r % 9));
+      const bands = [0, 1, 2].map((i) => `<rect x="-60" y="${40 + i * 34 + ((r >> (i + 3)) % 10)}" width="520" height="${18 + ((r >> i) % 3) * 6}" fill="${i === 1 ? C3 : C2}" opacity="${i === 2 ? ".55" : ".9"}" transform="rotate(${tilt} 200 100)"/>`).join("");
+      const tt2 = lines.map((l, i) => `<text x="${x}" y="${Math.round(y0 + 20 + i * fs * 1.08)}"${anc} font-family="${tf ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="${fs}" fill="#fbf4ea">${escX(l)}</text>`).join("");
+      const at2 = s.a ? `<text x="${af ? 356 : 44}" y="368"${af ? ' text-anchor="end"' : ""} font-family="${af ? "Vazirmatn,Tahoma,sans-serif" : "system-ui,sans-serif"}" font-weight="600" font-size="20" letter-spacing=".5" fill="${C3}">${escX(String(s.a).slice(0, 30))}</text>` : "";
+      return wrapS(`<defs>${fx("c")}<linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C1}"/><stop offset="1" stop-color="#0d0b10"/></linearGradient></defs><rect width="400" height="400" fill="url(#cg)"/>${bands}${tt2}${at2}<rect width="400" height="400" filter="url(#nc)" opacity=".35"/>`);
     }
     if (s.k === "rings" && !t) {
       /* an imported file: a vinyl record with a coloured label and a sheen */
@@ -4121,6 +4128,8 @@ try {
     const setPP = (btn, playing, busy) => { NV.ppSet(btn, playing); btn.setAttribute("aria-label", playing ? "Pause" : "Play"); btn.classList.toggle("busy", !!busy); btn.setAttribute("aria-busy", busy ? "true" : "false"); };
     function onTrack() {
       const t = NV.track(P().cur);
+      /* 2026-12-20 (Ali): no empty "Nothing playing" bar; the desktop bar appears with the first track */
+      document.documentElement.classList.toggle("nv-notrack", !t);
       if (!t) return;
       NV.clear(art); art.appendChild(h("img", { src: NV.artFor(t), alt: "", width: 56, height: 56 }));
       title.textContent = t.title; title.href = t.albumId ? "#/album/" + t.albumId : "#/library";
@@ -4165,7 +4174,7 @@ try {
     NV.bus.on("sleep", (s) => { sleepInd.textContent = s ? (s.end ? "Sleep: end of track" : "Sleep " + new Date(s.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""; });
     NV.bus.on("panel", (open) => queue.setAttribute("aria-pressed", String(open)));
     onModes(); onVol({ v: NV.store.pref("volume"), muted: NV.store.pref("muted") });
-    if (P().cur) onTrack();
+    if (P().cur) onTrack(); else document.documentElement.classList.add("nv-notrack");
   }
   ui.buildBar = buildBar;
 
@@ -4950,6 +4959,18 @@ try {
           h("p", { class: "s2" }, g ? h("span", { text: g.name }) : null, g && NV.srcOf(t) ? " · " : null, h("span", { text: NV.srcOf(t) }))),
         h("button", { class: "play-fab nv-totd-play", type: "button", "aria-label": "Play " + t.title, "data-play-track": t.id, onclick: play }, icon("play"))));
   }
+  /* the collections Home rows and Search tiles share; "Show all" opens them whole (Search, ?see=) */
+  ui.collections = function () {
+    const T = D().tracks.filter((t) => t.kind !== "import"), y = new Date().getFullYear() - 2;
+    const bySrc = {}; T.filter((t) => t.cat === "open" && t.plays > 0).forEach((t) => (bySrc[t.source] = bySrc[t.source] || []).push(t));
+    const top = []; Object.values(bySrc).forEach((arr) => { arr.sort((a, b) => b.plays - a.plays); top.push(...arr.slice(0, Math.max(8, Math.ceil(arr.length * 0.12)))); });
+    top.sort((a, b) => b.plays / ((bySrc[b.source][0] || b).plays || 1) - a.plays / ((bySrc[a.source][0] || a).plays || 1));
+    return {
+      popular: { title: "Popular", sub: "Most played where they were published", ids: top.map((t) => t.id) },
+      new: { title: "New releases", sub: `Released in ${y} or later`, ids: T.filter((t) => t.cat === "open" && +t.year >= y).sort((a, b) => b.year - a.year).map((t) => t.id) },
+      instrumental: { title: "Instrumental", sub: "No vocals, for focus and work", ids: T.filter((t) => t.vocal === "instrumental").map((t) => t.id) },
+    };
+  };
   function homeRows(recent) {
     const T = D().tracks.filter((t) => t.kind !== "import"), rows = [], now = Date.now();
     const add = (r) => { if (r.pool.length >= (r.min || ROW_MIN)) rows.push(r); };
@@ -4964,19 +4985,23 @@ try {
     const counts = {}; D().tracks.forEach((t) => { if (t.artistId) counts[t.artistId] = (counts[t.artistId] || 0) + 1; });
     add({ key: "artists", kind: "artist", title: "Artists", sub: "Artists with more than one recording on NAVA", more: "#/artists", moreLabel: "All artists", pool: D().artists.filter((a) => counts[a.id] >= 2).map((a) => a.id) });
     add({ key: "albums", kind: "album", title: "Albums", sub: "Albums and collections, not singles", more: "#/albums", moreLabel: "All albums", pool: D().albums.filter((a) => a.tracks.length >= 2).map((a) => a.id) });
-    /* 2026-12-20 (Ali: show the whole catalogue in the sections that suit it): the most played at their source, recent
-       releases, instrumental, then every main genre with its size, then the largest subgenres of each */
-    { const bySrc = {}; T.filter((t) => t.cat === "open" && t.plays > 0).forEach((t) => (bySrc[t.source] = bySrc[t.source] || []).push(t));
-      const top = []; Object.values(bySrc).forEach((arr) => { arr.sort((a, b) => b.plays - a.plays); top.push(...arr.slice(0, Math.max(8, Math.ceil(arr.length * 0.12)))); });
-      add({ key: "popular", title: "Most played at the source", sub: "The most played or downloaded where they were published", pool: top.map((t) => t.id) }); }
-    add({ key: "fresh", title: "Recent releases", sub: "Released in 2020 or later", pool: T.filter((t) => t.cat === "open" && +t.year >= 2020).map((t) => t.id) });
-    D().genreTree().filter((g) => g.ids.length >= ROW_MIN).sort((a, b) => b.ids.length - a.ids.length)
-      .forEach((g, i) => add({ key: "g:" + g.id, title: g.name, sub: g.ids.length + " tracks", more: "#/genre/" + g.id, moreLabel: "Show all", href: "#/genre/" + g.id, links: i === 0 ? [["#/genres", "All genres"]] : null, pool: g.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") }));
-    add({ key: "instr", title: "Instrumental", sub: "No vocals, for focus and work", pool: T.filter((t) => t.vocal === "instrumental").map((t) => t.id) });
-    D().genreTree().sort((a, b) => b.ids.length - a.ids.length).forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).sort((a, b) => b.ids.length - a.ids.length).slice(0, 2)
-      .forEach((x) => add({ key: "s:" + x.id, title: x.name, sub: "Part of " + g.name, more: "#/genre/" + g.id + "?sub=" + x.id, moreLabel: "Show all", href: "#/genre/" + g.id + "?sub=" + x.id, pool: x.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") })));
-    D().MOODS.forEach((m) => add({ key: "m:" + m, title: m, sub: "Mood tagged by the artists themselves", pool: T.filter((t) => t.tagMood === m).map((t) => t.id) }));
+    /* 2026-12-20 (Ali 15:42: Home was crowded; genres belong in Search). Home is for passive discovery (popular, new,
+       personal), Search for browsing by genre and style: Spotify and YouTube Music split it the same way
+       (IJOC 2024 "Critically Analyzing Platform Interfaces"; 9to5google 2026-06-10). */
+    { const C = ui.collections();
+      rows.splice(Math.min(1, rows.length), 0, ...[{ key: "popular", title: C.popular.title, sub: C.popular.sub, more: "#/search?see=popular", moreLabel: "Show all", pool: C.popular.ids }].filter((r) => r.pool.length >= ROW_MIN));
+      add({ key: "fresh", title: C.new.title, sub: C.new.sub, more: "#/search?see=new", moreLabel: "Show all", pool: C.new.ids }); }
+    { /* more of what you play: the genre you played or liked most, tracks you have not played yet */
+      const st = NV.store.stats(), likes = (NV.store.list ? NV.store.list("likes") : []).map((x) => (typeof x === "string" ? x : x && x.id));
+      const w = {}; Object.keys(st).concat(likes).forEach((id) => { const t = NV.track(id); if (t && t.g) w[t.g] = (w[t.g] || 0) + 1; });
+      const g = Object.keys(w).sort((a, b) => w[b] - w[a])[0], G = g && D().G[g];
+      if (G && w[g] >= 3) add({ key: "like:" + g, title: "More " + G.name, sub: "Because you listen to " + G.name, more: "#/genre/" + g, moreLabel: "Show all", pool: T.filter((t) => t.g === g && !st[t.id]).map((t) => t.id) }); }
+    { const C = ui.collections(); add({ key: "instr", title: C.instrumental.title, sub: C.instrumental.sub, more: "#/search?see=instrumental", moreLabel: "Show all", pool: C.instrumental.ids }); }
+    /* mood rows moved to Search › Moods (2026-12-20, Ali: Home was crowded) */
     add({ key: "classics", title: "NAVA Classics", sub: "Public-domain and Creative Commons recordings", more: "#/classics", moreLabel: "Show all", href: "#/classics", pool: T.filter((t) => t.kind === "classic" && t.cat !== "open").map((t) => t.id) });
+    const ORDER = ["new", "popular", "fresh", "persian", "like:", "rediscover", "instr", "artists", "albums", "classics"];
+    const rank = (r) => { const k = ORDER.findIndex((o) => r.key === o || (o.endsWith(":") && r.key.startsWith(o))); return k < 0 ? ORDER.length : k; };
+    rows.sort((a, b) => rank(a) - rank(b));
     return rows;
   }
 
@@ -5336,6 +5361,12 @@ try {
   V.search = function (params, query) {
     const genre = query.get("genre");
     if (genre) { const to = genre === "persian" ? "#/open/persian" : NV.ui.genreHref(genre); history.replaceState(history.state, "", to); return NV.route().name === "open" ? V.open(["persian"], new URLSearchParams()) : V.genre([NV.route().params[0]], NV.route().query); }
+    const see = query.get("see"), C = see && NV.ui.collections()[see];
+    if (C) { /* a whole collection from Home or Search, as the songs block (list or grid, sorting, pages) */
+      const v = NV.ui.view(C.title);
+      v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Collection" }), h("h1", { class: "display", text: C.title }), h("p", { class: "sec-sub", text: C.sub })));
+      v.append(NV.ui.songs(C.ids, { label: C.title, href: "#/search?see=" + see }, "Songs"));
+      return v; }
     const v = NV.ui.view("Search", { avatar: true });
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
@@ -5411,8 +5442,16 @@ try {
       }
       /* fixed order (2026-12-15): recent searches, genres, moods, playlists, artists */
       const sec = (label, ...kids) => h("section", { class: "sec", "aria-label": label }, ...kids);
+      /* 2026-12-20: Search holds the browsing Home used to carry: collections, every genre, the larger styles */
+      { const C = NV.ui.collections(), EX = [["popular", "#5a1d0e", "#f2a541"], ["new", "#0e3a2e", "#5fd0a0"], ["instrumental", "#1d2550", "#8fa8ff"]];
+        wrap.append(sec("Explore", h("div", { class: "sec-head" }, h("h2", { text: "Explore" })),
+          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }))))); }
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
+      { const subs = []; D().genreTree().forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).forEach((x) => subs.push([g, x])));
+        subs.sort((a, b) => b[1].ids.length - a[1].ids.length);
+        if (subs.length) wrap.append(sec("Styles", h("div", { class: "sec-head" }, h("h2", { text: "Styles" })),
+          h("div", { class: "moods nv-subs s-chips", role: "group", "aria-label": "Styles" }, subs.slice(0, 30).map(([g, x]) => h("a", { class: "chip", href: "#/genre/" + g.id + "?sub=" + x.id, text: x.name + " · " + x.ids.length }))))); }
       wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
         h("div", { class: "tiles" }, D().MOODS.map((m) => { const mt = MOOD_TILE[m] || ["#3a2a14", "#15131a"]; return tileIcon(h("a", { class: "tile mood-tile", href: "#/drift?mood=" + m, style: { backgroundColor: mt[0], backgroundImage: "linear-gradient(135deg, " + mt[0] + ", " + mt[1] + ")" }, text: m }), m); }))));
       if (compact) return wrap;
@@ -5513,6 +5552,9 @@ try {
       else if (sort === "pop") T.sort((a, b) => (b.plays || 0) - (a.plays || 0));
       else if (sort === "az") { const c = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return null; } })(); T.sort((a, b) => (c ? c.compare(a.title, b.title) : a.title < b.title ? -1 : 1)); }
       else if (sort === "short") T.sort((a, b) => (a.dur || 1e9) - (b.dur || 1e9));
+      else if (!extra.first) { /* Suggested: one track per album in turn, so a page never fills with a single release */
+        const by = new Map(); T.forEach((t) => { const k = t.albumId || t.artistId || t.id; if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+        const qs = [...by.values()]; T.length = 0; for (let i = 0; qs.some((q) => q.length > i); i++) qs.forEach((q) => { if (q[i]) T.push(q[i]); }); }
       return T.map((t) => t.id);
     };
     function render() {

@@ -276,9 +276,13 @@
       const x = tf ? 356 : 44, anc = tf ? ' text-anchor="end"' : "", y0 = 300 - (lines.length - 1) * fs * 1.08;
       const tt = lines.map((l, i) => `<text x="${x}" y="${Math.round(y0 + i * fs * 1.08)}"${anc} font-family="${tf ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="${fs}" fill="#1b1208">${escX(l)}</text>`).join("");
       const at = s.a ? `<text x="${af ? 356 : 44}" y="352"${af ? ' text-anchor="end"' : ""} font-family="${af ? "Vazirmatn,Tahoma,sans-serif" : "Georgia,serif"}" font-style="${af ? "normal" : "italic"}" font-size="22" fill="${PAPER[1]}">${escX(String(s.a).slice(0, 34))}</text>` : "";
-      let rings = ""; const cx = 300 + (r % 60), cy = 70 + ((r >> 4) % 50);
-      for (let i = 0; i < 7; i++) rings += `<circle cx="${cx}" cy="${cy}" r="${16 + i * 15}" fill="none" stroke="${PAPER[1]}" stroke-opacity="${0.5 - i * 0.06}" stroke-width="${i % 3 ? 1 : 2.2}"/>`;
-      return wrapS(`<defs>${fx("c")}</defs><rect width="400" height="400" fill="${PAPER[0]}"/>${rings}<circle cx="${cx}" cy="${cy}" r="7" fill="#f2a541"/><line x1="44" x2="356" y1="${Math.round(y0 - fs - 12)}" y2="${Math.round(y0 - fs - 12)}" stroke="${PAPER[1]}" stroke-opacity=".35"/>${tt}${at}<rect width="400" height="400" filter="url(#nc)" opacity=".6"/><rect x="10" y="10" width="380" height="380" fill="none" stroke="${PAPER[1]}" stroke-opacity=".25"/>`);
+      /* 2026-12-20 (Ali: the ring-and-dot sleeve looked empty): a typographic sleeve in the release's own palette
+         (DRAWN in js/data.js, seeded by the id): dark ground, three bold bands, the title large, the artist below */
+      const C1 = s.c1 || "#2a1435", C2 = s.c2 || "#ff8fb8", C3 = s.c3 || "#ffd166", tilt = (r % 2 ? 1 : -1) * (8 + (r % 9));
+      const bands = [0, 1, 2].map((i) => `<rect x="-60" y="${40 + i * 34 + ((r >> (i + 3)) % 10)}" width="520" height="${18 + ((r >> i) % 3) * 6}" fill="${i === 1 ? C3 : C2}" opacity="${i === 2 ? ".55" : ".9"}" transform="rotate(${tilt} 200 100)"/>`).join("");
+      const tt2 = lines.map((l, i) => `<text x="${x}" y="${Math.round(y0 + 20 + i * fs * 1.08)}"${anc} font-family="${tf ? FF : "'Fraunces',Georgia,serif"}" font-weight="700" font-size="${fs}" fill="#fbf4ea">${escX(l)}</text>`).join("");
+      const at2 = s.a ? `<text x="${af ? 356 : 44}" y="368"${af ? ' text-anchor="end"' : ""} font-family="${af ? "Vazirmatn,Tahoma,sans-serif" : "system-ui,sans-serif"}" font-weight="600" font-size="20" letter-spacing=".5" fill="${C3}">${escX(String(s.a).slice(0, 30))}</text>` : "";
+      return wrapS(`<defs>${fx("c")}<linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C1}"/><stop offset="1" stop-color="#0d0b10"/></linearGradient></defs><rect width="400" height="400" fill="url(#cg)"/>${bands}${tt2}${at2}<rect width="400" height="400" filter="url(#nc)" opacity=".35"/>`);
     }
     if (s.k === "rings" && !t) {
       /* an imported file: a vinyl record with a coloured label and a sheen */

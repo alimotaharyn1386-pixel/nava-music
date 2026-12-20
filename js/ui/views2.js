@@ -19,6 +19,12 @@
   V.search = function (params, query) {
     const genre = query.get("genre");
     if (genre) { const to = genre === "persian" ? "#/open/persian" : NV.ui.genreHref(genre); history.replaceState(history.state, "", to); return NV.route().name === "open" ? V.open(["persian"], new URLSearchParams()) : V.genre([NV.route().params[0]], NV.route().query); }
+    const see = query.get("see"), C = see && NV.ui.collections()[see];
+    if (C) { /* a whole collection from Home or Search, as the songs block (list or grid, sorting, pages) */
+      const v = NV.ui.view(C.title);
+      v.append(h("header", { class: "greet" }, h("p", { class: "eyebrow", text: "Collection" }), h("h1", { class: "display", text: C.title }), h("p", { class: "sec-sub", text: C.sub })));
+      v.append(NV.ui.songs(C.ids, { label: C.title, href: "#/search?see=" + see }, "Songs"));
+      return v; }
     const v = NV.ui.view("Search", { avatar: true });
     const input = h("input", { class: "input", id: "search-q", type: "search", placeholder: "What do you want to hear?", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "sugg", "aria-autocomplete": "list", "aria-label": "Search NAVA", value: query.get("q") || "" });
     const sugg = h("ul", { class: "sugg", id: "sugg", role: "listbox", hidden: true, "aria-label": "Suggestions" });
@@ -94,8 +100,16 @@
       }
       /* fixed order (2026-12-15): recent searches, genres, moods, playlists, artists */
       const sec = (label, ...kids) => h("section", { class: "sec", "aria-label": label }, ...kids);
+      /* 2026-12-20: Search holds the browsing Home used to carry: collections, every genre, the larger styles */
+      { const C = NV.ui.collections(), EX = [["popular", "#5a1d0e", "#f2a541"], ["new", "#0e3a2e", "#5fd0a0"], ["instrumental", "#1d2550", "#8fa8ff"]];
+        wrap.append(sec("Explore", h("div", { class: "sec-head" }, h("h2", { text: "Explore" })),
+          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }))))); }
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
+      { const subs = []; D().genreTree().forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).forEach((x) => subs.push([g, x])));
+        subs.sort((a, b) => b[1].ids.length - a[1].ids.length);
+        if (subs.length) wrap.append(sec("Styles", h("div", { class: "sec-head" }, h("h2", { text: "Styles" })),
+          h("div", { class: "moods nv-subs s-chips", role: "group", "aria-label": "Styles" }, subs.slice(0, 30).map(([g, x]) => h("a", { class: "chip", href: "#/genre/" + g.id + "?sub=" + x.id, text: x.name + " · " + x.ids.length }))))); }
       wrap.append(sec("Moods", h("div", { class: "sec-head" }, h("h2", { text: "Moods" })),
         h("div", { class: "tiles" }, D().MOODS.map((m) => { const mt = MOOD_TILE[m] || ["#3a2a14", "#15131a"]; return tileIcon(h("a", { class: "tile mood-tile", href: "#/drift?mood=" + m, style: { backgroundColor: mt[0], backgroundImage: "linear-gradient(135deg, " + mt[0] + ", " + mt[1] + ")" }, text: m }), m); }))));
       if (compact) return wrap;
@@ -196,6 +210,9 @@
       else if (sort === "pop") T.sort((a, b) => (b.plays || 0) - (a.plays || 0));
       else if (sort === "az") { const c = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return null; } })(); T.sort((a, b) => (c ? c.compare(a.title, b.title) : a.title < b.title ? -1 : 1)); }
       else if (sort === "short") T.sort((a, b) => (a.dur || 1e9) - (b.dur || 1e9));
+      else if (!extra.first) { /* Suggested: one track per album in turn, so a page never fills with a single release */
+        const by = new Map(); T.forEach((t) => { const k = t.albumId || t.artistId || t.id; if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+        const qs = [...by.values()]; T.length = 0; for (let i = 0; qs.some((q) => q.length > i); i++) qs.forEach((q) => { if (q[i]) T.push(q[i]); }); }
       return T.map((t) => t.id);
     };
     function render() {
