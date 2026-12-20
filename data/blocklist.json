@@ -1,1 +1,30 @@
-{"note": "Tracks or artists to keep out of the catalogue (ids from data/catalog.js), e.g. a fan upload of someone else\u0027s song.", "tracks": [], "artists": []}
+{
+ "note": "Tracks or artists to keep out of the catalogue (ids from data/catalog.js), e.g. a fan upload of someone else's song. 'releases': Internet Archive items kept out whole (hate, satanic or crude titles/art; reviewed 2026-12-20). 'releasePrefixes': whole IA labels kept out (SBTR = a black-metal netlabel with satanic and hate titles).",
+ "tracks": [],
+ "artists": [],
+ "releases": [
+  "DLR006",
+  "JjLensAkvavitSessionsDansihLanguageTributesToGgAllin",
+  "SBTR016-TRIBUSSPIRITUUMOBSCURORUM",
+  "SBTR033THEENDLESSBELOW",
+  "SBTR035SwornToTheBlackComp",
+  "SBTR064_KorpiFjellet",
+  "SBTR066_Incantations_Of_Annihilation",
+  "SBTR081LURIDREIGNUNSUNGHAUNT3WaySplit",
+  "SBTR089TheFinalSolutionToTheHumanQuestion",
+  "SBTR092_NOWHERE_DULCE",
+  "SBTR093HymnsForTheVanquished",
+  "SBTR094TatteredFlagOfTriumph",
+  "SBTR095HEAVENSSHALLBURN",
+  "SBTR097_Cernunnos",
+  "cum.110_pubic_ministry",
+  "jamendo-111254",
+  "jamendo-124318",
+  "jamendo-128787",
+  "jamendo-133646",
+  "jamendo-455610"
+ ],
+ "releasePrefixes": [
+  "SBTR"
+ ]
+}

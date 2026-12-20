@@ -8,7 +8,7 @@ classical, drone and other long-form instrumental tags); no remix, cover, DJ mix
 intro or outro; nothing political or religious for now; at most 3 tracks per release and 20 per artist; releases ranked by
 downloads relative to their own collection with a small weight for newer years. Every track keeps its licence record
 (licence, licenceUrl, page, attribution, collection)."""
-import json, math, re, urllib.parse, urllib.request
+import json, math, os, re, urllib.parse, urllib.request
 
 LIC = re.compile(r"creativecommons\.org/(?:licenses/(by|by-sa|by-nd)/([\d.]+)|publicdomain/(zero|mark)/([\d.]+))", re.I)
 SKIP = re.compile(r"remix|rmx|re-?edit|bootleg|mash-?up|\bcover\b|\bdj[ -]?(set|mix)|\bmix(tape)?\b|\bmixed by\b|live set|\blive (at|in|@)|"
@@ -44,6 +44,12 @@ def unmoji(s):
         except Exception: pass
     return s
 def clean(s, n): s = re.sub(r"<[^>]+>", " ", str(s or "")); s = re.sub(r"\s+", " ", s).strip(); return unmoji(s)[:n]
+COVER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "covers")
+def ia_cover(ident):
+    """2026-12-20 (Ali: many tracks had no cover): the release's own art, copied into covers/ia-<item>.jpg (shows in Iran) after a
+    person-reviewed contact sheet; tools/ia_cover.py adds new ones. No reviewed copy = drawn sleeve."""
+    p = os.path.join(COVER_DIR, "ia-%s.jpg" % re.sub(r"[^A-Za-z0-9_-]", "_", ident))   # same name as tools/ia_cover.py
+    return "covers/" + os.path.basename(p) if os.path.exists(p) else None
 def slug(x): return re.sub(r"[^\w]+", "-", (x or "").lower(), flags=re.U).strip("-")[:48] or "x"
 def year_of(md):
     m = re.match(r"(19[5-9]\d|20[0-4]\d)", str(md.get("year") or md.get("date") or md.get("publicdate") or ""))
@@ -93,7 +99,7 @@ def tracks_of(item, meta, label, via):
             "id": "ia-" + slug(ident)[:40] + "-" + slug(f["name"])[:30],
             "title": title, "cat": None, "source": "Internet Archive", "via": via,
             "artist": {"id": "x-" + slug(artist), "name": artist, "img": None, "bio": "", "page": page, "verified": False},
-            "cover": None, "src": "https://archive.org/download/" + urllib.parse.quote(ident) + "/" + urllib.parse.quote(f["name"]),
+            "cover": ia_cover(ident), "src": "https://archive.org/download/" + urllib.parse.quote(ident) + "/" + urllib.parse.quote(f["name"]),
             "page": page + "/" + urllib.parse.quote(f["name"]),
             "licence": lic["licence"], "licenceUrl": lic["licenceUrl"], "nd": lic["nd"], "nc": False,
             "attribution": f'"{title}" by {artist}, {lic["licence"]}, via Internet Archive ({label})',

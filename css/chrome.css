@@ -298,3 +298,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius
   .topbar .btn-sm { padding-inline: 10px; min-width: 40px; justify-content: center; }
   .topbar .btn-sm .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* 2026-12-20: before anything is loaded there is no player bar (and no row reserved for it) */
+.nv-notrack .bar { display: none; }
+.nv-notrack .app { grid-template-rows: minmax(0, 1fr); }
