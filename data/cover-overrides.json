@@ -50,6 +50,13 @@
    "artist": "PAKO",
    "reason": "nude female android figure, posed",
    "reviewed": "2026-12-16"
+  },
+  "al-ia-laconia002_coldcolours": {
+   "title": "Still",
+   "artist": "Cold Colours",
+   "reason": "auto: model score f=0.0004 P=0.0652 H=0.7417 S=0.0011",
+   "auto": true,
+   "flagged": "2026-12-20"
   }
  },
  "artists": {},
@@ -128,6 +135,258 @@
    "title": "Ukyo - The Meme Song",
    "artist": "new account : cloods",
    "reason": "model: f=0.1624 P=0.0012 H=0.0042 S=0.0003",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-shoki005g": {
+   "section": "albums",
+   "title": "China Butique",
+   "artist": "Artem Folevski",
+   "reason": "model: f=0.0067 P=0.5867 H=0.0745 S=0.0085",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-seetyca_suite": {
+   "section": "albums",
+   "title": "die comoedia von der zeit",
+   "artist": "Seetyca",
+   "reason": "model: f=0.0006 P=0.4683 H=0.0174 S=0.1479",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jaime": {
+   "section": "albums",
+   "title": "Get Back",
+   "artist": "MC J-Me",
+   "reason": "model: f=0.932 P=0.0083 H=0.0005 S=0.0003",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-269238": {
+   "section": "albums",
+   "title": "In a Circle of Ghosts [CC0]",
+   "artist": "Anima & Animus",
+   "reason": "model: f=0.0008 P=0.635 H=0.0039 S=0.0123",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-117652": {
+   "section": "albums",
+   "title": "I Will Not Let You Let Me Down (Instrumental Version)",
+   "artist": "Josh Woodward (Instrumental Versions)",
+   "reason": "model: f=0.1512 P=0.5615 H=0.0054 S=0.0143",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525400": {
+   "section": "albums",
+   "title": "Nostalgia Drive (Lofi Hip-hop)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525526": {
+   "section": "albums",
+   "title": "Leanin' & Meanin' (Phonk Hip-Hop Beat)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-112643": {
+   "section": "albums",
+   "title": "Beautiful Techno",
+   "artist": "Strawberry Lemonade",
+   "reason": "model: f=0.1675 P=0.0 H=0.0 S=0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525498": {
+   "section": "albums",
+   "title": "Calm Keys (Meditative Ambient Piano)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-169059": {
+   "section": "albums",
+   "title": "Kafkas Penal Colony vs Stupid Bitch-Crime doesnt pay",
+   "artist": "Kafka's Penal Colony",
+   "reason": "model: f=0.0448 P=0.4358 H=0.0067 S=0.0139",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-112820": {
+   "section": "albums",
+   "title": "I Will Not Let You Let Me Down",
+   "artist": "Josh Woodward",
+   "reason": "model: f=0.1512 P=0.5615 H=0.0054 S=0.0143",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525525": {
+   "section": "albums",
+   "title": "Hazy Highways (Phonk Hip-Hop Beat)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525527": {
+   "section": "albums",
+   "title": "Dirty Drums (Phonk Hip-Hop Beat)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-638820": {
+   "section": "albums",
+   "title": "Staring at the Ceiling",
+   "artist": "Felted Classics",
+   "reason": "model: f=0.0007 P=0.4854 H=0.0047 S=0.0431",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525522": {
+   "section": "albums",
+   "title": "Grillz & Gold (Phonk Hip-Hop Beat)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-353562": {
+   "section": "albums",
+   "title": "Float like a butterfly, sting like a bee",
+   "artist": "Anton Vivchar",
+   "reason": "model: f=0.005 P=0.7638 H=0.0043 S=0.0089",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-278517": {
+   "section": "albums",
+   "title": "Luxury Rnb",
+   "artist": "ArtIss",
+   "reason": "model: f=0.1955 P=0.6691 H=0.0081 S=0.0414",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-119353": {
+   "section": "albums",
+   "title": "Rosie",
+   "artist": "Cents Issues",
+   "reason": "model: f=0.001 P=0.4981 H=0.0717 S=0.016",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525294": {
+   "section": "albums",
+   "title": "Night Shift (Lofi Hip-hop)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525295": {
+   "section": "albums",
+   "title": "Downtempo Delights (Lofi Hip-hop)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525479": {
+   "section": "albums",
+   "title": "Open Your Eyes (Modern R'n'B Hip-Hop)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-339015": {
+   "section": "albums",
+   "title": "Pain - Blockstarpluto X C4 taliban",
+   "artist": "Blockstar Pluto",
+   "reason": "model: f=0.0002 P=0.5136 H=0.005 S=0.0182",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-556014": {
+   "section": "albums",
+   "title": "mon-bébé-d-amour-jean-mi-bassmanu51",
+   "artist": "C.M.J. Music",
+   "reason": "model: f=0.5983 P=0.0808 H=0.0027 S=0.0081",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-ns056": {
+   "section": "albums",
+   "title": "itsthewaytheyare",
+   "artist": "dmyra",
+   "reason": "model: f=0.0002 P=0.4913 H=0.0175 S=0.0298",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-echidna-ratparkracc007mp3": {
+   "section": "albums",
+   "title": "Welcome",
+   "artist": "Echidna",
+   "reason": "model: f=0.0002 P=0.0199 H=0.3565 S=0.0016",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-502231": {
+   "section": "albums",
+   "title": "I miss you",
+   "artist": "Radio Interior Fusion",
+   "reason": "model: f=0.0002 P=0.6712 H=0.0156 S=0.0201",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-164925": {
+   "section": "albums",
+   "title": "Cash",
+   "artist": "Otishia Jones",
+   "reason": "model: f=0.0003 P=0.542 H=0.0292 S=0.0589",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-comethotel-ezekielep": {
+   "section": "albums",
+   "title": "Masks",
+   "artist": "Comet Hotel/Derek Ragin",
+   "reason": "model: f=0.2297 P=0.0072 H=0.0123 S=0.0002",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525403": {
+   "section": "albums",
+   "title": "Old Cassette (Lofi Hip-Hop Ensemble)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-525711": {
+   "section": "albums",
+   "title": "The End (Cinematic Atmospheric Ambient)",
+   "artist": "Moonwalk",
+   "reason": "model: f=0.2973 P=0.0005 H=0.0215 S=0.0",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-490877": {
+   "section": "albums",
+   "title": "Black Heart",
+   "artist": "Come Taste The Misery",
+   "reason": "model: f=0.1579 P=0.0239 H=0.0593 S=0.0066",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-156439": {
+   "section": "albums",
+   "title": "Juegos de amor",
+   "artist": "Juanvi Ma Co Tenerife",
+   "reason": "model: f=0.5299 P=0.1223 H=0.0014 S=0.0043",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-153550": {
+   "section": "albums",
+   "title": "Waiting Can't Be Eternal",
+   "artist": "RENUEN",
+   "reason": "model: f=0.704 P=0.0126 H=0.1163 S=0.0009",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-134928": {
+   "section": "albums",
+   "title": "Ahley para el amor no hay edad",
+   "artist": "Ashley",
+   "reason": "model: f=0.2074 P=0.0752 H=0.0011 S=0.0042",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-116895": {
+   "section": "albums",
+   "title": "Hello",
+   "artist": "Hasenchat",
+   "reason": "model: f=0.0797 P=0.4243 H=0.0043 S=0.0254",
+   "flagged": "2026-12-20"
+  },
+  "al-ia-jamendo-112150": {
+   "section": "albums",
+   "title": "Ghost Vessel",
+   "artist": "The Scarecrew",
+   "reason": "model: f=0.0047 P=0.0221 H=0.5474 S=0.0002",
    "flagged": "2026-12-20"
   }
  }
