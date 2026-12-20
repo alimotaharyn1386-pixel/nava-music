@@ -80,5 +80,55 @@
  "sleeve": {
   "au-NQgzQ": "SUCCUBUS: cover stays off; owner wants the same drawn sleeve as tracks with no cover, not the paper cover (2026-12-18)"
  },
- "pending": {}
+ "pending": {
+  "jm-386200": {
+   "section": "artists",
+   "title": "30 Sugar Rush ( Female Hip Hop Mix )",
+   "artist": "Hasenchat",
+   "reason": "model: f=0.0081 P=0.6321 H=0.0056 S=0.0241",
+   "flagged": "2026-12-20"
+  },
+  "jm-424522": {
+   "section": "artists",
+   "title": "Electro funk",
+   "artist": "iNDEX",
+   "reason": "model: f=0.9419 P=0.0048 H=0.0006 S=0.0002",
+   "flagged": "2026-12-20"
+  },
+  "jm-440692": {
+   "section": "artists",
+   "title": "JekK - Keep me Alive (After Lofi)",
+   "artist": "JekK",
+   "reason": "model: f=0.1882 P=0.0168 H=0.0017 S=0.001",
+   "flagged": "2026-12-20"
+  },
+  "jm-99": {
+   "section": "artists",
+   "title": "Kung-Fu Funk",
+   "artist": "Kiff'On",
+   "reason": "model: f=0.7596 P=0.0008 H=0.0007 S=0.0001",
+   "flagged": "2026-12-20"
+  },
+  "au-wyBwEQ5": {
+   "section": "tracks",
+   "title": "Going Alone",
+   "artist": "EQTracks",
+   "reason": "model: f=0.0008 P=0.2326 H=0.0174 S=0.543",
+   "flagged": "2026-12-20"
+  },
+  "au-oYwlWWd": {
+   "section": "tracks",
+   "title": "Hometown",
+   "artist": "EQTracks",
+   "reason": "model: f=0.0008 P=0.2326 H=0.0174 S=0.543",
+   "flagged": "2026-12-20"
+  },
+  "au-eJ5Z2": {
+   "section": "artists",
+   "title": "Ukyo - The Meme Song",
+   "artist": "new account : cloods",
+   "reason": "model: f=0.1624 P=0.0012 H=0.0042 S=0.0003",
+   "flagged": "2026-12-20"
+  }
+ }
 }
