@@ -81,6 +81,7 @@ def tracks_of(item, meta, label, via):
         if not f.get("title"): continue                               # clean metadata: the file carries its own title
         if not title or SKIP.search(title) or SENSITIVE.search(title) or CRUDE.search(title + " " + album_title): continue
         if re.search(r"\d{6,}|_|-_-|^[a-z]{2,6}\d{2,4}[-_ ]|^track ?\d+$|^untitled", title, re.I): continue
+        if re.fullmatch(r"\d{1,2}|[\d._-]*\s[\d\s._-]*|[-–]\s*[\d.,]+", title.strip()): continue      # a number is not a title
         artist = clean(f.get("artist") or creator, 80) or "Unknown artist"
         if re.search(r"various|v\.?a\.?$|compilation", artist, re.I) and creator and not re.search(r"various", creator, re.I): artist = creator
         if re.search(r"^various|^v\.?a\.?$", artist, re.I): continue      # an artist must be named

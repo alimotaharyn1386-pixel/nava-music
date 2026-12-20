@@ -1175,3 +1175,14 @@ html[dir="ltr"] .lib-item .t, html[dir="ltr"] .nv-libgrid .card .t { text-align:
 @media (max-width: 359px) {
   .set .seg.nv-seg-grid button { padding: 0 2px; font-size: 12px; white-space: normal; line-height: 1.15; }
 }
+
+/* Songs block (2026-12-20): sort chips and the list/grid switch on one line; chips scroll sideways on a phone */
+.nv-songs-tools { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.nv-songs-tools .moods.nv-subs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 0 2px; }
+.nv-songs-tools .moods.nv-subs::-webkit-scrollbar { display: none; }
+.nv-songs-tools .chip { flex: 0 0 auto; white-space: nowrap; cursor: pointer; font: inherit; }
+.nv-subs .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.nv-songs-tools .nv-songs-view { flex: 0 0 auto; }
+.nv-songs-grid { margin-top: 4px; }
+/* a long album name ends in an ellipsis inside its column (desk, 2026-12-20) */
+.trow .alb a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

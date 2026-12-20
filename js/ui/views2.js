@@ -176,8 +176,51 @@
     v.append(h("div", { class: "actions-row" }, h("button", { class: "play-fab", type: "button", "aria-label": "Play " + name, "data-play-ctx": href, onclick: () => P().playList(ids, 0, { label: name, href }) }, icon("play")), NV.iconBtn("shuffle", "Shuffle", () => P().playList(ids, 0, { label: name, href }, { shuffle: true, random: true }))));
     const set = new Set(ids);
     v.append(NV.ui.shelf("Albums", NV.balanceAlbums(D().albums.filter((a) => a.tracks.some((t) => set.has(t))), { n: 30, seed: "genre-" + gid + (sub ? "-" + sub.id : "") }).map(NV.ui.albumCard)) || "");
-    v.append(h("section", { class: "sec" }, h("div", { class: "sec-head" }, h("h2", { text: "Songs" })), NV.trackList(ids.slice(0, 200), { ctx: { label: name, href } })));
+    v.append(NV.ui.songs(ids, { label: name, href }));
     return v;
+  };
+
+  /* ---------- Songs block (2026-12-20, Ali: long lists need a grid view and more ways to browse) ----------
+     A list or grid view (remembered on this device), five orders, and pages of 60 with "Show more", so every track of a
+     genre is reachable. Play from any row or card queues the whole list in the order shown. */
+  NV.ui.songs = (allIds, ctx, title, extra = {}) => {
+    const STEP = 60, SORTS = [["mix", extra.first || "Suggested"], ["new", "Newest"], ["pop", "Most played"], ["az", "A–Z"], ["short", "Shortest"]];
+    let sort = "mix";
+    const body = h("div", { class: "nv-songs-body" });
+    const viewB = h("button", { class: "icon-btn sm nv-songs-view", type: "button" });
+    const chips = SORTS.map(([k, l]) => h("button", { class: "chip", type: "button", "data-sort": k, text: l, onclick: () => { sort = k; render(); } }));
+    const tools = h("div", { class: "nv-songs-tools" }, h("div", { class: "moods nv-subs s-chips nv-bchips", role: "group", "aria-label": "Sort songs" }, chips), viewB);
+    const order = () => {
+      const T = allIds.map((id) => NV.track(id)).filter(Boolean);
+      if (sort === "new") T.sort((a, b) => String(b.added || "").localeCompare(String(a.added || "")) || (+b.year || 0) - (+a.year || 0));
+      else if (sort === "pop") T.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+      else if (sort === "az") { const c = (() => { try { return new Intl.Collator(undefined, { sensitivity: "base", numeric: true }); } catch (e) { return null; } })(); T.sort((a, b) => (c ? c.compare(a.title, b.title) : a.title < b.title ? -1 : 1)); }
+      else if (sort === "short") T.sort((a, b) => (a.dur || 1e9) - (b.dur || 1e9));
+      return T.map((t) => t.id);
+    };
+    function render() {
+      const grid = NV.store.pref("songsView") === "grid", ids = order();
+      NV.clear(viewB); viewB.appendChild(icon(grid ? "list" : "grid")); viewB.setAttribute("aria-label", grid ? "Switch to list view" : "Switch to grid view");
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.sort === sort)));
+      NV.clear(body);
+      const playAt = (i) => P().playList(ids, i, ctx);
+      const box = grid ? h("div", { class: "cardgrid nv-songs-grid" }) : h("div", { class: "nv-songs-list" });
+      body.append(box);
+      let shown = 0;
+      const more = h("button", { class: "btn nv-more", type: "button", text: "Show more", onclick: () => add() });
+      const moreRow = h("div", { class: "actions-row", style: { justifyContent: "center" } }, more);
+      function add() {
+        const part = ids.slice(shown, shown + STEP), base = shown;
+        if (grid) part.forEach((id, j) => { const t = NV.track(id); box.append(NV.card({ href: t.albumId && D().AL[t.albumId] ? "#/album/" + t.albumId : t.artistId ? "#/artist/" + t.artistId : "#/home", title: t.title, sub: NV.artistName(t), art: NV.artFor(t), track: t.id, vpn: NV.needsVpn(t), onPlay: () => playAt(base + j) })); });
+        else box.append(NV.trackList(part, { ctx, start: base, header: base === 0, onPlay: (j) => playAt(base + j), menuCtx: extra.menuCtx ? (j) => extra.menuCtx(part[j]) : undefined }));
+        shown = Math.min(ids.length, shown + STEP);
+        if (shown >= ids.length) moreRow.remove();
+      }
+      add(); if (shown < ids.length) body.append(moreRow);
+    }
+    viewB.addEventListener("click", () => { NV.store.setPref("songsView", NV.store.pref("songsView") === "grid" ? "list" : "grid"); render(); });
+    render();
+    return h("section", { class: "sec nv-songs" }, h("div", { class: "sec-head" }, h("div", null, h("h2", { text: title || "Songs" }), h("p", { class: "sec-sub nv-songs-count", text: allIds.length + " tracks" }))), tools, body);
   };
 
   /* ---------- ARTISTS and ALBUMS (2026-12-16): every artist and every album/EP/single in NAVA (NAVA Classics, NAVA
@@ -250,7 +293,7 @@
     v.append(NV.ui.shelf("Composers", composers.map((a) => NV.ui.artistCard(a, "Composer"))) || "");
     const om = D().P["old-masters"];
     if (om) v.append(NV.ui.shelf("Playlist", [NV.ui.plCard(om)]) || "");
-    v.append(h("section", { class: "sec", "aria-label": "Recordings" }, h("div", { class: "sec-head" }, h("h2", { text: "Recordings" })), NV.trackList(ids, { ctx: { label: "NAVA Classics", href: "#/classics" } })));
+    v.append(NV.ui.songs(ids, { label: "NAVA Classics", href: "#/classics" }, "Recordings", { first: "Collection order" }));
     return v;
   };
 

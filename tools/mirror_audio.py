@@ -15,7 +15,7 @@ CAT = os.path.join(ROOT, "data", "catalog.js")
 MAP = os.path.join(ROOT, "data", "mirror.json")
 COVERS = os.path.join(ROOT, "covers")
 REPO = os.environ.get("GITHUB_REPOSITORY", "alimotaharyn1386-pixel/nava-music")
-MAX_PER_RUN = int(os.environ.get("MIRROR_MAX", "250"))
+MAX_PER_RUN = int(os.environ.get("MIRROR_MAX", "400"))
 PER_RELEASE = 900          # GitHub allows 1000 assets per release
 UA = {"User-Agent": "NAVA-mirror/1.0 (+https://github.com/" + REPO + ")"}
 SHAREABLE = re.compile(r"^CC[ -]?(BY|0)|creative ?commons|public domain", re.I)
@@ -54,17 +54,28 @@ def main():
     d = read_cat()
     m = json.load(open(MAP)) if os.path.exists(MAP) else {}
     os.makedirs(COVERS, exist_ok=True)
-    done = 0
     tmp = tempfile.mkdtemp()
+    # 2026-12-20: four copies at a time and a time budget, so the step always ends by writing the catalogue (a 50-minute
+    # timeout used to lose the whole run); a track without a cover (Internet Archive: NAVA's drawn sleeve) is copied too.
+    import threading, time
+    from concurrent.futures import ThreadPoolExecutor
+    deadline = time.time() + 60 * float(os.environ.get("MIRROR_MINUTES", "38"))
+    lock = threading.Lock(); state = {"done": 0}; base = len(m)
+    todo = []
     for t in d["tracks"]:
-        src, cover = t.get("origSrc") or t["src"], t.get("origCover") or t["cover"]
-        if t["id"] in m or done >= MAX_PER_RUN or not SHAREABLE.search(t.get("licence") or ""): continue
-        # 2026-12-16: no new Releases copies of Jamendo (frozen until Jamendo gives permission) or Audius (stream only);
-        # open-licence tracks are copied by the audio shard repos (nava-audio-N) and arrive here with 'shard' set
-        if t.get("shard") or t.get("source") in ("Jamendo", "Audius"): continue
+        if t["id"] in m or not SHAREABLE.search(t.get("licence") or ""): continue
+        # 2026-12-16: no new Releases copies of Jamendo (frozen until Jamendo gives permission); Audius: only tracks
+        # streams only; open-licence shard tracks arrive here with 'shard' set
+        if t.get("shard") or t.get("source") == "Jamendo": continue
+        if t.get("source") == "Audius": continue        # Audius streams from its own API (owner, 2026-12-16)
+        todo.append(t)
+    todo = todo[:MAX_PER_RUN]
+    def copy(t):
+        if time.time() > deadline: return
+        src, cover = t.get("origSrc") or t["src"], t.get("origCover") or t.get("cover")
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", t["id"])
+        raw, mp3, img = os.path.join(tmp, safe + ".src"), os.path.join(tmp, safe + ".mp3"), os.path.join(COVERS, safe + ".jpg")
         try:
-            raw, mp3, img = os.path.join(tmp, safe + ".src"), os.path.join(tmp, safe + ".mp3"), os.path.join(COVERS, safe + ".jpg")
             if get(src, raw, 120) < 20000: raise RuntimeError("audio too small")
             if re.search(r"-ND\b|\bND\b", t["licence"]):
                 os.replace(raw, mp3)                     # no-derivatives: share the file exactly as published
@@ -72,28 +83,34 @@ def main():
                 sh("ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-map", "0:a", "-ac", "2", "-b:a", "64k",
                    "-metadata", "title=" + t["title"], "-metadata", "artist=" + t["artist"]["name"],
                    "-metadata", "comment=" + t["licence"] + " " + (t.get("page") or ""), mp3)
-            craw = os.path.join(tmp, safe + ".cover")
-            get(cover, craw, 60)
-            sh("ffmpeg", "-loglevel", "error", "-y", "-i", craw, "-vf", "scale=300:300:force_original_aspect_ratio=increase,crop=300:300", "-q:v", "4", img)
-            tag = release_for(len(m))
+            has_cover = False
+            if cover and str(cover).startswith("http"):
+                craw = os.path.join(tmp, safe + ".cover")
+                get(cover, craw, 60)
+                sh("ffmpeg", "-loglevel", "error", "-y", "-i", craw, "-vf", "scale=300:300:force_original_aspect_ratio=increase,crop=300:300", "-q:v", "4", img)
+                has_cover = True
+            with lock:
+                tag = release_for(base + state["done"])
+                state["done"] += 1
             sh("gh", "release", "upload", tag, mp3, "--repo", REPO, "--clobber")
-            m[t["id"]] = {"audio": "https://github.com/%s/releases/download/%s/%s.mp3" % (REPO, tag, safe), "cover": "covers/%s.jpg" % safe, "release": tag}
-            done += 1
-            json.dump(m, open(MAP, "w"), indent=0)        # save after each file, so a timeout loses nothing
+            with lock:
+                m[t["id"]] = {"audio": "https://github.com/%s/releases/download/%s/%s.mp3" % (REPO, tag, safe), "cover": "covers/%s.jpg" % safe if has_cover else None, "release": tag}
+                json.dump(m, open(MAP, "w"), indent=0)    # save after each file, so a timeout loses nothing
         except Exception as e:
             print("mirror failed", t["id"], e, file=sys.stderr)
         for p in (os.path.join(tmp, safe + x) for x in (".src", ".mp3", ".cover")):
             if os.path.exists(p): os.remove(p)
+    with ThreadPoolExecutor(int(os.environ.get("MIRROR_THREADS", "6"))) as ex: list(ex.map(copy, todo))
+    done = sum(1 for t in todo if t["id"] in m)
     # point the catalogue at the copies; everything else is labelled as needing a VPN
     covers = {}
     for t in d["tracks"]:
         if t.get("shard"): continue                      # plays from its shard copy (no Releases copy, no VPN)
         x = m.get(t["id"])
-        t["origSrc"], t["origCover"] = t.get("origSrc") or t["src"], t.get("origCover") or t["cover"]
-        if x and os.path.exists(os.path.join(ROOT, x["cover"])):
+        t["origSrc"], t["origCover"] = t.get("origSrc") or t["src"], t.get("origCover") or t.get("cover")
+        if x and (not x.get("cover") or os.path.exists(os.path.join(ROOT, x["cover"]))):
             if "/nava-audio-" not in (t.get("src") or ""): t["src"] = x["audio"]   # a shard copy stays first
-            t["cover"] = x["cover"]
-            covers[t["origCover"]] = x["cover"]
+            if x.get("cover"): t["cover"] = x["cover"]; covers[t["origCover"]] = x["cover"]
             t.pop("vpn", None)
         else:
             t["src"], t["cover"] = t["origSrc"], t["origCover"]

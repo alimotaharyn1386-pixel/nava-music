@@ -178,7 +178,7 @@
      source carries a mood tag of its own; derived moods never make a row). The first EAGER_ROWS rows are built
      with the page, the rest are built on demand (fillLater below), and
      the placeholder holds the exact row height (css/home.css). */
-  const ROW_N = 12, ROW_MIN = 8, SHOW_MIN = 6, EAGER_ROWS = 1, DAY = 864e5;
+  const ROW_N = 16, ROW_MIN = 8, SHOW_MIN = 6, EAGER_ROWS = 1, DAY = 864e5;
   const homeState = { fresh: true };
   NV.bus && NV.bus.on("route", (r) => { if (r && r.name !== "home") homeState.fresh = true; });
   ui.homeFresh = () => { homeState.fresh = true; };
@@ -217,8 +217,17 @@
     const counts = {}; D().tracks.forEach((t) => { if (t.artistId) counts[t.artistId] = (counts[t.artistId] || 0) + 1; });
     add({ key: "artists", kind: "artist", title: "Artists", sub: "Artists with more than one recording on NAVA", more: "#/artists", moreLabel: "All artists", pool: D().artists.filter((a) => counts[a.id] >= 2).map((a) => a.id) });
     add({ key: "albums", kind: "album", title: "Albums", sub: "Albums and collections, not singles", more: "#/albums", moreLabel: "All albums", pool: D().albums.filter((a) => a.tracks.length >= 2).map((a) => a.id) });
+    /* 2026-12-20 (Ali: show the whole catalogue in the sections that suit it): the most played at their source, recent
+       releases, instrumental, then every main genre with its size, then the largest subgenres of each */
+    { const bySrc = {}; T.filter((t) => t.cat === "open" && t.plays > 0).forEach((t) => (bySrc[t.source] = bySrc[t.source] || []).push(t));
+      const top = []; Object.values(bySrc).forEach((arr) => { arr.sort((a, b) => b.plays - a.plays); top.push(...arr.slice(0, Math.max(8, Math.ceil(arr.length * 0.12)))); });
+      add({ key: "popular", title: "Most played at the source", sub: "The most played or downloaded where they were published", pool: top.map((t) => t.id) }); }
+    add({ key: "fresh", title: "Recent releases", sub: "Released in 2020 or later", pool: T.filter((t) => t.cat === "open" && +t.year >= 2020).map((t) => t.id) });
     D().genreTree().filter((g) => g.ids.length >= ROW_MIN).sort((a, b) => b.ids.length - a.ids.length)
-      .forEach((g, i) => add({ key: "g:" + g.id, title: g.name, more: "#/genre/" + g.id, moreLabel: "Show all", href: "#/genre/" + g.id, links: i === 0 ? [["#/genres", "All genres"]] : null, pool: g.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") }));
+      .forEach((g, i) => add({ key: "g:" + g.id, title: g.name, sub: g.ids.length + " tracks", more: "#/genre/" + g.id, moreLabel: "Show all", href: "#/genre/" + g.id, links: i === 0 ? [["#/genres", "All genres"]] : null, pool: g.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") }));
+    add({ key: "instr", title: "Instrumental", sub: "No vocals, for focus and work", pool: T.filter((t) => t.vocal === "instrumental").map((t) => t.id) });
+    D().genreTree().sort((a, b) => b.ids.length - a.ids.length).forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).sort((a, b) => b.ids.length - a.ids.length).slice(0, 2)
+      .forEach((x) => add({ key: "s:" + x.id, title: x.name, sub: "Part of " + g.name, more: "#/genre/" + g.id + "?sub=" + x.id, moreLabel: "Show all", href: "#/genre/" + g.id + "?sub=" + x.id, pool: x.ids.filter((id) => NV.track(id) && NV.track(id).kind !== "import") })));
     D().MOODS.forEach((m) => add({ key: "m:" + m, title: m, sub: "Mood tagged by the artists themselves", pool: T.filter((t) => t.tagMood === m).map((t) => t.id) }));
     add({ key: "classics", title: "NAVA Classics", sub: "Public-domain and Creative Commons recordings", more: "#/classics", moreLabel: "Show all", href: "#/classics", pool: T.filter((t) => t.kind === "classic" && t.cat !== "open").map((t) => t.id) });
     return rows;
@@ -461,7 +470,8 @@
       h("div", { class: "meta" }, h("p", { class: "eyebrow", text: "Playlist · local only" }), h("h1", { class: "display", text: "Liked Songs" }), h("p", { class: "byline", text: ((d) => `${ids.length} song${ids.length === 1 ? "" : "s"}${d ? " · " + d : ""}`)(ids.length ? totalDur(ids) : "") }))));
     if (!ids.length) { v.append(h("div", { class: "empty" }, icon("heart"), h("h2", { text: "Songs you like will appear here" }), h("p", { text: "Save songs by tapping the heart, or press L while something plays." }), h("a", { class: "btn btn-primary", href: "#/search", text: "Find songs" }))); return v; }
     v.append(h("div", { class: "actions-row" }, playFab("Play Liked Songs", () => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: false }), "#/liked"), shuffleBtn(() => P().playList(ids, 0, { label: "Liked Songs", href: "#/liked" }, { shuffle: true, random: true }))));
-    v.append(NV.trackList(ids, { ctx: { label: "Liked Songs", href: "#/liked" }, menuCtx: (i) => ({ remove: () => ui.like(ids[i]), removeLabel: "Remove from Liked Songs" }) }));
+    /* 2026-12-20: list or grid, sorting and pages (NV.ui.songs); the saved order is "Recently liked" */
+    v.append(NV.ui.songs(ids, { label: "Liked Songs", href: "#/liked" }, "Songs", { first: "Recently liked", menuCtx: (id) => ({ remove: () => ui.like(id), removeLabel: "Remove from Liked Songs" }) }));
     return v;
   };
 
@@ -492,7 +502,7 @@
       const move = (from, to, kb) => { if (to < 0 || to >= p.tracks.length) return; const [x] = p.tracks.splice(from, 1); p.tracks.splice(to, 0, x); NV.store.savePlaylist(p); NV.rerender(); if (kb) setTimeout(() => { const r = document.querySelector(`.trow[data-i="${to}"]`); r && r.focus(); }, 30); };
       v.append(h("p", { class: "note", style: { marginBottom: "8px" }, text: "Drag rows, use the ↑ button, or press Alt+↑/↓ on a focused row to reorder." }));
       v.append(NV.trackList(ids, { handles: true, onMove: move, ctx, menuCtx: (i) => ({ remove: () => { const before = p.tracks.slice(); p.tracks.splice(p.tracks.indexOf(ids[i]), 1); NV.store.savePlaylist(p); NV.rerender(); NV.toast("Removed from " + p.title, { undo: () => { p.tracks = before; NV.store.savePlaylist(p); NV.rerender(); } }); } }) }));
-    } else v.append(NV.trackList(ids, { ctx }));
+    } else v.append(NV.ui.songs(ids, ctx, "Songs", { first: "Playlist order" }));
     if (user) v.append(addSongs(p));
     return v;
   };
