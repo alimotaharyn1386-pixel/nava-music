@@ -670,7 +670,7 @@
         onclick: (e) => { if (matchMedia("(max-width: 699px)").matches && !e.target.closest("button,a")) play(i); },
       },
         opts.handles ? h("span", { class: "handle", title: "Drag to reorder (or Alt+↑/↓)", "aria-hidden": "true" }, icon("drag")) : null,
-        h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": id, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
+        h("div", { class: "n" }, h("span", { class: "num", text: String(i + 1 + (opts.start || 0)) }), h("button", { class: "pb icon-btn sm", type: "button", "aria-label": "Play " + t.title, "data-play-track": id, onclick: (e) => { e.stopPropagation(); if (NV.player.cur === id && NV.player.isPlaying()) NV.player.pause(); else if (NV.player.cur === id) NV.player.play(); else play(i); } }, icon("play"))),
         h("div", { class: "main-c" }, opts.art === false ? null : NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, () => play(i)), h("div", { class: "tt" }, h("span", { class: "t", text: t.title }), by)),
         showAlb ? h("div", { class: "alb" }, t.albumId ? h("a", { href: "#/album/" + t.albumId, text: NV.albumTitle(t), onclick: (e) => e.stopPropagation() }) : h("span", { text: t.album || "Imported" })) : null,
         h("div", { class: "d", "data-dur": id, text: NV.fmt(NV.player.durationOf(id) || NaN) }),

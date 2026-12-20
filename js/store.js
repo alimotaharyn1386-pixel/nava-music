@@ -105,7 +105,7 @@
   const DEFAULT_PREFS = {
     theme: "system" /* 2026-12-17: follow the device until you pick one; a stored choice is kept */, accent: 1.2, crossfade: 0, autoplay: true, speed: 1, eq: "Flat", eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     reducedMotion: "system", licenceBadges: true, volume: 0.8, muted: false, shuffle: false, repeat: "off",
-    libView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
+    libView: "list", songsView: "list", libFilter: "all", libTab: "playlists", profileName: "", profileAvatar: "", recentSearches: [], durs: {}, lyrics: {}, discover: 0.5, panel: false, panelTab: "queue",
   };
 
   /* backup values are clamped to what the UI itself can set */
@@ -125,6 +125,7 @@
     lyrics: (v) => { const o = objOf(v, (x) => typeof x === "string"); for (const k in o) o[k] = o[k].slice(0, 20000); return o; },
     recentSearches: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 100)).slice(0, 20) : []),
     libView: (v) => (v === "grid" ? "grid" : "list"),
+    songsView: (v) => (v === "grid" ? "grid" : "list"),
     libFilter: (v) => (typeof v === "string" ? v.slice(0, 20) : "all"),
     profileName: (v) => cleanProfileName(v),
     profileAvatar: (v) => (typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 120000 ? v : ""),
