@@ -15946,6 +15946,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://audius-content-1.figment.io/content/QmbJujsreyZ7K882YLX2wrdmidDXxFpzGhGsuy4y6cLivb/480x480.jpg": {
+"sha": "62acf02f960f6d1d",
+"f": 0.0002,
+"P": 0.0007,
+"H": 0.0133,
+"S": 0.0001,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://audius-content-1.figment.io/content/QmcgAifM5tXUwZ9oNWzjMgdKNVPi3bqFP3WwgP3PvhneJh/480x480.jpg": {
 "sha": "9e87779bbf1c2f32",
 "f": 0.0001,
@@ -16054,6 +16064,16 @@
 "models": "FN",
 "rescored": "2026-12-18",
 "v": "pass"
+},
+"https://audius-content-11.figment.io/content/QmRrszU4UV7znFegHc2GFGRyvQBe6ufxC4gTF6PGMm3ckv/480x480.jpg": {
+"sha": "9446aed96d332a9d",
+"f": 0.0002,
+"P": 0.0006,
+"H": 0.0005,
+"S": 0.0007,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
 },
 "https://audius-content-11.figment.io/content/QmUUugDTSZby1S5T4CvtmdnTKtX5YNKtVyp7KtzGWB95CU/480x480.jpg": {
 "sha": "2099df20962ce8d7",
@@ -16190,6 +16210,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://audius-content-14.figment.io/content/QmRNZQugik59q1z6H3EoTLAibZfsa3yA3162Avv647ngu3/480x480.jpg": {
+"sha": "1224c500bb4063ac",
+"f": 0.0003,
+"P": 0.0002,
+"H": 0.0,
+"S": 0.0,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://audius-content-14.figment.io/content/QmVdbauq76Sjn8utdcxr9qfc17jm26D7hqsMBoU9U1d4KS/480x480.jpg": {
 "sha": "58f500be631818b1",
 "f": 0.0002,
@@ -16309,6 +16339,16 @@
 "models": "FN",
 "rescored": "2026-12-18",
 "v": "pass"
+},
+"https://audius-content-3.figment.io/content/Qmak6zzCK1zfohYkcTyg5ZoRF248X8wmZCbR1qjgoUrndW/480x480.jpg": {
+"sha": "b400906f0ccc637a",
+"f": 0.0007,
+"P": 0.0011,
+"H": 0.0001,
+"S": 0.001,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
 },
 "https://audius-content-3.figment.io/content/Qmd9Y44vKmwcoo57AtMgWqPFyCh1RpaRRPuw8pZF3MmnKu/480x480.jpg": {
 "sha": "75931a827322daad",
@@ -16566,6 +16606,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://audius-content-7.figment.io/content/QmYaamizF8KHUJohZ86bCzrWz1WihBLEUgeVPthAYDTYCj/480x480.jpg": {
+"sha": "956699e1756b133a",
+"f": 0.0024,
+"P": 0.0018,
+"H": 0.0056,
+"S": 0.0002,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://audius-content-7.figment.io/content/baeaaaiqsed73gerhzmwsfogfzijtast335gg6kbu7gj5k5hbcktmg6w22brgm/480x480.jpg": {
 "sha": "024b83ef20fd8fda",
 "f": 0.0011,
@@ -16716,6 +16766,16 @@
 "S": 0.0019,
 "v": "pass",
 "at": "2026-12-20",
+"models": "FN"
+},
+"https://audius-creator-1.theblueprint.xyz/content/QmPEwodj5jEKyrZUBNxApVbLb3RzQXMpW8rkj7CG9Ty4oE/480x480.jpg": {
+"sha": "9180c57e5aada281",
+"f": 0.0002,
+"P": 0.0014,
+"H": 0.0001,
+"S": 0.0024,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://audius-creator-1.theblueprint.xyz/content/QmWqB9jjkuER3fwBFG5hz57qTF4qLNhJ8FTbTnxqfMg26Y/480x480.jpg": {
@@ -17245,6 +17305,16 @@
 "s": 0.0,
 "v": "clean",
 "at": "2026-12-16",
+"models": "FN"
+},
+"https://audius-creator-5.theblueprint.xyz/content/01JWK2GPM69KDFREF8F59N23E0/480x480.jpg": {
+"sha": "ee2bcbeae5536162",
+"f": 0.0002,
+"P": 0.0084,
+"H": 0.007,
+"S": 0.0022,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://audius-creator-5.theblueprint.xyz/content/QmR4bkSf1EFaXdWNNUJsQKo6EEzJppRQQU9Uf3smgR6jjU/480x480.jpg": {
@@ -19870,6 +19940,16 @@
 "at": "2026-12-21",
 "models": "FN"
 },
+"https://v.monophonic.digital/content/QmR4VGXcQWu8G2UQQKj9w33k2eYDCaq6SbtdvRLnPjQJWm/480x480.jpg": {
+"sha": "2edd0ce5f41bbd07",
+"f": 0.0093,
+"P": 0.0714,
+"H": 0.0099,
+"S": 0.0034,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://v.monophonic.digital/content/QmR4bkSf1EFaXdWNNUJsQKo6EEzJppRQQU9Uf3smgR6jjU/480x480.jpg": {
 "sha": "a49a7fb5a3487ead",
 "at": "2026-12-16",
@@ -19994,6 +20074,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://v.monophonic.digital/content/QmT4n6jq1a4XKtNXRgKsgQu1wNMofGrG9Pa23SGeKTCGoJ/480x480.jpg": {
+"sha": "9ae7a08dfeb02ce2",
+"f": 0.0001,
+"P": 0.0026,
+"H": 0.0008,
+"S": 0.0003,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://v.monophonic.digital/content/QmTGzUudmdESJ7d2f6VpRuNxED2ngba1hPLcAadsRR4dZC/480x480.jpg": {
 "sha": "39db8dc6b890eb2b",
 "f": 0.0004,
@@ -20096,6 +20186,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://v.monophonic.digital/content/QmUmEsvGq4g7i997PZfzabCqEtzHPqRUU56AquYZ6crqqn/480x480.jpg": {
+"sha": "ecabe37ee9cdb4a4",
+"f": 0.0037,
+"P": 0.0291,
+"H": 0.0007,
+"S": 0.0031,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://v.monophonic.digital/content/QmUmHuLmFDc6nmSVXY9oP3kRj5ifmyiwzzWKu7d43pEgyg/480x480.jpg": {
 "sha": "bea85a79ef080a37",
 "f": 0.0003,
@@ -20123,6 +20223,16 @@
 "S": 0.0002,
 "v": "pass",
 "at": "2026-12-20",
+"models": "FN"
+},
+"https://v.monophonic.digital/content/QmVdbauq76Sjn8utdcxr9qfc17jm26D7hqsMBoU9U1d4KS/480x480.jpg": {
+"sha": "58f500be631818b1",
+"f": 0.0002,
+"P": 0.0334,
+"H": 0.0055,
+"S": 0.0012,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://v.monophonic.digital/content/QmW6yZze5HzdQVx2KRoptXb5eNUX9vJ6iTrmbFBVvHs8Xf/480x480.jpg": {
@@ -21024,6 +21134,16 @@
 "rescored": "2026-12-18",
 "v": "pass"
 },
+"https://val002.open-audio-validator.com/content/QmW6yZze5HzdQVx2KRoptXb5eNUX9vJ6iTrmbFBVvHs8Xf/480x480.jpg": {
+"sha": "f21d4c9d3dc2200f",
+"f": 0.0006,
+"P": 0.009,
+"H": 0.1427,
+"S": 0.0004,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val002.open-audio-validator.com/content/QmWYYi6ReEfZqM25dX5AUx6486sLevrgZz8iFnSYspR6H3/480x480.jpg": {
 "sha": "a606efb911773ec4",
 "at": "2026-12-16",
@@ -21165,6 +21285,26 @@
 "rescored": "2026-12-18",
 "v": "pass"
 },
+"https://val005.open-audio-validator.com/content/QmWHK8ZR4ao5MA5K8RCwwU24ha6jzz6YLaULY9muzA9KqQ/480x480.jpg": {
+"sha": "3f232fcc31b3bb63",
+"f": 0.0003,
+"P": 0.0014,
+"H": 0.0004,
+"S": 0.0001,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
+"https://val005.open-audio-validator.com/content/QmXaanpuNm3Cfm5WabqdyxYUmaAcCwsmGamdfxPWgPdaGV/480x480.jpg": {
+"sha": "c80ed6acb3bb966a",
+"f": 0.0001,
+"P": 0.0021,
+"H": 0.0013,
+"S": 0.0002,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val005.open-audio-validator.com/content/Qmej82MBKk3UfNHy6tNx5YXY8ENrEedKPXhoho8b1vcF9L/480x480.jpg": {
 "sha": "1f749928d49d234c",
 "f": 0.0002,
@@ -21232,6 +21372,16 @@
 "at": "2026-12-16",
 "models": "FN"
 },
+"https://val006.open-audio-validator.com/content/QmeFLnbNo91w2F69AwP8HVB2NtdHJgyn6W3AL5CBUK13YL/480x480.jpg": {
+"sha": "da19da50120ef151",
+"f": 0.0002,
+"P": 0.0013,
+"H": 0.014,
+"S": 0.0002,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val006.open-audio-validator.com/content/baeaaaiqsebg623swf7h3ukewthbcu22r62cla4orw6c6tilygumut2wyi7l3q/480x480.jpg": {
 "sha": "61739b1e4cf376e9",
 "f": 0.0002,
@@ -21250,6 +21400,16 @@
 "S": 0.0006,
 "v": "pass",
 "at": "2026-12-20",
+"models": "FN"
+},
+"https://val006.open-audio-validator.com/content/baeaaaiqsedbuti2cihftpsww7fijmzi7x2xna32zohxxtnd4ptw54svxhfvfs/480x480.jpg": {
+"sha": "a5110cfa16baf3ee",
+"f": 0.0002,
+"P": 0.0024,
+"H": 0.0015,
+"S": 0.0002,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://val007.open-audio-validator.com/content/QmThkLVuLpumZ3QEdJF5SK8MuLc7SrAqkdveiN656t34Si/480x480.jpg": {
@@ -21350,6 +21510,16 @@
 "S": 0.0007,
 "v": "pass",
 "at": "2026-12-20",
+"models": "FN"
+},
+"https://val009.open-audio-validator.com/content/QmT36myNHt7fGDsv7q7h7wjdyyTFyk9BM6LtHTuTYjgyg2/480x480.jpg": {
+"sha": "afe6cc74ef2e5d0b",
+"f": 0.0006,
+"P": 0.0001,
+"H": 0.0002,
+"S": 0.0,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://val009.open-audio-validator.com/content/QmTVay2um9mWfvbSVpa55it4Hi1ncaD9qaL6dsTRJCJp9c/480x480.jpg": {
@@ -21504,6 +21674,16 @@
 "at": "2026-12-20",
 "models": "FN"
 },
+"https://val011.open-audio-validator.com/content/baeaaaiqseden7ugtsw5fndujsgkm4rll6urhnpuxjigt4pmmlbxugweer32am/480x480.jpg": {
+"sha": "b516ad22937eb6e7",
+"f": 0.0002,
+"P": 0.0006,
+"H": 0.0176,
+"S": 0.0,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val012.open-audio-validator.com/content/01JDMQG54MKP6QE258DQFH5C14/480x480.jpg": {
 "sha": "f3ac76d3d6f6f9cf",
 "f": 0.0008,
@@ -21604,6 +21784,16 @@
 "at": "2026-12-17",
 "models": "FN"
 },
+"https://val014.open-audio-validator.com/content/QmSRV5iMfZY7V1FW5jcs2LKfPeCna1c5afmNPcPkAo7kLg/480x480.jpg": {
+"sha": "92fcaef821a2a4fc",
+"f": 0.0002,
+"P": 0.0842,
+"H": 0.002,
+"S": 0.0045,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val014.open-audio-validator.com/content/QmWYYi6ReEfZqM25dX5AUx6486sLevrgZz8iFnSYspR6H3/480x480.jpg": {
 "sha": "a606efb911773ec4",
 "f": 0.0003,
@@ -21645,6 +21835,16 @@
 "models": "FN",
 "rescored": "2026-12-18",
 "v": "pass"
+},
+"https://val015.open-audio-validator.com/content/QmSTAgqrY7joy9d5QU55fVtwKjPghEsF2gkCZdkVVB49x9/480x480.jpg": {
+"sha": "fdd959cbcbbbd150",
+"f": 0.0005,
+"P": 0.0063,
+"H": 0.0221,
+"S": 0.0008,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
 },
 "https://val015.open-audio-validator.com/content/QmWRnuUrmBXBK3ZFfDpBJNf9oFGmP7yFngZ7Lc4X9Tv2GG/480x480.jpg": {
 "sha": "cb971bd50c6e0988",
@@ -21889,6 +22089,16 @@
 "rescored": "2026-12-18",
 "v": "pass"
 },
+"https://val019.open-audio-validator.com/content/01HPQDP3T07CFTQWA1XT81DJPG/480x480.jpg": {
+"sha": "ac1260310bf3c162",
+"f": 0.0001,
+"P": 0.0244,
+"H": 0.0037,
+"S": 0.0382,
+"v": "pass",
+"at": "2026-12-21",
+"models": "FN"
+},
 "https://val019.open-audio-validator.com/content/QmSFvAAFsrZtcUdDnoq9yEeWY44M11RjNdeDe22BX5Xu7R/480x480.jpg": {
 "sha": "5df8ec375d65bf44",
 "f": 0.0002,
@@ -21896,6 +22106,16 @@
 "s": 0.0011,
 "v": "clean",
 "at": "2026-12-16",
+"models": "FN"
+},
+"https://val019.open-audio-validator.com/content/QmTJ93vW99Va1BoDf8CYDUorgYQbdTaVL4fNxZ7TFqhgaN/480x480.jpg": {
+"sha": "55dbac7fbc2d14fc",
+"f": 0.0007,
+"P": 0.0011,
+"H": 0.0012,
+"S": 0.0001,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://val019.open-audio-validator.com/content/QmTSTjcRQPYjkeaY89nFXBPXHF6fwf7nsSWebKubAgeBBb/480x480.jpg": {
@@ -22105,6 +22325,16 @@
 "s": 0.0001,
 "v": "pass",
 "at": "2026-12-17",
+"models": "FN"
+},
+"https://validator.stuffisup.com/content/QmeQZpr5BQF9635Q98ZLMmbxE9dWXeRev4DLgw5qzwrfNT/480x480.jpg": {
+"sha": "2f7b9d0fb96f25b2",
+"f": 0.0079,
+"P": 0.0491,
+"H": 0.18,
+"S": 0.0053,
+"v": "pass",
+"at": "2026-12-21",
 "models": "FN"
 },
 "https://validator.stuffisup.com/content/baeaaaiqsebfnjq54do5utsywuhulw323u74l2rebvtk55czhhdsb2zc6ejieo/480x480.jpg": {

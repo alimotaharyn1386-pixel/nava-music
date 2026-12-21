@@ -1,46 +1,46 @@
 {
- "updated": "2026-12-21T06:06Z",
+ "updated": "2026-12-21T15:57Z",
  "counts": {
-  "persian-rap": 31,
-  "persian": 16,
+  "persian-rap": 33,
+  "persian": 28,
   "hiphop": 321,
-  "funk": 167,
-  "lofi": 409,
-  "electronic": 854,
-  "rock": 548,
-  "pop": 396,
+  "funk": 166,
+  "lofi": 412,
+  "electronic": 855,
+  "rock": 549,
+  "pop": 395,
   "classical": 276,
   "jazz": 114,
-  "folk": 312,
-  "more": 503
+  "folk": 311,
+  "more": 505
  },
  "bySource": {
-  "Audius": 83,
+  "Audius": 101,
   "Jamendo": 211,
   "Internet Archive": 3590,
   "Incompetech": 33,
   "ccMixter": 8,
   "Wikimedia Commons": 22
  },
- "total": 3947,
- "new": 34,
+ "total": 3965,
+ "new": 23,
  "dropped": [
   {
-   "id": "au-Nlpp3pp",
-   "title": "Espresso",
-   "artist": "Black Scorpion Music",
+   "id": "au-rbNyO",
+   "title": "1. Adam",
+   "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-2AwXd",
-   "title": "Space",
-   "artist": "Danyykush",
+   "id": "au-vJMpY",
+   "title": "Parviz",
+   "artist": "MohE",
    "why": "audio does not stream"
   },
   {
-   "id": "au-2oqQ2kZ",
-   "title": "Trap Mode _koorosh_persianrap",
-   "artist": "$EJI",
+   "id": "au-rz53g",
+   "title": "Yeki Boud Yeki Naboud",
+   "artist": "Ryous",
    "why": "audio does not stream"
   },
   {
@@ -56,27 +56,21 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-1gqWZyQ",
-   "title": "RISHEH",
-   "artist": "yazdanpanah",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-jb5E0",
    "title": "Parvaz",
    "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-Kz1wB",
-   "title": "Saat Sheni (Freestyle)",
-   "artist": "Joupeen",
+   "id": "au-wYaZZPr",
+   "title": "Madare Adam",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
-   "id": "au-o4jm2w2",
-   "title": "Bude Bad",
-   "artist": "Amir Fiend",
+   "id": "au-lZWoyoO",
+   "title": "Ghab",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
@@ -92,21 +86,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-A7OKv",
-   "title": "2. Salek",
-   "artist": "TAHAMTAN | تهمتن",
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
-   "id": "au-x5yAz3j",
-   "title": "Cyanide",
-   "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-5xlmAj6",
-   "title": "FardinZelzele - Lookaway",
-   "artist": "FardinZelzele",
+   "id": "au-OoKkmZX",
+   "title": "Yadesh Bekheir",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
@@ -134,15 +122,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-pGKWPRY",
-   "title": "Persian Wave Music - Neon Elegance",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Pb2YvPN",
-   "title": "collapse",
-   "artist": "Grizzly bear",
+   "id": "au-N6Om0",
+   "title": "CUE",
+   "artist": "Persian Empire",
    "why": "audio does not stream"
   },
   {
@@ -152,20 +134,8 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-WgKV0",
-   "title": "Trancscendentyfuse",
-   "artist": "Matin Habibian",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-aW2Pw",
-   "title": "Tehran (Night Mix)",
-   "artist": "HEEN",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-JZAEk8o",
-   "title": "Persian Wave Music - 🎵 Dance of Water",
+   "id": "au-aARPvXA",
+   "title": "Persian Wave Music - Unspoken",
    "artist": "pwmbeats",
    "why": "audio does not stream"
   },
@@ -176,33 +146,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-K9r2yJy",
-   "title": "Persian Wave Music - NO NAME",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-K7g88Mo",
-   "title": "Persian Wave Music - قلبي يحن (Qalbi Yehann)",
-   "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-ablKZag",
    "title": "Persian Wave Music - الغربة Estrangement",
    "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NvqPp",
-   "title": "7.Saeed Dehghan - Oshaghe Bad Eghbal",
-   "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-0v1Pj",
-   "title": "Makichi - Our Homeland (Iran)",
-   "artist": "Makichi",
    "why": "audio does not stream"
   },
   {
@@ -221,18 +167,6 @@
    "id": "au-Wbjk6",
    "title": "2.Saeed Dehghan X Ashkoosha - Khorshide Masnooyi",
    "artist": "Saeed Dehghan",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NQgzQ",
-   "title": "SUCCUBUS",
-   "artist": "FARSIDEOFMYHILL",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-mR39r",
-   "title": "Fingerprint",
-   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -260,20 +194,32 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-QQG4V",
+   "title": "VAMPIRE BIH",
+   "artist": "FARSIDEOFMYHILL",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-549dX",
    "title": "9.Saeed Dehghan - Bipayan",
    "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
   {
-   "id": "au-l5rpw",
-   "title": "4.Saeed Dehghan - Too Cheshmat 3",
+   "id": "au-9Ogdw",
+   "title": "5.Saeed Dehghan - Khamideh",
    "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
   {
    "id": "au-PVbB9jN",
    "title": "08_Ala Ya Ayyohas Saqi_01_12_English",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ogdBVRd",
+   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
    "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
@@ -290,9 +236,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-Kl2Zy",
-   "title": "Dream Noize - Mibinamet (I See You)",
-   "artist": "Dream Noize",
+   "id": "au-023Bm",
+   "title": "Dj Mamsi - Divaneh",
+   "artist": "Mamsi",
    "why": "audio does not stream"
   },
   {
@@ -332,30 +278,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-GV1QKgj",
-   "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
-   "artist": "جیگر دل قلوه",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-r9o4G",
-   "title": "Bood O Naboodam",
-   "artist": "Mamsi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-BZxWx",
-   "title": "QUEEN OF NEPTUNE",
-   "artist": "Kronie",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-1YBXd",
-   "title": "TOMB OF SASQUATCH",
-   "artist": "Kronie",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-nla3G",
    "title": "Loves Pain",
    "artist": "Peter & Ella",
@@ -386,9 +308,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-QRZzw",
-   "title": "middle child - goodbye(s)",
-   "artist": "middle child",
+   "id": "au-pV6oJ8B",
+   "title": "New Beginnings",
+   "artist": "Kronie",
    "why": "audio does not stream"
   },
   {
@@ -416,27 +338,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-zKaxkmz",
-   "title": "Poison",
-   "artist": "Hollowmane.inc",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-LK75y",
-   "title": "watashi no taiyo",
-   "artist": "MAN",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-n3AvJ",
    "title": "missing her",
    "artist": "takeo",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-gYr99",
-   "title": "Spy Music",
-   "artist": "Audiocydal Music",
    "why": "audio does not stream"
   },
   {
@@ -452,21 +356,27 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-0KrAj",
+   "title": "Adjoa",
+   "artist": "DE BRAINIACS",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-5KE76",
+   "title": "Hit and Scream",
+   "artist": "Mars Jam Session",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-eG08v",
    "title": "sorry, i like you",
    "artist": "burbank",
    "why": "audio does not stream"
   },
   {
-   "id": "au-VQkzlGQ",
-   "title": "Still See Child Ensenda Mexico",
-   "artist": "Oscaribarraflorez",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-XPj8Kvq",
-   "title": "Am Your Demonically Healer",
-   "artist": "Oscaribarraflorez",
+   "id": "au-gz8El",
+   "title": "Something Out Of Nothing",
+   "artist": "DAN JAMES MCCLEW",
    "why": "audio does not stream"
   },
   {
@@ -476,20 +386,20 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-0Rd6WOm",
-   "title": "Victory Theme",
-   "artist": "Hush Dummy",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-qJ9BY",
-   "title": "Holland Izz & AntDawg - Blind 2 The BS",
-   "artist": "HOLLAND IZZ",
+   "id": "au-DXNky",
+   "title": "Summer Street",
+   "artist": "CHIAIS - Chill & Relaxing Music",
    "why": "audio does not stream"
   },
   {
    "id": "au-WbRYQPZ",
    "title": "ቤተ መቅደስ ሰንሰለትTemple chain (Remastered)",
+   "artist": "Oscaribarraflorez",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-4j1POwr",
+   "title": "piedra circular trato pueblo pegano (Remastered)",
    "artist": "Oscaribarraflorez",
    "why": "audio does not stream"
   },
@@ -506,20 +416,44 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-wyBwEQ5",
+   "title": "Going Alone",
+   "artist": "EQTracks",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-nlabQ",
    "title": "Me, My Guitar And The Blues",
    "artist": "Gamaliwa",
    "why": "audio does not stream"
   },
   {
-   "id": "au-O7B58AR",
-   "title": "Mexican Mage",
-   "artist": "Oscaribarraflorez",
+   "id": "au-L5zZX",
+   "title": "Midwinter Blues",
+   "artist": "Rudolf Steiners Project",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-JpkO0",
+   "title": "Los Muertos [Papin y los Perrobots]",
+   "artist": "W8W",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-YJNkm",
+   "title": "The Night Belongs To Me",
+   "artist": "VDELLI",
    "why": "audio does not stream"
   },
   {
    "id": "au-wyrOd1K",
    "title": "Dreaming of You",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Y9Z6bqJ",
+   "title": "Ebb and Flow",
    "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
@@ -602,20 +536,8 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-m658VPp",
-   "title": "Frozen Flowers",
-   "artist": "Purrple Cat",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-pyKpYrz",
    "title": "Cloud 9",
-   "artist": "Purrple Cat",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Bq8X55Q",
-   "title": "Beach Club",
    "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
@@ -632,12 +554,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-n1ER5",
-   "title": "Golgotha's Static Flying Circus",
-   "artist": "Downward Spiral Mantra",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-5jR9ww1",
    "title": "Off Track",
    "artist": "@iLLPeTiLL",
@@ -650,27 +566,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-DBRz1",
-   "title": "Ember",
-   "artist": "Progressive House",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-dKEWblK",
-   "title": "dance with me for ever",
-   "artist": "KARENVOX",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-DrbJZ",
-   "title": "Ukyo - The Meme Song",
-   "artist": "new account : cloods",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-eJZyz",
-   "title": "909 What's your emergency?",
-   "artist": "sp00kyb00",
+   "id": "au-DEWRM",
+   "title": "Abduction",
+   "artist": "BASS VOYAGE",
    "why": "audio does not stream"
   },
   {
@@ -680,9 +578,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-LKEor",
-   "title": "Oof",
-   "artist": "Lavier",
+   "id": "au-DOgbZ",
+   "title": "deep sleep",
+   "artist": "sxmniak",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-n00Vn",
+   "title": "Missing Part",
+   "artist": "Player Dave",
    "why": "audio does not stream"
   },
   {
@@ -716,9 +620,45 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-Qb031",
-   "title": "The Dawn (Audius Exclusive)",
-   "artist": "Ghost Agent",
+   "id": "au-OvElpjX",
+   "title": "Siren Guy Things (Remastered) (1)",
+   "artist": "Oscaribarraflorez",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-9RvqbRA",
+   "title": "Magic Vowels",
+   "artist": "Oscaribarraflorez",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-LWVVZ",
+   "title": "Sajda Karu (Atif Aslam Version)",
+   "artist": "The Saab",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-O7B58AR",
+   "title": "Mexican Mage",
+   "artist": "Oscaribarraflorez",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-v7g1O",
+   "title": "DELUSIONAL",
+   "artist": "PHL3M",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-6kwYd2Z",
+   "title": "SÍSIFO",
+   "artist": "Aedhus",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-2loOZ",
+   "title": "Midnight Cruising",
+   "artist": "Shu Miyao",
    "why": "audio does not stream"
   }
  ],
@@ -7126,42 +7066,42 @@
  ],
  "covers": {
   "date": "2026-12-21",
-  "scanned": 36,
+  "scanned": 23,
   "flagged": [],
-  "pending": [
-   {
-    "id": "au-OvElpjX",
-    "section": "tracks",
-    "title": "Siren Guy Things (Remastered) (1)",
-    "artist": "Oscaribarraflorez",
-    "ref": "https://v.monophonic.digital/content/baeaaaiqsea5ehzued6ikmgcxj2th6z2qkcwgbk6jnlqvqbhatgauifjvsv6xi/480x480.jpg"
-   }
-  ],
+  "pending": [],
   "toReview": [
    "au-0KrAj",
+   "au-1YBXd",
    "au-5KE76",
    "au-6kwYd2Z",
    "au-9RvqbRA",
+   "au-BZxWx",
    "au-D8zpn",
    "au-DEWRM",
-   "au-DOgbZ",
    "au-DXNky",
+   "au-DrbJZ",
    "au-JpkO0",
-   "au-L5zZX",
+   "au-K9r2yJy",
+   "au-LKEor",
    "au-LWVVZ",
    "au-LxkZx",
-   "au-O7B58AR",
-   "au-QRZzw",
+   "au-N6Om0",
    "au-VRrN9",
-   "au-YJNkm",
-   "au-bl72REy",
+   "au-Y9Z6bqJ",
+   "au-dao6QV5",
    "au-epjXG",
    "au-n00Vn",
+   "au-n1ER5",
    "au-nabEw",
-   "au-py7bMYY",
+   "au-qJ9BY",
    "au-v7g1O",
    "au-w77wj"
   ],
-  "errors": []
+  "errors": [
+   {
+    "ref": "https://cn3.mainnet.audiusindex.org/content/QmYLZeisUByYdMXQHj1LiE5k3E8LVpFbsKzu8du4h71VsX/480x480.jpg",
+    "why": "HTTP Error 503: Service Unavailable"
+   }
+  ]
  }
 }
