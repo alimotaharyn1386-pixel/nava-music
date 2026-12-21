@@ -388,6 +388,13 @@
    "artist": "The Scarecrew",
    "reason": "model: f=0.0047 P=0.0221 H=0.5474 S=0.0002",
    "flagged": "2026-12-20"
+  },
+  "au-OvElpjX": {
+   "section": "tracks",
+   "title": "Siren Guy Things (Remastered) (1)",
+   "artist": "Oscaribarraflorez",
+   "reason": "model: f=0.0038 P=0.6453 H=0.0058 S=0.0122",
+   "flagged": "2026-12-21"
   }
  }
 }
