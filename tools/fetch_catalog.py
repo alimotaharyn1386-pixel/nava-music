@@ -313,17 +313,37 @@ SHELVES = [
     ("more", "More open music", "موسیقی آزاد بیشتر"),
 ]
 
-def audio_ok(url):
-    """The stream must answer with audio (Range request, redirects followed) (no CORS header needed: the player is a plain audio element)."""
+def _probe(url, timeout=20):
     try:
         req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-1023", "Origin": "https://alimotaharyn1386-pixel.github.io"})
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             ok = r.status in (200, 206) and (r.headers.get_content_maintype() == "audio" or "mpeg" in (r.headers.get("Content-Type") or ""))
             # the player is a plain <audio> element, which does not need a CORS header (the site checks those tracks in the browser too)
-            ok = ok and len(r.read(1024)) > 0
-            return ok
-    except Exception:
-        return False
+            return (ok and len(r.read(1024)) > 0), r.status
+    except urllib.error.HTTPError as e:
+        return False, e.code
+    except Exception as e:
+        return False, type(e).__name__
+AU_SEM = __import__("threading").BoundedSemaphore(6)
+def audio_ok(url):
+    """The stream must answer with audio (Range request, redirects followed) (no CORS header needed: the player is a plain audio element).
+    Audius (Dec 2026): from the GitHub runner ~110 Audius streams failed each run while the same streams played from
+    elsewhere, so 139 -> 83 Audius tracks in four days (Persian rap among them). Audius streams are now checked 6 at a time
+    with two tries; if the stream still does not answer, the track's own API record decides: still
+    streamable, not deleted, not gated -> kept (the site's player tries the stream itself)."""
+    if "api.audius.co/" not in url:
+        return _probe(url)[0]
+    with AU_SEM:
+        why = None
+        for i in range(2):
+            ok, why = _probe(url, 20)
+            if ok: return True
+            if i == 0: time.sleep(4)
+        m = re.search(r"/v1/tracks/([^/?]+)/stream", url)
+        d = (get(f"https://api.audius.co/v1/tracks/{m.group(1)}?app_name={APP}", tries=2) or {}).get("data") if m else None
+        alive_rec = bool(d) and d.get("is_streamable") and not d.get("is_delete") and not d.get("is_stream_gated") and not d.get("is_unlisted")
+        print("  audius stream probe failed:", url[:70], why, "| record says streamable:", bool(alive_rec), file=sys.stderr)
+        return bool(alive_rec)
 def validate(tracks):
     """Check every track before it goes in: audio plays, cover loads, title and artist present. Broken ones are dropped and listed in the report."""
     from concurrent.futures import ThreadPoolExecutor
