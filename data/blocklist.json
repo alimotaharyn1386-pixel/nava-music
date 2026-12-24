@@ -1,7 +1,18 @@
 {
  "note": "Tracks or artists to keep out of the catalogue (ids from data/catalog.js), e.g. a fan upload of someone else's song. 'releases': Internet Archive items kept out whole (hate, satanic or crude titles/art; reviewed 2026-12-20). 'releasePrefixes': whole IA labels kept out (SBTR = a black-metal netlabel with satanic and hate titles).",
  "tracks": [],
- "artists": [],
+ "artists": [
+  "au-6vr83M",
+  "au-853Wpoa",
+  "au-E2qpl9J",
+  "au-GYxjXjw",
+  "au-NYjMwy4",
+  "au-NodaVOx",
+  "au-l0b7Z",
+  "au-w25GrVK",
+  "au-wP6g5",
+  "au-zKXjj"
+ ],
  "releases": [
   "DLR006",
   "JjLensAkvavitSessionsDansihLanguageTributesToGgAllin",

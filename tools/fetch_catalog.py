@@ -129,6 +129,102 @@ def audius(queries, want_rap, cat):
         if per[a] <= 6: res.append(x)
     return res[:PER_SHELF]
 
+# ---------------- Audius, Persian, wide (2026-12-24) ----------------
+# Owner decision 2026-12-24 (Ali): Persian music grows to 500 tracks through Audius under the Audius Open Music License
+# (2 Jul 2025, https://openaudiofoundation.org/open-music-license.pdf). OML 1.2 licenses Music Players to stream any
+# Audius track, whatever licence the artist set (1.3/1.4 only bind non-Music Players); commercial use needs 1.5
+# attribution: the artist, a copyright notice, a notice of the OML and a link to the track. Streaming only: such a track
+# is never copied (tools/mirror_audio.py copies CC tracks only) and carries vpn (Audius answers 403 from Iran).
+OML_URL = "https://openaudiofoundation.org/open-music-license.pdf"
+AU_CC = re.compile(r"(CC BY(?:-SA|-ND)?|CC0)\b")
+PERSIAN_MAX = int(os.environ.get("PERSIAN_MAX", "700"))
+FA_RAP_Q = ["rap farsi", "persian rap", "رپ فارسی", "رپ", "farsi rap", "iranian rap", "persian hip hop", "persian trap", "tehran rap", "رپفا", "هیپ هاپ", "persian drill", "farsi trap", "رپ ایرانی", "ترپ", "دیس", "freestyle farsi", "underground persian", "رپ زیرزمینی", "بیت", "shiraz rap", "mashhad rap", "karaj rap", "tabriz rap", "isfahan rap", "ahvaz rap"]
+FA_MUSIC_Q = ["persian", "farsi", "iranian", "موسیقی ایرانی", "persian pop", "persian music", "ایرانی", "سنتی", "tar setar", "santoor", "persian instrumental", "iranian music", "آهنگ جدید", "پاپ", "persian electronic", "persian indie", "tehran", "سه تار", "تار", "کمانچه", "سنتور", "دف", "موسیقی سنتی", "پاپ ایرانی", "آهنگ", "عاشقانه", "ترانه", "دلتنگی", "عشق", "غمگین", "شاد", "بی کلام", "persian rock", "persian folk", "kurdish", "lori", "gilaki", "mazandarani", "persian jazz", "persian lofi", "شب", "باران", "دل", "تنهایی"]
+FA_ANY = re.compile(r"[\u0600-\u06FF]")
+FA_SKIP = re.compile(r"مداح|نوحه|روضه|سخنران|پادکست|podcast|lecture|sermon|quran|قرآن|دعا|زیارت|محرم|هیئت|هیات|منبر|رسولی|دستغیب|dastg[h]?[ae][iy]b|\.nft\b|ethnic music|streamer", re.I)
+def oml_fields(t_licence):
+    """licence fields for an Audius track: its own CC licence when it has one, else the Audius Open Music License"""
+    m = AU_CC.search(t_licence or "")
+    if m and "NonCommercial" not in (t_licence or ""):
+        code = m.group(1).split()[-1].lower().replace("cc0", "zero")
+        return {"licence": "CC0 1.0" if code == "zero" else "CC " + code.upper(), "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/" if code == "zero" else f"https://creativecommons.org/licenses/{code}/4.0/", "nd": code == "by-nd"}
+    return {"licence": "Audius Open Music License", "licenceUrl": OML_URL, "licenceKind": "restricted"}
+def oml_label(t):
+    """every Audius track in the catalogue carries the OML 1.5 notice (artist, copyright, OML, link)"""
+    if t.get("source") != "Audius": return
+    if not t.get("licenceSource") and t.get("licence") and not t["licence"].startswith(("CC", "Audius Open")): t["licenceSource"] = t["licence"]
+    if not str(t.get("licence") or "").startswith("CC"):
+        t.update(oml_fields(t.get("licenceSource") or t.get("licence")))
+    a = t["artist"]["name"]
+    t["attribution"] = f'"{t["title"]}" by {a}. © {a}. ' + (f'{t["licence"]}, via Audius.' if t["licence"].startswith("CC") else "Streamed from Audius under the Audius Open Music License.") + f' {t.get("page") or ""}'.rstrip()
+
+def audius_persian():
+    """Persian rap and Persian music from Audius: many searches with paging, then the catalogues of the Persian artists
+    found. Same checks as audius() (Persian, the uploader's own work, no remix/cover/fan upload, real artwork, 1-15 min),
+    at most 25 tracks per artist (shelves still show at most 2 per artist), best known first. Returns up to PERSIAN_MAX tracks."""
+    from concurrent.futures import ThreadPoolExecutor
+    try: prev_fa = {t["artist"]["id"] for t in read_prev()["tracks"] if t.get("cat") in ("persian", "persian-rap")}
+    except Exception: prev_fa = set()
+    def search(q):
+        out = []
+        for off in (0, 100):
+            d = get("https://api.audius.co/v1/tracks/search?" + urllib.parse.urlencode({"query": q, "app_name": APP, "limit": 100, "offset": off}), tries=2)
+            lst = (d or {}).get("data") or []; out += lst
+            if len(lst) < 100: break
+        return out
+    raw = {}
+    with ThreadPoolExecutor(8) as ex:
+        for lst in ex.map(search, FA_RAP_Q + FA_MUSIC_Q):
+            for t in lst: raw[t["id"]] = t
+    users = {}
+    for t in raw.values():
+        u = t.get("user") or {}
+        if u.get("id") and persian(t, u) and own_work(t, u): users[u["id"]] = u
+    def by_user(uid):
+        d = get(f"https://api.audius.co/v1/users/{uid}/tracks?" + urllib.parse.urlencode({"app_name": APP, "limit": 100, "sort": "plays"}), tries=2)
+        return (d or {}).get("data") or []
+    with ThreadPoolExecutor(8) as ex:
+        for lst in ex.map(by_user, list(users)[:250]):
+            for t in lst: raw.setdefault(t["id"], t)
+    out = []
+    for t in raw.values():
+        if not t.get("is_streamable") or t.get("is_stream_gated") or t.get("is_unlisted") or t.get("is_delete"): continue
+        if not (t.get("artwork") or {}).get("480x480"): continue
+        if (t.get("duration") or 0) < 60 or (t.get("duration") or 0) > 900: continue
+        if t.get("remix_of") and (t["remix_of"].get("tracks") or []): continue
+        if BAD.search(t.get("title", "")) or BAD.search(t.get("orig_filename") or ""): continue
+        if (t.get("genre") or "") in ("Podcasts", "Audiobooks", "Spoken Word", "Comedy", "Kids", "Devotional"): continue
+        u = t["user"]
+        if not persian(t, u) or not own_work(t, u): continue
+        blob = " ".join(str(v or "") for v in (t.get("title"), t.get("description"), u.get("name"), u.get("handle"), u.get("bio")))
+        if FA_SKIP.search(blob): continue   # religious recitation, lectures, podcasts, re-upload accounts (owner rule: no political/religious)
+        # Persian music, not just a Persian-speaking uploader: Persian script or an Iranian word in the title or the artist's
+        # name, or an artist NAVA already lists on its Persian shelves
+        if not (FA_ANY.search(t.get("title") or "") or FA_ANY.search(u.get("name") or "") or IR.search((t.get("title") or "") + " " + (u.get("name") or "")) or "au-" + u["id"] in prev_fa): continue
+        out.append(t)
+    out.sort(key=lambda t: (not t["user"].get("is_verified"), -(t.get("play_count") or 0)))
+    per, res = {}, []
+    for t in out:
+        uid = t["user"]["id"]; per[uid] = per.get(uid, 0) + 1
+        if per[uid] > 25: continue
+        art = working_image(t.get("artwork"))
+        if not art: continue
+        u = t["user"]; g = t.get("genre") or ""
+        x = {"id": "au-" + t["id"], "title": clean(t["title"], 120), "cat": "persian-rap" if g in ("Hip-Hop/Rap", "Trap", "Hip-Hop") else "persian", "source": "Audius",
+             "artist": {"id": "au-" + u["id"], "name": clean(u["name"], 80), "img": working_image(u.get("profile_picture")) or art, "bio": clean(u.get("bio"), 500),
+                        "page": "https://audius.co/" + u["handle"], "verified": bool(u.get("is_verified"))},
+             "cover": art, "src": f"https://api.audius.co/v1/tracks/{t['id']}/stream?app_name={APP}", "page": "https://audius.co" + t["permalink"],
+             "licenceSource": t.get("license") or "none", "genre": g, "mood": t.get("mood"), "text": clean(t.get("description"), 600), "dur": t.get("duration"),
+             "year": (t.get("release_date") or t.get("created_at") or "")[:4] or None, "plays": t.get("play_count") or 0,
+             "album": ({"id": "au-al-" + str(t["album_backlink"].get("playlist_id")), "title": clean(t["album_backlink"].get("playlist_name"), 120),
+                        "page": "https://audius.co" + (t["album_backlink"].get("permalink") or "")} if isinstance(t.get("album_backlink"), dict) and t["album_backlink"].get("playlist_id") else None)}
+        x.update(oml_fields(t.get("license")))
+        oml_label(x)
+        res.append(x)
+        if len(res) >= PERSIAN_MAX: break
+    print("audius persian:", len(raw), "seen,", len(users), "artists,", len(res), "kept", file=sys.stderr)
+    return res
+
 # ---------------- Openverse (Jamendo, CC) ----------------
 OK_LIC = {"by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd", "cc0", "pdm"}
 def openverse(q, cat, genre_label):
@@ -487,8 +583,7 @@ def main():
     tracks = []
     data_extra = {}
     block = json.load(open(BLOCK)) if os.path.exists(BLOCK) else {"tracks": [], "artists": []}
-    tracks += audius(["rap farsi", "persian rap", "رپ فارسی", "رپ", "farsi rap", "iranian rap", "persian hip hop", "persian trap", "tehran rap", "رپفا", "هیپ هاپ", "persian drill", "farsi trap"], True, "persian-rap")
-    tracks += audius(["persian", "farsi", "iranian", "موسیقی ایرانی", "persian pop", "persian music", "ایرانی", "سنتی", "tar setar", "santoor", "persian instrumental", "iranian music", "آهنگ جدید", "پاپ", "persian electronic", "persian indie", "tehran"], False, "persian")
+    tracks += audius_persian()
     # No new Jamendo tracks (owner rule): the Openverse/Jamendo search is off; the 211 Jamendo tracks already in stay.
     # Owner-approved open sources (2026-12-20): Audius tracks whose own licence allows commercial use, and Internet Archive
     # Netlabels + archived Jamendo albums under CC BY / BY-SA / BY-ND / CC0 / PD, all through the same quality gate.
@@ -559,6 +654,7 @@ def main():
     merged = classify.annotate(data)
     if merged: print("merged exact duplicates:", merged)
     shelf_assign(data)
+    for t in data["tracks"]: oml_label(t)
     official_lyrics(data["tracks"])
     apply_shard_src(data)
     counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
