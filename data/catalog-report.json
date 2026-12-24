@@ -1,40 +1,106 @@
 {
- "updated": "2026-12-24T06:33Z",
+ "updated": "2026-12-24T19:07Z",
  "counts": {
-  "persian-rap": 32,
+  "persian-rap": 34,
   "persian": 18,
   "hiphop": 322,
   "funk": 166,
-  "lofi": 409,
+  "lofi": 410,
   "electronic": 855,
-  "rock": 549,
-  "pop": 398,
+  "rock": 550,
+  "pop": 399,
   "classical": 276,
-  "jazz": 109,
-  "folk": 310,
+  "jazz": 110,
+  "folk": 308,
   "more": 499
  },
  "bySource": {
-  "Audius": 79,
+  "Audius": 83,
   "Jamendo": 211,
   "Internet Archive": 3590,
   "Incompetech": 33,
   "ccMixter": 8,
   "Wikimedia Commons": 22
  },
- "total": 3943,
- "new": 7,
+ "total": 3947,
+ "new": 12,
  "dropped": [
   {
-   "id": "au-vJMpY",
-   "title": "Parviz",
-   "artist": "MohE",
+   "id": "au-rbNyO",
+   "title": "1. Adam",
+   "artist": "TAHAMTAN | تهمتن",
    "why": "audio does not stream"
   },
   {
-   "id": "au-Pgyd0",
-   "title": "دندون لق",
-   "artist": "Pajvaa",
+   "id": "au-2AwXd",
+   "title": "Space",
+   "artist": "Danyykush",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-2oqQ2kZ",
+   "title": "Trap Mode _koorosh_persianrap",
+   "artist": "$EJI",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-rz53g",
+   "title": "Yeki Boud Yeki Naboud",
+   "artist": "Ryous",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-b4dzb",
+   "title": "Bi Rooh",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-2zm5Z",
+   "title": "Asemoon",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-qyX9JAb",
+   "title": "Rangeo>persian rap",
+   "artist": "$EJI",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-1gqWZyQ",
+   "title": "RISHEH",
+   "artist": "yazdanpanah",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-jb5E0",
+   "title": "Parvaz",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Kz1wB",
+   "title": "Saat Sheni (Freestyle)",
+   "artist": "Joupeen",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-OJpGV",
+   "title": "Tahamtan",
+   "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-o4jm2w2",
+   "title": "Bude Bad",
+   "artist": "Amir Fiend",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-ENPp8vJ",
+   "title": "King of the kings",
+   "artist": "Mashkook",
    "why": "audio does not stream"
   },
   {
@@ -44,21 +110,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-YJWpK",
-   "title": "Unequal War",
-   "artist": "Reduzi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-JBao3EZ",
-   "title": "Chalam kon",
-   "artist": "SaPuya",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-A7OKv",
    "title": "2. Salek",
    "artist": "TAHAMTAN | تهمتن",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-vYB16Z6",
+   "title": "Beza Begzare",
+   "artist": "BermudaMusic",
    "why": "audio does not stream"
   },
   {
@@ -68,14 +128,8 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-xdrRgbw",
-   "title": "Zhaleh",
-   "artist": "Mashkook",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-5xlmAj6",
-   "title": "FardinZelzele - Lookaway",
+   "id": "au-NokAlEN",
+   "title": "FardinZelzele - Rich",
    "artist": "FardinZelzele",
    "why": "audio does not stream"
   },
@@ -92,12 +146,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-7AoR0k7",
-   "title": "Khodaye Akharam",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-N6Om0",
    "title": "CUE",
    "artist": "Persian Empire",
@@ -110,9 +158,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-Pb2YvPN",
-   "title": "collapse",
-   "artist": "Grizzly bear",
+   "id": "au-DvpJY",
+   "title": "Password",
+   "artist": "Black Scorpion Music",
    "why": "audio does not stream"
   },
   {
@@ -140,12 +188,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-2za8p",
-   "title": "Shezān | شیزان",
-   "artist": "Taraamoon",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-K9r2yJy",
    "title": "Persian Wave Music - NO NAME",
    "artist": "pwmbeats",
@@ -161,12 +203,6 @@
    "id": "au-agxX2Wz",
    "title": "Persian Wave Music - Lonely Cigarette",
    "artist": "pwmbeats",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-NvqPp",
-   "title": "7.Saeed Dehghan - Oshaghe Bad Eghbal",
-   "artist": "Saeed Dehghan",
    "why": "audio does not stream"
   },
   {
@@ -203,12 +239,6 @@
    "id": "au-mR39r",
    "title": "Fingerprint",
    "artist": "Black Scorpion Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-OGRRJdl",
-   "title": "Who Gets the Likes? (چه کسی لایک می‌گیرد)",
-   "artist": "Salahaddin Ahmad Lavasani",
    "why": "audio does not stream"
   },
   {
@@ -254,6 +284,12 @@
    "why": "audio does not stream"
   },
   {
+   "id": "au-ogdBVRd",
+   "title": "۰۵ _ ما که خوبیم، تو چطوری موسیو ؟ MASTER TRACK",
+   "artist": "Salahaddin Ahmad Lavasani",
+   "why": "audio does not stream"
+  },
+  {
    "id": "au-WkjXj",
    "title": "Dream Noize - Begir Dastamo (Hold My Hands)",
    "artist": "Dream Noize",
@@ -275,18 +311,6 @@
    "id": "au-023Bm",
    "title": "Dj Mamsi - Divaneh",
    "artist": "Mamsi",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Kl2Zy",
-   "title": "Dream Noize - Mibinamet (I See You)",
-   "artist": "Dream Noize",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-QKvv4",
-   "title": "Bargard (Come Back)",
-   "artist": "Dream Noize",
    "why": "audio does not stream"
   },
   {
@@ -320,27 +344,15 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-J7ObVKZ",
-   "title": "Shame",
-   "artist": "BermudaMusic",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-GV1QKgj",
    "title": "تمام چیزی که برای عید میخوام (باز آفرینی آهنگ حذف و گم شده)",
    "artist": "جیگر دل قلوه",
    "why": "audio does not stream"
   },
   {
-   "id": "au-VRrN9",
-   "title": "Lunar Society Club - I see an UFO",
-   "artist": "Lunar Society Club",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-BZxWx",
-   "title": "QUEEN OF NEPTUNE",
-   "artist": "Kronie",
+   "id": "au-w77wj",
+   "title": "Do You Right",
+   "artist": "Madjin Bea",
    "why": "audio does not stream"
   },
   {
@@ -368,57 +380,27 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-1EqzMj3",
-   "title": "Espíritu de Fuego (Remastered)",
-   "artist": "Oscaribarraflorez",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-72gl9VA",
-   "title": "Driving too fast",
+   "id": "au-6Y2qM",
+   "title": "LIGHTS OUT",
    "artist": "Kronie",
    "why": "audio does not stream"
   },
   {
-   "id": "au-QRZzw",
-   "title": "middle child - goodbye(s)",
-   "artist": "middle child",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-py7bMYY",
-   "title": "kawaii de japon (Remastered)",
+   "id": "au-v605OrO",
+   "title": "kawaii Girl (Remastered)",
    "artist": "Oscaribarraflorez",
    "why": "audio does not stream"
   },
   {
-   "id": "au-zKaxkmz",
-   "title": "Poison",
-   "artist": "Hollowmane.inc",
+   "id": "au-ZZjZqv4",
+   "title": "paper craine heart (Remastered)",
+   "artist": "Oscaribarraflorez",
    "why": "audio does not stream"
   },
   {
    "id": "au-n3AvJ",
    "title": "missing her",
    "artist": "takeo",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-gYr99",
-   "title": "Spy Music",
-   "artist": "Audiocydal Music",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-nlGYN",
-   "title": "Satellite",
-   "artist": "Nakedverse",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Kvmaw",
-   "title": "V4P3RW4V3",
-   "artist": "c1t1zen",
    "why": "audio does not stream"
   },
   {
@@ -440,18 +422,6 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-eG08v",
-   "title": "sorry, i like you",
-   "artist": "burbank",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-VQkzlGQ",
-   "title": "Still See Child Ensenda Mexico",
-   "artist": "Oscaribarraflorez",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-gz8El",
    "title": "Something Out Of Nothing",
    "artist": "DAN JAMES MCCLEW",
@@ -464,14 +434,14 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-WbRYQPZ",
-   "title": "ቤተ መቅደስ ሰንሰለትTemple chain (Remastered)",
-   "artist": "Oscaribarraflorez",
+   "id": "au-DXNky",
+   "title": "Summer Street",
+   "artist": "CHIAIS - Chill & Relaxing Music",
    "why": "audio does not stream"
   },
   {
-   "id": "au-4j1POwr",
-   "title": "piedra circular trato pueblo pegano (Remastered)",
+   "id": "au-WbRYQPZ",
+   "title": "ቤተ መቅደስ ሰንሰለትTemple chain (Remastered)",
    "artist": "Oscaribarraflorez",
    "why": "audio does not stream"
   },
@@ -482,39 +452,129 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-wyBwEQ5",
-   "title": "Going Alone",
-   "artist": "EQTracks",
+   "id": "au-OWZkMaz",
+   "title": "Nexus",
+   "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-nlabQ",
-   "title": "Me, My Guitar And The Blues",
-   "artist": "Gamaliwa",
+   "id": "au-62B5xmQ",
+   "title": "Convergence",
+   "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-L5zZX",
-   "title": "Midwinter Blues",
-   "artist": "Rudolf Steiners Project",
+   "id": "au-vobgy8",
+   "title": "Egress",
+   "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-nabEw",
-   "title": "Sylt-Blues",
-   "artist": "Rudolf Steiners Project",
+   "id": "au-MwgjAZ",
+   "title": "In Between",
+   "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-JpkO0",
-   "title": "Los Muertos [Papin y los Perrobots]",
-   "artist": "W8W",
+   "id": "au-1Eb7jE",
+   "title": "Awakenings",
+   "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-YJNkm",
-   "title": "The Night Belongs To Me",
-   "artist": "VDELLI",
+   "id": "au-PV4kWWN",
+   "title": "Uninvited",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-8m1a3P",
+   "title": "Refractions",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-vJo1xg8",
+   "title": "Rewind",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-0OkAAOk",
+   "title": "Unreality",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-pjarMNm",
+   "title": "Ethereal",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-rrl6NN",
+   "title": "Bayou Blues",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KEV0KV9",
+   "title": "Nowhere to Hide",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Og2a7dz",
+   "title": "Skeleton Dance",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Q4gmzwv",
+   "title": "Ghosties",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-KdR2dyY",
+   "title": "In the Walls",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-oErRER2",
+   "title": "Creatures of the Night",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-RxBOPX1",
+   "title": "Strike of Midnight",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-EJw6XrR",
+   "title": "Not Alone",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Q0NJGOW",
+   "title": "Eyes in the Dark",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-0XzzPo4",
+   "title": "The Murk",
+   "artist": "Purrple Cat",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-n1ER5",
+   "title": "Golgotha's Static Flying Circus",
+   "artist": "Downward Spiral Mantra",
    "why": "audio does not stream"
   },
   {
@@ -536,27 +596,9 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-DOgbZ",
-   "title": "deep sleep",
-   "artist": "sxmniak",
-   "why": "audio does not stream"
-  },
-  {
    "id": "au-n00Vn",
    "title": "Missing Part",
    "artist": "Player Dave",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-v7g1O",
-   "title": "DELUSIONAL",
-   "artist": "PHL3M",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-Dy8ar",
-   "title": "pink&orange",
-   "artist": "sxmniak",
    "why": "audio does not stream"
   },
   {
@@ -596,57 +638,51 @@
    "why": "audio does not stream"
   },
   {
-   "id": "au-vobgy8",
-   "title": "Egress",
-   "artist": "Purrple Cat",
+   "id": "au-Pglap",
+   "title": "Camino de Agua (Path of Water)",
+   "artist": "Fraskito",
    "why": "audio does not stream"
   },
   {
-   "id": "au-MwgjAZ",
-   "title": "In Between",
-   "artist": "Purrple Cat",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-KEV0KV9",
-   "title": "Nowhere to Hide",
-   "artist": "Purrple Cat",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-dGvJgGM",
-   "title": "Jhozer - Fifteen (Alive)",
-   "artist": "Jhozer",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-6Y2qM",
-   "title": "LIGHTS OUT",
-   "artist": "Kronie",
-   "why": "audio does not stream"
-  },
-  {
-   "id": "au-L5zl6",
-   "title": "la la la",
+   "id": "au-LK75y",
+   "title": "watashi no taiyo",
    "artist": "MAN",
    "why": "audio does not stream"
   },
   {
-   "id": "au-d055wZM",
-   "title": "Aurora",
+   "id": "au-oYwlWWd",
+   "title": "Hometown",
+   "artist": "EQTracks",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-5jR9ww1",
+   "title": "Off Track",
+   "artist": "@iLLPeTiLL",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "au-Bq8X55Q",
+   "title": "Beach Club",
    "artist": "Purrple Cat",
    "why": "audio does not stream"
   },
   {
-   "id": "au-pV6oJ8B",
-   "title": "New Beginnings",
-   "artist": "Kronie",
+   "id": "ia-pcr057associationoffreedom-theworldbehin-pcr057_01_association_of_freed",
+   "title": "Autum Feeling",
+   "artist": "Association Of Freedom",
    "why": "audio does not stream"
   },
   {
-   "id": "au-OWByXQX",
-   "title": "The Dungeon",
-   "artist": "Purrple Cat",
+   "id": "ia-pcr057associationoffreedom-theworldbehin-pcr057_02_association_of_freed",
+   "title": "Breez",
+   "artist": "Association Of Freedom",
+   "why": "audio does not stream"
+  },
+  {
+   "id": "ia-riseofdaygoaloneonafieldontheothersideof-03_rise_of_day_-_under_the_wat",
+   "title": "Under the Water, in a Peaceful World",
+   "artist": "Rise of Day",
    "why": "audio does not stream"
   }
  ],
@@ -7054,22 +7090,21 @@
  ],
  "covers": {
   "date": "2026-12-24",
-  "scanned": 6,
+  "scanned": 8,
   "flagged": [],
   "pending": [],
   "toReview": [
+   "au-2za8p",
    "au-5jR9ww1",
-   "au-D8zpn",
+   "au-7AoR0k7",
+   "au-GV1QKgj",
+   "au-OGRRJdl",
+   "au-QRZzw",
+   "au-VRrN9",
    "au-WbRYQPZ",
-   "au-WgKV0",
-   "au-ZZjZqv4",
+   "au-YJWpK",
    "au-ydqNx"
   ],
-  "errors": [
-   {
-    "ref": "https://cn1.mainnet.audiusindex.org/content/Qmc9EQGMbeJweBWkcAmygbJb6zBEZie8DGm4zkwZqZrwPi/480x480.jpg",
-    "why": "HTTP Error 503: Service Unavailable"
-   }
-  ]
+  "errors": []
  }
 }
