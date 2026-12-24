@@ -1,1 +1,2 @@
 2026-12-24 Audius stream check: 6 at a time, 2 tries, then API record decides (runner false failures dropped 139→83; source: local probe 190/190 ok, runner log d882c87: 107 Audius "audio does not stream").
+2026-12-24 Persian growth via Audius under the Audius Open Music License (OML 2 Jul 2025 §1.2 grant to Music Players, §1.5 attribution shown per track; streaming only, never copied); religious/podcast/re-upload accounts and non-Persian uploaders blocked. Owner approval: Ali 2026-12-24 23:50. Source: openaudiofoundation.org/open-music-license.pdf.
