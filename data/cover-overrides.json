@@ -493,6 +493,13 @@
    "artist": "BermudaMusic",
    "reason": "model: f=0.0002 P=0.4442 H=0.0093 S=0.0764",
    "flagged": "2026-12-25"
+  },
+  "au-0M115": {
+   "section": "artists",
+   "title": "Diamonds on my Crown",
+   "artist": "Farside Lore",
+   "reason": "model: f=0.0013 P=0.0094 H=0.4318 S=0.0004",
+   "flagged": "2026-12-25"
   }
  }
 }
