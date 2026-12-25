@@ -24,6 +24,13 @@
    "artist": "Ronin_Production",
    "reason": "legs in fishnet stockings and heels",
    "reviewed": "2026-12-16"
+  },
+  "au-qRaJG9M": {
+   "title": "Believe your death!",
+   "artist": "Persian Rocker",
+   "reason": "auto: model score f=0.0062 P=0.8635 H=0.0232 S=0.0552",
+   "auto": true,
+   "flagged": "2026-12-25"
   }
  },
  "albums": {
@@ -402,6 +409,90 @@
    "artist": "Oscaribarraflorez",
    "reason": "model: f=0.0012 P=0.6993 H=0.0051 S=0.0195",
    "flagged": "2026-12-22"
+  },
+  "au-Ym2Jm": {
+   "section": "artists",
+   "title": "01.Shahre_Arvah[1]",
+   "artist": "milad papoush (میلاد پاپوش)",
+   "reason": "model: f=0.0013 P=0.7679 H=0.0036 S=0.0107",
+   "flagged": "2026-12-25"
+  },
+  "au-agMBzyr": {
+   "section": "tracks",
+   "title": "Germantown",
+   "artist": "$EJI",
+   "reason": "model: f=0.818 P=0.7431 H=0.0406 S=0.199",
+   "flagged": "2026-12-25"
+  },
+  "au-PQKGKYJ": {
+   "section": "tracks",
+   "title": "Sepehr_Khalse__-_Asan_Yevazi",
+   "artist": "$EJI",
+   "reason": "model: f=0.0004 P=0.0121 H=0.3554 S=0.0004",
+   "flagged": "2026-12-25"
+  },
+  "au-pR3g0": {
+   "section": "tracks",
+   "title": "Hypnosis",
+   "artist": "Black Scorpion Music",
+   "reason": "model: f=0.0004 P=0.4159 H=0.0286 S=0.0311",
+   "flagged": "2026-12-25"
+  },
+  "au-D23z6": {
+   "section": "tracks",
+   "title": "High Heeled",
+   "artist": "Black Scorpion Music",
+   "reason": "model: f=0.1945 P=0.4601 H=0.0083 S=0.516",
+   "flagged": "2026-12-25"
+  },
+  "au-WYNr4ov": {
+   "section": "tracks",
+   "title": "Gaza",
+   "artist": "Persian Rocker",
+   "reason": "model: f=0.052 P=0.0113 H=0.4995 S=0.0002",
+   "flagged": "2026-12-25"
+  },
+  "au-E0kQrAw": {
+   "section": "tracks",
+   "title": "Gaave Mashd Hasan (Prod. TyDavid)",
+   "artist": "TAHAMTAN | تهمتن",
+   "reason": "model: f=0.0036 P=0.0221 H=0.4179 S=0.0008",
+   "flagged": "2026-12-25"
+  },
+  "au-r2EgZ0N": {
+   "section": "tracks",
+   "title": "Enigma معما",
+   "artist": "Black Scorpion Music",
+   "reason": "model: f=0.019 P=0.5762 H=0.2023 S=0.0611",
+   "flagged": "2026-12-25"
+  },
+  "au-w2WMw8Z": {
+   "section": "tracks",
+   "title": "Bronzè",
+   "artist": "Amir Fiend",
+   "reason": "model: f=0.0005 P=0.1425 H=0.1013 S=0.3101",
+   "flagged": "2026-12-25"
+  },
+  "au-lJVOjBZ": {
+   "section": "tracks",
+   "title": "FardinZelzele - Maabod (2021)",
+   "artist": "FardinZelzele",
+   "reason": "model: f=0.0004 P=0.4956 H=0.0064 S=0.0153",
+   "flagged": "2026-12-25"
+  },
+  "au-Jamlr3Y": {
+   "section": "tracks",
+   "title": "Paeez(Autumn leaves)_Tara Tiba_تارا تیبا_پاييز",
+   "artist": "Twoh7",
+   "reason": "model: f=0.0035 P=0.2067 H=0.0058 S=0.6169",
+   "flagged": "2026-12-25"
+  },
+  "au-y80l6pP": {
+   "section": "tracks",
+   "title": "Fuck Your Fame",
+   "artist": "BermudaMusic",
+   "reason": "model: f=0.0002 P=0.4442 H=0.0093 S=0.0764",
+   "flagged": "2026-12-25"
   }
  }
 }
