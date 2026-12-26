@@ -500,6 +500,13 @@
    "artist": "Farside Lore",
    "reason": "model: f=0.0013 P=0.0094 H=0.4318 S=0.0004",
    "flagged": "2026-12-25"
+  },
+  "au-LRWwD": {
+   "section": "artists",
+   "title": "spaceflight",
+   "artist": "kanbaru (alt)",
+   "reason": "model: f=0.6253 P=0.0125 H=0.1356 S=0.0008",
+   "flagged": "2026-12-26"
   }
  }
 }
