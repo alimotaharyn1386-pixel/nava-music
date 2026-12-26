@@ -50,7 +50,7 @@ jobs:
       - name: Commit if changed
         if: always()
         run: |
-          git add -A data/catalog.js data/catalog-report.json data/mirror.json data/cover-overrides.json data/cover-scan.json covers || true
+          git add -A data/catalog.js data/catalog-report.json data/mirror.json data/cover-overrides.json data/cover-scan.json data/pages covers || true
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"
