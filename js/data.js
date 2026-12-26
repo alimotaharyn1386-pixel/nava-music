@@ -342,7 +342,8 @@
       let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
       if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
       const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
-      const mf = Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
+      /* 2026-12-26: early 78 rpm recordings (shelf "historic") stay on their own shelf: no moods, so no mood playlist picks them */
+      const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
       const hiOf = (y) => { const p = y.artist.img || y.cover; return p && p === y.cover && /^https:\/\/usercontent\.jamendo\.com\//.test(y.origCover || "") ? y.origCover : undefined; };
       if (!seenA.has(x.artist.id)) {
@@ -366,7 +367,7 @@
     return true;
   }
     const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
-    const genreOf = (x) => (x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
+    const genreOf = (x) => (x.cat === "historic" ? "classical" : x.cat === "persian-rap" || isRap(x.genre) ? "rap" : x.cat === "persian" ? "persian" : /electro|techno|house|edm/i.test(x.genre || "") ? "techno" : /lo-?fi|ambient|chill/i.test(x.genre || "") ? "ambient" : /funk|soul|r&b/i.test(x.genre || "") ? "neosoul" : "persian");
     const seenA = new Set(artists.map((a) => a.id));
   /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
   ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }, { id: "more", title: "More open music" }]).forEach((s) => openShelves.push(s));

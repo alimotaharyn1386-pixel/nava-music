@@ -407,6 +407,7 @@ SHELVES = [
     ("jazz", "Jazz & blues", "جز و بلوز"),
     ("folk", "Folk & world", "فولک و جهان"),
     ("more", "More open music", "موسیقی آزاد بیشتر"),
+    ("historic", "Early recordings", "ضبط‌های قدیمی"),   # 2026-12-26: 78 rpm discs; last on Home, never in mood playlists
 ]
 
 def _probe(url, timeout=20):
@@ -590,6 +591,7 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import sources_open
     tracks += sources_open.audius_open(BAD, own_work, working_image, clean, APP)
+    tracks += sources_open.ia_curated()   # owner-approved releases (Mortaz; LoC 78 rpm discs on the historic shelf), outside the growth cap
     # keep everything found before: earlier tracks stay unless the source removed them
     prev = []
     if os.path.exists(OUT):

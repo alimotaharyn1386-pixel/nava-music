@@ -619,7 +619,7 @@
      licence badges off: it streams from the artist's own Audius page through the official API and is never copied */
   NV.isRestricted = (t) => !!(t && t.cat === "open" && (t.licenceKind ? t.licenceKind === "restricted" : !NV.isOpenLic(t.licence)));
   NV.licenceBadge = function (t, opts = {}) {
-    if (NV.isRestricted(t)) { const why = "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
+    if (NV.isRestricted(t)) { const why = /Open Music License/.test(t.licence || "") ? "The artist keeps all rights. Streams from their Audius page under the Audius Open Music License; NAVA does not copy it." : "All rights reserved by the artist. Streams from their Audius page through Audius' official API; NAVA does not copy it.";
       return h("span", { class: "badge rr", title: why }, h("span", { "aria-hidden": "true", text: opts.long ? "© All rights reserved" : "©" }), h("span", { class: "nv-vh", text: opts.long ? why : "All rights reserved" })); }
     if (!NV.store.pref("licenceBadges")) return null;
     if (t.cat === "open") return h("span", { class: "badge cc", title: t.licence, text: /^CC/.test(t.licence) ? t.licence : t.source });

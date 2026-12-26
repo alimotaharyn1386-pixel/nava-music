@@ -1278,6 +1278,8 @@
     "1 artist": "۱ هنرمند",
     "1 release": "۱ اثر",
     "More open music": "موسیقی آزاد بیشتر",
+    "Early recordings": "ضبط‌های قدیمی",
+    "The artist keeps all rights. Streams from their Audius page under the Audius Open Music License; NAVA does not copy it.": "همه‌ی حقوق برای هنرمند محفوظ است. از صفحه‌ی او در Audius با مجوز Audius Open Music License پخش می‌شود؛ نوا آن را کپی نمی‌کند.",
     "Open-licence music from Internet Archive, Incompetech and ccMixter, played from NAVA's own copies": "موسیقی با مجوز آزاد از اینترنت آرکایو، اینکامپتک و سی‌سی‌میکستر، پخش از نسخه‌های خود نوا",
     "Plays from NAVA's own copy on GitHub Pages, so it works without a VPN and with EQ. Title, artist and licence come from the source.": "از نسخه‌ی خود نوا روی گیت‌هاب پیجز پخش می‌شود، پس بدون وی‌پی‌ان و با اکولایزر کار می‌کند. عنوان، هنرمند و مجوز از خود منبع است.",
     "Licence text": "متن مجوز",
