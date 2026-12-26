@@ -197,7 +197,9 @@ def annotate(data):
 
 def read():
     raw = open(CAT, encoding="utf-8").read()
-    return raw[:raw.index("{")], json.loads(raw[raw.index("{"):raw.rstrip().rstrip(";").rindex("}") + 1])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import catio
+    return raw[:raw.index("window.NV_CATALOG")], catio.read(CAT)
 
 
 if __name__ == "__main__":
@@ -213,5 +215,4 @@ if __name__ == "__main__":
     print("subs:", Counter((t["g"], t["sub"]) for t in data["tracks"]).most_common())
     print("moods:", Counter(m for t in data["tracks"] for m in t["moods"]))
     print("licence:", Counter(t["licenceKind"] for t in data["tracks"]), "| merged duplicates:", merged)
-    with open(CAT, "w", encoding="utf-8") as f:
-        f.write(head); json.dump(data, f, ensure_ascii=False, separators=(",", ":")); f.write(";\n")
+    import catio; catio.write(data, head)

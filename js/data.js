@@ -372,6 +372,24 @@
   /* the shelves are fixed; js/live.js fills them from the sources even when the weekly snapshot is missing */
   ((CAT && CAT.shelves) || [{ id: "persian-rap", title: "Persian rap" }, { id: "persian", title: "Persian music" }, { id: "hiphop", title: "Hip-hop" }, { id: "funk", title: "Funk & soul" }, { id: "lofi", title: "Lo-fi" }, { id: "electronic", title: "Electronic" }, { id: "more", title: "More open music" }]).forEach((s) => openShelves.push(s));
   if (CAT && Array.isArray(CAT.tracks)) CAT.tracks.forEach((x) => addOpen(x));
+  /* ---------- paged catalogue (2026-12-26): data/catalog.js carries the first 4,000 tracks; the rest sits in
+     data/pages/p1.js, p2.js ... (tools/catio.py). They load one after another once the page is idle, join search,
+     artist, album and genre pages, and the open view redraws once at the end. Save-Data skips them. ---------- */
+  window.NV_PAGE = (n, list) => { (list || []).forEach((x) => addOpen(x)); };
+  if (CAT && Array.isArray(CAT.pages) && CAT.pages.length) {
+    const ver = encodeURIComponent((CAT.updated || "").replace(/[^0-9TZ]/g, ""));
+    const loadPages = () => {
+      if ((navigator.connection || {}).saveData) return;
+      let i = 0;
+      const next = () => {
+        if (++i > CAT.pages.length) { const r = NV.route && NV.route(); if (r && ["search", "artist", "genre", "open", "album"].includes(r.name) && !document.querySelector("input:focus")) NV.rerender && NV.rerender(); NV.bus && NV.bus.emit("pages", { n: CAT.pages.length }); return; }
+        const sc = document.createElement("script"); sc.src = "data/pages/p" + i + ".js?v=" + ver; sc.async = true; sc.onload = sc.onerror = () => setTimeout(next, 50); document.head.appendChild(sc);
+      };
+      next();
+    };
+    const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(loadPages, { timeout: 6000 }) : loadPages()), 1500);
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+  }
 
   /* ---------- the ten NAVA playlists (2026-12-15): one per mood, one per shelf, built from the catalogue on every
      load, so they follow the bot's updates. Fixed names and order; tracks in a fixed, seeded order: plays without a
