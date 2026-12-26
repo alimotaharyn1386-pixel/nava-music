@@ -71,8 +71,7 @@ def embed():
     head = raw[:raw.index("window.NV_CATALOG")]
     data = fetch_catalog.read_prev()
     fetch_catalog.embed_overrides(data)
-    with open(CAT, "w", encoding="utf-8") as f:
-        f.write(head + "window.NV_CATALOG = "); json.dump(data, f, ensure_ascii=False, separators=(",", ":")); f.write(";\n")
+    import catio; catio.write(data, head)
     print("cover guard: overrides embedded:", {k: len(v) for k, v in (data.get("coverOverrides") or {}).items()})
 
 def refs_of(data):
