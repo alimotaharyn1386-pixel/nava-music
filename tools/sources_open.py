@@ -91,3 +91,62 @@ def ia_grow(taken_artists, per_run_items=int(os.environ.get("IA_ITEMS_PER_RUN", 
     global IA_READ
     IA_READ = sorted(read)
     return out
+
+# ---------------- curated Internet Archive releases (2026-12-26) ----------------
+# Owner decision 2026-12-26 (Ali: "check it fits our approach and do it"), from the weekly source report of 2026-12-25:
+#  1. Mortaz / Mortaz Band (Karaj, Iran): their own uploads, CC BY-SA 4.0 / CC BY 4.0 / CC0 on each item page.
+#     The 2025 "remastered" upload repeats the official album and is left out.
+#  2. Library of Congress National Jukebox 78 rpm discs in Arabic and Turkish (1917-1921), Public Domain Mark on each
+#     item ("statutory protection ended per Music Modernization Act, 17 U.S.C. sec. 1401"). Historic recordings: they go
+#     on their own "Early recordings" shelf (cat "historic") and never into mood playlists or the main shelves.
+#  ende.app (3) was declined: its own rules forbid unaltered use in streaming services.
+CURATED_IA = ["mortaz-back-to-the-nature-official-album-cc-by-sa-4.0", "isolation_202606", "fading-colors-ep-mortaz-2026", "dawn-of-darkness_202607"]
+LOC_Q = "identifier:loc-jukebox-* AND (language:arabic OR language:ara OR language:turkish OR language:tur)"
+
+def _curated_track(ident, md, f, cat, via, label):
+    lic = IA.licence_of(md.get("licenseurl"))
+    if not lic: return None
+    try: length = float(f.get("length") or 0)
+    except ValueError: return None
+    if length < 60 or length > 900: return None
+    cr = md.get("creator"); cr = cr if isinstance(cr, list) else [cr] if cr else []
+    creator = IA.clean(cr[0] if cr else "", 80) or "Unknown artist"
+    if cat == "historic":
+        title = IA.clean(md.get("title"), 120)
+        if "," in creator: creator = " ".join(reversed([x.strip() for x in creator.split(",", 1)])).title()   # "wardiny, louis" -> "Louis Wardiny"
+    else:
+        title = IA.clean(f.get("title") or re.sub(r"\.mp3$", "", f["name"], flags=re.I), 120)
+        title = re.sub(r"^\s*\d{1,3}\s*[._)-]?\s*", "", title).strip() or title
+        title = re.sub(r"\.mp3$", "", title, flags=re.I).strip()
+    album_title = IA.clean(md.get("title"), 120)
+    page = "https://archive.org/details/" + ident
+    yr = IA.year_of(md) or (str(md.get("date") or "")[:4] if re.match(r"1[89]\d\d|20\d\d", str(md.get("date") or "")) else None)
+    return {"id": "ia-" + IA.slug(ident)[:40] + "-" + IA.slug(f["name"])[:30], "title": title, "cat": cat, "source": "Internet Archive", "via": via,
+            "artist": {"id": "x-" + IA.slug(creator), "name": creator, "img": None, "bio": "", "page": page, "verified": False},
+            "cover": None, "src": "https://archive.org/download/" + urllib.parse.quote(ident) + "/" + urllib.parse.quote(f["name"]),
+            "page": page, "licence": lic["licence"], "licenceUrl": lic["licenceUrl"], "nd": lic["nd"], "nc": False,
+            "attribution": f'"{title}" by {creator}, {lic["licence"]}, via Internet Archive ({label})',
+            "collection": label, "genre": "Post-Rock" if cat != "historic" else "World", "tags": IA.lst(md.get("subject"))[:5], "mood": None, "text": "",
+            "dur": round(length), "year": yr, "plays": 0, "persianHint": cat != "historic",
+            "album": {"id": "al-ia-" + IA.slug(ident)[:40], "title": album_title, "page": page} if cat != "historic" else None}
+
+def ia_curated():
+    """the curated releases above, every track of each (Mortaz on the Persian shelf, LoC 78s on the historic shelf)"""
+    jobs = [(i, "persian", "Internet Archive (artist upload)", "Mortaz") for i in CURATED_IA]
+    try: jobs += [(x["identifier"], "historic", "Library of Congress National Jukebox via Internet Archive", "National Jukebox") for x in IA.scrape(LOC_Q, limit=None)]
+    except Exception as e: print("LoC listing failed:", e, file=sys.stderr)
+    def one(job):
+        ident, cat, via, label = job
+        try: m = IA.metadata(ident)
+        except Exception: return []
+        md = (m or {}).get("metadata") or {}
+        files = [f for f in (m.get("files") or []) if f.get("name", "").lower().endswith(".mp3") and f.get("source", "original") in ("original", "derivative")]
+        orig = [f for f in files if f.get("source") == "original"] or files
+        if cat == "historic": orig = orig[:1]
+        out = [t for t in (_curated_track(ident, md, f, cat, via, label) for f in sorted(orig, key=lambda f: f["name"])) if t]
+        return out
+    out = []
+    with cf.ThreadPoolExecutor(12) as ex:
+        for got in ex.map(one, jobs): out += got
+    print("IA curated:", len(out), "tracks", file=sys.stderr)
+    return out
