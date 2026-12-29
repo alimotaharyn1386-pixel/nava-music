@@ -304,6 +304,7 @@
   NV.isOpenLic = isOpenLic;
   /* a drawn cover for a track whose source publishes none: colours seeded by the id, same every visit */
   const DRAWN = [["#2a1435", "#ff8fb8", "#ffd166"], ["#0e2a3a", "#46e3c6", "#5aa9ff"], ["#26203f", "#9d8cff", "#ff9ee6"], ["#3a1a10", "#ffb347", "#ff6f61"], ["#1f2a0d", "#d4e157", "#ffb74d"], ["#0c2a20", "#69f0ae", "#26c6da"], ["#1a1040", "#7aa2ff", "#b388ff"], ["#2b1a10", "#ffab91", "#ffd54f"]];
+  NV.DRAWN = DRAWN; /* 2026-12-29: shared with js/ui/core.js for covers whose image never loads */
   function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1], c3: p[2] }; }
   const firstLetter = (name) => { const w = String(name || "").trim().replace(/^[^\p{L}\p{N}]+/u, ""); return w ? Array.from(w)[0] : "?"; };
   /* covers the owner has taken off (suggestive or partly nude source art): data/cover-overrides.json, copied into the

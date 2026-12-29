@@ -5,7 +5,7 @@
   const P = () => NV.player, D = () => NV.data;
   const V = (NV.views = NV.views || {});
   const DAY = 86400000;
-  const RANGES = [["7", "7 days"], ["30", "30 days"], ["all", "All time"]];
+  const RANGES = [["1", "Today"], ["7", "7 days"], ["30", "30 days"], ["all", "All time"]]; /* "1" = today only (2026-12-29, Ali) */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const DAYS_LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 
@@ -152,13 +152,13 @@
     const s = compute(all, range, Date.now());
     const rl = RANGES.find((r) => r[0] === range)[1].toLowerCase();
     if (!s.plays) {
-      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
+      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: range === "1" ? "Quiet day" : "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: range === "1" ? "No plays today." : `No plays in the last ${rl}.` }),
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
     const tiles = [[minFig(s.secs), s.secs < 60 || Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
     v.append(h("section", { class: "x-tiles", "aria-label": "Totals" }, tiles.map(([f, l]) => h("div", { class: "x-tile" }, h("b", { text: f }), h("span", { text: l })))));
-    v.append(h("p", { class: "note x-sum", text: `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
+    v.append(h("p", { class: "note x-sum", text: range === "1" ? `Today you listened for ${minsLong(s.secs)}.` : `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
 
     v.append(h("section", { class: "sec x-two", "aria-label": "Top tracks and artists" },
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: "Top tracks" })), topList(s.topTracks, "track")),
@@ -174,7 +174,7 @@
         h("p", { class: "note", text: s.streak.longest > 1 ? `${s.streak.longest} days in a row, ending ${new Date(s.streak.end).toLocaleDateString(undefined, { month: "long", day: "numeric" })}.` : "Listen on two days in a row to start a streak." }),
         h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}${s.streak.playedToday ? "." : " — listen today to keep it going."}` : "No current streak — play something today to start one." })),
       ft ? h("div", { class: "x-card x-memory" }, NV.artEl(ft, "track", { size: 96 }),
-        h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
+        h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : range === "1" ? "First play today" : "First play this " + (range === "7" ? "week" : "month") }),
           h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),
           h("p", { class: "x-ago", text: ago === 0 ? "That was today." : ago === 1 ? "That was yesterday." : `That was ${ago} days ago.` }),
           h("button", { class: "btn btn-sm", type: "button", "data-play-track": ft.id, onclick: () => P().playList([ft.id], 0, { label: "Stats", href: "#/stats" }) }, icon("play"), "Play it again"))) : null));

@@ -37,6 +37,19 @@ export const CSS = [
 ];
 
 const rd = (p) => readFileSync(join(ROOT, p), "utf8");
+
+/* 2026-12-29 (Ali): every genre must wear its own tile drawing, never the plain ring. Each genre id in
+   data/taxonomy.json and in js/data.js TAX needs an entry in G_ICON or TILE_ICONS (js/ui/views2.js), or the build stops. */
+{
+  const v2 = rd("js/ui/views2.js");
+  const icons = new Set([...v2.matchAll(/^\s{4}"?([A-Za-z-]+)"?: '<(?:path|rect|circle)/gm)].map((m) => m[1]));
+  const gIcon = (v2.match(/const G_ICON = \{([^}]*)\}/) || [])[1] || "";
+  const mapped = new Map([...gIcon.matchAll(/"?([a-z-]+)"?:\s*"([A-Za-z-]+)"/g)].map((m) => [m[1], m[2]]));
+  const ids = new Set(JSON.parse(rd("data/taxonomy.json")).genres.map((g) => g.id));
+  for (const m of rd("js/data.js").matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", hue: "#[0-9a-f]{6}", sub:/g)) ids.add(m[1]);
+  const missing = [...ids].filter((id) => !icons.has(mapped.get(id) || id));
+  if (missing.length) { console.error("Genre tile drawing missing for: " + missing.join(", ") + " (add it to TILE_ICONS or G_ICON in js/ui/views2.js)"); process.exit(1); }
+}
 const changed = [];
 function out(p, data) {
   const f = join(ROOT, p);

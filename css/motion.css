@@ -58,6 +58,10 @@
 :root[data-nav="in"] .view.nv-swap { animation: nv-page-in var(--nv-page-in-ms) var(--ease-emph-decel) both; }
 :root[data-nav="out"] .view.nv-swap { animation: nv-tab-fade var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
 
+/* 2b. Library tabs (Songs, Albums, Artists, Playlists), 2026-12-29: the panel enters exactly like a top-level tab page
+   (nv-tab-in, same duration, delay and easing); js/ui/views2.js sets --nv-lib-x to +/- --nv-swap-dx by tab direction. */
+.nv-libpanel.nv-lib-swap { --nv-tab-x: var(--nv-lib-x); animation: nv-tab-in var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
+
 /* 3. tab pill: translate only, fixed 280 ms spring; colour comes from the data-route token, no background transition.
    With View Transitions the live tab row is a still image, so the pill is lifted as its own snapshot (nv-tab-ind,
    only on top-level fwd/back, only the visible row) and js/app.js moves its group from the old box to the new one
@@ -126,6 +130,7 @@ body:is([data-section="search"], [data-section="drift"], [data-section="library"
 /* Reduced motion: every motion above becomes an instant cut (the setting and the device media query both apply). */
 :root[data-motion="reduce"] .nv-tab-ind,
 :root[data-motion="reduce"] .view.nv-swap,
+:root[data-motion="reduce"] .nv-libpanel.nv-lib-swap,
 :root[data-motion="reduce"] .mini.nv-mini-enter,
 :root[data-motion="reduce"] .room.open,
 :root[data-motion="reduce"] .room.open .room-in,
@@ -133,7 +138,7 @@ body:is([data-section="search"], [data-section="drift"], [data-section="library"
 :root[data-motion="reduce"] .room.open.closing .room-in { transition: none !important; animation: none !important; }
 :root[data-motion="reduce"]::view-transition-old(nv-main), :root[data-motion="reduce"]::view-transition-new(nv-main) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .nv-tab-ind, .view.nv-swap, .mini.nv-mini-enter, .room.open, .room.open .room-in, .room.open.closing, .room.open.closing .room-in { transition: none !important; animation: none !important; }
+  .nv-tab-ind, .view.nv-swap, .nv-libpanel.nv-lib-swap, .mini.nv-mini-enter, .room.open, .room.open .room-in, .room.open.closing, .room.open.closing .room-in { transition: none !important; animation: none !important; }
   ::view-transition-old(nv-main), ::view-transition-new(nv-main) { animation: none !important; }
 }
 

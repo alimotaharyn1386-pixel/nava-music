@@ -35,7 +35,7 @@
           el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src;
             /* 2026-12-16: a cover host that is gone altogether (an Audius content node answering 502) ends on a drawn tile, not a broken image */
             el.src = ""; el.src = u;
-            el.addEventListener("error", function lost() { if (el.src !== u) return; el.removeEventListener("error", lost); el.removeAttribute("srcset"); el.src = NV.lostArt; }); }, true);
+            el.addEventListener("error", function lost() { if (el.src !== u) return; el.removeEventListener("error", lost); el.removeAttribute("srcset"); el.src = NV.lostArtFor(el, u); }); }, true);
         }
         el.setAttribute(k, v);
       }
@@ -49,8 +49,17 @@
     add(el, kids);
     return el;
   }
-  NV.lostArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#15131a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="70" fill="none" stroke="#f2a541" stroke-opacity=".35" stroke-width="6"/><circle cx="200" cy="200" r="10" fill="#f2a541" fill-opacity=".5"/></svg>');
-  function add(el, kids) {
+
+  /* 2026-12-29 (Ali: remove the plain ring-and-dot cover): an image that never loads gets the same coloured vinyl disc
+     drawn for releases and artists without art (svgArt "initial"), its palette seeded by the image address and its
+     letter taken from the title shown beside it, so every lost cover differs and none looks empty. */
+  NV.lostArtFor = function (img, url) {
+    const P = NV.DRAWN || [["#2a1435", "#ff8fb8", "#ffd166"]], p = P[NV.hash(String(url || "")) % P.length];
+    const box = img && img.closest ? img.closest(".card, .trow, .qrow, .lib-item, .top-result, .mini, .np, .room, a, li") : null;
+    const tEl = box && box.querySelector(".t, .title, .np-title, h3, h2, p");
+    const name = ((tEl && tEl.textContent) || (img && img.alt) || "").replace(/[^\p{L}\p{N}]/gu, "");
+    return svgArt({ k: "initial", t: name ? Array.from(name)[0] : "\u266a", c1: p[0], c2: p[1], c3: p[2] }, String(url || ""));
+  };  function add(el, kids) {
     for (const c of kids) {
       if (c == null || c === false) continue;
       if (Array.isArray(c)) add(el, c);
@@ -410,15 +419,27 @@
           const c = document.createElement("canvas"); c.width = c.height = 32;
           const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bm, 0, 0, 32, 32);
           const d = x.getImageData(0, 0, 32, 32).data;
-          let best = null, bestS = -1, avg = [0, 0, 0], n = 0;
+          /* 2026-12-29 (Ali: the player colour sometimes jumped to an unrelated green): the accent is the cover's dominant
+             hue, not its single most saturated pixel. Pixels vote into 24 hue buckets, weighted by saturation and by how
+             close they are to mid lightness; the winning bucket's pixels are averaged. One stray green pixel on a purple
+             cover can no longer win. Grey covers (no bucket with real weight) use their average colour, slightly lifted. */
+          const B = 24, w = new Float64Array(B), acc = Array.from({ length: B }, () => [0, 0, 0]);
+          let avg = [0, 0, 0], n = 0;
           for (let i = 0; i < d.length; i += 4) {
             const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (d[i + 3] < 128) continue;
             avg[0] += r; avg[1] += g; avg[2] += b; n++;
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255) || 1);
-            const score = s * (1 - Math.abs(l - 140) / 140);
-            if (score > bestS) { bestS = score; best = [r, g, b]; }
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, c = mx - mn;
+            if (c < 18 || l < 22 || l > 240) continue;
+            const s = c / (255 - Math.abs(mx + mn - 255) || 1), k = s * s * (1 - Math.abs(l - 140) / 160);
+            let hh = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; hh = (hh * 60 + 360) % 360;
+            const bi = Math.floor(hh / (360 / B)) % B; w[bi] += k; acc[bi][0] += r * k; acc[bi][1] += g * k; acc[bi][2] += b * k;
           }
+          if (!n) { res(null); return; }
           avg = avg.map((v) => Math.round(v / n));
+          let bi = 0; for (let i = 1; i < B; i++) if (w[i] + 0.5 * (w[(i + 1) % B] + w[(i + B - 1) % B]) > w[bi] + 0.5 * (w[(bi + 1) % B] + w[(bi + B - 1) % B])) bi = i;
+          const tot = w.reduce((a, b) => a + b, 0);
+          const best = w[bi] > 0.6 && w[bi] >= tot * 0.12 ? acc[bi].map((v) => Math.round(v / w[bi])) : avg.map((v) => Math.min(255, Math.round(v * 1.15 + 12)));
           res([best.join(", "), avg.join(", ")]);
         } catch (e) { res(null); }
       });
@@ -429,8 +450,18 @@
     return p;
   };
   function hexRgb(hx) { const n = parseInt(hx.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", "); }
+  /* 2026-12-29: only the newest request for an element may paint it (a slow cover from the previous track used to land
+     after the new one and recolour the player), and a cover whose colours cannot be read gets a steady colour from the
+     drawn palettes, seeded by its address, instead of keeping the previous track's colour. */
+  const tintSeq = new WeakMap();
   NV.tint = function (el, url, spec) {
-    NV.palette(url, spec).then((p) => { if (p && el) { el.style.setProperty("--tint", p[0]); el.style.setProperty("--tint-2", p[1]); } });
+    if (!el) return;
+    const seq = (tintSeq.get(el) || 0) + 1; tintSeq.set(el, seq);
+    NV.palette(url, spec).then((p) => {
+      if (tintSeq.get(el) !== seq) return;
+      if (!p) { if (!url) return; const P = NV.DRAWN || [["#2a1435", "#ff8fb8", "#ffd166"]], c = P[NV.hash(String(url)) % P.length]; p = [hexRgb(c[1]), hexRgb(c[0])]; }
+      el.style.setProperty("--tint", p[0]); el.style.setProperty("--tint-2", p[1]);
+    });
   };
 
   /* ---------- toasts ---------- */
