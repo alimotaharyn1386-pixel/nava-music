@@ -562,6 +562,7 @@ try {
   NV.isOpenLic = isOpenLic;
   /* a drawn cover for a track whose source publishes none: colours seeded by the id, same every visit */
   const DRAWN = [["#2a1435", "#ff8fb8", "#ffd166"], ["#0e2a3a", "#46e3c6", "#5aa9ff"], ["#26203f", "#9d8cff", "#ff9ee6"], ["#3a1a10", "#ffb347", "#ff6f61"], ["#1f2a0d", "#d4e157", "#ffb74d"], ["#0c2a20", "#69f0ae", "#26c6da"], ["#1a1040", "#7aa2ff", "#b388ff"], ["#2b1a10", "#ffab91", "#ffd54f"]];
+  NV.DRAWN = DRAWN; /* 2026-12-29: shared with js/ui/core.js for covers whose image never loads */
   function drawn(id, k, t) { const p = DRAWN[hash(String(id)) % DRAWN.length]; return { k, t, c1: p[0], c2: p[1], c3: p[2] }; }
   const firstLetter = (name) => { const w = String(name || "").trim().replace(/^[^\p{L}\p{N}]+/u, ""); return w ? Array.from(w)[0] : "?"; };
   /* covers the owner has taken off (suggestive or partly nude source art): data/cover-overrides.json, copied into the
@@ -3192,7 +3193,7 @@ try {
           el.addEventListener("error", function retry(e) { if (!el.crossOrigin) return; e.stopImmediatePropagation(); el.removeEventListener("error", retry, true); el.removeAttribute("crossorigin"); const u = el.src;
             /* 2026-12-16: a cover host that is gone altogether (an Audius content node answering 502) ends on a drawn tile, not a broken image */
             el.src = ""; el.src = u;
-            el.addEventListener("error", function lost() { if (el.src !== u) return; el.removeEventListener("error", lost); el.removeAttribute("srcset"); el.src = NV.lostArt; }); }, true);
+            el.addEventListener("error", function lost() { if (el.src !== u) return; el.removeEventListener("error", lost); el.removeAttribute("srcset"); el.src = NV.lostArtFor(el, u); }); }, true);
         }
         el.setAttribute(k, v);
       }
@@ -3206,8 +3207,17 @@ try {
     add(el, kids);
     return el;
   }
-  NV.lostArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#15131a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="70" fill="none" stroke="#f2a541" stroke-opacity=".35" stroke-width="6"/><circle cx="200" cy="200" r="10" fill="#f2a541" fill-opacity=".5"/></svg>');
-  function add(el, kids) {
+
+  /* 2026-12-29 (Ali: remove the plain ring-and-dot cover): an image that never loads gets the same coloured vinyl disc
+     drawn for releases and artists without art (svgArt "initial"), its palette seeded by the image address and its
+     letter taken from the title shown beside it, so every lost cover differs and none looks empty. */
+  NV.lostArtFor = function (img, url) {
+    const P = NV.DRAWN || [["#2a1435", "#ff8fb8", "#ffd166"]], p = P[NV.hash(String(url || "")) % P.length];
+    const box = img && img.closest ? img.closest(".card, .trow, .qrow, .lib-item, .top-result, .mini, .np, .room, a, li") : null;
+    const tEl = box && box.querySelector(".t, .title, .np-title, h3, h2, p");
+    const name = ((tEl && tEl.textContent) || (img && img.alt) || "").replace(/[^\p{L}\p{N}]/gu, "");
+    return svgArt({ k: "initial", t: name ? Array.from(name)[0] : "\u266a", c1: p[0], c2: p[1], c3: p[2] }, String(url || ""));
+  };  function add(el, kids) {
     for (const c of kids) {
       if (c == null || c === false) continue;
       if (Array.isArray(c)) add(el, c);
@@ -3567,15 +3577,27 @@ try {
           const c = document.createElement("canvas"); c.width = c.height = 32;
           const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bm, 0, 0, 32, 32);
           const d = x.getImageData(0, 0, 32, 32).data;
-          let best = null, bestS = -1, avg = [0, 0, 0], n = 0;
+          /* 2026-12-29 (Ali: the player colour sometimes jumped to an unrelated green): the accent is the cover's dominant
+             hue, not its single most saturated pixel. Pixels vote into 24 hue buckets, weighted by saturation and by how
+             close they are to mid lightness; the winning bucket's pixels are averaged. One stray green pixel on a purple
+             cover can no longer win. Grey covers (no bucket with real weight) use their average colour, slightly lifted. */
+          const B = 24, w = new Float64Array(B), acc = Array.from({ length: B }, () => [0, 0, 0]);
+          let avg = [0, 0, 0], n = 0;
           for (let i = 0; i < d.length; i += 4) {
             const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (d[i + 3] < 128) continue;
             avg[0] += r; avg[1] += g; avg[2] += b; n++;
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255) || 1);
-            const score = s * (1 - Math.abs(l - 140) / 140);
-            if (score > bestS) { bestS = score; best = [r, g, b]; }
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, c = mx - mn;
+            if (c < 18 || l < 22 || l > 240) continue;
+            const s = c / (255 - Math.abs(mx + mn - 255) || 1), k = s * s * (1 - Math.abs(l - 140) / 160);
+            let hh = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; hh = (hh * 60 + 360) % 360;
+            const bi = Math.floor(hh / (360 / B)) % B; w[bi] += k; acc[bi][0] += r * k; acc[bi][1] += g * k; acc[bi][2] += b * k;
           }
+          if (!n) { res(null); return; }
           avg = avg.map((v) => Math.round(v / n));
+          let bi = 0; for (let i = 1; i < B; i++) if (w[i] + 0.5 * (w[(i + 1) % B] + w[(i + B - 1) % B]) > w[bi] + 0.5 * (w[(bi + 1) % B] + w[(bi + B - 1) % B])) bi = i;
+          const tot = w.reduce((a, b) => a + b, 0);
+          const best = w[bi] > 0.6 && w[bi] >= tot * 0.12 ? acc[bi].map((v) => Math.round(v / w[bi])) : avg.map((v) => Math.min(255, Math.round(v * 1.15 + 12)));
           res([best.join(", "), avg.join(", ")]);
         } catch (e) { res(null); }
       });
@@ -3586,8 +3608,18 @@ try {
     return p;
   };
   function hexRgb(hx) { const n = parseInt(hx.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", "); }
+  /* 2026-12-29: only the newest request for an element may paint it (a slow cover from the previous track used to land
+     after the new one and recolour the player), and a cover whose colours cannot be read gets a steady colour from the
+     drawn palettes, seeded by its address, instead of keeping the previous track's colour. */
+  const tintSeq = new WeakMap();
   NV.tint = function (el, url, spec) {
-    NV.palette(url, spec).then((p) => { if (p && el) { el.style.setProperty("--tint", p[0]); el.style.setProperty("--tint-2", p[1]); } });
+    if (!el) return;
+    const seq = (tintSeq.get(el) || 0) + 1; tintSeq.set(el, seq);
+    NV.palette(url, spec).then((p) => {
+      if (tintSeq.get(el) !== seq) return;
+      if (!p) { if (!url) return; const P = NV.DRAWN || [["#2a1435", "#ff8fb8", "#ffd166"]], c = P[NV.hash(String(url)) % P.length]; p = [hexRgb(c[1]), hexRgb(c[0])]; }
+      el.style.setProperty("--tint", p[0]); el.style.setProperty("--tint-2", p[1]);
+    });
   };
 
   /* ---------- toasts ---------- */
@@ -5464,7 +5496,7 @@ try {
       /* 2026-12-20: Search holds the browsing Home used to carry: collections, every genre, the larger styles */
       { const C = NV.ui.collections(), EX = [["popular", "#5a1d0e", "#f2a541"], ["new", "#0e3a2e", "#5fd0a0"], ["instrumental", "#1d2550", "#8fa8ff"]];
         wrap.append(sec("Explore", h("div", { class: "sec-head" }, h("h2", { text: "Explore" })),
-          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }))))); }
+          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => tileIcon(h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }), { instrumental: "piano" }[k] || k))))); }
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
       { const subs = []; D().genreTree().forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).forEach((x) => subs.push([g, x])));
@@ -5501,14 +5533,31 @@ try {
     Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
     Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
     Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+    /* 2026-12-29 (Ali: some genre and Explore tiles showed a plain ring): every genre in data/taxonomy.json and every
+       Explore tile has its own drawing. tools/build.mjs fails when a taxonomy genre has none (G_ICON or this map). */
+    hiphop: '<rect x="5" y="15" width="38" height="24" rx="4"/><path d="M15 15v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4"/><circle cx="15" cy="28" r="6"/><circle cx="33" cy="28" r="6"/><circle cx="15" cy="28" r="1.8" fill="currentColor"/><circle cx="33" cy="28" r="1.8" fill="currentColor"/><path d="M21 20h6"/>',
+    "persian-traditional": '<path d="M30 4l4 4-10 14"/><path d="M22 19c-3-2-8-1-10 3-2 3-1 6 1 8-3 2-4 6-1 9 3 4 9 3 12 0 3-3 2-7 0-9 2-2 3-5 1-8-1-2-2-3-3-3z"/><path d="M14 34l6-6M27 6l-2 3"/>',
+    cinematic: '<rect x="6" y="18" width="36" height="24" rx="3"/><path d="M6 18l4-11 34 8-2 3"/><path d="M15 9l4 11M25 11.5l4 8M35 14l3 5"/><path d="M20 27l9 3.5-9 3.5z" fill="currentColor"/>',
+    world: '<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-6 5-6 31 0 36M24 6c6 5 6 31 0 36M9 14h30M9 34h30"/>',
+    spoken: '<path d="M8 10h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-9 8v-8H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path d="M13 18h22M13 25h15"/>',
+    other: '<path d="M18 36V10l20-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/><path d="M18 17l20-4"/>',
+    popular: '<path d="M24 44c-8 0-13-6-13-13 0-8 7-11 7-19 4 2 7 6 7 10 2-1 3-3 3-6 5 4 8 9 8 15 0 7-5 13-12 13z"/><path d="M24 44c-3 0-5-2-5-5 0-4 5-6 5-10 3 2 5 5 5 9 0 3-2 6-5 6z"/>',
+    new: '<path d="M22 6l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><path d="M37 28l1.6 5 5 1.6-5 1.6L37 41l-1.6-4.8-5-1.6 5-1.6z"/><path d="M10 34v6M7 37h6"/>',
   };
   /* Mood tiles (2026-12-16): each mood gets its own deep hue in the dark theme; the paper theme keeps its colours in refine.css */
   const MOOD_TILE = {
     Chill: ["#1e6b66", "#0f1c1b"], Focus: ["#2f55a4", "#10162b"], Melancholy: ["#565b85", "#171926"],
     Energy: ["#b84a1c", "#2a1209"], Romance: ["#a63d68", "#24101a"], Night: ["#43307e", "#120e24"],
   };
+  /* a genre added later without its own drawing gets the closest one by its id and name, never the plain ring */
+  const TILE_GUESS = [[/rap|hip|trap|drill|beat/, "hiphop"], [/persian|irani|dastgah|tradition|setar|santur|kamanche/, "persian-traditional"], [/film|score|cinem|sound ?track|trailer|epic|game/, "cinematic"],
+    [/world|latin|reggae|afric|arab|middle|asia|ethnic|global/, "world"], [/spoken|poetry|podcast|word|story|speech/, "spoken"], [/class|orchestr|baroque|opera|symphon/, "classical"],
+    [/electr|techno|house|edm|trance|dnb|bass|synth/, "techno"], [/ambient|experiment|drone|noise/, "ambient"], [/jazz|blues|swing/, "afrojazz"], [/soul|funk|r&b|rnb|gospel/, "neosoul"],
+    [/rock|metal|punk|grunge|indie/, "indierock"], [/pop|dream/, "dreampop"], [/folk|country|acoustic|regional/, "folk"], [/piano|instrument|lo-?fi|chill/, "piano"], [/\bnew\b|fresh/, "new"], [/popular|top|trend|hot/, "popular"]];
+  function tileKey(key, name) { if (TILE_ICONS[key]) return key; const s = (String(key || "") + " " + String(name || "")).toLowerCase(); const hit = TILE_GUESS.find(([re]) => re.test(s)); return hit ? hit[1] : "other"; }
+  NV.ui.tileKey = tileKey;
   function tileIcon(el, key) {
-    const svg = TILE_ICONS[key]; if (!svg) return el;
+    const svg = TILE_ICONS[tileKey(key, el.textContent)];
     const s = document.createElement("span"); s.className = "tile-ic"; s.setAttribute("aria-hidden", "true");
     s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
     el.classList.add("has-ic"); el.appendChild(s); return el;
@@ -5524,7 +5573,7 @@ try {
   /* ---------- GENRES (2026-12-15) ----------
      #/genres: every main genre that has tracks, with its subgenres; #/genre/<id>[?sub=<id>]: one genre, a chip per
      subgenre that has tracks, then its albums and tracks. Built from the catalogue each time, so it follows bot updates. */
-  const G_ICON = { classical: "classical", electronic: "techno", pop: "dreampop", rock: "indierock", "jazz-blues": "afrojazz", "funk-soul": "neosoul", "folk-regional": "folk", experimental: "ambient", hiphop: "hiphop" };
+  const G_ICON = { classical: "classical", electronic: "techno", pop: "dreampop", rock: "indierock", "jazz-blues": "afrojazz", "funk-soul": "neosoul", "folk-regional": "folk", experimental: "ambient", hiphop: "hiphop", "persian-traditional": "persian-traditional", cinematic: "cinematic", world: "world", spoken: "spoken", other: "other" };
   NV.ui.genreTile = (g, href) => tileIcon(h("a", { class: "tile", href: href || "#/genre/" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), G_ICON[g.id] || g.id);
   V.genres = function () {
     const v = NV.ui.view("All genres");
@@ -5698,7 +5747,12 @@ try {
     tabs.addEventListener("keydown", (e) => { const i = TABS_L.findIndex(([k]) => k === tab); const rtl = getComputedStyle(tabs).direction === "rtl";
       const d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -99, End: 99 }[e.key]; if (d === undefined) return; e.preventDefault();
       const n = Math.max(0, Math.min(TABS_L.length - 1, d === -99 ? 0 : d === 99 ? TABS_L.length - 1 : i + d)); pick(TABS_L[n][0]); tabs.querySelector('[data-t="' + TABS_L[n][0] + '"]').focus(); });
-    function pick(k) { tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
+    function pick(k) { if (k === tab) return; const from = TABS_L.findIndex(([x]) => x === tab), to = TABS_L.findIndex(([x]) => x === k);
+      /* 2026-12-29 (Ali): the four Library tabs slide in like the main tabs (css/motion.css nv-tab-in, same duration and
+         easing, 20 px toward the tab's side, mirrored in RTL); reduced motion is an instant cut */
+      const dir = (to > from ? 1 : -1) * (getComputedStyle(tabs).direction === "rtl" ? -1 : 1);
+      out.style.setProperty("--nv-lib-x", "calc(var(--nv-swap-dx) * " + dir + ")"); out.classList.remove("nv-lib-swap"); void out.offsetWidth; out.classList.add("nv-lib-swap");
+      tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
     out.setAttribute("aria-labelledby", "lib-tab-" + tab);
     v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out,
       /* bring your own music (moved here from Home, 2026-12-15) */
@@ -5998,7 +6052,12 @@ try {
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "System follows your phone or computer as it switches between light and dark. Nocturne (dark) and Paper (light) stay as you pick them.", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
-      row("Atmosphere intensity", "Colours the top of each page and the background with the artwork or section you are on. At 0% the theme stays plain; higher makes the glow stronger, in light and dark.", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
+      row("Atmosphere intensity", "Colours the top of each page and the background with the artwork or section you are on. At 0% the theme stays plain; higher makes the glow stronger, in light and dark.", (() => { /* 2026-12-29 (Ali): a one-tap way back to the default intensity (store default, 120 %) */
+        const def = S.defaults.accent, isDef = (x) => Math.abs(x - def) < 0.001;
+        const rb = h("button", { class: "btn btn-sm", type: "button", text: "Default", "aria-label": "Reset Atmosphere intensity to default" });
+        const sl = ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => { S.setPref("accent", x); rb.disabled = isDef(x); }, (x) => Math.round(x * 100) + "%");
+        rb.disabled = isDef(+pr("accent")); rb.addEventListener("click", () => { S.setPref("accent", def); sl.set(def); rb.disabled = true; });
+        return h("div", { style: { display: "flex", alignItems: "center", gap: "12px", flex: "0 1 300px", minWidth: "0", maxWidth: "100%" } }, h("div", { style: { flex: "1 1 auto", minWidth: "120px" } }, sl), rb); })()),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),
@@ -6861,7 +6920,7 @@ try {
   const P = () => NV.player, D = () => NV.data;
   const V = (NV.views = NV.views || {});
   const DAY = 86400000;
-  const RANGES = [["7", "7 days"], ["30", "30 days"], ["all", "All time"]];
+  const RANGES = [["1", "Today"], ["7", "7 days"], ["30", "30 days"], ["all", "All time"]]; /* "1" = today only (2026-12-29, Ali) */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const DAYS_LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 
@@ -7008,13 +7067,13 @@ try {
     const s = compute(all, range, Date.now());
     const rl = RANGES.find((r) => r[0] === range)[1].toLowerCase();
     if (!s.plays) {
-      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: `No plays in the last ${rl}.` }),
+      v.append(h("div", { class: "empty" }, icon("clock"), h("h2", { text: range === "1" ? "Quiet day" : "Quiet " + (range === "7" ? "week" : "month") }), h("p", { text: range === "1" ? "No plays today." : `No plays in the last ${rl}.` }),
         h("button", { class: "btn btn-primary", type: "button", text: "Show all time", onclick: () => { NV.store.setPref("statsRange", "all"); NV.rerender(); } })));
       return v;
     }
     const tiles = [[minFig(s.secs), s.secs < 60 || Math.round(s.secs / 60) === 1 ? "minute listened" : "minutes listened"], [s.plays.toLocaleString(), "plays"], [s.distinct.toLocaleString(), "different tracks"], [s.streak.longest + (s.streak.longest === 1 ? " day" : " days"), "longest streak"]];
     v.append(h("section", { class: "x-tiles", "aria-label": "Totals" }, tiles.map(([f, l]) => h("div", { class: "x-tile" }, h("b", { text: f }), h("span", { text: l })))));
-    v.append(h("p", { class: "note x-sum", text: `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
+    v.append(h("p", { class: "note x-sum", text: range === "1" ? `Today you listened for ${minsLong(s.secs)}.` : `In ${range === "all" ? "all your history" : "the last " + rl} you listened for ${minsLong(s.secs)} across ${s.activeDays} day${s.activeDays === 1 ? "" : "s"}${s.streak.current ? `, and you're on a ${s.streak.current}-day streak` : ""}.` }));
 
     v.append(h("section", { class: "sec x-two", "aria-label": "Top tracks and artists" },
       h("div", null, h("div", { class: "sec-head" }, h("h2", { text: "Top tracks" })), topList(s.topTracks, "track")),
@@ -7030,7 +7089,7 @@ try {
         h("p", { class: "note", text: s.streak.longest > 1 ? `${s.streak.longest} days in a row, ending ${new Date(s.streak.end).toLocaleDateString(undefined, { month: "long", day: "numeric" })}.` : "Listen on two days in a row to start a streak." }),
         h("p", { class: "note", text: s.streak.current ? `Current streak: ${s.streak.current} day${s.streak.current === 1 ? "" : "s"}${s.streak.playedToday ? "." : " — listen today to keep it going."}` : "No current streak — play something today to start one." })),
       ft ? h("div", { class: "x-card x-memory" }, NV.artEl(ft, "track", { size: 96 }),
-        h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : "First play this " + (range === "7" ? "week" : "month") }),
+        h("div", null, h("p", { class: "eyebrow", text: range === "all" ? "First played" : range === "1" ? "First play today" : "First play this " + (range === "7" ? "week" : "month") }),
           h("h3", { text: ft.title }), h("p", { class: "note", text: `${NV.artistName(ft)} · ${new Date(f.at).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` }),
           h("p", { class: "x-ago", text: ago === 0 ? "That was today." : ago === 1 ? "That was yesterday." : `That was ${ago} days ago.` }),
           h("button", { class: "btn btn-sm", type: "button", "data-play-track": ft.id, onclick: () => P().playList([ft.id], 0, { label: "Stats", href: "#/stats" }) }, icon("play"), "Play it again"))) : null));

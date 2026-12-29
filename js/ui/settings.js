@@ -143,7 +143,12 @@
     v.append(h("section", { class: "sec set-list", "aria-label": "Appearance" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Appearance" }),
       row("Language", "Interface language. Track and artist names stay as they are.", seg("Language", [["auto", "Automatic (browser)"], ["en", "English"], ["fa", "فارسی"]], NV.langChoice ? NV.langChoice() : "auto", (k) => NV.setLang && NV.setLang(k))),
       row("Theme", "System follows your phone or computer as it switches between light and dark. Nocturne (dark) and Paper (light) stay as you pick them.", seg("Theme", [["system", "System"], ["nocturne", "Nocturne"], ["paper", "Paper"]], pr("theme"), (k) => S.setPref("theme", k))),
-      row("Atmosphere intensity", "Colours the top of each page and the background with the artwork or section you are on. At 0% the theme stays plain; higher makes the glow stronger, in light and dark.", h("div", { style: { width: "220px" } }, ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => S.setPref("accent", x), (x) => Math.round(x * 100) + "%"))),
+      row("Atmosphere intensity", "Colours the top of each page and the background with the artwork or section you are on. At 0% the theme stays plain; higher makes the glow stronger, in light and dark.", (() => { /* 2026-12-29 (Ali): a one-tap way back to the default intensity (store default, 120 %) */
+        const def = S.defaults.accent, isDef = (x) => Math.abs(x - def) < 0.001;
+        const rb = h("button", { class: "btn btn-sm", type: "button", text: "Default", "aria-label": "Reset Atmosphere intensity to default" });
+        const sl = ui.rangeSlider("Atmosphere intensity", 0, 1.6, 0.1, pr("accent"), (x) => { S.setPref("accent", x); rb.disabled = isDef(x); }, (x) => Math.round(x * 100) + "%");
+        rb.disabled = isDef(+pr("accent")); rb.addEventListener("click", () => { S.setPref("accent", def); sl.set(def); rb.disabled = true; });
+        return h("div", { style: { display: "flex", alignItems: "center", gap: "12px", flex: "0 1 300px", minWidth: "0", maxWidth: "100%" } }, h("div", { style: { flex: "1 1 auto", minWidth: "120px" } }, sl), rb); })()),
       row("Reduced motion", "Calmer visualiser, no animated transitions", seg("Motion", [["system", "System"], ["reduce", "Reduce"], ["allow", "Allow"]], pr("reducedMotion"), (k) => S.setPref("reducedMotion", k))),
       row("Licence badges", "Show PD / CC / Sketch / Local badges on tracks", sw(pr("licenceBadges"), "Licence badges", (x) => S.setPref("licenceBadges", x)))),
       h("section", { class: "sec set-list", "aria-label": "Playback" }, h("h2", { class: "serif", style: { fontSize: "24px" }, text: "Playback" }),

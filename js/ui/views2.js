@@ -103,7 +103,7 @@
       /* 2026-12-20: Search holds the browsing Home used to carry: collections, every genre, the larger styles */
       { const C = NV.ui.collections(), EX = [["popular", "#5a1d0e", "#f2a541"], ["new", "#0e3a2e", "#5fd0a0"], ["instrumental", "#1d2550", "#8fa8ff"]];
         wrap.append(sec("Explore", h("div", { class: "sec-head" }, h("h2", { text: "Explore" })),
-          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }))))); }
+          h("div", { class: "tiles" }, EX.filter(([k]) => C[k].ids.length >= 8).map(([k, c1]) => tileIcon(h("a", { class: "tile", href: "#/search?see=" + k, style: { backgroundColor: c1, backgroundImage: `linear-gradient(135deg, ${c1}, #15131a)` }, text: C[k].title }), { instrumental: "piano" }[k] || k))))); }
       wrap.append(sec("Genres", h("div", { class: "sec-head" }, h("h2", { text: "Genres" }), h("div", { class: "sec-acts" }, h("a", { class: "lnk", href: "#/genres", text: "All genres" }))),
         h("div", { class: "tiles" }, D().genreTree().map((g) => NV.ui.genreTile(g)))));
       { const subs = []; D().genreTree().forEach((g) => (g.subs || []).filter((x) => x.ids.length >= 24).forEach((x) => subs.push([g, x])));
@@ -140,14 +140,31 @@
     Energy: '<path d="M27 4L10 27h13l-3 17 17-23H24z"/>',
     Romance: '<path d="M24 41S7 31 7 18.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 17 5.5C41 31 24 41 24 41z"/>',
     Night: '<path d="M30 7a15 15 0 1 0 12 23A13 13 0 0 1 30 7z"/><path d="M12 9v4M10 11h4M40 6v3M38.5 7.5h3"/>',
+    /* 2026-12-29 (Ali: some genre and Explore tiles showed a plain ring): every genre in data/taxonomy.json and every
+       Explore tile has its own drawing. tools/build.mjs fails when a taxonomy genre has none (G_ICON or this map). */
+    hiphop: '<rect x="5" y="15" width="38" height="24" rx="4"/><path d="M15 15v-4a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4"/><circle cx="15" cy="28" r="6"/><circle cx="33" cy="28" r="6"/><circle cx="15" cy="28" r="1.8" fill="currentColor"/><circle cx="33" cy="28" r="1.8" fill="currentColor"/><path d="M21 20h6"/>',
+    "persian-traditional": '<path d="M30 4l4 4-10 14"/><path d="M22 19c-3-2-8-1-10 3-2 3-1 6 1 8-3 2-4 6-1 9 3 4 9 3 12 0 3-3 2-7 0-9 2-2 3-5 1-8-1-2-2-3-3-3z"/><path d="M14 34l6-6M27 6l-2 3"/>',
+    cinematic: '<rect x="6" y="18" width="36" height="24" rx="3"/><path d="M6 18l4-11 34 8-2 3"/><path d="M15 9l4 11M25 11.5l4 8M35 14l3 5"/><path d="M20 27l9 3.5-9 3.5z" fill="currentColor"/>',
+    world: '<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-6 5-6 31 0 36M24 6c6 5 6 31 0 36M9 14h30M9 34h30"/>',
+    spoken: '<path d="M8 10h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-9 8v-8H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path d="M13 18h22M13 25h15"/>',
+    other: '<path d="M18 36V10l20-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/><path d="M18 17l20-4"/>',
+    popular: '<path d="M24 44c-8 0-13-6-13-13 0-8 7-11 7-19 4 2 7 6 7 10 2-1 3-3 3-6 5 4 8 9 8 15 0 7-5 13-12 13z"/><path d="M24 44c-3 0-5-2-5-5 0-4 5-6 5-10 3 2 5 5 5 9 0 3-2 6-5 6z"/>',
+    new: '<path d="M22 6l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><path d="M37 28l1.6 5 5 1.6-5 1.6L37 41l-1.6-4.8-5-1.6 5-1.6z"/><path d="M10 34v6M7 37h6"/>',
   };
   /* Mood tiles (2026-12-16): each mood gets its own deep hue in the dark theme; the paper theme keeps its colours in refine.css */
   const MOOD_TILE = {
     Chill: ["#1e6b66", "#0f1c1b"], Focus: ["#2f55a4", "#10162b"], Melancholy: ["#565b85", "#171926"],
     Energy: ["#b84a1c", "#2a1209"], Romance: ["#a63d68", "#24101a"], Night: ["#43307e", "#120e24"],
   };
+  /* a genre added later without its own drawing gets the closest one by its id and name, never the plain ring */
+  const TILE_GUESS = [[/rap|hip|trap|drill|beat/, "hiphop"], [/persian|irani|dastgah|tradition|setar|santur|kamanche/, "persian-traditional"], [/film|score|cinem|sound ?track|trailer|epic|game/, "cinematic"],
+    [/world|latin|reggae|afric|arab|middle|asia|ethnic|global/, "world"], [/spoken|poetry|podcast|word|story|speech/, "spoken"], [/class|orchestr|baroque|opera|symphon/, "classical"],
+    [/electr|techno|house|edm|trance|dnb|bass|synth/, "techno"], [/ambient|experiment|drone|noise/, "ambient"], [/jazz|blues|swing/, "afrojazz"], [/soul|funk|r&b|rnb|gospel/, "neosoul"],
+    [/rock|metal|punk|grunge|indie/, "indierock"], [/pop|dream/, "dreampop"], [/folk|country|acoustic|regional/, "folk"], [/piano|instrument|lo-?fi|chill/, "piano"], [/\bnew\b|fresh/, "new"], [/popular|top|trend|hot/, "popular"]];
+  function tileKey(key, name) { if (TILE_ICONS[key]) return key; const s = (String(key || "") + " " + String(name || "")).toLowerCase(); const hit = TILE_GUESS.find(([re]) => re.test(s)); return hit ? hit[1] : "other"; }
+  NV.ui.tileKey = tileKey;
   function tileIcon(el, key) {
-    const svg = TILE_ICONS[key]; if (!svg) return el;
+    const svg = TILE_ICONS[tileKey(key, el.textContent)];
     const s = document.createElement("span"); s.className = "tile-ic"; s.setAttribute("aria-hidden", "true");
     s.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + svg + "</svg>";
     el.classList.add("has-ic"); el.appendChild(s); return el;
@@ -163,7 +180,7 @@
   /* ---------- GENRES (2026-12-15) ----------
      #/genres: every main genre that has tracks, with its subgenres; #/genre/<id>[?sub=<id>]: one genre, a chip per
      subgenre that has tracks, then its albums and tracks. Built from the catalogue each time, so it follows bot updates. */
-  const G_ICON = { classical: "classical", electronic: "techno", pop: "dreampop", rock: "indierock", "jazz-blues": "afrojazz", "funk-soul": "neosoul", "folk-regional": "folk", experimental: "ambient", hiphop: "hiphop" };
+  const G_ICON = { classical: "classical", electronic: "techno", pop: "dreampop", rock: "indierock", "jazz-blues": "afrojazz", "funk-soul": "neosoul", "folk-regional": "folk", experimental: "ambient", hiphop: "hiphop", "persian-traditional": "persian-traditional", cinematic: "cinematic", world: "world", spoken: "spoken", other: "other" };
   NV.ui.genreTile = (g, href) => tileIcon(h("a", { class: "tile", href: href || "#/genre/" + g.id, style: { backgroundColor: g.hue, backgroundImage: `linear-gradient(135deg, ${g.hue}, #15131a)` }, text: g.name }), G_ICON[g.id] || g.id);
   V.genres = function () {
     const v = NV.ui.view("All genres");
@@ -337,7 +354,12 @@
     tabs.addEventListener("keydown", (e) => { const i = TABS_L.findIndex(([k]) => k === tab); const rtl = getComputedStyle(tabs).direction === "rtl";
       const d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -99, End: 99 }[e.key]; if (d === undefined) return; e.preventDefault();
       const n = Math.max(0, Math.min(TABS_L.length - 1, d === -99 ? 0 : d === 99 ? TABS_L.length - 1 : i + d)); pick(TABS_L[n][0]); tabs.querySelector('[data-t="' + TABS_L[n][0] + '"]').focus(); });
-    function pick(k) { tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
+    function pick(k) { if (k === tab) return; const from = TABS_L.findIndex(([x]) => x === tab), to = TABS_L.findIndex(([x]) => x === k);
+      /* 2026-12-29 (Ali): the four Library tabs slide in like the main tabs (css/motion.css nv-tab-in, same duration and
+         easing, 20 px toward the tab's side, mirrored in RTL); reduced motion is an instant cut */
+      const dir = (to > from ? 1 : -1) * (getComputedStyle(tabs).direction === "rtl" ? -1 : 1);
+      out.style.setProperty("--nv-lib-x", "calc(var(--nv-swap-dx) * " + dir + ")"); out.classList.remove("nv-lib-swap"); void out.offsetWidth; out.classList.add("nv-lib-swap");
+      tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
     out.setAttribute("aria-labelledby", "lib-tab-" + tab);
     v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out,
       /* bring your own music (moved here from Home, 2026-12-15) */
