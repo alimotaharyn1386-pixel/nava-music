@@ -343,7 +343,7 @@
       let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
       if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
       /* the source's own word first, then the title, then what NAVA's audio check heard (catalogue "heard": v/i) */
-      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : x.heard === "i" ? "instrumental" : x.heard === "v" ? "vocal" : null);
+      const vocal = x.vocal != null ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : x.heard === "i" ? "instrumental" : x.heard === "v" ? "vocal" : null);
       /* 2026-12-26: early 78 rpm recordings (shelf "historic") stay on their own shelf: no moods, so no mood playlist picks them */
       const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
