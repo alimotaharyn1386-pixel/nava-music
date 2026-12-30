@@ -4,6 +4,7 @@ are instrumental. REPORT ONLY: it never removes or changes a track; it reads the
 writes nothing but its report.
 
   python3 tools/vocal_scan.py scan  --limit 50 --part 0 --parts 6 --out part-0.json   scan one slice (runner)
+         --calib 20 adds 20 tracks the sources label instrumental and 20 labelled vocal (tags vocal/singer/choir, "feat")
   python3 tools/vocal_scan.py merge part-*.json --out data/vocal-report.json            combine the slices
 
 How it works
@@ -19,7 +20,7 @@ How it works
     uncertain     between, or the audio could not be read (counted apart as "error")
 - Selection: --limit N takes a fixed random sample (seed 1) of the whole catalogue; 0 = every track. --part/--parts
   splits the selection for parallel runner jobs."""
-import argparse, collections, concurrent.futures as cf, csv, datetime, json, os, random, subprocess, sys
+import argparse, collections, concurrent.futures as cf, csv, datetime, json, os, random, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catio  # noqa: E402
@@ -37,11 +38,33 @@ MODEL_URLS = ["https://tfhub.dev/google/yamnet/1?tf-hub-format=compressed",
 CACHE = os.path.expanduser("~/.cache/yamnet")
 
 
-def select(tracks, limit):
+def label(t):
+    """Weak label from the source's own metadata (calibration only): 'instrumental', 'vocal' or None."""
+    if t.get("vocal") == "instrumental" or t.get("source") == "Incompetech": return "instrumental"
+    words = " ".join(map(str, t.get("tags") or [])).lower().replace(",", " ").split()
+    if {"vocal", "vocals", "singer", "singers", "acapella", "choir"} & set(words) or " feat" in t["title"].lower(): return "vocal"
+    return None
+
+
+def select(tracks, limit, calib=0):
     order = sorted(range(len(tracks)), key=lambda i: tracks[i]["id"])
+    pick = set(order)
     if limit and limit < len(order):
-        order = sorted(random.Random(1).sample(order, limit))
-    return [tracks[i] for i in order]
+        pick = set(random.Random(1).sample(order, limit))
+    if calib:  # add `calib` weakly labelled tracks of each kind, so the bands can be checked against the sources' labels
+        for kind in ("instrumental", "vocal"):
+            pool = [i for i in order if label(tracks[i]) == kind and i not in pick]
+            pick |= set(random.Random(2).sample(pool, min(calib, len(pool))))
+    return [tracks[i] for i in order if i in pick]
+
+
+def resolve(url):
+    """Follow redirects (Audius sends each request to one of its content nodes) and check the node answers a Range."""
+    import urllib.request
+    q = urllib.request.Request(url, headers={"User-Agent": UA, "Range": "bytes=0-1023"})
+    with urllib.request.urlopen(q, timeout=20) as r:
+        r.read(1024)
+        return r.geturl()
 
 
 def fetch(t):
@@ -51,9 +74,14 @@ def fetch(t):
     start = max(0, dur / 2 - SECONDS / 2) if dur > SECONDS + 4 else 0
     cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-user_agent", UA, "-rw_timeout", "20000000",
            "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "4",
-           "-ss", f"{start:.1f}", "-t", str(SECONDS), "-i", t["src"], "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]
+           "-ss", f"{start:.1f}", "-t", str(SECONDS), "-i", None, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]
     last = "?"
-    for _ in range(2):
+    for n in range(3):
+        if n: time.sleep(4 * n)
+        try:
+            cmd[cmd.index("-i") + 1] = resolve(t["src"])
+        except Exception as e:
+            last = f"resolve: {e}"[:160]; continue
         try:
             p = subprocess.run(cmd, capture_output=True, timeout=90)
         except subprocess.TimeoutExpired:
@@ -88,7 +116,7 @@ def load_model():
 def scan(args):
     import numpy as np
     tracks = catio.read()["tracks"]
-    sel = select(tracks, args.limit)
+    sel = select(tracks, args.limit, args.calib)
     sel = sel[args.part::args.parts]
     model, names = load_model()
     si = [i for i, n in enumerate(names) if n in SING]
@@ -101,12 +129,14 @@ def scan(args):
                 out[t["id"]] = {"err": err}; continue
             a = np.clip(a, -1, 1)
             scores = model(a)[0].numpy()
-            sing = scores[:, si].max(1); sp = scores[:, pi].max(1)
-            vfrac = float((np.maximum(sing, sp) >= FRAME_T).mean())
-            top = [names[i] for i in scores.mean(0).argsort()[::-1][:3]]
-            out[t["id"]] = {"vfrac": round(vfrac, 3), "sing": round(float(sing.mean()), 3),
-                            "speech": round(float(sp.mean()), 3), "music": round(float(scores[:, mi].mean()), 3),
-                            "top": top}
+            sing = scores[:, si].max(1); sp = scores[:, pi].max(1); v = np.maximum(sing, sp)
+            mean = scores.mean(0); rank = mean.argsort()[::-1]
+            r = lambda x: round(float(x), 4)
+            out[t["id"]] = {"vfrac": r((v >= FRAME_T).mean()), "vf05": r((v >= 0.05).mean()), "vf10": r((v >= 0.10).mean()),
+                            "sing": r(sing.mean()), "sing90": r(np.percentile(sing, 90)), "speech": r(sp.mean()),
+                            "music": r(scores[:, mi].mean()), "vrank": int(min(list(rank).index(i) for i in si + pi)),
+                            "top": [names[i] for i in rank[:3]]}
+            if args.calib: out[t["id"]]["label"] = label(t)
             print(t["id"], out[t["id"]], flush=True)
     json.dump(out, open(args.out, "w"), ensure_ascii=False)
     print(f"part {args.part}: {len(out)} tracks, {sum('err' in v for v in out.values())} unreadable")
@@ -150,7 +180,7 @@ def merge(args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("--limit", type=int, default=50); s.add_argument("--part", type=int, default=0)
-    s.add_argument("--parts", type=int, default=1); s.add_argument("--out", default="vocal-part.json")
+    s.add_argument("--parts", type=int, default=1); s.add_argument("--calib", type=int, default=0); s.add_argument("--out", default="vocal-part.json")
     m = sub.add_parser("merge"); m.add_argument("parts_files", nargs="+"); m.add_argument("--out", default="data/vocal-report.json")
     m.add_argument("--keep-top", action="store_true")
     a = ap.parse_args(); scan(a) if a.cmd == "scan" else merge(a)

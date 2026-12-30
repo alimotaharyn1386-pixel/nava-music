@@ -10,6 +10,9 @@ on:
       limit:
         description: "Tracks to scan (fixed random sample; 0 = whole catalogue)"
         default: "50"
+      calib:
+        description: "Extra weakly labelled tracks per kind for calibration (0 = none)"
+        default: "20"
       commit:
         description: "Commit data/vocal-report.json to the branch (true/false)"
         default: "false"
@@ -45,7 +48,7 @@ jobs:
           path: ~/.cache/yamnet
           key: yamnet-1
       - name: Scan this slice
-        run: python3 tools/vocal_scan.py scan --limit "${{ github.event.inputs.limit || '50' }}" --part ${{ matrix.part }} --parts 6 --out vocal-part-${{ matrix.part }}.json
+        run: python3 tools/vocal_scan.py scan --limit "${{ github.event.inputs.limit || '50' }}" --part ${{ matrix.part }} --parts 6 --calib "${{ github.event.inputs.calib || '20' }}" --out vocal-part-${{ matrix.part }}.json
       - uses: actions/upload-artifact@v4
         with:
           name: vocal-part-${{ matrix.part }}
