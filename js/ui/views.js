@@ -273,17 +273,18 @@
     if (!homeState.fresh && sampleCache[key] && sampleCache[key].every((id) => pool.includes(id))) return sampleCache[key];
     const info = (id) => { if (kind === "artist") { const a = D().A[id]; return { a: id, h: a && a.cat !== "open", v: false }; }
       if (kind === "album") { const al = D().AL[id], t = al && NV.track(al.tracks[0]); return { a: (al && (al.artistId || al.byline)) || id, h: isHouse(t), v: !!(al && al.vpn) }; }
-      const t = NV.track(id); return { a: (t && t.artistId) || id, h: isHouse(t), v: NV.needsVpn(t) }; };
+      const t = NV.track(id); return { a: (t && t.artistId) || id, h: isHouse(t), v: NV.needsVpn(t), i: key !== "instr" && !!t && t.vocal === "instrumental" }; };
     const I = {}; pool.forEach((id) => (I[id] = info(id)));
     const prevIds = (prevLoad()[key] || []), prev = new Set(prevIds);
     let out = [];
     for (let attempt = 0; attempt < 5; attempt++) {
       const order = shuffle(pool.filter((id) => !prev.has(id))).concat(shuffle(pool.filter((id) => prev.has(id))));
       const m = Math.min(n, pool.length), cap = Math.max(1, Math.floor(m * 0.15)), perA = {}, got = new Set();
-      let house = 0;
+      const icap = Math.floor(m * (NV.INS_CAP || 0.3));   /* instrumental at most 30 % while vocal tracks are left (Ali, 2026-12-30) */
+      let house = 0, ins = 0;
       const take = (relax) => { for (const id of order) { if (got.size >= m) break; if (got.has(id)) continue; const x = I[id];
-        if ((perA[x.a] || 0) >= 2) continue; if (x.h && house >= cap && !relax) continue;
-        got.add(id); perA[x.a] = (perA[x.a] || 0) + 1; if (x.h) house++; } };
+        if ((perA[x.a] || 0) >= 2) continue; if (x.h && house >= cap && !relax) continue; if (x.i && ins >= icap && !relax) continue;
+        got.add(id); perA[x.a] = (perA[x.a] || 0) + 1; if (x.h) house++; if (x.i) ins++; } };
       take(0); if (got.size < m) take(1); /* the artist cap is never relaxed (shelf balance rule) */
       out = [];
       for (const vg of [false, true]) { /* plays without a VPN first; inside each group a random order with no artist twice in a row where possible */

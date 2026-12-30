@@ -28,6 +28,8 @@ with ffmpeg over HTTP Range requests (only ~30 s of each track is downloaded) an
   python3 tools/audio_check.py scan  [--max-new 300] [--budget-min 20] [--part 0 --parts 1] [--out part.json]
   python3 tools/audio_check.py merge [part-*.json]      fold parts into data/audio-scan.json + write the report
   python3 tools/audio_check.py report                   only rebuild data/audio-report.json
+  python3 tools/audio_check.py tag                      write what was heard onto the catalogue: "heard": "v" (voice)
+                                                        or "i" (instrumental); uncertain/unread tracks get no tag
 Catalogue access only through tools/catio.py."""
 import argparse, collections, concurrent.futures as cf, csv, datetime, json, os, subprocess, sys, time
 
@@ -425,6 +427,24 @@ def report(scan=None, ctl=None):
         print("::warning::audio check control set drifted; see data/audio-report.json health")
 
 
+def cmd_tag(_):
+    """2026-12-30 (Ali yes, issue 1 step 3): the site keeps instrumental tracks to at most 30 % of Home shelves, mixes
+    and Up next. It needs to know which tracks are instrumental, so the agreed verdict of every listened track is
+    written onto the catalogue as "heard". Only verdicts all clips agree on; the source's own "vocal" word stays as it
+    is and wins on the site. Runs after fetch_catalog/mirror in catalog.yml, which rebuild the catalogue each time."""
+    st = load_json(SCAN, {"tracks": {}}).get("tracks", {})
+    d = catio.read(); n = collections.Counter()
+    for t in d["tracks"]:
+        v = verdict(st.get(t["id"]))["vocal"]
+        h = {"vocal": "v", "instrumental": "i"}.get(v)
+        if h: t["heard"] = h
+        else: t.pop("heard", None)
+        n[h or "-"] += 1
+    head = open(catio.CAT, encoding="utf-8").readline()
+    catio.write(d, head if head.startswith("/*") else "/* NAVA open catalogue. Do not edit by hand. */\n")
+    print("tag: voice", n["v"], "| instrumental", n["i"], "| no tag", n["-"])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan")
@@ -432,7 +452,7 @@ if __name__ == "__main__":
     s.add_argument("--part", type=int, default=0); s.add_argument("--parts", type=int, default=1)
     s.add_argument("--control", type=int, default=6); s.add_argument("--out", default="audio-part.json")
     m = sub.add_parser("merge"); m.add_argument("parts_files", nargs="*")
-    sub.add_parser("report")
+    sub.add_parser("report"); sub.add_parser("tag")
     c = sub.add_parser("seed-control"); c.add_argument("--n", type=int, default=20); c.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    {"scan": cmd_scan, "merge": cmd_merge, "report": lambda _: report(), "seed-control": cmd_seed_control}[a.cmd](a)
+    {"scan": cmd_scan, "merge": cmd_merge, "report": lambda _: report(), "tag": cmd_tag, "seed-control": cmd_seed_control}[a.cmd](a)

@@ -342,7 +342,8 @@
       /* classified fields from tools/classify.py; a live track gets the same mood rules here */
       let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
       if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
-      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
+      /* the source's own word first, then the title, then what NAVA's audio check heard (catalogue "heard": v/i) */
+      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : x.heard === "i" ? "instrumental" : x.heard === "v" ? "vocal" : null);
       /* 2026-12-26: early 78 rpm recordings (shelf "historic") stay on their own shelf: no moods, so no mood playlist picks them */
       const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
@@ -424,6 +425,9 @@
   const SRC_CAP = { "NAVA sketch": 0.15, "NAVA Classics": 0.15 }, OTHER_CAP = 0.5, HOUSE = new Set(Object.keys(SRC_CAP));
   const srcOf = (t) => (!t ? "?" : t.kind === "gen" ? "NAVA sketch" : t.kind === "classic" && t.cat !== "open" ? "NAVA Classics" : t.source || "?");
   NV.srcOf = srcOf;
+  /* 2026-12-30 (Ali, issue 1): instrumental tracks at most 30 % of Home shelves, mixes and Up next while vocal tracks
+     are left; Focus lists and the Instrumental shelf pass insCap: 1. Nothing is removed from the catalogue. */
+  const INS_CAP = 0.3; NV.INS_CAP = INS_CAP;
   const NEW_MS = 21 * 864e5, dayN = Math.floor(Date.now() / 864e5);
   /* items: [{ id, src, artist, vpn?, added? }] in the caller's order of preference; returns the chosen items */
   function balance(items, opts = {}) {
@@ -434,15 +438,17 @@
     const buckets = new Map();
     items.forEach((x) => { if (!buckets.has(x.src)) buckets.set(x.src, []); buckets.get(x.src).push(x); });
     buckets.forEach((b) => b.sort(cmp));
-    const total = items.length, share = {}, cnt = {}, perA = {}, out = [];
+    const total = items.length, share = {}, cnt = {}, perA = {}, out = [], icap = opts.insCap == null ? INS_CAP : opts.insCap;
+    let ins = 0;
+    const insOK = (x, i) => !x.ins || icap >= 1 || ins + 1 <= Math.floor((i + 1) * icap);
     buckets.forEach((b, s) => { share[s] = Math.min(SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP, b.length / total); cnt[s] = 0; });
     const capOK = (s, i) => { const c = SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP; const lim = HOUSE.has(s) ? Math.floor((i + 1) * c) : Math.max(1, Math.floor((i + 1) * c)); return cnt[s] + 1 <= lim; };
     let last = null;
-    const pick = (i, useCap, noRepeat) => {
+    const pick = (i, useCap, noRepeat, useIns) => {
       let best = null, bestD = -Infinity;
       buckets.forEach((b, s) => {
         if (useCap && !capOK(s, i)) return;
-        const j = b.findIndex((x) => (perA[x.artist] || 0) < per && (!noRepeat || x.artist !== last));
+        const j = b.findIndex((x) => (perA[x.artist] || 0) < per && (!noRepeat || x.artist !== last) && (!useIns || insOK(x, i)));
         if (j < 0) return;
         const d = share[s] * (i + 1) - cnt[s];
         if (d > bestD) { bestD = d; best = [s, j]; }
@@ -450,9 +456,11 @@
       return best;
     };
     for (let i = 0; out.length < n; i++) {
-      const c = pick(i, true, true) || pick(i, true, false) || (relax ? pick(i, false, true) || pick(i, false, false) : null);
+      const tryAll = (u) => pick(i, true, true, u) || pick(i, true, false, u) || (relax ? pick(i, false, true, u) || pick(i, false, false, u) : null);
+      const c = tryAll(true) || tryAll(false);   /* past the instrumental cap only when nothing else is left */
       if (!c) break;
       const x = buckets.get(c[0]).splice(c[1], 1)[0];
+      if (x.ins) ins++;
       cnt[c[0]]++; perA[x.artist] = (perA[x.artist] || 0) + 1; last = x.artist; out.push(x);
     }
     return out;
@@ -463,7 +471,7 @@
   const tOf = (id) => (NV.data ? NV.data.T[id] : (TMAP || (TMAP = new Map(tracks.map((t) => [t.id, t])))).get(id));
   const alOf = (id) => (NV.data ? NV.data.AL[id] : (ALMAP || (ALMAP = new Map(albums.map((a) => [a.id, a])))).get(id));
   const vpnOfT = (t) => !!(t.vpn || (t.albumId && (alOf(t.albumId) || {}).vpn));
-  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => tOf(id)).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added })), opts).map((x) => x.id);
+  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => tOf(id)).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added, ins: t.vocal === "instrumental" })), opts).map((x) => x.id);
   NV.balanceAlbums = (als, opts) => { const T = tOf;
     return balance(als.map((a) => { const t = T(a.tracks[0]); return { id: a.id, a, src: srcOf(t), artist: a.artistId || "by:" + (a.byline || a.id), vpn: !!a.vpn, added: t && t.added }; }), opts).map((x) => x.a); };
 
@@ -471,7 +479,7 @@
   const navaLists = [];
   MOOD_PL.forEach((m) => { const pool = tracks.filter((t) => t.kind !== "import" && (t.moods || []).includes(m.mood)).map((t) => ({ t, k: hash(m.id + "|" + t.id), v: vpnOf(t) ? 1 : 0 }))
     .sort((a, b) => a.v - b.v || a.k - b.k).map((x) => x.t);
-    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: m.id }) })); });
+    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: m.id, insCap: m.mood === "Focus" ? 1 : undefined }) })); });
   SHELF_PL.forEach((sh) => { const pool = tracks.filter((t) => t.cat === "open" && sh.cats.includes(t.shelf))
       .map((t) => ({ t, v: vpnOf(t) ? 1 : 0, d: t.added || "" })).sort((a, b) => a.v - b.v || (b.d > a.d ? 1 : b.d < a.d ? -1 : 0) || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
     navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: sh.id, keepOrder: true }) }); });

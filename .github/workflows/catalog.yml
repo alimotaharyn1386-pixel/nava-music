@@ -44,6 +44,13 @@ jobs:
           python3 tools/audio_check.py scan --max-new 300 --budget-min 18 --control 6 --out /tmp/audio-new.json
           python3 tools/audio_check.py merge /tmp/audio-new.json
           python3 tools/audio_check.py seed-control
+      # What was heard (voice / instrumental) goes onto the catalogue as "heard", so the site can keep instrumental
+      # tracks to at most 30 % of Home shelves, mixes and Up next (Ali, 2026-12-30). Reads only data/audio-scan.json.
+      - name: Tag what was heard
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 tools/audio_check.py tag
       # Cover guard: classify covers not seen before with two open models run on the runner (Falconsai/nsfw_image_detection,
       # Apache-2.0; NSFWJS InceptionV3, MIT), take flagged ones off the site at once (data/cover-overrides.json, auto: true)
       # and list new covers in data/catalog-report.json for a person to look at. Never blocks the catalogue update.
