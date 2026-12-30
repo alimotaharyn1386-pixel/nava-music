@@ -26,6 +26,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         timeout-minutes: 50
         run: python3 tools/mirror_audio.py
+      # Audio check (issue 1, report only): listen to tracks with no measurement yet (new ones, then the backlog) for
+      # voice, sound-based genre and harsh/low-quality sound, plus a rotating slice of the control set; writes
+      # data/audio-scan.json and data/audio-report.json. Changes no track and never blocks the catalogue update.
+      - name: Cache the audio model
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/yamnet
+          key: yamnet-1
+      - name: Audio check (new tracks)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          pip install -q tensorflow-cpu==2.18.0 "scipy>=1.11"
+          python3 tools/audio_check.py scan --max-new 300 --budget-min 18 --control 6 --out /tmp/audio-new.json
+          python3 tools/audio_check.py merge /tmp/audio-new.json
+          python3 tools/audio_check.py seed-control
       # Cover guard: classify covers not seen before with two open models run on the runner (Falconsai/nsfw_image_detection,
       # Apache-2.0; NSFWJS InceptionV3, MIT), take flagged ones off the site at once (data/cover-overrides.json, auto: true)
       # and list new covers in data/catalog-report.json for a person to look at. Never blocks the catalogue update.
@@ -51,6 +69,7 @@ jobs:
         if: always()
         run: |
           git add -A data/catalog.js data/catalog-report.json data/mirror.json data/cover-overrides.json data/cover-scan.json data/pages covers || true
+          git add -A data/audio-*.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"
