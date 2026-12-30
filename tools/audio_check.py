@@ -102,6 +102,14 @@ def dump(p, d):
     with open(p, "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
+import threading
+AUDIUS_GATE = threading.Semaphore(1)      # Audius answers 429 / times out under parallel load: one request at a time
+AUDIUS_PARTS = 2                          # and only the first two backfill slices take Audius tracks
+
+
+def is_audius(t): return (t.get("source") == "Audius") or "audius" in (t.get("src") or "")
+
+
 def resolve(url):
     """Follow redirects once (Audius: api -> content node -> storage) and check a Range request is answered."""
     p = subprocess.run(["curl", "-sSL", "-m", "40", "-A", UA, "-r", "0-1023", "-o", "/dev/null",
@@ -129,14 +137,31 @@ def fetch(t):
     dur = float(t.get("dur") or 0)
     starts = [max(0.0, dur * s - CLIP / 2) for s in SPOTS] if dur > CLIP * 3 + 6 else [0.0]
     last = "?"
+    gate = AUDIUS_GATE if is_audius(t) else None
     for n in range(3):
-        if n: time.sleep(4 * n)
+        if n: time.sleep(15 * n if "429" in last else 4 * n)
         try:
-            url = resolve(t["src"])
-            return [clip_at(url, s) for s in starts], None
+            if gate: gate.acquire()
+            try:
+                url = resolve(t["src"])
+                return [clip_at(url, s) for s in starts], None
+            finally:
+                if gate: time.sleep(0.5); gate.release()
         except Exception as e:  # network, codec, timeout: retry, then report
             last = str(e)[:160]
     return None, last
+
+
+def clipped(a):
+    """Share of samples inside runs of 3+ consecutive full-scale samples (real clipping; loud modern masters touch
+    0.99 often without clipping, so single peaks are not counted)."""
+    import numpy as np
+    hot = np.abs(a) >= 0.985
+    if not hot.any(): return 0.0
+    d = np.diff(np.concatenate(([0], hot.astype(np.int8), [0])))
+    starts, ends = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+    runs = ends - starts
+    return float(runs[runs >= 3].sum()) / a.size
 
 
 # ---- signal facts -------------------------------------------------------------------------------------------------
@@ -167,7 +192,7 @@ def facts(a):
     zc = np.arange(24) + 0.5
     g = np.where(zc < 15.8, 1.0, 0.066 * np.exp(0.171 * zc))
     sharp = (0.11 * (N * g * zc).sum(1) / N.sum(1)).mean()
-    return {"sharp": r4(sharp), "hf": r4(hf), "flat": r4(flat), "clip": r4((np.abs(a) >= 0.99).mean()),
+    return {"sharp": r4(sharp), "hf": r4(hf), "flat": r4(flat), "clip": r4(clipped(a)),
             "bw": int(bw), "db": round(float(20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9)), 1)}
 
 
@@ -217,7 +242,8 @@ class Ear:
 # ---- verdicts (pure functions of the stored numbers; thresholds can change without a rescan) -----------------------
 def verdict(r, cat_genre=None):
     if not r or "err" in r or not r.get("clips"):
-        return {"vocal": "error", "genre": None, "mismatch": False, "harsh": False, "harshWhy": [], "quality": None}
+        return {"vocal": "error", "genre": None, "mismatch": False, "religious": False, "harsh": False, "harshWhy": [],
+                "quality": None, "lowBandwidth": False}
     cs = [c for c in r["clips"] if not c.get("silent")] or r["clips"]
     vr = [c.get("vrank", 999) for c in cs]
     nv, ni = sum(v < VOCAL_RANK for v in vr), sum(v >= INSTR_RANK for v in vr)
@@ -256,7 +282,12 @@ def todo(tracks, scan, max_new, part, parts):
     def due(r):  # never listened with this version, or unreadable fewer than 3 times (a host may be down for a day)
         return not r or r.get("v") != VERSION or ("err" in r and r.get("tries", 1) < 3)
     need = [t for t in tracks if t.get("src") and due(have.get(t["id"]))]
-    need = need[part::parts]
+    au = [t for t in need if is_audius(t)]
+    other = [t for t in need if not is_audius(t)]
+    ap = min(AUDIUS_PARTS, parts)
+    mine_au = au[part::ap] if part < ap else []
+    need = other[part::parts]
+    need = [x for pair in zip(need, mine_au) for x in pair] + need[len(mine_au):] + mine_au[len(need):]  # interleave
     return need[:max_new] if max_new else need
 
 
