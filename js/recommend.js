@@ -87,17 +87,26 @@
     return pool(opts).map((t) => score(t, P, opts)).sort((a, b) => b.score - a.score);
   }
   /* spread artists so one doesn't dominate */
-  function diversify(ranked, n, perArtist = 2) {
-    const out = [], cnt = {};
-    for (const r of ranked) { const a = NV.track(r.id).artistId || r.id; if ((cnt[a] = (cnt[a] || 0) + 1) > perArtist) continue; out.push(r); if (out.length >= n) break; }
+  /* instrumental tracks at most NV.INS_CAP (30 %) while vocal ones are left (Ali, 2026-12-30); insCap 1 = no cap */
+  function diversify(ranked, n, perArtist = 2, insCap) {
+    const out = [], cnt = {}, spill = [], cap = insCap == null ? (NV.INS_CAP || 0.3) : insCap;
+    let ins = 0;
+    for (const r of ranked) {
+      const t = NV.track(r.id), a = t.artistId || r.id;
+      if ((cnt[a] || 0) >= perArtist) continue;
+      const isI = t.vocal === "instrumental";
+      if (isI && cap < 1 && ins + 1 > Math.floor((out.length + 1) * cap)) { if (spill.length < n) spill.push(r); continue; }
+      cnt[a] = (cnt[a] || 0) + 1; if (isI) ins++; out.push(r); if (out.length >= n) break;
+    }
+    for (const r of spill) { if (out.length >= n) break; const a = NV.track(r.id).artistId || r.id; if ((cnt[a] || 0) >= perArtist) continue; cnt[a] = (cnt[a] || 0) + 1; out.push(r); }
     return out;
   }
   /* ranked order is the preference; NV.balance keeps it within each source (keepOrder) */
-  function fair(ranked, n, perArtist = 2) {
-    if (!NV.balance) return diversify(ranked, n, perArtist);
+  function fair(ranked, n, perArtist = 2, insCap) {
+    if (!NV.balance) return diversify(ranked, n, perArtist, insCap);
     const by = new Map(ranked.map((r) => [r.id, r]));
-    const items = ranked.slice(0, Math.max(n * 6, 120)).map((r) => { const t = NV.track(r.id); return { id: r.id, src: NV.srcOf(t), artist: t.artistId || r.id }; });
-    return NV.balance(items, { n, perArtist, keepOrder: true }).map((x) => by.get(x.id));
+    const items = ranked.slice(0, Math.max(n * 6, 120)).map((r) => { const t = NV.track(r.id); return { id: r.id, src: NV.srcOf(t), artist: t.artistId || r.id, ins: t.vocal === "instrumental" }; });
+    return NV.balance(items, { n, perArtist, keepOrder: true, insCap }).map((x) => by.get(x.id));
   }
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -105,15 +114,16 @@
     profile, score, rank,
     /* discovery lists (Drift, Daily, Discover More, New for you) also go through the shelf balance: NAVA sketches
        and Classics at most 15% each, no source over half while others have tracks, at most 2 per artist */
-    mix(opts = {}) { return fair(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
+    mix(opts = {}) { return fair(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2, opts.mood === "Focus" ? 1 : undefined); },
     autoplay(curId, exclude, n) {
       const pl = NV.player;
       if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
         // infinite Drift: keep the session's mood & balance, avoid repeats from this session
         /* tracks whose stream failed this session (player.bad) are never offered again */
         let ex = [curId, ...(exclude || []), ...(pl.bad || [])];
-        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
-        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2);
+        const ic = pl.drift.mood === "Focus" ? 1 : undefined;
+        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2, ic).filter((r) => r.score > -1);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2, ic);
         return out.map((r) => r.id);
       }
       const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || []), ...((pl && pl.bad) || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);

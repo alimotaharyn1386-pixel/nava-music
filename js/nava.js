@@ -600,7 +600,8 @@ try {
       /* classified fields from tools/classify.py; a live track gets the same mood rules here */
       let tg = x.g, tsub = x.sub === undefined ? null : x.sub;
       if (!tg) { const r = gOf(x); tg = r[0]; tsub = r[1]; }
-      const vocal = x.vocal !== undefined ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : null);
+      /* the source's own word first, then the title, then what NAVA's audio check heard (catalogue "heard": v/i) */
+      const vocal = x.vocal != null ? x.vocal : (/(?<![a-z])(instrumental|no vocals|type beat)(?![a-z])|بی ?کلام/.test(normT(x.title)) ? "instrumental" : x.heard === "i" ? "instrumental" : x.heard === "v" ? "vocal" : null);
       /* 2026-12-26: early 78 rpm recordings (shelf "historic") stay on their own shelf: no moods, so no mood playlist picks them */
       const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
@@ -682,6 +683,9 @@ try {
   const SRC_CAP = { "NAVA sketch": 0.15, "NAVA Classics": 0.15 }, OTHER_CAP = 0.5, HOUSE = new Set(Object.keys(SRC_CAP));
   const srcOf = (t) => (!t ? "?" : t.kind === "gen" ? "NAVA sketch" : t.kind === "classic" && t.cat !== "open" ? "NAVA Classics" : t.source || "?");
   NV.srcOf = srcOf;
+  /* 2026-12-30 (Ali, issue 1): instrumental tracks at most 30 % of Home shelves, mixes and Up next while vocal tracks
+     are left; Focus lists and the Instrumental shelf pass insCap: 1. Nothing is removed from the catalogue. */
+  const INS_CAP = 0.3; NV.INS_CAP = INS_CAP;
   const NEW_MS = 21 * 864e5, dayN = Math.floor(Date.now() / 864e5);
   /* items: [{ id, src, artist, vpn?, added? }] in the caller's order of preference; returns the chosen items */
   function balance(items, opts = {}) {
@@ -692,15 +696,17 @@ try {
     const buckets = new Map();
     items.forEach((x) => { if (!buckets.has(x.src)) buckets.set(x.src, []); buckets.get(x.src).push(x); });
     buckets.forEach((b) => b.sort(cmp));
-    const total = items.length, share = {}, cnt = {}, perA = {}, out = [];
+    const total = items.length, share = {}, cnt = {}, perA = {}, out = [], icap = opts.insCap == null ? INS_CAP : opts.insCap;
+    let ins = 0;
+    const insOK = (x, i) => !x.ins || icap >= 1 || ins + 1 <= Math.floor((i + 1) * icap);
     buckets.forEach((b, s) => { share[s] = Math.min(SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP, b.length / total); cnt[s] = 0; });
     const capOK = (s, i) => { const c = SRC_CAP[s] != null ? SRC_CAP[s] : OTHER_CAP; const lim = HOUSE.has(s) ? Math.floor((i + 1) * c) : Math.max(1, Math.floor((i + 1) * c)); return cnt[s] + 1 <= lim; };
     let last = null;
-    const pick = (i, useCap, noRepeat) => {
+    const pick = (i, useCap, noRepeat, useIns) => {
       let best = null, bestD = -Infinity;
       buckets.forEach((b, s) => {
         if (useCap && !capOK(s, i)) return;
-        const j = b.findIndex((x) => (perA[x.artist] || 0) < per && (!noRepeat || x.artist !== last));
+        const j = b.findIndex((x) => (perA[x.artist] || 0) < per && (!noRepeat || x.artist !== last) && (!useIns || insOK(x, i)));
         if (j < 0) return;
         const d = share[s] * (i + 1) - cnt[s];
         if (d > bestD) { bestD = d; best = [s, j]; }
@@ -708,9 +714,11 @@ try {
       return best;
     };
     for (let i = 0; out.length < n; i++) {
-      const c = pick(i, true, true) || pick(i, true, false) || (relax ? pick(i, false, true) || pick(i, false, false) : null);
+      const tryAll = (u) => pick(i, true, true, u) || pick(i, true, false, u) || (relax ? pick(i, false, true, u) || pick(i, false, false, u) : null);
+      const c = tryAll(true) || tryAll(false);   /* past the instrumental cap only when nothing else is left */
       if (!c) break;
       const x = buckets.get(c[0]).splice(c[1], 1)[0];
+      if (x.ins) ins++;
       cnt[c[0]]++; perA[x.artist] = (perA[x.artist] || 0) + 1; last = x.artist; out.push(x);
     }
     return out;
@@ -721,7 +729,7 @@ try {
   const tOf = (id) => (NV.data ? NV.data.T[id] : (TMAP || (TMAP = new Map(tracks.map((t) => [t.id, t])))).get(id));
   const alOf = (id) => (NV.data ? NV.data.AL[id] : (ALMAP || (ALMAP = new Map(albums.map((a) => [a.id, a])))).get(id));
   const vpnOfT = (t) => !!(t.vpn || (t.albumId && (alOf(t.albumId) || {}).vpn));
-  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => tOf(id)).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added })), opts).map((x) => x.id);
+  NV.balanceTracks = (ids, opts) => balance(ids.map((id) => tOf(id)).filter(Boolean).map((t) => ({ id: t.id, src: srcOf(t), artist: t.artistId || t.id, vpn: vpnOfT(t), added: t.added, ins: t.vocal === "instrumental" })), opts).map((x) => x.id);
   NV.balanceAlbums = (als, opts) => { const T = tOf;
     return balance(als.map((a) => { const t = T(a.tracks[0]); return { id: a.id, a, src: srcOf(t), artist: a.artistId || "by:" + (a.byline || a.id), vpn: !!a.vpn, added: t && t.added }; }), opts).map((x) => x.a); };
 
@@ -729,7 +737,7 @@ try {
   const navaLists = [];
   MOOD_PL.forEach((m) => { const pool = tracks.filter((t) => t.kind !== "import" && (t.moods || []).includes(m.mood)).map((t) => ({ t, k: hash(m.id + "|" + t.id), v: vpnOf(t) ? 1 : 0 }))
     .sort((a, b) => a.v - b.v || a.k - b.k).map((x) => x.t);
-    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: m.id }) })); });
+    navaLists.push(Object.assign({}, old[m.id] ? { cover: old[m.id].cover, art: old[m.id].art } : {}, { id: m.id, title: m.title, desc: m.desc, mood: m.mood, nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: m.id, insCap: m.mood === "Focus" ? 1 : undefined }) })); });
   SHELF_PL.forEach((sh) => { const pool = tracks.filter((t) => t.cat === "open" && sh.cats.includes(t.shelf))
       .map((t) => ({ t, v: vpnOf(t) ? 1 : 0, d: t.added || "" })).sort((a, b) => a.v - b.v || (b.d > a.d ? 1 : b.d < a.d ? -1 : 0) || (a.t.id < b.t.id ? -1 : 1)).map((x) => x.t);
     navaLists.push({ id: sh.id, title: sh.title, desc: sh.desc, shelf: sh.cats[0], nava: true, tracks: NV.balanceTracks(pool.map((t) => t.id), { n: 40, seed: sh.id, keepOrder: true }) }); });
@@ -2762,17 +2770,26 @@ try {
     return pool(opts).map((t) => score(t, P, opts)).sort((a, b) => b.score - a.score);
   }
   /* spread artists so one doesn't dominate */
-  function diversify(ranked, n, perArtist = 2) {
-    const out = [], cnt = {};
-    for (const r of ranked) { const a = NV.track(r.id).artistId || r.id; if ((cnt[a] = (cnt[a] || 0) + 1) > perArtist) continue; out.push(r); if (out.length >= n) break; }
+  /* instrumental tracks at most NV.INS_CAP (30 %) while vocal ones are left (Ali, 2026-12-30); insCap 1 = no cap */
+  function diversify(ranked, n, perArtist = 2, insCap) {
+    const out = [], cnt = {}, spill = [], cap = insCap == null ? (NV.INS_CAP || 0.3) : insCap;
+    let ins = 0;
+    for (const r of ranked) {
+      const t = NV.track(r.id), a = t.artistId || r.id;
+      if ((cnt[a] || 0) >= perArtist) continue;
+      const isI = t.vocal === "instrumental";
+      if (isI && cap < 1 && ins + 1 > Math.floor((out.length + 1) * cap)) { if (spill.length < n) spill.push(r); continue; }
+      cnt[a] = (cnt[a] || 0) + 1; if (isI) ins++; out.push(r); if (out.length >= n) break;
+    }
+    for (const r of spill) { if (out.length >= n) break; const a = NV.track(r.id).artistId || r.id; if ((cnt[a] || 0) >= perArtist) continue; cnt[a] = (cnt[a] || 0) + 1; out.push(r); }
     return out;
   }
   /* ranked order is the preference; NV.balance keeps it within each source (keepOrder) */
-  function fair(ranked, n, perArtist = 2) {
-    if (!NV.balance) return diversify(ranked, n, perArtist);
+  function fair(ranked, n, perArtist = 2, insCap) {
+    if (!NV.balance) return diversify(ranked, n, perArtist, insCap);
     const by = new Map(ranked.map((r) => [r.id, r]));
-    const items = ranked.slice(0, Math.max(n * 6, 120)).map((r) => { const t = NV.track(r.id); return { id: r.id, src: NV.srcOf(t), artist: t.artistId || r.id }; });
-    return NV.balance(items, { n, perArtist, keepOrder: true }).map((x) => by.get(x.id));
+    const items = ranked.slice(0, Math.max(n * 6, 120)).map((r) => { const t = NV.track(r.id); return { id: r.id, src: NV.srcOf(t), artist: t.artistId || r.id, ins: t.vocal === "instrumental" }; });
+    return NV.balance(items, { n, perArtist, keepOrder: true, insCap }).map((x) => by.get(x.id));
   }
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -2780,15 +2797,16 @@ try {
     profile, score, rank,
     /* discovery lists (Drift, Daily, Discover More, New for you) also go through the shelf balance: NAVA sketches
        and Classics at most 15% each, no source over half while others have tracks, at most 2 per artist */
-    mix(opts = {}) { return fair(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2); },
+    mix(opts = {}) { return fair(rank({ ...opts, seed: opts.seed || "drift" + (opts.round || 0) }), opts.n || 20, opts.perArtist || 2, opts.mood === "Focus" ? 1 : undefined); },
     autoplay(curId, exclude, n) {
       const pl = NV.player;
       if (pl && pl.drift && pl.ctx && /^Drift/.test(pl.ctx.label || "")) {
         // infinite Drift: keep the session's mood & balance, avoid repeats from this session
         /* tracks whose stream failed this session (player.bad) are never offered again */
         let ex = [curId, ...(exclude || []), ...(pl.bad || [])];
-        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2).filter((r) => r.score > -1);
-        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2);
+        const ic = pl.drift.mood === "Focus" ? 1 : undefined;
+        let out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex, seed: "drift" + Date.now() }), n, 2, ic).filter((r) => r.score > -1);
+        if (out.length < 3) out = diversify(rank({ mood: pl.drift.mood, discover: pl.drift.discover, exclude: ex.slice(-12).concat(curId, ...(pl.bad || [])), seed: "drift" + Date.now() }), n, 2, ic);
         return out.map((r) => r.id);
       }
       const res = diversify(rank({ like: curId, exclude: [curId, ...(exclude || []), ...((pl && pl.bad) || [])], discover: NV.store.pref("discover"), seed: "auto" + curId }), n, 2);
@@ -5080,17 +5098,18 @@ try {
     if (!homeState.fresh && sampleCache[key] && sampleCache[key].every((id) => pool.includes(id))) return sampleCache[key];
     const info = (id) => { if (kind === "artist") { const a = D().A[id]; return { a: id, h: a && a.cat !== "open", v: false }; }
       if (kind === "album") { const al = D().AL[id], t = al && NV.track(al.tracks[0]); return { a: (al && (al.artistId || al.byline)) || id, h: isHouse(t), v: !!(al && al.vpn) }; }
-      const t = NV.track(id); return { a: (t && t.artistId) || id, h: isHouse(t), v: NV.needsVpn(t) }; };
+      const t = NV.track(id); return { a: (t && t.artistId) || id, h: isHouse(t), v: NV.needsVpn(t), i: key !== "instr" && !!t && t.vocal === "instrumental" }; };
     const I = {}; pool.forEach((id) => (I[id] = info(id)));
     const prevIds = (prevLoad()[key] || []), prev = new Set(prevIds);
     let out = [];
     for (let attempt = 0; attempt < 5; attempt++) {
       const order = shuffle(pool.filter((id) => !prev.has(id))).concat(shuffle(pool.filter((id) => prev.has(id))));
       const m = Math.min(n, pool.length), cap = Math.max(1, Math.floor(m * 0.15)), perA = {}, got = new Set();
-      let house = 0;
+      const icap = Math.floor(m * (NV.INS_CAP || 0.3));   /* instrumental at most 30 % while vocal tracks are left (Ali, 2026-12-30) */
+      let house = 0, ins = 0;
       const take = (relax) => { for (const id of order) { if (got.size >= m) break; if (got.has(id)) continue; const x = I[id];
-        if ((perA[x.a] || 0) >= 2) continue; if (x.h && house >= cap && !relax) continue;
-        got.add(id); perA[x.a] = (perA[x.a] || 0) + 1; if (x.h) house++; } };
+        if ((perA[x.a] || 0) >= 2) continue; if (x.h && house >= cap && !relax) continue; if (x.i && ins >= icap && !relax) continue;
+        got.add(id); perA[x.a] = (perA[x.a] || 0) + 1; if (x.h) house++; if (x.i) ins++; } };
       take(0); if (got.size < m) take(1); /* the artist cap is never relaxed (shelf balance rule) */
       out = [];
       for (const vg of [false, true]) { /* plays without a VPN first; inside each group a random order with no artist twice in a row where possible */
