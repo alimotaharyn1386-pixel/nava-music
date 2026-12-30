@@ -5752,8 +5752,21 @@ try {
          easing, 20 px toward the tab's side, mirrored in RTL); reduced motion is an instant cut */
       const dir = (to > from ? 1 : -1) * (getComputedStyle(tabs).direction === "rtl" ? -1 : 1);
       out.style.setProperty("--nv-lib-x", "calc(var(--nv-swap-dx) * " + dir + ")"); out.classList.remove("nv-lib-swap"); void out.offsetWidth; out.classList.add("nv-lib-swap");
-      tab = k; NV.store.setPref("libTab", k); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
+      tab = k; NV.store.setPref("libTab", k); placeInd(true); tabs.querySelectorAll("[role=tab]").forEach((b) => { const on = b.dataset.t === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); out.setAttribute("aria-labelledby", "lib-tab-" + k); draw(); }
     out.setAttribute("aria-labelledby", "lib-tab-" + tab);
+    /* sliding pill (css/motion.css 2c): placed without motion on first draw and on resize, slides on a tab change */
+    const ind = h("span", { class: "nv-lib-ind", "aria-hidden": "true" }); tabs.prepend(ind); tabs.classList.add("has-ind");
+    let indW = "";
+    function placeInd(animate) {
+      const b = tabs.querySelector('[data-t="' + tab + '"]'); if (!b || !b.offsetWidth) return;
+      const w = b.offsetWidth + "x" + b.offsetHeight, snap = !animate || w !== indW;
+      if (snap) ind.style.transition = "none";
+      if (w !== indW) { ind.style.width = b.offsetWidth + "px"; ind.style.height = b.offsetHeight + "px"; indW = w; }
+      ind.style.transform = "translate3d(" + b.offsetLeft + "px, " + b.offsetTop + "px, 0)";
+      if (snap) { void ind.offsetWidth; ind.style.transition = ""; }
+    }
+    requestAnimationFrame(() => placeInd(false));
+    if (window.ResizeObserver) new ResizeObserver(() => placeInd(false)).observe(tabs);
     v.append(h("div", { class: "nv-libhead" }, h("h1", { class: "title", text: "Library" }), h("div", { class: "nv-libacts" }, sBtn, sortB, viewB, addB)), tabs, sRow, out,
       /* bring your own music (moved here from Home, 2026-12-15) */
       h("section", { class: "sec nv-byo", "aria-label": "Your own music" },
@@ -8609,7 +8622,12 @@ try {
   function placeTabInd(entry, target, animate) {
     if (!entry || !entry.el || !entry.host) return;
     const el = entry.el;
-    if (!target) { el.style.opacity = "0"; entry.box = null; return; }
+    /* 2026-12-30 (Ali: on a computer, Library -> another tab showed the pill on the previous tab first): a hidden pill
+       (a route with no item in this row, such as Library in the sidebar) leaves the view transition, so the next swap
+       has no stale "old" box to start from; it rejoins once that swap has finished. */
+    if (!target) { el.style.opacity = "0"; el.style.viewTransitionName = "none"; entry.box = null; return; }
+    if (el.style.viewTransitionName === "none") { const vt = NV._vt, back = () => { if (entry.box) el.style.viewTransitionName = ""; };
+      if (vt && vt.finished) vt.finished.then(back, back); else back(); }
     const hr = entry.host.getBoundingClientRect(), tr = target.getBoundingClientRect();
     if (!tr.width || !tr.height) { el.style.opacity = "0"; entry.box = null; return; }
     const size = Math.round(tr.width) + "x" + Math.round(tr.height);
