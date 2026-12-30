@@ -276,12 +276,19 @@ def verdict(r, cat_genre=None):
 
 
 # ---- commands -------------------------------------------------------------------------------------------------------
+def mirror_q():
+    """Which encoding rule each Releases copy was made under (data/mirror.json "q"); a track is listened to again when
+    its copy is re-made (2026-12-30: 64 kbps copies are being re-made at 128 kbps under the same address)."""
+    return {k: v.get("q") or 64 for k, v in load_json(os.path.join(DATA, "mirror.json"), {}).items()}
+
+
 def todo(tracks, scan, max_new, part, parts):
     """Tracks with no usable current-version measurement, in catalogue order, split into parts."""
-    have = scan.get("tracks", {})
-    def due(r):  # never listened with this version, or unreadable fewer than 3 times (a host may be down for a day)
-        return not r or r.get("v") != VERSION or ("err" in r and r.get("tries", 1) < 3)
-    need = [t for t in tracks if t.get("src") and due(have.get(t["id"]))]
+    have, mq = scan.get("tracks", {}), mirror_q()
+    def due(t, r):  # never listened with this version, copy re-made since, or unreadable < 3 times (host down a day)
+        return (not r or r.get("v") != VERSION or ("err" in r and r.get("tries", 1) < 3)
+                or (mq.get(t["id"]) and r.get("mq", 64) != mq[t["id"]] and "/releases/download/" in t.get("src", "")))
+    need = [t for t in tracks if t.get("src") and due(t, have.get(t["id"]))]
     au = [t for t in need if is_audius(t)]
     other = [t for t in need if not is_audius(t)]
     ap = min(AUDIUS_PARTS, parts)
@@ -306,12 +313,14 @@ def cmd_scan(a):
         ear = Ear()
         stop = time.time() + a.budget_min * 60 if a.budget_min else None
         cids = {t["id"] for t in control}
+        mq = mirror_q()
         with cf.ThreadPoolExecutor(6) as ex:          # small batches keep at most ~24 tracks of audio in memory
             for b in range(0, len(sel), 24):
                 batch = sel[b:b + 24]
                 for t, (clips, err) in zip(batch, ex.map(fetch, batch)):
                     old = scan["tracks"].get(t["id"]) or {}
                     r = {"err": err, "v": VERSION, "tries": old.get("tries", 0) + 1 if "err" in old else 1} if clips is None else {"v": VERSION, "clips": [ear.clip(x) for x in clips]}
+                    if t["id"] in mq: r["mq"] = mq[t["id"]]
                     (ctl if t["id"] in cids and (scan["tracks"].get(t["id"]) or {}).get("v") == VERSION else out)[t["id"]] = r
                 print(f"  {min(b + 24, len(sel))}/{len(sel)}", flush=True)
                 if stop and time.time() > stop:

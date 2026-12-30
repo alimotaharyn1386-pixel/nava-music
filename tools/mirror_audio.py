@@ -3,7 +3,13 @@ without a VPN, and their covers into covers/ (served by GitHub Pages, same site,
 
 Runs in .github/workflows/catalog.yml right after tools/fetch_catalog.py. Needs ffmpeg and the gh CLI (GH_TOKEN).
 - Only tracks whose licence allows sharing (CC ...) are copied, with title, artist, licence and source page kept.
-  CC ...-ND tracks are copied byte for byte (no re-encode); the others are re-encoded to 64 kbps to save space.
+  CC ...-ND tracks are copied byte for byte (no re-encode). Since 2026-12-30 (Ali: quality gate >= 128 kbps) the others
+  are copied byte for byte when the source is already an MP3 of at most 192 kbps (no second lossy pass), and otherwise
+  re-encoded to 128 kbps MP3 at 44.1 kHz. Until then every copy was re-encoded to 64 kbps, which cut everything above
+  ~11 kHz (audio-report: 77 % of tracks "low bandwidth").
+- Re-copy: files made under the old 64 kbps rule (mirror.json entries without "q") are made again from the original,
+  REMIRROR_MAX per run after the new tracks, and uploaded over the same asset (--clobber), so the address and the
+  catalogue stay the same.
 - "All rights reserved" / platform-terms tracks (most of Audius) are never copied: they keep streaming from the
   source and are marked vpn: true so the site can label them "Needs VPN".
 - Mirrored files are remembered in data/mirror.json, so each track is copied only once.
@@ -16,6 +22,9 @@ MAP = os.path.join(ROOT, "data", "mirror.json")
 COVERS = os.path.join(ROOT, "covers")
 REPO = os.environ.get("GITHUB_REPOSITORY", "alimotaharyn1386-pixel/nava-music")
 MAX_PER_RUN = int(os.environ.get("MIRROR_MAX", "400"))
+REMIRROR_MAX = int(os.environ.get("REMIRROR_MAX", "400"))
+Q = 128                    # kbps of a re-encoded copy; mirror.json "q" records the rule a copy was made under
+COPY_MAX = 192             # an MP3 source at or below this bitrate is shared byte for byte
 PER_RELEASE = 900          # GitHub allows 1000 assets per release
 UA = {"User-Agent": "NAVA-mirror/1.0 (+https://github.com/" + REPO + ")"}
 SHAREABLE = re.compile(r"^CC[ -]?(BY|0)|creative ?commons|public domain", re.I)
@@ -40,6 +49,17 @@ def get(url, path, timeout=60):
 
 def sh(*a, check=True):
     return subprocess.run(a, check=check, capture_output=True, text=True)
+
+def probe(path):
+    """(codec, kbps) of the first audio stream, or (None, 0)."""
+    p = sh("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,bit_rate:format=bit_rate",
+           "-of", "json", path, check=False)
+    try:
+        j = json.loads(p.stdout); st = (j.get("streams") or [{}])[0]
+        br = int(st.get("bit_rate") or j.get("format", {}).get("bit_rate") or 0)
+        return st.get("codec_name"), br // 1000
+    except (ValueError, TypeError):
+        return None, 0
 
 def release_for(count):
     tag = "audio-%d" % (count // PER_RELEASE + 1)
@@ -69,38 +89,57 @@ def main():
         if t.get("source") == "Audius": continue        # Audius streams from its own API (owner, 2026-12-16)
         todo.append(t)
     todo = todo[:MAX_PER_RUN]
+    # re-copy old 64 kbps files (same asset name, uploaded over the old one)
+    redo = [t for t in d["tracks"] if t["id"] in m and not m[t["id"]].get("q") and m[t["id"]].get("release")
+            and m[t["id"]].get("redoFail", 0) < 3 and t.get("source") not in ("Jamendo", "Audius")   # both frozen
+            and SHAREABLE.search(t.get("licence") or "")][:REMIRROR_MAX]
+    todo += redo
     def copy(t):
         if time.time() > deadline: return
+        old = m.get(t["id"])                             # set = re-copy of an old 64 kbps file
         src, cover = t.get("origSrc") or t["src"], t.get("origCover") or t.get("cover")
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", t["id"])
         raw, mp3, img = os.path.join(tmp, safe + ".src"), os.path.join(tmp, safe + ".mp3"), os.path.join(COVERS, safe + ".jpg")
         try:
             if get(src, raw, 120) < 20000: raise RuntimeError("audio too small")
+            codec, kbps = probe(raw)
             if re.search(r"-ND\b|\bND\b", t["licence"]):
-                os.replace(raw, mp3)                     # no-derivatives: share the file exactly as published
+                os.replace(raw, mp3); how = "nd"         # no-derivatives: share the file exactly as published
+            elif codec == "mp3" and 0 < kbps <= COPY_MAX:
+                os.replace(raw, mp3); how = "copy"       # already a modest MP3: a second lossy pass only loses quality
             else:
-                sh("ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-map", "0:a", "-ac", "2", "-b:a", "64k",
-                   "-metadata", "title=" + t["title"], "-metadata", "artist=" + t["artist"]["name"],
+                sh("ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-map", "0:a", "-ac", "2", "-ar", "44100",
+                   "-b:a", "%dk" % Q, "-metadata", "title=" + t["title"], "-metadata", "artist=" + t["artist"]["name"],
                    "-metadata", "comment=" + t["licence"] + " " + (t.get("page") or ""), mp3)
-            has_cover = False
-            if cover and str(cover).startswith("http"):
+                how = "enc"
+            has_cover = bool(old and old.get("cover"))      # a re-copy keeps its cover as it is
+            if not old and cover and str(cover).startswith("http"):
                 craw = os.path.join(tmp, safe + ".cover")
                 get(cover, craw, 60)
                 sh("ffmpeg", "-loglevel", "error", "-y", "-i", craw, "-vf", "scale=300:300:force_original_aspect_ratio=increase,crop=300:300", "-q:v", "4", img)
                 has_cover = True
             with lock:
-                tag = release_for(base + state["done"])
-                state["done"] += 1
+                if old: tag = old["release"]               # re-copy: same release, same asset name, same address
+                else:
+                    tag = release_for(base + state["done"])
+                    state["done"] += 1
             sh("gh", "release", "upload", tag, mp3, "--repo", REPO, "--clobber")
             with lock:
-                m[t["id"]] = {"audio": "https://github.com/%s/releases/download/%s/%s.mp3" % (REPO, tag, safe), "cover": "covers/%s.jpg" % safe if has_cover else None, "release": tag}
+                m[t["id"]] = {"audio": "https://github.com/%s/releases/download/%s/%s.mp3" % (REPO, tag, safe),
+                              "cover": "covers/%s.jpg" % safe if has_cover else None, "release": tag,
+                              "q": Q, "how": how, "srcKbps": kbps}
                 json.dump(m, open(MAP, "w"), indent=0)    # save after each file, so a timeout loses nothing
         except Exception as e:
             print("mirror failed", t["id"], e, file=sys.stderr)
+            if old:                                      # the old copy stays; give up on re-making it after 3 tries
+                with lock:
+                    old["redoFail"] = old.get("redoFail", 0) + 1
+                    json.dump(m, open(MAP, "w"), indent=0)
         for p in (os.path.join(tmp, safe + x) for x in (".src", ".mp3", ".cover")):
             if os.path.exists(p): os.remove(p)
     with ThreadPoolExecutor(int(os.environ.get("MIRROR_THREADS", "6"))) as ex: list(ex.map(copy, todo))
-    done = sum(1 for t in todo if t["id"] in m)
+    done = sum(1 for t in todo if t["id"] in m and m[t["id"]].get("q"))
+    left = sum(1 for x in m.values() if not x.get("q") and x.get("redoFail", 0) < 3)
     # point the catalogue at the copies; everything else is labelled as needing a VPN
     covers = {}
     for t in d["tracks"]:
@@ -124,7 +163,8 @@ def main():
     fetch_catalog.embed_overrides(d)                     # covers taken off the site (data/cover-overrides.json)
     write_cat(d)
     n = sum(1 for t in d["tracks"] if not t.get("vpn"))
-    print("mirror: copied this run", done, "| no-VPN tracks", n, "| needs VPN", len(d["tracks"]) - n)
+    print("mirror: copied this run", done, "(new + re-copied) | old 64 kbps copies left", left,
+          "| no-VPN tracks", n, "| needs VPN", len(d["tracks"]) - n)
 
 if __name__ == "__main__":
     main()
