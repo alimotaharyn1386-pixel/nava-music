@@ -13,11 +13,15 @@ How it works
 - Model: YAMNet (Google, Apache-2.0, AudioSet 521 classes, ~3.7 M parameters, CPU) run on the runner; no audio leaves
   it. Per 0.48 s frame: sing = max(Singing, Male/Female/Child singing, Choir, Rapping, Vocal music, A capella, Chant,
   Mantra, Humming, Yodeling, Synthetic singing); speech = max(Speech, Narration, Conversation).
-- Per track: vfrac = share of frames with max(sing, speech) >= FRAME_T. Bands (first guess, to be calibrated on the
-  sample; raw numbers are kept per track so a new band needs no new scan):
-    vocal         vfrac >= VOCAL_T
-    instrumental  vfrac <  INSTR_T
-    uncertain     between, or the audio could not be read (counted apart as "error")
+- Per track: vrank = best rank of any voice class among the 521 classes averaged over the clip (0 = strongest).
+  YAMNet's singing scores stay low under a full band mix (a Persian vocal track: Singing mean 0.03), but the voice
+  class still ranks near the top, while instrumental tracks rank it 12th or lower. Bands:
+    vocal         vrank < VOCAL_RANK (4; "Music" itself is nearly always rank 0)
+    instrumental  vrank >= INSTR_RANK (10)
+    uncertain     between; "error" = the audio could not be read.
+  Calibration (PR #66 run, 42 tracks the sources label): instrumental-labelled 21/21 -> vrank >= 12; vocal-labelled
+  18/21 -> vocal (vrank <= 3), 2 uncertain (vrank 5), 1 instrumental (a 78rpm at 42). Raw numbers (vfrac, vf05, vf10, sing, sing90, speech, music,
+  vrank) are kept per track, so new bands need no new scan.
 - Selection: --limit N takes a fixed random sample (seed 1) of the whole catalogue; 0 = every track. --part/--parts
   splits the selection for parallel runner jobs."""
 import argparse, collections, concurrent.futures as cf, csv, datetime, json, os, random, subprocess, sys, time
@@ -27,8 +31,8 @@ import catio  # noqa: E402
 
 SECONDS = 20
 FRAME_T = 0.15
-VOCAL_T = 0.30
-INSTR_T = 0.08
+VOCAL_RANK = 4     # a voice class is among the clip's 4 strongest of 521 (Music is nearly always 1st) -> vocal
+INSTR_RANK = 10    # no voice class in the top 10 -> instrumental
 SING = {"Singing", "Male singing", "Female singing", "Child singing", "Choir", "Rapping", "Vocal music", "A capella",
         "Chant", "Mantra", "Humming", "Yodeling", "Synthetic singing"}
 SPEECH = {"Speech", "Narration, monologue", "Conversation"}
@@ -59,12 +63,14 @@ def select(tracks, limit, calib=0):
 
 
 def resolve(url):
-    """Follow redirects (Audius sends each request to one of its content nodes) and check the node answers a Range."""
-    import urllib.request
-    q = urllib.request.Request(url, headers={"User-Agent": UA, "Range": "bytes=0-1023"})
-    with urllib.request.urlopen(q, timeout=20) as r:
-        r.read(1024)
-        return r.geturl()
+    """Follow redirects with curl (Audius: api -> content node -> storage; Python's urllib timed out on these hosts
+    from the runner) and check the final host answers a Range request; ffmpeg then reads the final address."""
+    p = subprocess.run(["curl", "-sSL", "-m", "40", "-A", UA, "-r", "0-1023", "-o", "/dev/null",
+                        "-w", "%{http_code} %{url_effective}", url], capture_output=True, text=True, timeout=60)
+    code, _, final = p.stdout.partition(" ")
+    if code not in ("200", "206") or not final:
+        raise RuntimeError(f"http {code or '-'} {p.stderr.strip()[:80]}")
+    return final
 
 
 def fetch(t):
@@ -116,6 +122,7 @@ def load_model():
 def scan(args):
     import numpy as np
     tracks = catio.read()["tracks"]
+    base = {t["id"] for t in select(tracks, args.limit)}
     sel = select(tracks, args.limit, args.calib)
     sel = sel[args.part::args.parts]
     model, names = load_model()
@@ -126,7 +133,7 @@ def scan(args):
     with cf.ThreadPoolExecutor(8) as ex:
         for t, (a, err) in zip(sel, ex.map(fetch, sel)):
             if a is None:
-                out[t["id"]] = {"err": err}; continue
+                out[t["id"]] = {"err": err, **({} if t["id"] in base else {"calib": True})}; continue
             a = np.clip(a, -1, 1)
             scores = model(a)[0].numpy()
             sing = scores[:, si].max(1); sp = scores[:, pi].max(1); v = np.maximum(sing, sp)
@@ -137,6 +144,7 @@ def scan(args):
                             "music": r(scores[:, mi].mean()), "vrank": int(min(list(rank).index(i) for i in si + pi)),
                             "top": [names[i] for i in rank[:3]]}
             if args.calib: out[t["id"]]["label"] = label(t)
+            if t["id"] not in base: out[t["id"]]["calib"] = True
             print(t["id"], out[t["id"]], flush=True)
     json.dump(out, open(args.out, "w"), ensure_ascii=False)
     print(f"part {args.part}: {len(out)} tracks, {sum('err' in v for v in out.values())} unreadable")
@@ -144,8 +152,8 @@ def scan(args):
 
 def band(r):
     if "err" in r: return "error"
-    if r["vfrac"] >= VOCAL_T: return "vocal"
-    if r["vfrac"] < INSTR_T: return "instrumental"
+    if r["vrank"] < VOCAL_RANK: return "vocal"
+    if r["vrank"] >= INSTR_RANK: return "instrumental"
     return "uncertain"
 
 
@@ -155,26 +163,31 @@ def merge(args):
     tracks = {t["id"]: t for t in catio.read()["tracks"]}
     zero = lambda: {"vocal": 0, "instrumental": 0, "uncertain": 0, "error": 0}
     tot, by_src, by_shelf, by_genre = zero(), collections.defaultdict(zero), collections.defaultdict(zero), collections.defaultdict(zero)
-    per = {}
+    per, calib = {}, collections.defaultdict(zero)
     for tid, r in sorted(res.items()):
         t = tracks.get(tid)
         if not t: continue
-        b = band(r); tot[b] += 1
+        b = band(r)
+        if r.get("label"): calib[r["label"]][b] += 1
+        if r.get("calib"): continue          # calibration extras are not part of the sample's counts
+        tot[b] += 1
         by_src[t.get("source") or "?"][b] += 1; by_shelf[t.get("cat") or "?"][b] += 1; by_genre[t.get("g") or "?"][b] += 1
         per[tid] = {"band": b, **{k: v for k, v in r.items() if k != "top" or args.keep_top}}
     n = sum(tot.values()) or 1
     rep = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
            "note": "Report only: nothing in the catalogue was changed. Bands are a first guess; see tools/vocal_scan.py.",
            "model": "YAMNet (google/yamnet/1, Apache-2.0)", "seconds": SECONDS, "from": "middle of the track",
-           "bands": {"frame": FRAME_T, "vocal_vfrac_min": VOCAL_T, "instrumental_vfrac_below": INSTR_T},
+           "bands": {"vocal": f"voice class in top {VOCAL_RANK}", "instrumental": f"no voice class in top {INSTR_RANK}"},
            "scanned": len(per), "catalogue": len(tracks), "total": tot,
            "percent": {k: round(100 * v / n, 1) for k, v in tot.items()},
            "bySource": dict(sorted(by_src.items())), "byShelf": dict(sorted(by_shelf.items())),
-           "byGenre": dict(sorted(by_genre.items())), "tracks": per}
+           "byGenre": dict(sorted(by_genre.items())),
+           "calibration": {"note": "bands against the sources' own labels (tags vocal/singer/choir, 'feat'; vocal=instrumental, Incompetech)", **calib},
+           "tracks": per}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(rep, f, ensure_ascii=False, separators=(",", ":"))
-    print(json.dumps({k: rep[k] for k in ("scanned", "total", "percent", "bySource", "byShelf")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: rep[k] for k in ("scanned", "total", "percent", "bySource", "byShelf", "calibration")}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
