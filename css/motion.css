@@ -62,6 +62,16 @@
    (nv-tab-in, same duration, delay and easing); js/ui/views2.js sets --nv-lib-x to +/- --nv-swap-dx by tab direction. */
 .nv-libpanel.nv-lib-swap { --nv-tab-x: var(--nv-lib-x); animation: nv-tab-in var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
 
+/* 2c. Library tab pill (2026-12-30, Ali: no visible motion between the Library tabs): one layer behind the four equal tabs,
+   moved with translate only on the same 280 ms spring as the main tab pill; the selected tab's own background is cleared
+   while the layer is present. Width is written only when the layout changes, never animated. */
+.nv-libtabs.has-ind { position: relative; isolation: isolate; }
+.nv-libtabs.has-ind [role="tab"] { position: relative; z-index: 1; background: transparent; }
+.nv-libtabs.has-ind [role="tab"][aria-selected="true"] { background: transparent; }
+.nv-lib-ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--accent); pointer-events: none; transition: transform var(--nv-tab-ms) var(--nv-tab-spring); }
+:root[data-motion="reduce"] .nv-lib-ind { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .nv-lib-ind { transition: none !important; } }
+
 /* 3. tab pill: translate only, fixed 280 ms spring; colour comes from the data-route token, no background transition.
    With View Transitions the live tab row is a still image, so the pill is lifted as its own snapshot (nv-tab-ind,
    only on top-level fwd/back, only the visible row) and js/app.js moves its group from the old box to the new one

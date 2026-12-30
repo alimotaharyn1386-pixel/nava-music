@@ -307,7 +307,12 @@
   function placeTabInd(entry, target, animate) {
     if (!entry || !entry.el || !entry.host) return;
     const el = entry.el;
-    if (!target) { el.style.opacity = "0"; entry.box = null; return; }
+    /* 2026-12-30 (Ali: on a computer, Library -> another tab showed the pill on the previous tab first): a hidden pill
+       (a route with no item in this row, such as Library in the sidebar) leaves the view transition, so the next swap
+       has no stale "old" box to start from; it rejoins once that swap has finished. */
+    if (!target) { el.style.opacity = "0"; el.style.viewTransitionName = "none"; entry.box = null; return; }
+    if (el.style.viewTransitionName === "none") { const vt = NV._vt, back = () => { if (entry.box) el.style.viewTransitionName = ""; };
+      if (vt && vt.finished) vt.finished.then(back, back); else back(); }
     const hr = entry.host.getBoundingClientRect(), tr = target.getBoundingClientRect();
     if (!tr.width || !tr.height) { el.style.opacity = "0"; entry.box = null; return; }
     const size = Math.round(tr.width) + "x" + Math.round(tr.height);

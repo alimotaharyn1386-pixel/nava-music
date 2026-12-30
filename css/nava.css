@@ -2068,15 +2068,18 @@ body[data-section="stats"] {
 :root:not([data-theme="paper"]) .view {
   background:
     radial-gradient(90% 420px at var(--gx2, 94%) calc(100% + 60px), rgba(var(--a2), calc(0.16 * var(--k))), transparent 72%),
-    linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.07 * var(--k))) 62%, rgba(var(--a2), calc(0.09 * var(--k))) 100%);
+    linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.07 * var(--k))) max(62%, 640px), rgba(var(--a2), calc(0.09 * var(--k))) 100%);
 }
+/* 2026-12-30 (Ali: hard colour line on short pages such as Library on a computer): the second light's first stop was
+   62 % of the page height, which lands above the 360 px start on any page shorter than ~580 px and draws a hard edge;
+   it is now max(62 %, 640 px), so the ramp is always at least 280 px long. */
 /* 2026-12-17 (PR #39): Paper gets the same low second light, scaled by the Atmosphere slider (--k). Before, Paper had
    only the header light (top 560 px), so on a long page such as Settings, where the slider sits, moving it changed
    nothing on screen. Lighter coefficients than Nocturne so paper accent text stays ≥4.5:1 at the 160 % maximum. */
 :root[data-theme="paper"] .view {
   background:
     radial-gradient(90% 420px at var(--gx2, 94%) calc(100% + 60px), rgba(var(--a2), calc(0.07 * var(--k))), transparent 72%),
-    linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.03 * var(--k))) 62%, rgba(var(--a2), calc(0.04 * var(--k))) 100%);
+    linear-gradient(180deg, transparent 0, transparent 360px, rgba(var(--a1), calc(0.03 * var(--k))) max(62%, 640px), rgba(var(--a2), calc(0.04 * var(--k))) 100%);
 }
 :root:not([data-theme="paper"]) .view::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.94) 26%, rgba(0,0,0,.76) 48%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.24) 84%, transparent 100%); }
 
@@ -2889,6 +2892,16 @@ body, .main, .view::before, .switch, .topbar, .cont, .top-result, .trow, .qrow, 
 /* 2b. Library tabs (Songs, Albums, Artists, Playlists), 2026-12-29: the panel enters exactly like a top-level tab page
    (nv-tab-in, same duration, delay and easing); js/ui/views2.js sets --nv-lib-x to +/- --nv-swap-dx by tab direction. */
 .nv-libpanel.nv-lib-swap { --nv-tab-x: var(--nv-lib-x); animation: nv-tab-in var(--nv-tab-in-ms) var(--ease-emph-decel) var(--nv-tab-in-delay) both; }
+
+/* 2c. Library tab pill (2026-12-30, Ali: no visible motion between the Library tabs): one layer behind the four equal tabs,
+   moved with translate only on the same 280 ms spring as the main tab pill; the selected tab's own background is cleared
+   while the layer is present. Width is written only when the layout changes, never animated. */
+.nv-libtabs.has-ind { position: relative; isolation: isolate; }
+.nv-libtabs.has-ind [role="tab"] { position: relative; z-index: 1; background: transparent; }
+.nv-libtabs.has-ind [role="tab"][aria-selected="true"] { background: transparent; }
+.nv-lib-ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--accent); pointer-events: none; transition: transform var(--nv-tab-ms) var(--nv-tab-spring); }
+:root[data-motion="reduce"] .nv-lib-ind { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .nv-lib-ind { transition: none !important; } }
 
 /* 3. tab pill: translate only, fixed 280 ms spring; colour comes from the data-route token, no background transition.
    With View Transitions the live tab row is a still image, so the pill is lifted as its own snapshot (nv-tab-ind,
