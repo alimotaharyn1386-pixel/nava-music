@@ -1,0 +1,89 @@
+# NAVA audio check, backfill (issue 1): listens once to every catalogue track that has no current measurement yet
+# (vocal, sound-based genre, harsh/low quality; see tools/audio_check.py) and commits data/audio-scan.json,
+# data/audio-report.json and, the first time, data/audio-control.json. REPORT ONLY: no track is changed.
+# Daily upkeep is not here: "Update music catalogue" listens to the new tracks on every run.
+# On a pull request that touches the checker it listens to a small sample as a check and commits nothing.
+name: Audio check (backfill, report only)
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the results to the branch (true/false)"
+        default: "true"
+  pull_request:
+    paths:
+      - tools/audio_check.py
+      - .github/workflows/audio-check.yml
+permissions:
+  contents: write
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install YAMNet runtime (CPU)
+        run: pip install -q tensorflow-cpu==2.18.0 "scipy>=1.11"
+      - name: Cache the model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/yamnet
+          key: yamnet-1
+      - name: Listen to this slice
+        run: |
+          n=0; [ "${{ github.event_name }}" = "pull_request" ] && n=4
+          python3 tools/audio_check.py scan --max-new $n --part ${{ matrix.part }} --parts 12 --budget-min 320 --control 0 --out audio-part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-part-${{ matrix.part }}
+          path: audio-part-${{ matrix.part }}.json
+  report:
+    needs: listen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: catalog          # never pushes at the same time as the catalogue update
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audio-part-*
+          merge-multiple: true
+      - name: Merge, freeze the control set, write the report
+        run: |
+          python3 tools/audio_check.py merge audio-part-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/audio_check.py seed-control | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/audio_check.py report > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-report
+          path: data/audio-*.json
+      - name: Commit the results only
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.commit == 'true'
+        run: |
+          git config user.name "NAVA catalogue bot"
+          git config user.email "alimotaharyn1386@gmail.com"
+          mkdir -p /tmp/ac && cp audio-part-*.json /tmp/ac/
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            python3 tools/audio_check.py merge /tmp/ac/*.json > /dev/null
+            python3 tools/audio_check.py seed-control > /dev/null
+            python3 tools/audio_check.py report > /dev/null
+            git add -A data/audio-*.json
+            git diff --cached --quiet && { echo "No change"; exit 0; }
+            git commit -qm "Audio check (backfill)" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
