@@ -98,7 +98,7 @@ def load_json(p, d):
 
 
 def dump(p, d):
-    os.makedirs(os.path.dirname(p), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
@@ -181,7 +181,7 @@ def load_model():
         for u in MODEL_URLS:
             try:
                 urllib.request.urlretrieve(u, tgz)
-                with tarfile.open(tgz) as z: z.extractall(CACHE)
+                with tarfile.open(tgz) as z: z.extractall(CACHE, filter="data")
                 break
             except Exception as e:
                 print("model download failed:", u, e, file=sys.stderr)
