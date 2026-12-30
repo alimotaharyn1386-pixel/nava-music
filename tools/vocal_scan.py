@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""NAVA vocal scan (issue 1, 2026-12-30): how many catalogue tracks have a voice (singing, rap, speech) and how many
+are instrumental. REPORT ONLY: it never removes or changes a track; it reads the catalogue through tools/catio.py and
+writes nothing but its report.
+
+  python3 tools/vocal_scan.py scan  --limit 50 --part 0 --parts 6 --out part-0.json   scan one slice (runner)
+  python3 tools/vocal_scan.py merge part-*.json --out data/vocal-report.json            combine the slices
+
+How it works
+- Audio: ffmpeg opens the track's address and seeks to the middle (ffmpeg seeks over HTTP with Range requests, so only
+  about 20 s of audio is downloaded, never the whole file), decodes 20 s to 16 kHz mono.
+- Model: YAMNet (Google, Apache-2.0, AudioSet 521 classes, ~3.7 M parameters, CPU) run on the runner; no audio leaves
+  it. Per 0.48 s frame: sing = max(Singing, Male/Female/Child singing, Choir, Rapping, Vocal music, A capella, Chant,
+  Mantra, Humming, Yodeling, Synthetic singing); speech = max(Speech, Narration, Conversation).
+- Per track: vfrac = share of frames with max(sing, speech) >= FRAME_T. Bands (first guess, to be calibrated on the
+  sample; raw numbers are kept per track so a new band needs no new scan):
+    vocal         vfrac >= VOCAL_T
+    instrumental  vfrac <  INSTR_T
+    uncertain     between, or the audio could not be read (counted apart as "error")
+- Selection: --limit N takes a fixed random sample (seed 1) of the whole catalogue; 0 = every track. --part/--parts
+  splits the selection for parallel runner jobs."""
+import argparse, collections, concurrent.futures as cf, csv, datetime, json, os, random, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import catio  # noqa: E402
+
+SECONDS = 20
+FRAME_T = 0.15
+VOCAL_T = 0.30
+INSTR_T = 0.08
+SING = {"Singing", "Male singing", "Female singing", "Child singing", "Choir", "Rapping", "Vocal music", "A capella",
+        "Chant", "Mantra", "Humming", "Yodeling", "Synthetic singing"}
+SPEECH = {"Speech", "Narration, monologue", "Conversation"}
+UA = "NAVA-vocal-scan/1.0 (+https://alimotaharyn1386-pixel.github.io/nava-music/)"
+MODEL_URLS = ["https://tfhub.dev/google/yamnet/1?tf-hub-format=compressed",
+              "https://www.kaggle.com/api/v1/models/google/yamnet/tensorFlow2/yamnet/1/download"]
+CACHE = os.path.expanduser("~/.cache/yamnet")
+
+
+def select(tracks, limit):
+    order = sorted(range(len(tracks)), key=lambda i: tracks[i]["id"])
+    if limit and limit < len(order):
+        order = sorted(random.Random(1).sample(order, limit))
+    return [tracks[i] for i in order]
+
+
+def fetch(t):
+    """20 s from the middle of the track as float32 16 kHz mono, or (None, reason)."""
+    import numpy as np
+    dur = t.get("dur") or 0
+    start = max(0, dur / 2 - SECONDS / 2) if dur > SECONDS + 4 else 0
+    cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-user_agent", UA, "-rw_timeout", "20000000",
+           "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "4",
+           "-ss", f"{start:.1f}", "-t", str(SECONDS), "-i", t["src"], "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]
+    last = "?"
+    for _ in range(2):
+        try:
+            p = subprocess.run(cmd, capture_output=True, timeout=90)
+        except subprocess.TimeoutExpired:
+            last = "timeout"; continue
+        a = np.frombuffer(p.stdout, dtype=np.float32)
+        if a.size >= 16000 * 3:
+            return a, None
+        last = (p.stderr.decode("utf-8", "replace").strip().splitlines() or ["no audio"])[-1][:160]
+    return None, last
+
+
+def load_model():
+    import tarfile, urllib.request
+    import tensorflow as tf
+    if not os.path.exists(os.path.join(CACHE, "saved_model.pb")):
+        os.makedirs(CACHE, exist_ok=True)
+        tgz = os.path.join(CACHE, "m.tgz")
+        for u in MODEL_URLS:
+            try:
+                urllib.request.urlretrieve(u, tgz)
+                with tarfile.open(tgz) as z: z.extractall(CACHE)
+                break
+            except Exception as e:  # try the next mirror
+                print("model download failed:", u, e, file=sys.stderr)
+        else:
+            raise SystemExit("YAMNet could not be downloaded")
+    m = tf.saved_model.load(CACHE)
+    names = [r["display_name"] for r in csv.DictReader(open(m.class_map_path().numpy().decode()))]
+    return m, names
+
+
+def scan(args):
+    import numpy as np
+    tracks = catio.read()["tracks"]
+    sel = select(tracks, args.limit)
+    sel = sel[args.part::args.parts]
+    model, names = load_model()
+    si = [i for i, n in enumerate(names) if n in SING]
+    pi = [i for i, n in enumerate(names) if n in SPEECH]
+    mi = names.index("Music")
+    out = {}
+    with cf.ThreadPoolExecutor(8) as ex:
+        for t, (a, err) in zip(sel, ex.map(fetch, sel)):
+            if a is None:
+                out[t["id"]] = {"err": err}; continue
+            a = np.clip(a, -1, 1)
+            scores = model(a)[0].numpy()
+            sing = scores[:, si].max(1); sp = scores[:, pi].max(1)
+            vfrac = float((np.maximum(sing, sp) >= FRAME_T).mean())
+            top = [names[i] for i in scores.mean(0).argsort()[::-1][:3]]
+            out[t["id"]] = {"vfrac": round(vfrac, 3), "sing": round(float(sing.mean()), 3),
+                            "speech": round(float(sp.mean()), 3), "music": round(float(scores[:, mi].mean()), 3),
+                            "top": top}
+            print(t["id"], out[t["id"]], flush=True)
+    json.dump(out, open(args.out, "w"), ensure_ascii=False)
+    print(f"part {args.part}: {len(out)} tracks, {sum('err' in v for v in out.values())} unreadable")
+
+
+def band(r):
+    if "err" in r: return "error"
+    if r["vfrac"] >= VOCAL_T: return "vocal"
+    if r["vfrac"] < INSTR_T: return "instrumental"
+    return "uncertain"
+
+
+def merge(args):
+    res = {}
+    for f in args.parts_files: res.update(json.load(open(f)))
+    tracks = {t["id"]: t for t in catio.read()["tracks"]}
+    zero = lambda: {"vocal": 0, "instrumental": 0, "uncertain": 0, "error": 0}
+    tot, by_src, by_shelf, by_genre = zero(), collections.defaultdict(zero), collections.defaultdict(zero), collections.defaultdict(zero)
+    per = {}
+    for tid, r in sorted(res.items()):
+        t = tracks.get(tid)
+        if not t: continue
+        b = band(r); tot[b] += 1
+        by_src[t.get("source") or "?"][b] += 1; by_shelf[t.get("cat") or "?"][b] += 1; by_genre[t.get("g") or "?"][b] += 1
+        per[tid] = {"band": b, **{k: v for k, v in r.items() if k != "top" or args.keep_top}}
+    n = sum(tot.values()) or 1
+    rep = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+           "note": "Report only: nothing in the catalogue was changed. Bands are a first guess; see tools/vocal_scan.py.",
+           "model": "YAMNet (google/yamnet/1, Apache-2.0)", "seconds": SECONDS, "from": "middle of the track",
+           "bands": {"frame": FRAME_T, "vocal_vfrac_min": VOCAL_T, "instrumental_vfrac_below": INSTR_T},
+           "scanned": len(per), "catalogue": len(tracks), "total": tot,
+           "percent": {k: round(100 * v / n, 1) for k, v in tot.items()},
+           "bySource": dict(sorted(by_src.items())), "byShelf": dict(sorted(by_shelf.items())),
+           "byGenre": dict(sorted(by_genre.items())), "tracks": per}
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(rep, f, ensure_ascii=False, separators=(",", ":"))
+    print(json.dumps({k: rep[k] for k in ("scanned", "total", "percent", "bySource", "byShelf")}, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("scan"); s.add_argument("--limit", type=int, default=50); s.add_argument("--part", type=int, default=0)
+    s.add_argument("--parts", type=int, default=1); s.add_argument("--out", default="vocal-part.json")
+    m = sub.add_parser("merge"); m.add_argument("parts_files", nargs="+"); m.add_argument("--out", default="data/vocal-report.json")
+    m.add_argument("--keep-top", action="store_true")
+    a = ap.parse_args(); scan(a) if a.cmd == "scan" else merge(a)
