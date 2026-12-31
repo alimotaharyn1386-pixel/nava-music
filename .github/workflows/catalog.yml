@@ -35,13 +35,14 @@ jobs:
         with:
           path: ~/.cache/yamnet
           key: yamnet-1
+      # 2026-12-31: up to 2,500 per run (300 took ~2 min; a run adds ~500 tracks); the 18-minute budget still bounds it
       - name: Audio check (new tracks)
         if: always()
         continue-on-error: true
         timeout-minutes: 25
         run: |
           pip install -q tensorflow-cpu==2.18.0 "scipy>=1.11"
-          python3 tools/audio_check.py scan --max-new 300 --budget-min 18 --control 6 --out /tmp/audio-new.json
+          python3 tools/audio_check.py scan --max-new 2500 --budget-min 18 --control 6 --out /tmp/audio-new.json
           python3 tools/audio_check.py merge /tmp/audio-new.json
           python3 tools/audio_check.py seed-control
       # What was heard (voice / instrumental) goes onto the catalogue as "heard", so the site can keep instrumental
