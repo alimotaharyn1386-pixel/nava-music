@@ -1,0 +1,87 @@
+# 2026-12-31 (Ali yes): scores how pleasant and well produced each track sounds (tools/aes_check.py, Meta Audiobox
+# Aesthetics, CC BY 4.0) and commits data/aes-scan.json + data/quality*.json. Report only: nothing in the catalogue changes.
+# On a pull request that touches it, it scores 2 tracks as a check and commits nothing.
+name: Musical quality check (Audiobox Aesthetics, report only)
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the results to the branch (true/false)"
+        default: "true"
+  pull_request:
+    paths:
+      - tools/aes_check.py
+      - .github/workflows/aes-check.yml
+permissions:
+  contents: write
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install Audiobox Aesthetics (CPU)
+        run: |
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install -q audiobox_aesthetics requests numpy "scipy>=1.11"
+      - name: Cache the model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: audiobox-aes-1
+      - name: Listen to this slice
+        run: |
+          n=0; [ "${{ github.event_name }}" = "pull_request" ] && n=2
+          python3 tools/aes_check.py scan --max-new $n --part ${{ matrix.part }} --parts 12 --budget-min 320 --out aes-part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aes-part-${{ matrix.part }}
+          path: aes-part-${{ matrix.part }}.json
+  report:
+    needs: listen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: catalog          # never pushes at the same time as the catalogue update
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: aes-part-*
+          merge-multiple: true
+      - name: Merge and write the quality report
+        run: |
+          python3 tools/aes_check.py merge aes-part-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/quality.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quality-report
+          path: data/quality-report.json
+      - name: Commit the results only
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.commit == 'true'
+        run: |
+          git config user.name "NAVA catalogue bot"
+          git config user.email "alimotaharyn1386@gmail.com"
+          mkdir -p /tmp/ac && cp aes-part-*.json /tmp/ac/
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            python3 tools/aes_check.py merge /tmp/ac/*.json > /dev/null
+            python3 tools/quality.py
+            git add data/aes-scan.json data/quality.json data/quality-report.json
+            git diff --cached --quiet && { echo "No change"; exit 0; }
+            git commit -qm "Musical quality check (report)" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
