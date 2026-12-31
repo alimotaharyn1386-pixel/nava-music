@@ -327,6 +327,7 @@
       /* a track from NAVA's audio shards may have no cover from its source: it gets a drawn one (never a borrowed image) */
       /* 2026-12-20: Internet Archive tracks come without a cover (owner rule: IA art only after review) and show the drawn sleeve */
       if (!x || !x.id || !x.src || !(x.cover || x.shard || x.source === "Internet Archive") || !x.artist || !x.artist.id || TID.has(x.id)) return false;
+      if (x.held) return false;   /* 2026-12-31: a new track stays off the site until NAVA's audio check has listened to it */
       TID.add(x.id);
       /* 2026-12-20: the VPN mark follows where the audio really comes from, so a catalogue run whose copy step failed
          can never drop it: only NAVA's own copies (relative paths, GitHub Pages/Releases) play in Iran without a VPN */
