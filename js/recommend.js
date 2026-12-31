@@ -35,9 +35,36 @@
     return { st, likes, follows, saved, genre: normalize(genre), mood: normalize(mood), artist: normalize(artist), hourG: hourN >= 1.5 ? normalize(hourG) : {}, hourM: hourN >= 1.5 ? normalize(hourM) : {}, signals };
   }
 
+  /* 2026-12-31 (Ali, issue 4): "More like this" and Up next follow the track that is playing. Its likeness (artist,
+     album, fine genre, style, tags, mood, voice, energy, era, shelf) now leads; your own taste and "new to you" still
+     count but at 40 %, and the random spread is small, so a Persian rap track no longer brings ambient classical. */
+  const PERSIAN = new Set(["persian", "persian-rap"]);
+  function likeness(t, ref, an) {
+    const out = [], add = (w, label) => { if (Math.abs(w) > 0.05) out.push({ w, label }); };
+    if (ref.artistId && ref.artistId === t.artistId) add(2, `Same artist as “${ref.title}”`);
+    else { const A = NV.data.A[ref.artistId]; if (A && A.related && A.related.includes(t.artistId)) add(1.6, `${an} is related to ${NV.artistName(ref)}`); }
+    if (ref.albumId && ref.albumId === t.albumId) add(1, `From the same release as “${ref.title}”`);
+    if (ref.g && ref.g === t.g) add(2.2, `Same style as “${ref.title}”`);
+    else if (ref.genre === t.genre) add(1, `Same genre as “${ref.title}”`);
+    else add(-2, "Different genre");
+    if (ref.sub && ref.sub === t.sub) add(1.8, `Both ${ref.sub}`);
+    if (ref.shelf && ref.shelf === t.shelf) add(0.8, "Same shelf");
+    if (PERSIAN.has(ref.shelf) !== PERSIAN.has(t.shelf)) add(-1.5, PERSIAN.has(ref.shelf) ? "Not Persian" : "Persian, unlike this one");
+    if ((ref.shelf === "historic") !== (t.shelf === "historic")) add(-2, "Different era of recording");
+    const a = ref.stags || [], b = t.stags || [];
+    if (a.length && b.length) { const sh = b.filter((x) => a.includes(x)); if (sh.length) add(3 * sh.length / (a.length + b.length - sh.length), `Shares ${sh.slice(0, 3).join(", ")}`); }
+    const shared = (t.moods || []).filter((m) => (ref.moods || []).includes(m));
+    if (shared.length) add(0.7 * shared.length, `Shares the ${shared.join(" & ")} mood`);
+    if (ref.vocal && t.vocal) add(ref.vocal === t.vocal ? 0.8 : -1.2, ref.vocal === t.vocal ? (t.vocal === "vocal" ? "Has vocals too" : "Instrumental too") : (t.vocal === "vocal" ? "Has vocals" : "Instrumental"));
+    add(-Math.abs((t.energy || 0.5) - (ref.energy || 0.5)) * 3, "Energy difference");
+    if (ref.year && t.year && Math.abs(ref.year - t.year) > 25) add(-0.6, "Far apart in time");
+    return out;
+  }
+
   function score(t, P, o = {}) {
     const r = [];
-    const add = (w, label) => { if (Math.abs(w) > 0.05) r.push({ w, label }); };
+    const ref = o.like ? NV.track(o.like) : null, k = ref ? 0.4 : 1;     /* your taste weighs 40 % while following a track */
+    const add = (w, label) => { w *= k; if (Math.abs(w) > 0.05) r.push({ w, label }); };
     const s = P.st[t.id];
     const d = o.discover == null ? 0.5 : o.discover;
     const an = NV.artistName(t), gn = (NV.data.G[t.genre] || {}).name || t.genre;
@@ -59,19 +86,9 @@
     const hAff = (P.hourG && P.hourG[t.genre] || 0) + (t.moods || []).reduce((a, m) => a + ((P.hourM && P.hourM[m]) || 0), 0) * 0.5;
     if (hAff > 0.15) add(Math.min(1.6, hAff * 1.1), "You usually play music like this around now");
     if (o.mood) { if ((t.moods || []).includes(o.mood)) add(2.6, `Fits the mood: ${o.mood}`); else add(-3, `Off-mood for ${o.mood}`); }
-    if (o.like) {
-      const ref = NV.track(o.like);
-      if (ref) {
-        if (ref.artistId && ref.artistId === t.artistId) add(1.6, `Same artist as “${ref.title}”`);
-        else { const A = NV.data.A[ref.artistId]; if (A && A.related && A.related.includes(t.artistId)) add(1.4, `${an} is related to ${NV.artistName(ref)}`); }
-        if (ref.genre === t.genre) add(1.2, `Same genre as “${ref.title}”`);
-        const shared = (t.moods || []).filter((m) => (ref.moods || []).includes(m));
-        if (shared.length) add(0.6 * shared.length, `Shares the ${shared.join(" & ")} mood`);
-        add(-Math.abs((t.energy || 0.5) - (ref.energy || 0.5)) * 1.5, "Energy difference");
-      }
-    }
+    if (ref) likeness(t, ref, an).forEach((x) => r.push(x));
     if (t.year && +t.year >= 2026) add(0.4, "New release");
-    const jitter = (NV.hash((o.seed || "") + t.id) % 1000) / 1000 * (o.jitter == null ? 0.9 : o.jitter);
+    const jitter = (NV.hash((o.seed || "") + t.id) % 1000) / 1000 * (o.jitter == null ? (ref ? 0.3 : 0.9) : o.jitter);
     const total = r.reduce((a, x) => a + x.w, 0) + jitter;
     return { id: t.id, score: total, reasons: r.sort((a, b) => Math.abs(b.w) - Math.abs(a.w)) };
   }
