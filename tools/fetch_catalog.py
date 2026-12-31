@@ -25,6 +25,11 @@ BAD = re.compile(r"remix|ریمیکس|cover|کاور|bootleg|leak|mashup|type ?b
                  r"shajarian|googoosh|ebi\b|dariush|moein|hayedeh|chavoshi|homayoun|sirvan|mohsen yeganeh|ehaam|xaniar|tohi|"
                  r"eminem|drake|kendrick|travis scott|kanye|tupac|2pac", re.I)
 
+# 2026-12-31 (Ali): religious mourning chants (nowheh) and prayer recitations (doa) are kept out; other religious or political songs may stay.
+# whatever their source; checked on every track every run (earlier tracks too).
+CONTENT_BAD = re.compile(r"نوحه|(?<![a-z])(noha|nauha|nohe|nohay)(?![a-z])|دعای ?(کمیل|ندبه|توسل|عهد|فرج|سمات|جوشن|ابوحمزه|عرفه)|"
+                         r"(?<![a-z])du'?a'?[\s\-]*(e[\s\-]*)?(kumail|kumayl|nudba|tawassul|ahad|faraj|simat|jawshan|arafa)(?![a-z])", re.I)
+
 def get(url, tries=3):
     for i in range(tries):
         try:
@@ -623,6 +628,7 @@ def main():
     seen, uniq = set(), []
     for t in tracks:
         if t["id"] in seen or t["id"] in block["tracks"] or t["artist"]["id"] in block["artists"]: continue
+        if CONTENT_BAD.search(t.get("title") or ""): continue
         if t.get("source") == "Internet Archive":
             item = (re.search(r"/details/([^/?#]+)", t.get("page") or "") or [None, ""])[1]
             if item in block.get("releases", []) or any(item.startswith(x) for x in block.get("releasePrefixes", [])): continue
