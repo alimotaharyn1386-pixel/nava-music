@@ -81,7 +81,8 @@ jobs:
             python3 tools/audio_check.py merge /tmp/ac/*.json > /dev/null
             python3 tools/audio_check.py seed-control > /dev/null
             python3 tools/audio_check.py report > /dev/null
-            git add -A data/audio-*.json
+            python3 tools/audio_check.py tag                     # heard / held onto the catalogue at once
+            git add -A data/audio-*.json data/catalog.js data/pages
             git diff --cached --quiet && { echo "No change"; exit 0; }
             git commit -qm "Audio check (backfill)" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10

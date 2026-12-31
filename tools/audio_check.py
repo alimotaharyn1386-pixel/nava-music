@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catio  # noqa: E402
 
 VERSION = "ac1"
+HOLD_FROM = "2026-12-30"       # tracks added from this day on stay off the site until listened to (cmd_tag)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DATA = os.path.join(ROOT, "data")
 SCAN = os.path.join(DATA, "audio-scan.json")
@@ -440,9 +441,14 @@ def cmd_tag(_):
         if h: t["heard"] = h
         else: t.pop("heard", None)
         n[h or "-"] += 1
+        # 2026-12-31 (Ali yes): a track added from HOLD_FROM on stays off the site until it has been listened to;
+        # unreadable audio (err) is held too, the catalogue's own fails/drop rules handle those.
+        r = st.get(t["id"])
+        if (t.get("added") or "") >= HOLD_FROM and (not r or "err" in r): t["held"] = 1; n["held"] += 1
+        else: t.pop("held", None)
     head = open(catio.CAT, encoding="utf-8").readline()
     catio.write(d, head if head.startswith("/*") else "/* NAVA open catalogue. Do not edit by hand. */\n")
-    print("tag: voice", n["v"], "| instrumental", n["i"], "| no tag", n["-"])
+    print("tag: voice", n["v"], "| instrumental", n["i"], "| no tag", n["-"], "| held until listened to", n["held"])
 
 
 if __name__ == "__main__":
