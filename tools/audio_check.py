@@ -451,6 +451,34 @@ def cmd_tag(_):
     print("tag: voice", n["v"], "| instrumental", n["i"], "| no tag", n["-"], "| held until listened to", n["held"])
 
 
+def cmd_verify_harsh(a):
+    """2026-12-31 (Ali yes, issue 1 step 2): before a "harsh" track is removed it is listened to again from the
+    source's own file (origSrc), not NAVA's copy, so an old 64 kbps copy can never be the reason a track goes.
+    A track counts as confirmed only when it is harsh in the scan AND on the source's own file; unreadable = kept.
+    Writes data/audio-harsh-verify.json; removing confirmed tracks is a separate, reviewed blocklist change."""
+    rep = load_json(os.path.join(DATA, "audio-report.json"), {})
+    ids = [x["id"] for x in rep.get("harsh", [])]
+    T = {t["id"]: t for t in catio.read()["tracks"]}
+    sel = [T[i] for i in ids if i in T]
+    print(f"verify harsh: {len(sel)} tracks, listening to the source's own file", flush=True)
+    ear = Ear(); out = {}
+    def one(t):
+        o = t.get("origSrc") or t["src"]
+        clips, err = fetch(dict(t, src=o))
+        return t, o, clips, err
+    with cf.ThreadPoolExecutor(6) as ex:
+        for k, (t, o, clips, err) in enumerate(ex.map(one, sel), 1):
+            if clips is None: out[t["id"]] = {"from": o, "err": err, "confirmed": False}
+            else:
+                v = verdict({"v": VERSION, "clips": [ear.clip(x) for x in clips]})
+                out[t["id"]] = {"from": o, "harsh": v["harsh"], "why": v["harshWhy"], "confirmed": bool(v["harsh"]),
+                                "title": t.get("title"), "artist": (t.get("artist") or {}).get("name")}
+            if k % 20 == 0: print(f"  {k}/{len(sel)}", flush=True)
+    c = sum(v["confirmed"] for v in out.values()); e = sum("err" in v for v in out.values())
+    dump(os.path.join(DATA, "audio-harsh-verify.json"), {"checked": len(out), "confirmed": c, "unreadable": e, "tracks": out})
+    print(f"verify harsh: {c} confirmed of {len(out)} ({e} unreadable, kept)")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan")
@@ -458,7 +486,7 @@ if __name__ == "__main__":
     s.add_argument("--part", type=int, default=0); s.add_argument("--parts", type=int, default=1)
     s.add_argument("--control", type=int, default=6); s.add_argument("--out", default="audio-part.json")
     m = sub.add_parser("merge"); m.add_argument("parts_files", nargs="*")
-    sub.add_parser("report"); sub.add_parser("tag")
+    sub.add_parser("report"); sub.add_parser("tag"); sub.add_parser("verify-harsh")
     c = sub.add_parser("seed-control"); c.add_argument("--n", type=int, default=20); c.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    {"scan": cmd_scan, "merge": cmd_merge, "report": lambda _: report(), "tag": cmd_tag, "seed-control": cmd_seed_control}[a.cmd](a)
+    {"scan": cmd_scan, "merge": cmd_merge, "report": lambda _: report(), "tag": cmd_tag, "seed-control": cmd_seed_control, "verify-harsh": cmd_verify_harsh}[a.cmd](a)

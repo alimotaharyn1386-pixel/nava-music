@@ -1,0 +1,46 @@
+name: Harsh check from the source's own file (report only)
+# 2026-12-31 (Ali yes): every track the audio check calls "harsh" is listened to again from the source's own file
+# (not NAVA's copy). Writes data/audio-harsh-verify.json only; removals are a separate reviewed blocklist PR.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: catalog
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install YAMNet runtime (CPU)
+        run: pip install -q tensorflow-cpu==2.18.0 "scipy>=1.11"
+      - name: Cache the model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/yamnet
+          key: yamnet-1
+      - name: Listen again from the source
+        run: python3 tools/audio_check.py verify-harsh | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harsh-verify
+          path: data/audio-harsh-verify.json
+      - name: Commit the result only
+        run: |
+          git config user.name "NAVA catalogue bot"
+          git config user.email "alimotaharyn1386@gmail.com"
+          cp data/audio-harsh-verify.json /tmp/hv.json
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            cp /tmp/hv.json data/audio-harsh-verify.json
+            git add data/audio-harsh-verify.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Harsh check from the source's own file" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
