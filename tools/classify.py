@@ -147,6 +147,36 @@ def is_open(lic):
     return bool(re.match(r"^\s*(CC[ -]?(BY|0)|creative ?commons|public domain)", lic or "", re.I))
 
 
+# 2026-12-31 (Ali yes): the Persian shelves hold Persian music only, and Iranian classical music is its own genre.
+# Same rules every run (idempotent). Not-Persian titles leave the shelf (cat None -> fetch_catalog.shelf_assign puts
+# them on the shelf of their genre); data/persian-shelf.json lists artists known not to sing in Persian.
+NOT_FA_SCRIPT = re.compile(r"[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0900-\u097f\u0400-\u04ff\u0590-\u05ff]|[\u0679\u0688\u0691\u06ba\u06c1\u06d2\u06d3\u06be]|[\u0629\u0623\u0625]")
+NOT_FA_LANG = re.compile(r"(?<![a-z])(arabic|english|chinese|mandarin|hindi|urdu|turkish|spanish|french|german|russian|japanese|korean)(?![a-z])", re.I)
+FA_TRAD = re.compile(r"سنتور|سه ?تار|(?<![\w])تار(?![\w])|کمانچه|تنبک|تمبک|(?<![\w])دف(?![\w])|(?<![\w])نی(?![\w])|آواز|سنتی|دستگاه|ردیف|شاهنامه|"
+                     r"(?<![a-z])(santur|santoor|setar|kamancheh|kamancheh|tombak|tonbak|daf|avaz|dastgah|radif|shahnameh|tasnif|persian classical|persian traditional)(?![a-z])", re.I)
+try:
+    FA_SHELF = json.load(open(os.path.join(HERE, "..", "data", "persian-shelf.json"), encoding="utf-8"))
+except (OSError, ValueError):
+    FA_SHELF = {}
+
+
+def persian_guard(t):
+    if t.get("cat") not in ("persian", "persian-rap"):
+        return
+    title = t.get("title") or ""
+    if NOT_FA_SCRIPT.search(title) or NOT_FA_LANG.search(title) or (t.get("artist") or {}).get("id") in FA_SHELF.get("notPersianArtists", []):
+        t["cat"] = None
+        return
+    if t.get("cat") != "persian" or t.get("g") == "persian-traditional":
+        return
+    text = norm(title + " " + " ".join(t.get("tags") or []) + " " + (t.get("artist") or {}).get("name", "") + " " + (t.get("text") or ""))
+    if (t.get("g") == "classical" and not t.get("sub")) or (t.get("g") in ("classical", "world", "folk-regional", "other", "experimental") and FA_TRAD.search(text)):
+        heard = t.get("heard")
+        sub = "avaz" if heard == "v" else "instrumental-traditional" if heard == "i" or t.get("vocal") == "instrumental" else None
+        t["g"], t["sub"], t["genre"] = "persian-traditional", sub, GLABEL["persian-traditional"]
+        t["energy"], t["moods"] = mood_for(t, t["g"], sub, t.get("vocal"))
+
+
 def classify(t):
     g, sub = genre_for(t)
     who = (t.get("title") or "") + " " + " ".join(t.get("tags") or [])
@@ -189,6 +219,7 @@ def annotate(data):
     data["tracks"], merged = dedupe(data["tracks"])
     for t in data["tracks"]:
         t.update(classify(t))
+        persian_guard(t)
     data["genres"] = labels()
     if merged:
         data["merged"] = sorted({m["id"]: m for m in (data.get("merged") or []) + merged}.values(), key=lambda m: m["id"])
