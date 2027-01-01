@@ -1207,6 +1207,7 @@
     "Every imported file will be removed from this device.": "همه‌ی فایل‌های واردشده از این دستگاه حذف می‌شوند.",
     "All imports deleted": "همه‌ی فایل‌های واردشده حذف شدند",
     "Delete playlist?": "پلی‌لیست حذف شود؟",
+    "Press and hold the button to confirm.": "برای تأیید، دکمه را نگه دارید.",
     "Description": "توضیحات",
     "Add": "افزودن",
     "Added": "اضافه شد",

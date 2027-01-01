@@ -10,7 +10,35 @@
   ui.reduced = reduced;
 
   /* ---------- queue rows ---------- */
-  function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop } = {}) {
+  /* 2027-01-01 (Ali, issue 13): on touch, a queue row follows the finger sideways and, past a third of its width,
+     slides out and leaves the queue; short of that it springs back. Vertical scrolling is untouched (touch-action:
+     pan-y); the Remove button stays for mouse, keyboard and screen readers. Reduced motion: no slide, same result. */
+  function swipeOut(row, onRemove) {
+    let sx = null, sy = null, dx = 0, on = false;
+    row.addEventListener("touchstart", (e) => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; on = false; }, { passive: true });
+    row.addEventListener("touchmove", (e) => {
+      if (sx == null) return;
+      const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      if (!on && Math.abs(x) > 12 && Math.abs(x) > Math.abs(y) * 1.5) on = true;
+      if (!on) { if (Math.abs(y) > 12) sx = null; return; }
+      dx = x; row.style.transform = `translate3d(${dx}px,0,0)`; row.style.opacity = String(Math.max(0.3, 1 - Math.abs(dx) / row.offsetWidth));
+    }, { passive: true });
+    const end = () => {
+      if (sx == null) return; sx = null; if (!on) return;
+      const w = row.offsetWidth, still = document.documentElement.getAttribute("data-motion") === "reduce";
+      if (Math.abs(dx) > w / 3) {
+        if (still || !row.animate) { onRemove(); return; }
+        const a = row.animate([{ transform: `translate3d(${dx}px,0,0)`, opacity: row.style.opacity }, { transform: `translate3d(${Math.sign(dx) * w}px,0,0)`, opacity: 0 }], { duration: NV.motion.dur("short4"), easing: NV.motion.ease.standard, fill: "forwards" });
+        a.onfinish = () => onRemove();
+      } else {
+        if (!still && row.animate) row.animate([{ transform: `translate3d(${dx}px,0,0)` }, { transform: "translate3d(0,0,0)" }], { duration: NV.motion.dur("short4"), easing: NV.motion.ease.standard });
+        row.style.transform = ""; row.style.opacity = "";
+      }
+    };
+    row.addEventListener("touchend", end, { passive: true });
+    row.addEventListener("touchcancel", end, { passive: true });
+  }
+  function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop, onRemove } = {}) {
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
@@ -18,6 +46,7 @@
         h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
+    if (onRemove) { row.classList.add("swipe"); swipeOut(row, onRemove); }
     if (draggable) {
       row.draggable = true;
       row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); row.style.opacity = 0.4; });
@@ -39,13 +68,13 @@
     }
     if (p.upNext.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next in queue" }), h("button", { class: "btn btn-sm", type: "button", text: "Clear", onclick: () => { const old = p.upNext.slice(); p.upNext = []; NV.bus.emit("queue"); p.persist(); NV.toast("Queue cleared", { undo: () => { p.upNext = old; NV.bus.emit("queue"); } }); } })));
-      p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i),
+      p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i), onRemove: () => p.removeUpNext(i),
         ops: [opB("up", "Move up", () => p.moveUpNext(i, i - 1)), opB("down", "Move down", () => p.moveUpNext(i, i + 1)), opB("close", "Remove from queue", () => p.removeUpNext(i))] })));
     }
     const up = p.upcoming();
     if (up.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next from: " + (p.ctx.label || "your selection") }), p.ctx.href ? h("a", { class: "btn btn-sm", href: p.ctx.href, text: "Open" }) : null));
-      up.slice(0, limit).forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveCtx(a, b), onPlay: () => p.jumpCtx(i),
+      up.slice(0, limit).forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveCtx(a, b), onPlay: () => p.jumpCtx(i), onRemove: () => p.removeCtx(i),
         ops: [opB("up", "Move up", () => p.moveCtx(i, i - 1)), opB("down", "Move down", () => p.moveCtx(i, i + 1)), opB("close", "Remove", () => p.removeCtx(i))] })));
       if (up.length > limit) frag.appendChild(h("p", { class: "note", text: `+ ${up.length - limit} more` }));
     }

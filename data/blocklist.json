@@ -1,5 +1,5 @@
 {
- "note": "Tracks or artists to keep out of the catalogue (ids from data/catalog.js), e.g. a fan upload of someone else's song. 'releases': Internet Archive items kept out whole (hate, satanic or crude titles/art; reviewed 2026-12-20). 'releasePrefixes': whole IA labels kept out (SBTR = a black-metal netlabel with satanic and hate titles). 2026-12-31 (Ali yes, issue 1 step 2): tracks the audio check found harsh to the ear (clipped, noisy, shrill, muffled; two signals at least) both in NAVA's scan and again on the source's own file; evidence per track in data/audio-harsh-verify.json.",
+ "note": "Tracks or artists to keep out of the catalogue (ids from data/catalog.js), e.g. a fan upload of someone else's song. 'releases': Internet Archive items kept out whole (hate, satanic or crude titles/art; reviewed 2026-12-20). 'releasePrefixes': whole IA labels kept out (SBTR = a black-metal netlabel with satanic and hate titles). 2026-12-31 (Ali yes, issue 1 step 2): tracks the audio check found harsh to the ear (clipped, noisy, shrill, muffled; two signals at least) both in NAVA's scan and again on the source's own file; evidence per track in data/audio-harsh-verify.json. 2027-01-01: jm2019-04-05 (a fan upload of a John Mayer concert marked CC BY-ND by the uploader, who does not hold the rights) is out: legal sources only.",
  "tracks": [
   "au-3mP4Ndv",
   "au-8ZB55A9",
@@ -173,7 +173,8 @@
   "jamendo-124318",
   "jamendo-128787",
   "jamendo-133646",
-  "jamendo-455610"
+  "jamendo-455610",
+  "jm2019-04-05"
  ],
  "releasePrefixes": [
   "SBTR"

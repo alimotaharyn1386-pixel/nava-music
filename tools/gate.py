@@ -20,6 +20,12 @@ The gate, run in catalog.yml after the audio check, the voice tag and the musica
     catalogue is retired in one run (the catalogue's own stop rule is 5 %).
   * Decisions live in data/quality-gate.json; tools/fetch_catalog.py keeps rejected and retired tracks out for good.
 
+  * Ceiling (Ali 2027-01-01, "yes, a very good idea"): on the site, instrumental tracks are at most SHARE_MAX of the
+    tracks whose voice was heard. The weakest instrumentals beyond it (lowest rank inside their own genre) rest off the
+    lists ("rest": js/data.js keeps them out of every shelf, genre, album, artist page and mix, but a liked song,
+    a playlist entry, the history or a shared link still plays them); nothing is deleted, and each run works the set out again, so a resting track comes back as voice
+    tracks arrive. Classical, cinematic, Persian traditional, Persian and curated tracks never rest.
+
   python3 tools/gate.py            decide, apply to the catalogue, write data/quality-gate.json
   python3 tools/gate.py --dry      decide and print, change nothing
 """
@@ -38,6 +44,8 @@ WEAK_CE = 5.5
 WEAK_SCORE = 60
 MARGIN = 10
 RETIRE_MAX = 0.03
+SHARE_MAX = 0.5
+NATURAL_INSTRUMENTAL = {"classical", "cinematic", "persian-traditional"}
 EXEMPT_CATS = {"persian", "persian-rap", "historic"}
 CURATED = ("ia-mortaz", "ia-isolation", "ia-fading-colors", "ia-dawn-of-darkness", "ia-loc-jukebox")
 
@@ -110,8 +118,27 @@ def main(dry=False):
     gone = set(retire) | {t["id"] for t in new if t["id"] in st["rejected"]}
     kept = [t for t in T if t["id"] not in gone and t["id"] not in st["retired"] and t["id"] not in st["rejected"]]
     for t in kept:
+        t.pop("rest", None)
         if t["id"] in held: t["held"] = 1
-    vis = [t for t in kept if not t.get("held")]
+    # ceiling: the weakest instrumentals beyond SHARE_MAX rest off the site (reversible, worked out again every run)
+    vis0 = [t for t in kept if not t.get("held")]
+    ni0 = sum(1 for t in vis0 if q[t["id"]]["voice"] == "instrumental")
+    nv0 = sum(1 for t in vis0 if q[t["id"]]["voice"] == "vocal")
+    over = ni0 - int(SHARE_MAX / (1 - SHARE_MAX) * nv0)
+    rest = []
+    if over > 0:
+        sc2 = collections.defaultdict(list)
+        for t in vis0: sc2[t.get("g")].append(q[t["id"]]["s"])
+        for g in sc2: sc2[g].sort()
+        import bisect
+        rank = lambda t: bisect.bisect_left(sc2[t.get("g")], q[t["id"]]["s"]) / max(1, len(sc2[t.get("g")]) - 1)
+        cand = [t for t in vis0 if q[t["id"]]["voice"] == "instrumental" and not protected(t) and t.get("g") not in NATURAL_INSTRUMENTAL]
+        cand.sort(key=lambda t: (rank(t), q[t["id"]]["s"]))
+        rest = cand[:over]
+        for t in rest: t["rest"] = 1
+    n["resting (ceiling)"] = len(rest)
+    st["resting"] = len(rest)
+    vis = [t for t in kept if not t.get("held") and not t.get("rest")]
     ni = sum(1 for t in vis if q[t["id"]]["voice"] == "instrumental")
     nv = sum(1 for t in vis if q[t["id"]]["voice"] == "vocal")
     summ = {"date": today, "tracks": len(T), "after": len(kept), "visible": len(vis), "instrumentalVisible": ni, "vocalVisible": nv,

@@ -322,6 +322,11 @@
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   /* id indexes so adding thousands of catalogue tracks stays linear */
   const TID = new Set(tracks.map((t) => t.id)), AID = new Map(), ALID = new Map();
+  /* 2027-01-01 (Ali): tracks resting under the instrumental ceiling (catalogue "rest": 1, tools/gate.py) are kept out of
+     every list, shelf, genre, album and artist page and every mix, but stay playable by id, so a liked song, a playlist
+     entry, the history or a shared link still opens them. Their artist/album, when not otherwise on the site, is
+     known by id only (RA / RAL). */
+  const resting = [], RA = new Map(), RAL = new Map();
   /* 2026-12-31 (issue 4): the source's descriptive tags, lower-cased, without format words or the artist's own name;
        "More like this" and autoplay compare them (shared style words such as ambient, techno, guitar, filmscore) */
     const TAG_SKIP = new Set(["single", "album", "ep", "lp", "music", "song", "track", "neutral", "free", "cc", "creative commons", "netlabel", "netlabels", "mp3", "jamendo", "audius", "various"]);
@@ -361,8 +366,12 @@
       const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
       const hiOf = (y) => { const p = y.artist.img || y.cover; return p && p === y.cover && /^https:\/\/usercontent\.jamendo\.com\//.test(y.origCover || "") ? y.origCover : undefined; };
-      if (!seenA.has(x.artist.id)) {
-        seenA.add(x.artist.id);
+      const REST = !!x.rest;
+      if (REST && !seenA.has(x.artist.id)) {
+        if (!RA.has(x.artist.id)) RA.set(x.artist.id, { id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), rest: 1 });
+      } else if (!seenA.has(x.artist.id)) {
+        seenA.add(x.artist.id); RA.delete(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
           art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) }); AID.set(x.artist.id, artists[artists.length - 1]);
       } else { const a = AID.get(x.artist.id) || artists.find((y) => y.id === x.artist.id);
@@ -372,13 +381,15 @@
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && (ALID.get(alId) || albums.find((y) => y.id === alId));
-      if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
-      if (!have) ALID.set(alId, albums[albums.length - 1]);
-      tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+      if (REST) { const gh = RAL.get(alId); if (gh) gh.tracks.push(x.id); else if (!have) RAL.set(alId, { id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: "", page: x.album && x.album.page, vpn: !!x.vpn, rest: 1 }); }
+      else if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
+      else if (!REST) albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      if (!have && !REST) ALID.set(alId, albums[albums.length - 1]);
+      (REST ? resting : tracks).push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), tagMood: SRC_MOOD[x.mood] || undefined /* the source's own mood tag (Home mood rows use only this) */, stags: simTags(x, x.artist.name) /* 2026-12-31 issue 4: descriptive source tags for "More like this" */, moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, plays: x.plays || 0, text: x.text || "", lrc: x.lrc || undefined /* official lyrics only (Jamendo API) */ });
-      if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
+      if (M && REST) { M.T[x.id] = resting[resting.length - 1]; const al = ALID.get(alId) || RAL.get(alId); if (al && !M.AL[al.id]) M.AL[al.id] = al; const ar = AID.get(x.artist.id) || RA.get(x.artist.id); if (ar && !M.A[ar.id]) M.A[ar.id] = ar; }
+      else if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
     const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
@@ -507,7 +518,7 @@
     artists.forEach((a) => { if (!a.gs) a.gs = [...(gsBy.get(a.id) || [])]; }); }
   NV.data = {
     MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
-    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists.concat(extraLists)), extraLists,
+    A: Object.assign(byId([...RA.values()]), byId(artists)), AL: Object.assign(byId([...RAL.values()]), byId(albums)), T: Object.assign(byId(resting), byId(tracks)), resting, P: byId(playlists.concat(extraLists)), extraLists,
     G, TX: byId(TAX),
     /* main genres (or one main genre's subgenres) that have at least one track, with their track ids */
     genreTree() {

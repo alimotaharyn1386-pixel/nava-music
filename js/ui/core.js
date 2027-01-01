@@ -499,7 +499,7 @@
     if (body) box.appendChild(body);
     let closed = false;
     const close = (val) => { if (closed) return; closed = true; NV.dismiss(scrim); document.removeEventListener("keydown", key, true); if (prev && prev.focus) prev.focus(); onClose && onClose(val); };
-    if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: () => { if (a.onClick && a.onClick() === false) return; close(a.value); } }))));
+    if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => { const b = h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: (e) => { if (a.hold && e.detail > 0 && !b._held) return; if (a.onClick && a.onClick() === false) return; close(a.value); } }); if (a.hold) holdToConfirm(b); return b; })));
     function key(e) {
       if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); }
       if (e.key === "Tab") {
@@ -517,8 +517,21 @@
     if (first) setTimeout(() => first.focus(), 20);
     return close;
   };
-  NV.confirm = (title, text, ok = "Confirm", danger = true) => new Promise((res) => {
-    NV.dialog({ title, body: h("p", { class: "muted", text }), actions: [{ label: "Cancel", value: false }, { label: ok, primary: !danger, danger, value: true }], onClose: (v) => res(!!v) });
+  /* 2027-01-01 (Ali, issue 14): a destructive button that asks to be held: with a finger or mouse it must be held
+     for HOLD_MS while a fill runs across it (transform only); letting go early cancels. Keyboard and screen-reader
+     activation (Enter / Space, click detail 0) confirm at once, so the dialog stays fully accessible. */
+  const HOLD_MS = 900;
+  function holdToConfirm(b) {
+    b.classList.add("nv-hold"); b.style.setProperty("--nv-hold-ms", HOLD_MS + "ms"); b.appendChild(h("span", { class: "nv-hold-fill", "aria-hidden": "true" }));
+    let timer = null;
+    const stop = () => { clearTimeout(timer); timer = null; b.classList.remove("nv-holding"); };
+    b.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; b._held = false; b.classList.add("nv-holding"); timer = setTimeout(() => { timer = null; b._held = true; b.classList.remove("nv-holding"); b.click(); }, HOLD_MS); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => { if (timer) stop(); }));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  NV.confirm = (title, text, ok = "Confirm", danger = true, opts = {}) => new Promise((res) => {
+    const body = opts.hold ? h("div", {}, h("p", { class: "muted", text }), h("p", { class: "note", text: "Press and hold the button to confirm." })) : h("p", { class: "muted", text });
+    NV.dialog({ title, body, actions: [{ label: "Cancel", value: false }, { label: ok, primary: !danger, danger, value: true, hold: !!opts.hold }], onClose: (v) => res(!!v) });
   });
 
   /* ---------- context menu ---------- */
