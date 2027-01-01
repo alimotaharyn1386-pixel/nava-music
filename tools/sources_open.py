@@ -67,7 +67,13 @@ def _state():
     except Exception: return {"read": []}
 IA_READ = None   # set by ia_grow, written into the report by fetch_catalog.write
 
-def ia_grow(taken_artists, per_run_items=int(os.environ.get("IA_ITEMS_PER_RUN", "150"))):
+# 2027-01-01 (Ali: root out the growth of instrumentals): two thirds of each run's releases come from items whose own
+# subject tags point to songs (rock, pop, folk, rap, singer ...); Netlabels and archived Jamendo are otherwise mostly
+# instrumental electronic music. tools/gate.py still listens to every track before it reaches the site. Fewer releases
+# per run (150 -> 60 per collection) so the musical-quality check keeps up with what comes in.
+VOCAL_SUBJECTS = "subject:(vocal OR vocals OR singer OR songwriter OR singing OR song OR songs OR rap OR \"hip hop\" OR indie OR pop OR rock OR folk OR punk OR soul OR acoustic OR chanson OR ballad)"
+
+def ia_grow(taken_artists, per_run_items=int(os.environ.get("IA_ITEMS_PER_RUN", "60"))):
     """read the next releases (by downloads) not read before, from both collections, and return the passing tracks."""
     st = _state(); read = set(st.get("read") or [])
     out = []
@@ -76,7 +82,14 @@ def ia_grow(taken_artists, per_run_items=int(os.environ.get("IA_ITEMS_PER_RUN", 
             listing = IA.scrape(f"collection:{coll} AND mediatype:audio", limit=None)
         except Exception as e:
             print("IA listing failed", coll, e, file=sys.stderr); continue
-        todo = [x for x in sorted(listing, key=lambda x: -(x.get("downloads") or 0)) if x["identifier"] not in read][:per_run_items]
+        try:
+            songs = IA.scrape(f"collection:{coll} AND mediatype:audio AND {VOCAL_SUBJECTS}", limit=None)
+        except Exception as e:
+            print("IA song listing failed", coll, e, file=sys.stderr); songs = []
+        by_dl = lambda L: [x for x in sorted(L, key=lambda x: -(x.get("downloads") or 0)) if x["identifier"] not in read]
+        todo = by_dl(songs)[: per_run_items * 2 // 3]
+        ids = {x["identifier"] for x in todo}
+        todo += [x for x in by_dl(listing) if x["identifier"] not in ids][: per_run_items - len(todo)]
         metas = {}
         def one(x):
             try: return x["identifier"], IA.metadata(x["identifier"])

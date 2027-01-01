@@ -37,6 +37,7 @@ def todo(tracks, have, part, parts, max_new):
         return (not r or r.get("v") != VERSION or ("err" in r and r.get("tries", 1) < 3)
                 or (mq.get(t["id"]) and r.get("mq", 64) != mq[t["id"]] and "/releases/download/" in t.get("src", "")))
     need = [t for t in tracks if t.get("src") and due(t, have.get(t["id"]))]
+    need.sort(key=lambda t: t.get("added") or "", reverse=True)     # new tracks first: the gate waits on them
     au = [t for t in need if A.is_audius(t)]
     other = [t for t in need if not A.is_audius(t)][part::parts]
     mine_au = au[part::A.AUDIUS_PARTS] if part < A.AUDIUS_PARTS else []
