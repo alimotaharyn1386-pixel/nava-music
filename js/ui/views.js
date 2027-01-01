@@ -543,7 +543,7 @@
   };
   ui.deletePlaylist = async function (id) {
     const p = NV.store.playlist(id);
-    if (!(await NV.confirm("Delete playlist?", `“${p.title}” will be removed from this device.`, "Delete"))) return;
+    if (!(await NV.confirm("Delete playlist?", `“${p.title}” will be removed from this device.`, "Delete", true, { hold: true }))) return;
     NV.store.deletePlaylist(id); NV.go("#/library");
     NV.toast("Deleted " + p.title, { undo: () => NV.store.savePlaylist(p) });
   };

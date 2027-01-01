@@ -10,8 +10,18 @@
   /* ---------- shared actions ---------- */
   ui.like = function (id) {
     const t = NV.track(id); if (!t) return;
+    const from = document.activeElement;
     const on = NV.store.toggle("likes", id);
+    if (on) ui.burst(from && from.matches && from.matches("button") && from.querySelector("svg") ? from : document.querySelector(`[data-like="${CSS.escape(id)}"]`));
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
+  };
+  /* 2027-01-01 (Ali, issue 12): liking a song gives a small celebration on the heart that was pressed: the heart pops
+     and a dotted ring spreads and fades (transform/opacity only, two animations, nothing under reduced motion). */
+  ui.burst = function (el) {
+    if (!el || document.documentElement.getAttribute("data-motion") === "reduce") return;
+    el.classList.remove("nv-burst"); void el.offsetWidth; el.classList.add("nv-burst");
+    const ring = h("span", { class: "nv-ring", "aria-hidden": "true" }); el.appendChild(ring);
+    setTimeout(() => { ring.remove(); el.classList.remove("nv-burst"); }, 700);
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
   ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Library" : "Removed from Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };

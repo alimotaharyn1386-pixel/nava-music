@@ -580,6 +580,11 @@ try {
   /* adds one source track (snapshot or live); returns true when it is new. Also used by js/live.js. */
   /* id indexes so adding thousands of catalogue tracks stays linear */
   const TID = new Set(tracks.map((t) => t.id)), AID = new Map(), ALID = new Map();
+  /* 2027-01-01 (Ali): tracks resting under the instrumental ceiling (catalogue "rest": 1, tools/gate.py) are kept out of
+     every list, shelf, genre, album and artist page and every mix, but stay playable by id, so a liked song, a playlist
+     entry, the history or a shared link still opens them. Their artist/album, when not otherwise on the site, is
+     known by id only (RA / RAL). */
+  const resting = [], RA = new Map(), RAL = new Map();
   /* 2026-12-31 (issue 4): the source's descriptive tags, lower-cased, without format words or the artist's own name;
        "More like this" and autoplay compare them (shared style words such as ambient, techno, guitar, filmscore) */
     const TAG_SKIP = new Set(["single", "album", "ep", "lp", "music", "song", "track", "neutral", "free", "cc", "creative commons", "netlabel", "netlabels", "mp3", "jamendo", "audius", "various"]);
@@ -619,8 +624,12 @@ try {
       const mf = x.cat === "historic" ? { moods: [], energy: .4 } : Array.isArray(x.moods) && x.moods.length && typeof x.energy === "number" ? { moods: x.moods.filter((m) => MOODS.includes(m)), energy: x.energy } : moodFor(x, tg, tsub, vocal);
       /* the artist page header asks Jamendo for its largest official cover size when the picture is a locally mirrored (300 px) copy of a Jamendo cover */
       const hiOf = (y) => { const p = y.artist.img || y.cover; return p && p === y.cover && /^https:\/\/usercontent\.jamendo\.com\//.test(y.origCover || "") ? y.origCover : undefined; };
-      if (!seenA.has(x.artist.id)) {
-        seenA.add(x.artist.id);
+      const REST = !!x.rest;
+      if (REST && !seenA.has(x.artist.id)) {
+        if (!RA.has(x.artist.id)) RA.set(x.artist.id, { id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
+          art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), rest: 1 });
+      } else if (!seenA.has(x.artist.id)) {
+        seenA.add(x.artist.id); RA.delete(x.artist.id);
         artists.push({ id: x.artist.id, name: x.artist.name, kind: "classic", cat: "open", source: x.source, page: x.artist.page, genres: [g], gs: [tg], img: x.artist.img || x.cover || null, bio: x.artist.bio || "",
           art: x.artist.img || x.cover ? undefined : drawn(x.artist.id, "initial", firstLetter(x.artist.name)), imgOff: x.coverOff && !x.artist.img ? 1 : undefined, imgHi: hiOf(x) }); AID.set(x.artist.id, artists[artists.length - 1]);
       } else { const a = AID.get(x.artist.id) || artists.find((y) => y.id === x.artist.id);
@@ -630,13 +639,15 @@ try {
       // a track that belongs to an album on the source joins that album; otherwise it is a single
       const alId = x.album && x.album.id ? x.album.id : "al-" + x.id;
       const have = alId !== "al-" + x.id && (ALID.get(alId) || albums.find((y) => y.id === alId));
-      if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
-      else albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
-      if (!have) ALID.set(alId, albums[albums.length - 1]);
-      tracks.push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
+      if (REST) { const gh = RAL.get(alId); if (gh) gh.tracks.push(x.id); else if (!have) RAL.set(alId, { id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name), title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: "", page: x.album && x.album.page, vpn: !!x.vpn, rest: 1 }); }
+      else if (have) { have.tracks.push(x.id); have.type = "Album"; have.vpn = have.vpn && !!x.vpn; }
+      else if (!REST) albums.push({ id: alId, cover: x.cover || null, art: x.cover ? undefined : paperCover(alId, (x.album && x.album.title) || x.title, x.artist.name),   /* 2026-12-20: one typographic sleeve for every release without art */ title: (x.album && x.album.title) || x.title, artistId: x.artist.id, kind: "classic", cat: "open", shelf: x.cat, genre: g, type: "Single", year: x.year || x.source, tracks: [x.id], text: x.text || "", page: x.album && x.album.page, vpn: !!x.vpn });
+      if (!have && !REST) ALID.set(alId, albums[albums.length - 1]);
+      (REST ? resting : tracks).push({ id: x.id, title: x.title, origTitle: x.origTitle, artistId: x.artist.id, albumId: alId, performer: x.performer || x.artist.name, licence: x.licence, licenceUrl: x.licenceUrl, kind: "classic", cat: "open", source: x.source, via: x.via,
         src: x.src, alt: (() => { const a = (x.alt || []).map((u) => (u[0] === "@" ? "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/" + u.slice(1) + "/" + x.id + ".mp3" : u)).concat(x.origSrc ? [x.origSrc] : []).filter((u, i, all) => u && u !== x.src && all.indexOf(u) === i); return a.length ? a : undefined; })(), attribution: x.attribution || undefined, modified: x.modified || undefined, nc: x.nc || undefined, nd: x.nd || undefined, credits: x.credits || undefined, shard: x.shard || undefined,
         page: x.page, vpn: !!x.vpn, shelf: x.cat, added: x.added || "", genre: g, g: tg, sub: tsub, vocal, licenceKind: x.licenceKind || (isOpenLic(x.licence) ? "open" : "restricted"), tagMood: SRC_MOOD[x.mood] || undefined /* the source's own mood tag (Home mood rows use only this) */, stags: simTags(x, x.artist.name) /* 2026-12-31 issue 4: descriptive source tags for "More like this" */, moods: mf.moods, energy: mf.energy, year: x.year || null, dur: x.dur || undefined, plays: x.plays || 0, text: x.text || "", lrc: x.lrc || undefined /* official lyrics only (Jamendo API) */ });
-      if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
+      if (M && REST) { M.T[x.id] = resting[resting.length - 1]; const al = ALID.get(alId) || RAL.get(alId); if (al && !M.AL[al.id]) M.AL[al.id] = al; const ar = AID.get(x.artist.id) || RA.get(x.artist.id); if (ar && !M.A[ar.id]) M.A[ar.id] = ar; }
+      else if (M) { M.T[x.id] = tracks[tracks.length - 1]; const al = albums.find((y) => y.id === (x.album && x.album.id ? x.album.id : "al-" + x.id)); if (al) M.AL[al.id] = al; const ar = artists.find((y) => y.id === x.artist.id); if (ar) M.A[ar.id] = ar; }
     return true;
   }
     const isRap = (g) => /hip-?hop|rap|trap|drill/i.test(g || "");
@@ -765,7 +776,7 @@ try {
     artists.forEach((a) => { if (!a.gs) a.gs = [...(gsBy.get(a.id) || [])]; }); }
   NV.data = {
     MOODS, GENRES, TAX, artists, albums, tracks, playlists, openShelves, addOpen, catalogUpdated: (CAT && CAT.updated) || null,
-    A: byId(artists), AL: byId(albums), T: byId(tracks), P: byId(playlists.concat(extraLists)), extraLists,
+    A: Object.assign(byId([...RA.values()]), byId(artists)), AL: Object.assign(byId([...RAL.values()]), byId(albums)), T: Object.assign(byId(resting), byId(tracks)), resting, P: byId(playlists.concat(extraLists)), extraLists,
     G, TX: byId(TAX),
     /* main genres (or one main genre's subgenres) that have at least one track, with their track ids */
     genreTree() {
@@ -3705,7 +3716,7 @@ try {
     if (body) box.appendChild(body);
     let closed = false;
     const close = (val) => { if (closed) return; closed = true; NV.dismiss(scrim); document.removeEventListener("keydown", key, true); if (prev && prev.focus) prev.focus(); onClose && onClose(val); };
-    if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: () => { if (a.onClick && a.onClick() === false) return; close(a.value); } }))));
+    if (actions.length) box.appendChild(h("div", { class: "row-end" }, actions.map((a) => { const b = h("button", { type: "button", class: "btn" + (a.primary ? " btn-primary" : "") + (a.danger ? " btn-danger" : ""), text: a.label, onclick: (e) => { if (a.hold && e.detail > 0 && !b._held) return; if (a.onClick && a.onClick() === false) return; close(a.value); } }); if (a.hold) holdToConfirm(b); return b; })));
     function key(e) {
       if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); }
       if (e.key === "Tab") {
@@ -3723,8 +3734,21 @@ try {
     if (first) setTimeout(() => first.focus(), 20);
     return close;
   };
-  NV.confirm = (title, text, ok = "Confirm", danger = true) => new Promise((res) => {
-    NV.dialog({ title, body: h("p", { class: "muted", text }), actions: [{ label: "Cancel", value: false }, { label: ok, primary: !danger, danger, value: true }], onClose: (v) => res(!!v) });
+  /* 2027-01-01 (Ali, issue 14): a destructive button that asks to be held: with a finger or mouse it must be held
+     for HOLD_MS while a fill runs across it (transform only); letting go early cancels. Keyboard and screen-reader
+     activation (Enter / Space, click detail 0) confirm at once, so the dialog stays fully accessible. */
+  const HOLD_MS = 900;
+  function holdToConfirm(b) {
+    b.classList.add("nv-hold"); b.style.setProperty("--nv-hold-ms", HOLD_MS + "ms"); b.appendChild(h("span", { class: "nv-hold-fill", "aria-hidden": "true" }));
+    let timer = null;
+    const stop = () => { clearTimeout(timer); timer = null; b.classList.remove("nv-holding"); };
+    b.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; b._held = false; b.classList.add("nv-holding"); timer = setTimeout(() => { timer = null; b._held = true; b.classList.remove("nv-holding"); b.click(); }, HOLD_MS); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => { if (timer) stop(); }));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  NV.confirm = (title, text, ok = "Confirm", danger = true, opts = {}) => new Promise((res) => {
+    const body = opts.hold ? h("div", {}, h("p", { class: "muted", text }), h("p", { class: "note", text: "Press and hold the button to confirm." })) : h("p", { class: "muted", text });
+    NV.dialog({ title, body, actions: [{ label: "Cancel", value: false }, { label: ok, primary: !danger, danger, value: true, hold: !!opts.hold }], onClose: (v) => res(!!v) });
   });
 
   /* ---------- context menu ---------- */
@@ -4025,8 +4049,18 @@ try {
   /* ---------- shared actions ---------- */
   ui.like = function (id) {
     const t = NV.track(id); if (!t) return;
+    const from = document.activeElement;
     const on = NV.store.toggle("likes", id);
+    if (on) ui.burst(from && from.matches && from.matches("button") && from.querySelector("svg") ? from : document.querySelector(`[data-like="${CSS.escape(id)}"]`));
     NV.toast(on ? "Saved to Liked Songs" : "Removed from Liked Songs", { undo: () => NV.store.toggle("likes", id, !on) });
+  };
+  /* 2027-01-01 (Ali, issue 12): liking a song gives a small celebration on the heart that was pressed: the heart pops
+     and a dotted ring spreads and fades (transform/opacity only, two animations, nothing under reduced motion). */
+  ui.burst = function (el) {
+    if (!el || document.documentElement.getAttribute("data-motion") === "reduce") return;
+    el.classList.remove("nv-burst"); void el.offsetWidth; el.classList.add("nv-burst");
+    const ring = h("span", { class: "nv-ring", "aria-hidden": "true" }); el.appendChild(ring);
+    setTimeout(() => { ring.remove(); el.classList.remove("nv-burst"); }, 700);
   };
   ui.follow = function (aid) { const on = NV.store.toggle("follows", aid); NV.toast(on ? "Following " + NV.data.A[aid].name : "Unfollowed " + NV.data.A[aid].name); };
   ui.saveAlbum = function (alid) { const on = NV.store.toggle("savedAlbums", alid); NV.toast(on ? "Saved to Library" : "Removed from Library", { undo: () => NV.store.toggle("savedAlbums", alid, !on) }); };
@@ -4358,7 +4392,35 @@ try {
   ui.reduced = reduced;
 
   /* ---------- queue rows ---------- */
-  function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop } = {}) {
+  /* 2027-01-01 (Ali, issue 13): on touch, a queue row follows the finger sideways and, past a third of its width,
+     slides out and leaves the queue; short of that it springs back. Vertical scrolling is untouched (touch-action:
+     pan-y); the Remove button stays for mouse, keyboard and screen readers. Reduced motion: no slide, same result. */
+  function swipeOut(row, onRemove) {
+    let sx = null, sy = null, dx = 0, on = false;
+    row.addEventListener("touchstart", (e) => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; on = false; }, { passive: true });
+    row.addEventListener("touchmove", (e) => {
+      if (sx == null) return;
+      const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      if (!on && Math.abs(x) > 12 && Math.abs(x) > Math.abs(y) * 1.5) on = true;
+      if (!on) { if (Math.abs(y) > 12) sx = null; return; }
+      dx = x; row.style.transform = `translate3d(${dx}px,0,0)`; row.style.opacity = String(Math.max(0.3, 1 - Math.abs(dx) / row.offsetWidth));
+    }, { passive: true });
+    const end = () => {
+      if (sx == null) return; sx = null; if (!on) return;
+      const w = row.offsetWidth, still = document.documentElement.getAttribute("data-motion") === "reduce";
+      if (Math.abs(dx) > w / 3) {
+        if (still || !row.animate) { onRemove(); return; }
+        const a = row.animate([{ transform: `translate3d(${dx}px,0,0)`, opacity: row.style.opacity }, { transform: `translate3d(${Math.sign(dx) * w}px,0,0)`, opacity: 0 }], { duration: NV.motion.dur("short4"), easing: NV.motion.ease.standard, fill: "forwards" });
+        a.onfinish = () => onRemove();
+      } else {
+        if (!still && row.animate) row.animate([{ transform: `translate3d(${dx}px,0,0)` }, { transform: "translate3d(0,0,0)" }], { duration: NV.motion.dur("short4"), easing: NV.motion.ease.standard });
+        row.style.transform = ""; row.style.opacity = "";
+      }
+    };
+    row.addEventListener("touchend", end, { passive: true });
+    row.addEventListener("touchcancel", end, { passive: true });
+  }
+  function qrow(id, { cur, onPlay, ops = [], draggable, i, onDrop, onRemove } = {}) {
     const t = NV.track(id); if (!t) return null;
     const row = h("div", { class: "qrow" + (cur ? " cur" : ""), "data-id": id, role: "listitem" },
       onPlay ? NV.coverPlay(NV.artEl(t, "track", { size: 40 }), id, onPlay, { open: false }) : NV.artEl(t, "track", { size: 40 }),
@@ -4366,6 +4428,7 @@ try {
         h("span", { class: "t", text: t.title }), h("span", { class: "s" }, NV.trackFlags(t), NV.artistName(t))),
       h("div", { class: "ops" }, ops));
     row.addEventListener("contextmenu", (e) => { e.preventDefault(); NV.menu(NV.trackMenu(id), e.clientX, e.clientY); });
+    if (onRemove) { row.classList.add("swipe"); swipeOut(row, onRemove); }
     if (draggable) {
       row.draggable = true;
       row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); row.style.opacity = 0.4; });
@@ -4387,13 +4450,13 @@ try {
     }
     if (p.upNext.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next in queue" }), h("button", { class: "btn btn-sm", type: "button", text: "Clear", onclick: () => { const old = p.upNext.slice(); p.upNext = []; NV.bus.emit("queue"); p.persist(); NV.toast("Queue cleared", { undo: () => { p.upNext = old; NV.bus.emit("queue"); } }); } })));
-      p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i),
+      p.upNext.forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveUpNext(a, b), onPlay: () => p.jumpUpNext(i), onRemove: () => p.removeUpNext(i),
         ops: [opB("up", "Move up", () => p.moveUpNext(i, i - 1)), opB("down", "Move down", () => p.moveUpNext(i, i + 1)), opB("close", "Remove from queue", () => p.removeUpNext(i))] })));
     }
     const up = p.upcoming();
     if (up.length) {
       frag.appendChild(h("div", { class: "qsec" }, h("h3", { text: "Next from: " + (p.ctx.label || "your selection") }), p.ctx.href ? h("a", { class: "btn btn-sm", href: p.ctx.href, text: "Open" }) : null));
-      up.slice(0, limit).forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveCtx(a, b), onPlay: () => p.jumpCtx(i),
+      up.slice(0, limit).forEach((id, i) => frag.appendChild(qrow(id, { i, draggable: true, onDrop: (a, b) => p.moveCtx(a, b), onPlay: () => p.jumpCtx(i), onRemove: () => p.removeCtx(i),
         ops: [opB("up", "Move up", () => p.moveCtx(i, i - 1)), opB("down", "Move down", () => p.moveCtx(i, i + 1)), opB("close", "Remove", () => p.removeCtx(i))] })));
       if (up.length > limit) frag.appendChild(h("p", { class: "note", text: `+ ${up.length - limit} more` }));
     }
@@ -5398,7 +5461,7 @@ try {
   };
   ui.deletePlaylist = async function (id) {
     const p = NV.store.playlist(id);
-    if (!(await NV.confirm("Delete playlist?", `“${p.title}” will be removed from this device.`, "Delete"))) return;
+    if (!(await NV.confirm("Delete playlist?", `“${p.title}” will be removed from this device.`, "Delete", true, { hold: true }))) return;
     NV.store.deletePlaylist(id); NV.go("#/library");
     NV.toast("Deleted " + p.title, { undo: () => NV.store.savePlaylist(p) });
   };
