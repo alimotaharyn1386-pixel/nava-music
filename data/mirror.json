@@ -15731,7 +15731,9 @@
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112300-03-955097-nameless-_ua-ternopi.mp3",
 "cover": null,
 "release": "audio-3",
-"redoFail": 1
+"q": 128,
+"how": "enc",
+"srcKbps": 205
 },
 "ia-jamendo-574260-01-2189102-kontraa-black-box-_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-574260-01-2189102-kontraa-black-box-_.mp3",
@@ -16057,7 +16059,9 @@
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-151894-03-1271904-devon-elizabeth-fal.mp3",
 "cover": null,
 "release": "audio-3",
-"redoFail": 1
+"q": 128,
+"how": "copy",
+"srcKbps": 166
 },
 "ia-jamendo-151894-02-1271903-devon-elizabeth-lif": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-151894-02-1271903-devon-elizabeth-lif.mp3",
@@ -16267,7 +16271,10 @@
 "ia-jamendo-621026-01-2292526-rosu-my-life-was-mi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-621026-01-2292526-rosu-my-life-was-mi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-621023-01-2292523-rosu-my-life-was-mi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-621023-01-2292523-rosu-my-life-was-mi.mp3",
@@ -16280,7 +16287,10 @@
 "ia-jamendo-176643-02-1544487-the-black-weakend-0": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-176643-02-1544487-the-black-weakend-0.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 155
 },
 "ia-jamendo-138238-01-1152275-yuri-v-antonov-over": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138238-01-1152275-yuri-v-antonov-over.mp3",
@@ -16293,427 +16303,682 @@
 "ia-jamendo-176643-01-1544486-the-black-weakend-0": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-176643-01-1544486-the-black-weakend-0.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 155
 },
 "ia-jamendo-176643-03-1544488-the-black-weakend-0": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-176643-03-1544488-the-black-weakend-0.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 151
 },
 "ia-jamendo-130347-04-1093606-lilly-wolf-dollhous": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130347-04-1093606-lilly-wolf-dollhous.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 209
 },
 "ia-jamendo-263863-01-1322790-o_neill-music-iron-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-263863-01-1322790-o_neill-music-iron-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 229
 },
 "ia-jamendo-130347-02-1093608-lilly-wolf-strictly": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130347-02-1093608-lilly-wolf-strictly.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-130347-01-1093610-lilly-wolf-nightmar": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130347-01-1093610-lilly-wolf-nightmar.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 220
 },
 "ia-jamendo-112643-02-957931-strawberry-lemonade-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112643-02-957931-strawberry-lemonade-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 210
 },
 "ia-jamendo-129934-01-1090202-touch-the-tower-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-129934-01-1090202-touch-the-tower-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-112643-01-957946-strawberry-lemonade-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112643-01-957946-strawberry-lemonade-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 173
 },
 "ia-jamendo-124045-02-1053008-calibre-m-g-a-n-g-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-124045-02-1053008-calibre-m-g-a-n-g-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-124045-01-1053009-calibre-m-calibre-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-124045-01-1053009-calibre-m-calibre-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-124045-03-1053010-calibre-m-muerto-pa": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-124045-03-1053010-calibre-m-muerto-pa.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-112643-03-957932-strawberry-lemonade-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112643-03-957932-strawberry-lemonade-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 150
 },
 "ia-jamendo-174023-02-1512640-ivan-dolgunov-cello": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-174023-02-1512640-ivan-dolgunov-cello.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
 },
 "ia-jamendo-174023-15-1512653-ivan-dolgunov-duo-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-174023-15-1512653-ivan-dolgunov-duo-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-115262-01-978701-bod-lost-in-paradise": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115262-01-978701-bod-lost-in-paradise.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-487863-02-1956510-pascal-regnaudin-ta": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-487863-02-1956510-pascal-regnaudin-ta.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-161518-02-1373267-j1_-d-veeayshion-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-161518-02-1373267-j1_-d-veeayshion-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 231
 },
 "ia-jamendo-161518-03-1373268-j1_-exhaust-at-all-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-161518-03-1373268-j1_-exhaust-at-all-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-161518-01-1373266-j1_-dude-of-class-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-161518-01-1373266-j1_-dude-of-class-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-525498-01-2037741-moonwalk-calm-keys-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-525498-01-2037741-moonwalk-calm-keys-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-166727-01-1430875-manguer-rap-beat-4-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166727-01-1430875-manguer-rap-beat-4-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-158872-01-1346257-barcroft45-breathle": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-158872-01-1346257-barcroft45-breathle.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 214
 },
 "ia-jamendo-166727-03-1430887-manguer-rap-beat-2-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166727-03-1430887-manguer-rap-beat-2-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-166727-02-1430889-manguer-rap-beat-3-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166727-02-1430889-manguer-rap-beat-3-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-313667-01-1303376-rataxes-godspeed-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-313667-01-1303376-rataxes-godspeed-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-159830-03-1356014-re-lab-handel-sonat": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159830-03-1356014-re-lab-handel-sonat.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 158
 },
 "ia-jamendo-213008-01-1277735-kriss-dont-look-bac": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-213008-01-1277735-kriss-dont-look-bac.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-620795-01-2292038-soundrider_ysg_-nam": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-620795-01-2292038-soundrider_ysg_-nam.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-159830-02-1356015-re-lab-handel-sonat": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159830-02-1356015-re-lab-handel-sonat.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 154
 },
 "ia-jamendo-159830-01-1356016-re-lab-handel-sonat": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159830-01-1356016-re-lab-handel-sonat.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-622059-01-2294786-megis-nature-medita": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-622059-01-2294786-megis-nature-medita.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-566673-01-2170923-pascal-regnaudin-me": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-566673-01-2170923-pascal-regnaudin-me.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-124389-02-1055107-hasenchat-old-schoo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-124389-02-1055107-hasenchat-old-schoo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-306984-01-1672725-sairam-dave-aigiri-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-306984-01-1672725-sairam-dave-aigiri-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-172260-01-1493143-daniel-bautista-s3m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-172260-01-1493143-daniel-bautista-s3m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-172260-03-1493145-daniel-bautista-s3m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-172260-03-1493145-daniel-bautista-s3m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-142412-01-1183326-the-champion-of-wha": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-142412-01-1183326-the-champion-of-wha.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-124389-03-1055108-hasenchat-speechles": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-124389-03-1055108-hasenchat-speechles.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-142412-02-1183328-the-champion-of-wha": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-142412-02-1183328-the-champion-of-wha.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-172260-02-1493144-daniel-bautista-s3m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-172260-02-1493144-daniel-bautista-s3m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-142412-03-1183329-the-champion-of-wha": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-142412-03-1183329-the-champion-of-wha.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 158
 },
 "ia-jamendo-145552-01-1217157-ocean-jet-ocean-jet": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145552-01-1217157-ocean-jet-ocean-jet.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 214
 },
 "ia-jamendo-145552-02-1217159-ocean-jet-ocean-jet": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145552-02-1217159-ocean-jet-ocean-jet.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 213
 },
 "ia-jamendo-168619-01-1450845-ambrosia76-sogni-di": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-168619-01-1450845-ambrosia76-sogni-di.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-145552-03-1217163-ocean-jet-ocean-jet": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145552-03-1217163-ocean-jet-ocean-jet.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 214
 },
 "ia-jamendo-230975-01-1197844-maciej-porada-macie": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-230975-01-1197844-maciej-porada-macie.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-168619-02-1450846-ambrosia76-selvaggi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-168619-02-1450846-ambrosia76-selvaggi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-168619-03-1450851-ambrosia76-fantasmi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-168619-03-1450851-ambrosia76-fantasmi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-113477-01-965046-jim-obzina-the-sky-f": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-113477-01-965046-jim-obzina-the-sky-f.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-159315-01-1350537-black_angel-01-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159315-01-1350537-black_angel-01-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-114798-01-974951-greg_reiter-santiago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114798-01-974951-greg_reiter-santiago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-114798-02-974952-greg_reiter-rumba-un": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114798-02-974952-greg_reiter-rumba-un.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 203
 },
 "ia-jamendo-114798-03-974953-greg_reiter-fashiona": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114798-03-974953-greg_reiter-fashiona.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 163
 },
 "ia-jamendo-159315-03-1350524-black_angel-03-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159315-03-1350524-black_angel-03-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 220
 },
 "ia-jamendo-237836-01-1513542-tmo-tmo-after-the-t": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-237836-01-1513542-tmo-tmo-after-the-t.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 190
 },
 "ia-jamendo-159315-02-1350522-black_angel-02-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-159315-02-1350522-black_angel-02-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 216
 },
 "ia-jamendo-308019-01-1236988-poermusic-poermusic": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-308019-01-1236988-poermusic-poermusic.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 196
 },
 "ia-jamendo-121452-01-1032123-wasted-heroes-livin": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121452-01-1032123-wasted-heroes-livin.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 233
 },
 "ia-jamendo-121452-03-1032125-wasted-heroes-with-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121452-03-1032125-wasted-heroes-with-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-121452-02-1032124-wasted-heroes-till-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121452-02-1032124-wasted-heroes-till-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 236
 },
 "ia-jamendo-469950-01-1916812-solas-_-composer-mi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-469950-01-1916812-solas-_-composer-mi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
 },
 "ia-jamendo-452040-03-1879146-pascal-regnaudin-on": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-452040-03-1879146-pascal-regnaudin-on.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-452040-05-1879144-pascal-regnaudin-lu": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-452040-05-1879144-pascal-regnaudin-lu.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-160712-02-1365359-leo-bowers-2-thinki": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-160712-02-1365359-leo-bowers-2-thinki.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 182
 },
 "ia-jamendo-158196-02-1339169-in-limbo-_rock-prog": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-158196-02-1339169-in-limbo-_rock-prog.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-160712-01-1365360-leo-bowers-1-say-my": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-160712-01-1365360-leo-bowers-1-say-my.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 169
 },
 "ia-jamendo-452040-02-1879147-pascal-regnaudin-an": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-452040-02-1879147-pascal-regnaudin-an.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-112067-01-953055-black_angel-alexey-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112067-01-953055-black_angel-alexey-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-160712-03-1365355-leo-bowers-3-she-du": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-160712-03-1365355-leo-bowers-3-she-du.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 168
 },
 "ia-jamendo-163695-01-1398057-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-163695-01-1398057-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 172
 },
 "ia-jamendo-163695-02-1398056-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-163695-02-1398056-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 181
 },
 "ia-jamendo-163695-03-1398055-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-163695-03-1398055-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 172
 },
 "ia-jamendo-154168-04-1294887-enry-tropical-surf-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-154168-04-1294887-enry-tropical-surf-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
 },
 "ia-jamendo-154168-02-1294889-enry-the-stars-shoo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-154168-02-1294889-enry-the-stars-shoo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 156
 },
 "ia-jamendo-117275-02-996975-danny-roemhild-the-c": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117275-02-996975-danny-roemhild-the-c.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-117275-07-996981-danny-roemhild-sir-h": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117275-07-996981-danny-roemhild-sir-h.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-117275-09-996983-danny-roemhild-hunti": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117275-09-996983-danny-roemhild-hunti.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-130936-01-1097912-azgard-be-a-man-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130936-01-1097912-azgard-be-a-man-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 234
 },
 "ia-jamendo-129919-01-1090073-nixsia-aka-niki-bab": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-129919-01-1090073-nixsia-aka-niki-bab.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 168
 },
 "ia-jamendo-243742-01-1185481-dj-peska-dj-peska-p": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-243742-01-1185481-dj-peska-dj-peska-p.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-129919-03-1090083-nixsia-aka-niki-qua": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-129919-03-1090083-nixsia-aka-niki-qua.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 166
 },
 "ia-jamendo-129919-02-1090082-nixsia-aka-niki-det": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-129919-02-1090082-nixsia-aka-niki-det.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 174
 },
 "ia-jamendo-518187-01-2025537-cb2ooo-elemental-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-518187-01-2025537-cb2ooo-elemental-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-328759-01-1541543-podnebo-prod-podneb": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-328759-01-1541543-podnebo-prod-podneb.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-138238-02-1152263-yuri-v-antonov-fire": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138238-02-1152263-yuri-v-antonov-fire.mp3",
@@ -16734,7 +16999,10 @@
 "ia-jamendo-114099-01-969664-black_angel-legends-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114099-01-969664-black_angel-legends-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
 },
 "ia-jamendo-165225-01-1415133-rinzo-_-the-hey-hey": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-165225-01-1415133-rinzo-_-the-hey-hey.mp3",
@@ -16747,7 +17015,10 @@
 "ia-jamendo-487863-01-1956511-pascal-regnaudin-au": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-487863-01-1956511-pascal-regnaudin-au.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-255624-01-1308181-a-virtual-friend-cr": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-255624-01-1308181-a-virtual-friend-cr.mp3",
@@ -16760,517 +17031,826 @@
 "ia-jamendo-165350-02-1416643-the-sound-of-lex-02": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-165350-02-1416643-the-sound-of-lex-02.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 177
 },
 "ia-jamendo-165350-03-1416644-the-sound-of-lex-03": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-165350-03-1416644-the-sound-of-lex-03.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 184
 },
 "ia-jamendo-341096-01-1368603-nada-funk-novocaine": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-341096-01-1368603-nada-funk-novocaine.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 185
 },
 "ia-jamendo-165350-01-1416642-the-sound-of-lex-01": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-165350-01-1416642-the-sound-of-lex-01.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 183
 },
 "ia-jamendo-287719-01-1469347-stone-warden-the-wi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-287719-01-1469347-stone-warden-the-wi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-174023-01-1512639-ivan-dolgunov-khand": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-174023-01-1512639-ivan-dolgunov-khand.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-117130-02-995921-respiro-si-te-ato-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117130-02-995921-respiro-si-te-ato-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 223
 },
 "ia-jamendo-117130-03-995922-respiro-lejos-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117130-03-995922-respiro-lejos-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 214
 },
 "ia-jamendo-056113-02-475704-electric-crown-falle": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-056113-02-475704-electric-crown-falle.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-056113-01-475688-electric-crown-city-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-056113-01-475688-electric-crown-city-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-560441-01-2155709-andre-kafke-for-pol": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-560441-01-2155709-andre-kafke-for-pol.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-117130-01-995920-respiro-berlin-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117130-01-995920-respiro-berlin-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 220
 },
 "ia-jamendo-110422-01-940189-jahzzar-welcome-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-110422-01-940189-jahzzar-welcome-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-110422-02-940188-jahzzar-streetview-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-110422-02-940188-jahzzar-streetview-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-110422-03-940178-jahzzar-car-crash-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-110422-03-940178-jahzzar-car-crash-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-230618-01-1185305-lorenzo_s-music-i-n": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-230618-01-1185305-lorenzo_s-music-i-n.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-329244-01-1717028-square-a-saw-fearle": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-329244-01-1717028-square-a-saw-fearle.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-178847-02-1571015-chasma-du-vandrar-s": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-178847-02-1571015-chasma-du-vandrar-s.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-178847-01-1571014-chasma-desperado-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-178847-01-1571014-chasma-desperado-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-169059-02-1456049-kafka_s-penal-colon": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169059-02-1456049-kafka_s-penal-colon.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 211
 },
 "ia-jamendo-178847-03-1571016-chasma-dementia-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-178847-03-1571016-chasma-dementia-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-169059-04-1456048-kafka_s-penal-colon": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169059-04-1456048-kafka_s-penal-colon.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-151965-01-1272666-monkey-business-01_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-151965-01-1272666-monkey-business-01_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 215
 },
 "ia-jamendo-151965-03-1272668-monkey-business-03_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-151965-03-1272668-monkey-business-03_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 219
 },
 "ia-jamendo-151965-02-1272667-monkey-business-02_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-151965-02-1272667-monkey-business-02_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 211
 },
 "ia-jamendo-169059-05-1456050-kafka_s-penal-colon": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169059-05-1456050-kafka_s-penal-colon.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
 },
 "ia-jamendo-120119-01-1021612-mrs-thibedaux-any-g": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-120119-01-1021612-mrs-thibedaux-any-g.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 157
 },
 "ia-jamendo-355859-01-1357751-al-ryden-in-the-mis": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-355859-01-1357751-al-ryden-in-the-mis.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-120119-02-1021613-mrs-thibedaux-passa": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-120119-02-1021613-mrs-thibedaux-passa.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 170
 },
 "ia-jamendo-120119-03-1021614-mrs-thibedaux-petra": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-120119-03-1021614-mrs-thibedaux-petra.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 169
 },
 "ia-jamendo-125648-01-1063834-fusion-juice-rain-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-125648-01-1063834-fusion-juice-rain-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-113986-01-968848-rataxes-eastern-prom": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-113986-01-968848-rataxes-eastern-prom.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-177182-03-1551464-fourteen-steps-to-h": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177182-03-1551464-fourteen-steps-to-h.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 157
 },
 "ia-jamendo-375602-01-1656113-lfete-air-greenland": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-375602-01-1656113-lfete-air-greenland.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-177182-01-1551461-fourteen-steps-to-h": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177182-01-1551461-fourteen-steps-to-h.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 167
 },
 "ia-jamendo-177182-04-1551463-fourteen-steps-to-h": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177182-04-1551463-fourteen-steps-to-h.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 163
 },
 "ia-jamendo-131273-02-1100160-angel-gaitan-angel-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131273-02-1100160-angel-gaitan-angel-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 219
 },
 "ia-jamendo-382001-01-1536700-adi-rambo-adi-rambo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-382001-01-1536700-adi-rambo-adi-rambo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 165
 },
 "ia-jamendo-131273-04-1100158-angel-gaitan-angel-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131273-04-1100158-angel-gaitan-angel-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-131273-03-1100159-angel-gaitan-angel-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131273-03-1100159-angel-gaitan-angel-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-468419-01-1913814-augustin-c-the-elem": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-468419-01-1913814-augustin-c-the-elem.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 195
 },
 "ia-jamendo-231257-01-1206939-kubi-mystery-dungeo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-231257-01-1206939-kubi-mystery-dungeo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-221894-01-1541457-ren-as-i-look-back-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-221894-01-1541457-ren-as-i-look-back-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 132
 },
 "ia-jamendo-234595-01-1357656-marcin-jaglarz-marc": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-234595-01-1357656-marcin-jaglarz-marc.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 196
 },
 "ia-jamendo-158015-01-1337398-migala-bicicletta-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-158015-01-1337398-migala-bicicletta-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 166
 },
 "ia-jamendo-401890-01-1407893-adele-vivari-queen-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-401890-01-1407893-adele-vivari-queen-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
 },
 "ia-jamendo-158015-03-1337401-migala-il-saltimban": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-158015-03-1337401-migala-il-saltimban.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
 },
 "ia-jamendo-158015-02-1337403-migala-carmen-de-fo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-158015-02-1337403-migala-carmen-de-fo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-117476-01-998604-hardcore-scm-hardcor": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117476-01-998604-hardcore-scm-hardcor.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 170
 },
 "ia-jamendo-126213-01-1067877-hasenchat-passion-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126213-01-1067877-hasenchat-passion-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 172
 },
 "ia-jamendo-126213-02-1067878-hasenchat-lonely-ni": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126213-02-1067878-hasenchat-lonely-ni.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-117476-03-998624-hardcore-scm-hardcor": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117476-03-998624-hardcore-scm-hardcor.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-117476-02-998610-hardcore-scm-hardcor": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117476-02-998610-hardcore-scm-hardcor.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-126213-03-1067879-hasenchat-my-home-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126213-03-1067879-hasenchat-my-home-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 155
 },
 "ia-jamendo-115267-01-978684-phil-harmonic-rock-a": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115267-01-978684-phil-harmonic-rock-a.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 221
 },
 "ia-jamendo-115267-03-978680-phil-harmonic-gimme-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115267-03-978680-phil-harmonic-gimme-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 230
 },
 "ia-jamendo-115267-02-978682-phil-harmonic-my-des": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115267-02-978682-phil-harmonic-my-des.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 216
 },
 "ia-jamendo-143445-03-1191887-gary-david-pobst-br": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143445-03-1191887-gary-david-pobst-br.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-143445-02-1191886-gary-david-pobst-sm": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143445-02-1191886-gary-david-pobst-sm.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 225
 },
 "ia-jamendo-185422-01-1658272-josh-woodward-here-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-185422-01-1658272-josh-woodward-here-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 161
 },
 "ia-jamendo-143445-01-1191878-gary-david-pobst-br": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143445-01-1191878-gary-david-pobst-br.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 218
 },
 "ia-jamendo-185422-02-1658273-josh-woodward-half-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-185422-02-1658273-josh-woodward-half-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 161
 },
 "ia-jamendo-185422-03-1658277-josh-woodward-bully": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-185422-03-1658277-josh-woodward-bully.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 169
 },
 "ia-jamendo-112820-01-959588-josh-woodward-i-will": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112820-01-959588-josh-woodward-i-will.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-112820-02-959591-josh-woodward-this-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112820-02-959591-josh-woodward-this-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-244226-01-1209246-kubi-the-last-minut": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-244226-01-1209246-kubi-the-last-minut.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-112820-03-959590-josh-woodward-hollow": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-112820-03-959590-josh-woodward-hollow.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-140734-01-1169635-nicolas-choukroun-t": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-140734-01-1169635-nicolas-choukroun-t.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-140734-03-1169640-nicolas-choukroun-b": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-140734-03-1169640-nicolas-choukroun-b.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 158
 },
 "ia-jamendo-140734-02-1169634-nicolas-choukroun-t": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-140734-02-1169634-nicolas-choukroun-t.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-331360-01-1275626-dj-frankie-holmes-v": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-331360-01-1275626-dj-frankie-holmes-v.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-146154-01-1218227-_____-_______white-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-146154-01-1218227-_____-_______white-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 210
 },
 "ia-jamendo-146154-02-1218231-_____-_______white-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-146154-02-1218231-_____-_______white-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 157
 },
 "ia-jamendo-146154-03-1218228-_____-_______white-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-146154-03-1218228-_____-_______white-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 154
 },
 "ia-jamendo-578398-01-2198401-a-cooper-track-i-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-578398-01-2198401-a-cooper-track-i-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-525525-01-2037730-moonwalk-hazy-highw": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-525525-01-2037730-moonwalk-hazy-highw.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-578398-02-2198388-a-cooper-track-ii-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-578398-02-2198388-a-cooper-track-ii-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-578398-03-2198436-a-cooper-track-iii-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-578398-03-2198436-a-cooper-track-iii-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-132720-01-1110672-jahzzar-please-list": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132720-01-1110672-jahzzar-please-list.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-132720-02-1110670-jahzzar-green-light": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132720-02-1110670-jahzzar-green-light.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 222
 },
 "ia-jamendo-132720-03-1110668-jahzzar-the-wrong-w": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132720-03-1110668-jahzzar-the-wrong-w.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-254274-01-1209249-kubi-la-impresion-d": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-254274-01-1209249-kubi-la-impresion-d.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-638705-01-2326997-lilith-nyx-unsolved": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638705-01-2326997-lilith-nyx-unsolved.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-638705-02-2326998-lilith-nyx-suspect-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638705-02-2326998-lilith-nyx-suspect-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-571454-01-2183645-pokki-dj-midnight-r": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-571454-01-2183645-pokki-dj-midnight-r.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-638705-03-2326994-lilith-nyx-police-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638705-03-2326994-lilith-nyx-police-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-181403-01-1603207-m4ch1n3_dr4g0n-band": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181403-01-1603207-m4ch1n3_dr4g0n-band.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 180
 },
 "ia-jamendo-335880-01-1341720-lfdg-lfdg-solicitud": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-335880-01-1341720-lfdg-lfdg-solicitud.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 171
 },
 "ia-jamendo-181403-02-1603208-m4ch1n3_dr4g0n-band": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181403-02-1603208-m4ch1n3_dr4g0n-band.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 147
 },
 "ia-jamendo-331013-01-1764363-zero-project-saraba": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-331013-01-1764363-zero-project-saraba.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-181403-03-1603288-m4ch1n3_dr4g0n-band": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181403-03-1603288-m4ch1n3_dr4g0n-band.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 172
 },
 "ia-jamendo-321287-01-1517692-krocodile-king-kasi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-321287-01-1517692-krocodile-king-kasi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 146
 },
 "ia-jamendo-160051-04-1358110-focus-pocus-_______": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-160051-04-1358110-focus-pocus-_______.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 128
 },
 "ia-jamendo-169947-01-1465313-ivan-tregub-_ber_-y": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169947-01-1465313-ivan-tregub-_ber_-y.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
 },
 "ia-jamendo-169947-03-1465664-ivan-tregub-_ber_-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169947-03-1465664-ivan-tregub-_ber_-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-114473-01-972439-black-sunday-black-s": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114473-01-972439-black-sunday-black-s.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-169947-02-1465401-ivan-tregub-_ber_-s": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-169947-02-1465401-ivan-tregub-_ber_-s.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-135861-02-1132746-in-limbo-_rock-prog": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135861-02-1132746-in-limbo-_rock-prog.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-114473-03-972441-black-sunday-black-s": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114473-03-972441-black-sunday-black-s.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-114473-02-972440-black-sunday-bs-dece": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114473-02-972440-black-sunday-bs-dece.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-574574-01-2189536-kontraa-zodiac-_-hi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-574574-01-2189536-kontraa-zodiac-_-hi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-115894-01-984341-yellow-milk-potpourr": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115894-01-984341-yellow-milk-potpourr.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 153
 },
 "ia-jamendo-216191-01-1366519-the-fourth-horseman": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-216191-01-1366519-the-fourth-horseman.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-115894-02-984342-yellow-milk-subterra": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115894-02-984342-yellow-milk-subterra.mp3",
@@ -17280,1027 +17860,1642 @@
 "ia-jamendo-115894-03-984343-yellow-milk-the-brav": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115894-03-984343-yellow-milk-the-brav.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 150
 },
 "ia-jamendo-246799-01-1363713-uprane-coffee-on-th": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-246799-01-1363713-uprane-coffee-on-th.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-143917-01-1196031-no-name-no-face-cop": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143917-01-1196031-no-name-no-face-cop.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 214
 },
 "ia-jamendo-143917-03-1196033-no-name-no-face-san": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143917-03-1196033-no-name-no-face-san.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 224
 },
 "ia-jamendo-143917-02-1196032-no-name-no-face-moh": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-143917-02-1196032-no-name-no-face-moh.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 219
 },
 "ia-jamendo-299176-01-1396163-the-woods-an-angel-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-299176-01-1396163-the-woods-an-angel-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-131608-01-1102688-sagkrish-dreams-on-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131608-01-1102688-sagkrish-dreams-on-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-131608-02-1102691-sagkrish-a-blanket-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131608-02-1102691-sagkrish-a-blanket-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
 },
 "ia-jamendo-131608-03-1102689-sagkrish-rain-again": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131608-03-1102689-sagkrish-rain-again.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-126469-03-1069429-django-de-la-poppav": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126469-03-1069429-django-de-la-poppav.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 141
 },
 "ia-jamendo-116889-01-993747-jahzzar-dune-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116889-01-993747-jahzzar-dune-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 205
 },
 "ia-jamendo-126469-02-1069428-django-de-la-poppav": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126469-02-1069428-django-de-la-poppav.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
 },
 "ia-jamendo-116889-02-993748-jahzzar-baroque-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116889-02-993748-jahzzar-baroque-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-116889-03-993701-jahzzar-revolver-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116889-03-993701-jahzzar-revolver-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-525527-01-2037728-moonwalk-dirty-drum": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-525527-01-2037728-moonwalk-dirty-drum.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-126469-01-1069431-django-de-la-poppav": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-126469-01-1069431-django-de-la-poppav.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-262031-01-1847013-anima-_amp_-animus-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-262031-01-1847013-anima-_amp_-animus-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-166473-03-1428117-festival-luminescen": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166473-03-1428117-festival-luminescen.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-209953-01-1206907-kubi-siempre-contig": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-209953-01-1206907-kubi-siempre-contig.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 173
 },
 "ia-jamendo-638820-02-2327301-felted-classics-sit": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638820-02-2327301-felted-classics-sit.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-638820-01-2327297-felted-classics-sta": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638820-01-2327297-felted-classics-sta.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-638820-03-2327295-felted-classics-old": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638820-03-2327295-felted-classics-old.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-251940-01-1701087-amadeus-washington-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-251940-01-1701087-amadeus-washington-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-492299-01-1966249-free-sound-lab-el-8": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-492299-01-1966249-free-sound-lab-el-8.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-469374-01-1916155-solas-_-composer-a-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-469374-01-1916155-solas-_-composer-a-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
 },
 "ia-jamendo-282085-01-1345788-blockstar-pluto-coc": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-282085-01-1345788-blockstar-pluto-coc.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-489247-01-1960209-square-a-saw-star-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-489247-01-1960209-square-a-saw-star-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-134177-01-1122570-cafe-del-chillia-bi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-134177-01-1122570-cafe-del-chillia-bi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-134177-04-1122573-cafe-del-chillia-br": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-134177-04-1122573-cafe-del-chillia-br.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 205
 },
 "ia-jamendo-134177-03-1122572-cafe-del-chillia-ed": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-134177-03-1122572-cafe-del-chillia-ed.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-138655-01-1155758-shawan-rising-ghost": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138655-01-1155758-shawan-rising-ghost.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 212
 },
 "ia-jamendo-138655-02-1155759-shawan-rising-the-l": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138655-02-1155759-shawan-rising-the-l.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-138655-03-1155760-shawan-rising-desir": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138655-03-1155760-shawan-rising-desir.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-508636-01-1999066-steven-booth-repris": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-508636-01-1999066-steven-booth-repris.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-481677-01-1943072-mkhlsdrv-mkhlsdrv-e": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-481677-01-1943072-mkhlsdrv-mkhlsdrv-e.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-292561-01-1554072-bestmade-quiet-pian": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-292561-01-1554072-bestmade-quiet-pian.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-166813-01-1431790-sam-leopard-the-new": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166813-01-1431790-sam-leopard-the-new.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-166813-03-1431788-sam-leopard-multi-u": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166813-03-1431788-sam-leopard-multi-u.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-171795-01-1484461-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-171795-01-1484461-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-166813-02-1431791-sam-leopard-the-new": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-166813-02-1431791-sam-leopard-the-new.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-171795-03-1484457-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-171795-03-1484457-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-171795-02-1484458-manuel-de-la-patago": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-171795-02-1484458-manuel-de-la-patago.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-111683-02-950043-ciampa-_-the-blues-_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-111683-02-950043-ciampa-_-the-blues-_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 171
 },
 "ia-jamendo-525522-01-2037725-moonwalk-grillz-_am": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-525522-01-2037725-moonwalk-grillz-_am.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-111683-03-950044-ciampa-_-the-blues-_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-111683-03-950044-ciampa-_-the-blues-_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-335518-01-1794670-emerson-council-cit": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-335518-01-1794670-emerson-council-cit.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 147
 },
 "ia-jamendo-111683-04-950045-ciampa-_-the-blues-_": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-111683-04-950045-ciampa-_-the-blues-_.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-181465-01-1604242-nihilore-falling-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181465-01-1604242-nihilore-falling-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-181465-03-1642163-nihilore-glimmer-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181465-03-1642163-nihilore-glimmer-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-181465-02-1641749-nihilore-aberration": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-181465-02-1641749-nihilore-aberration.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-182498-01-1617462-black_angel-__-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-182498-01-1617462-black_angel-__-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-133480-01-1117220-the-monkfish-colors": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133480-01-1117220-the-monkfish-colors.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 196
 },
 "ia-jamendo-133480-02-1117224-the-monkfish-shine-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133480-02-1117224-the-monkfish-shine-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 204
 },
 "ia-jamendo-262988-01-1240714-agamoka-scarecrow-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-262988-01-1240714-agamoka-scarecrow-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-133480-03-1117223-the-monkfish-i-miss": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133480-03-1117223-the-monkfish-i-miss.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 173
 },
 "ia-jamendo-135605-01-1131130-celestial-grounds-l": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135605-01-1131130-celestial-grounds-l.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 205
 },
 "ia-jamendo-155973-02-1314082-baal-anamelech-love": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-155973-02-1314082-baal-anamelech-love.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
 },
 "ia-jamendo-155973-03-1313794-baal-anamelech-defe": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-155973-03-1313794-baal-anamelech-defe.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-138505-02-1154540-jeff-root-the-pig-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138505-02-1154540-jeff-root-the-pig-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-155973-01-1314078-baal-anamelech-a-mo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-155973-01-1314078-baal-anamelech-a-mo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 208
 },
 "ia-jamendo-138505-01-1154529-jeff-root-the-heart": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138505-01-1154529-jeff-root-the-heart.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-138505-04-1154531-jeff-root-someone-t": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-138505-04-1154531-jeff-root-someone-t.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-119518-01-1015037-razvan-veina-passen": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-119518-01-1015037-razvan-veina-passen.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-292146-01-1487491-flawless-wf-flawles": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-292146-01-1487491-flawless-wf-flawles.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-154912-01-1301649-half-a-band-cornwal": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-154912-01-1301649-half-a-band-cornwal.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-154912-02-1301752-half-a-band-ravine-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-154912-02-1301752-half-a-band-ravine-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 203
 },
 "ia-jamendo-131790-01-1104122-union-hills-long-di": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131790-01-1104122-union-hills-long-di.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-154912-03-1301753-half-a-band-lonely-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-154912-03-1301753-half-a-band-lonely-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 209
 },
 "ia-jamendo-131790-03-1104124-union-hills-quantum": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131790-03-1104124-union-hills-quantum.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-131790-02-1104123-union-hills-play-it": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131790-02-1104123-union-hills-play-it.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
 },
 "ia-jamendo-135128-01-1128212-josh-woodward-calif": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135128-01-1128212-josh-woodward-calif.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-208563-01-1179422-sonic-overlord-tota": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-208563-01-1179422-sonic-overlord-tota.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 209
 },
 "ia-jamendo-114800-01-974993-greg_reiter-sunrise-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114800-01-974993-greg_reiter-sunrise-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-114800-02-974994-greg_reiter-dance-of": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114800-02-974994-greg_reiter-dance-of.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 196
 },
 "ia-jamendo-114800-04-974996-greg_reiter-the-two-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114800-04-974996-greg_reiter-the-two-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-053306-02-441452-dust-harvesting-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-053306-02-441452-dust-harvesting-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 204
 },
 "ia-jamendo-053306-04-441453-dust-harvesting-____": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-053306-04-441453-dust-harvesting-____.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 206
 },
 "ia-jamendo-053306-03-441458-dust-harvesting-_-__": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-053306-03-441458-dust-harvesting-_-__.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-638851-01-2327373-felted-classics-noc": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638851-01-2327373-felted-classics-noc.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-638851-02-2327377-felted-classics-mor": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638851-02-2327377-felted-classics-mor.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-221032-01-1512002-tuesday-in-japan-gh": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-221032-01-1512002-tuesday-in-japan-gh.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 171
 },
 "ia-jamendo-236513-01-1445979-seer-life-seer-life": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-236513-01-1445979-seer-life-seer-life.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-638851-03-2327364-felted-classics-lie": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638851-03-2327364-felted-classics-lie.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-152214-01-1275144-razvan-veina-echoes": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-152214-01-1275144-razvan-veina-echoes.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-152214-02-1275148-razvan-veina-piano-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-152214-02-1275148-razvan-veina-piano-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
 },
 "ia-jamendo-152214-03-1275147-razvan-veina-battle": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-152214-03-1275147-razvan-veina-battle.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
 },
 "ia-jamendo-116463-01-989967-jim-obzina-trust-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116463-01-989967-jim-obzina-trust-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 231
 },
 "ia-jamendo-116463-02-989968-jim-obzina-the-secre": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116463-02-989968-jim-obzina-the-secre.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 227
 },
 "ia-jamendo-116463-03-989969-jim-obzina-the-open-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-116463-03-989969-jim-obzina-the-open-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 230
 },
 "ia-jamendo-596321-01-2238273-shor-_-_-____-____-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-596321-01-2238273-shor-_-_-____-____-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-596321-02-2238272-shor-_____-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-596321-02-2238272-shor-_____-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-596321-03-2238271-shor-____-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-596321-03-2238271-shor-____-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-446601-01-1866808-anima-_amp_-animus-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-446601-01-1866808-anima-_amp_-animus-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 196
 },
 "ia-jamendo-177013-01-1548905-telematix-telematix": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177013-01-1548905-telematix-telematix.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 213
 },
 "ia-jamendo-177013-02-1548906-telematix-telematix": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177013-02-1548906-telematix-telematix.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-177013-03-1548904-telematix-telematix": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-177013-03-1548904-telematix-telematix.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 196
 },
 "ia-jamendo-132470-01-1109029-ben5bass-all-childr": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132470-01-1109029-ben5bass-all-childr.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-132470-02-1109030-ben5bass-dreaming-o": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132470-02-1109030-ben5bass-dreaming-o.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-119478-01-1014761-regis-v-gronoff-pet": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-119478-01-1014761-regis-v-gronoff-pet.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-132470-03-1109031-ben5bass-no-more-se": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-132470-03-1109031-ben5bass-no-more-se.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-121552-01-1032834-mario-salis-fuori-c": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121552-01-1032834-mario-salis-fuori-c.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-121552-02-1032832-mario-salis-vamos-a": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121552-02-1032832-mario-salis-vamos-a.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-121552-03-1032830-mario-salis-peppino": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121552-03-1032830-mario-salis-peppino.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-114016-02-969018-celestial-grounds-bl": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114016-02-969018-celestial-grounds-bl.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
 },
 "ia-jamendo-114016-03-969008-celestial-grounds-st": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114016-03-969008-celestial-grounds-st.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-114016-04-969013-celestial-grounds-wh": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-114016-04-969013-celestial-grounds-wh.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-497772-01-1975769-dal-studio-fallen-l": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-497772-01-1975769-dal-studio-fallen-l.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-353562-01-1497570-anton-vivchar-float": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-353562-01-1497570-anton-vivchar-float.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-157325-01-1329469-alejandro-vallarino": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-157325-01-1329469-alejandro-vallarino.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-157325-02-1329475-alejandro-vallarino": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-157325-02-1329475-alejandro-vallarino.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-267971-01-1701089-amadeus-washington-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-267971-01-1701089-amadeus-washington-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
 },
 "ia-jamendo-157325-03-1329459-alejandro-vallarino": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-157325-03-1329459-alejandro-vallarino.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 166
 },
 "ia-jamendo-302114-01-1303444-inaudio-x-mayday-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-302114-01-1303444-inaudio-x-mayday-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 253
 },
 "ia-jamendo-275479-01-1181696-sonic-overlord-snak": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-275479-01-1181696-sonic-overlord-snak.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 213
 },
 "ia-jamendo-125834-01-1065350-jon-friedberg-canyo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-125834-01-1065350-jon-friedberg-canyo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 138
 },
 "ia-jamendo-318287-01-1254969-enlia-open-your-eye": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-318287-01-1254969-enlia-open-your-eye.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-302013-01-1279679-david-crowe-david-c": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-302013-01-1279679-david-crowe-david-c.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
 },
 "ia-jamendo-125834-05-1065354-jon-friedberg-the-c": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-125834-05-1065354-jon-friedberg-the-c.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 136
 },
 "ia-jamendo-125834-02-1065351-jon-friedberg-fish-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-125834-02-1065351-jon-friedberg-fish-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 133
 },
 "ia-jamendo-113399-01-964386-chasma-calling-your-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-113399-01-964386-chasma-calling-your-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 127
 },
 "ia-jamendo-293467-01-1701094-amadeus-washington-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-293467-01-1701094-amadeus-washington-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 178
 },
 "ia-jamendo-113399-02-964395-chasma-cut-you-in-mp": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-113399-02-964395-chasma-cut-you-in-mp.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 145
 },
 "ia-jamendo-298246-01-1207480-cloud-seed-scarecro": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-298246-01-1207480-cloud-seed-scarecro.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 217
 },
 "ia-jamendo-622848-01-2296799-sin-dell-04-sindel-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-622848-01-2296799-sin-dell-04-sindel-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-231681-01-1224551-grey-heron-the-only": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-231681-01-1224551-grey-heron-the-only.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 218
 },
 "ia-jamendo-338534-01-1333171-dj-peska-dj-peska-t": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-338534-01-1333171-dj-peska-dj-peska-t.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 216
 },
 "ia-jamendo-117243-01-996660-maestro-1-maestro-sh": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117243-01-996660-maestro-1-maestro-sh.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 164
 },
 "ia-jamendo-118047-06-1003009-achille911-pain-str": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-118047-06-1003009-achille911-pain-str.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-118047-05-1003008-achille911-immortal": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-118047-05-1003008-achille911-immortal.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
 },
 "ia-jamendo-117243-02-996663-maestro-2-maestro-ni": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117243-02-996663-maestro-2-maestro-ni.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
 },
 "ia-jamendo-117243-03-996675-maestro-3-maestro-se": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117243-03-996675-maestro-3-maestro-se.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
 },
 "ia-jamendo-118047-08-1003011-achille911-the-seek": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-118047-08-1003011-achille911-the-seek.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-128602-01-1078477-michael-ellis-lose-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-128602-01-1078477-michael-ellis-lose-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
 },
 "ia-jamendo-128602-02-1078470-michael-ellis-overt": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-128602-02-1078470-michael-ellis-overt.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-128602-03-1078471-michael-ellis-797-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-128602-03-1078471-michael-ellis-797-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 173
 },
 "ia-jamendo-190304-01-1718578-don_t-trust-that-sk": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-190304-01-1718578-don_t-trust-that-sk.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-190304-02-1718580-don_t-trust-that-sk": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-190304-02-1718580-don_t-trust-that-sk.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-190304-03-1718582-don_t-trust-that-sk": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-190304-03-1718582-don_t-trust-that-sk.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-297299-01-1701095-amadeus-washington-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-297299-01-1701095-amadeus-washington-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-179156-02-1574282-ivan-dolgunov-violi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-179156-02-1574282-ivan-dolgunov-violi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-278517-01-1551836-artiss-luxury-rnb-m": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-278517-01-1551836-artiss-luxury-rnb-m.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-179156-01-1574281-ivan-dolgunov-violi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-179156-01-1574281-ivan-dolgunov-violi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
 },
 "ia-jamendo-179156-03-1574283-ivan-dolgunov-violi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-179156-03-1574283-ivan-dolgunov-violi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
 },
 "ia-jamendo-237157-01-1478526-tapecinematique-the": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-237157-01-1478526-tapecinematique-the.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 156
 },
 "ia-jamendo-366585-01-1450822-c-magni-helen-of-tr": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-366585-01-1450822-c-magni-helen-of-tr.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 165
 },
 "ia-jamendo-144402-01-1201395-adcbicycle-that-hil": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-144402-01-1201395-adcbicycle-that-hil.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
 },
 "ia-jamendo-144402-02-1201397-adcbicycle-walk-alo": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-144402-02-1201397-adcbicycle-walk-alo.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-209931-01-1206430-m-o-t-h-serpico-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-209931-01-1206430-m-o-t-h-serpico-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-144402-03-1201398-adcbicycle-count-th": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-144402-03-1201398-adcbicycle-count-th.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-131730-04-1103605-blaireko-this-is-no": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-131730-04-1103605-blaireko-this-is-no.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-115371-01-979660-unitan-chaser-of-the": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-115371-01-979660-unitan-chaser-of-the.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-639400-01-2328918-konstantin-feltman-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-639400-01-2328918-konstantin-feltman-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-591947-01-2229204-zero-project-once-u": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-591947-01-2229204-zero-project-once-u.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-639400-02-2328917-konstantin-feltman-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-639400-02-2328917-konstantin-feltman-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-591947-03-2229206-zero-project-sunris": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-591947-03-2229206-zero-project-sunris.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-639400-03-2328914-konstantin-feltman-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-639400-03-2328914-konstantin-feltman-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-326959-01-1508789-tonux-gix-event-hor": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-326959-01-1508789-tonux-gix-event-hor.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 206
 },
 "ia-jamendo-291627-01-1405565-berkley-mallin-caug": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-291627-01-1405565-berkley-mallin-caug.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 151
 },
 "ia-jamendo-133116-01-1114302-kate-orange-love-li": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133116-01-1114302-kate-orange-love-li.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
 },
 "ia-jamendo-133116-03-1114304-kate-orange-out-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133116-03-1114304-kate-orange-out-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
 },
 "ia-jamendo-243664-01-1180685-gin-factory-ghosts-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-243664-01-1180685-gin-factory-ghosts-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 216
 },
 "ia-jamendo-638963-01-2327657-helen-langfort-lear": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638963-01-2327657-helen-langfort-lear.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-591947-02-2229205-zero-project-first-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-591947-02-2229205-zero-project-first-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-638963-02-2327656-helen-langfort-the-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638963-02-2327656-helen-langfort-the-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-459284-01-1177438-nixsia-aka-niki-l_h": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-459284-01-1177438-nixsia-aka-niki-l_h.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 168
 },
 "ia-jamendo-387621-01-1578781-songwriterz-bad-boy": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-387621-01-1578781-songwriterz-bad-boy.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-638963-03-2327655-helen-langfort-pack": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-638963-03-2327655-helen-langfort-pack.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-133116-02-1114303-kate-orange-my-weap": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133116-02-1114303-kate-orange-my-weap.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
 },
 "ia-jamendo-247373-01-1396750-barrocoaustral-monc": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-247373-01-1396750-barrocoaustral-monc.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 132
 },
 "ia-jamendo-145384-01-1210392-innocence-theory-to": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145384-01-1210392-innocence-theory-to.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
 },
 "ia-jamendo-145384-02-1210391-innocence-theory-om": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145384-02-1210391-innocence-theory-om.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
 },
 "ia-jamendo-145384-03-1210388-innocence-theory-an": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-145384-03-1210388-innocence-theory-an.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
 },
 "ia-jamendo-338461-01-1291209-david-crowe-david-c": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-338461-01-1291209-david-crowe-david-c.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 168
 },
 "ia-jamendo-386047-01-1350279-giocol-lost-in-the-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-386047-01-1350279-giocol-lost-in-the-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 211
 },
 "ia-jamendo-212552-01-1266761-1408-1408-game-mp3": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-212552-01-1266761-1408-1408-game-mp3.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 209
 },
 "ia-jamendo-130466-01-1094478-lilly-wolf-nightmar": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130466-01-1094478-lilly-wolf-nightmar.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 217
 },
 "ia-jamendo-130466-02-1094476-lilly-wolf-strictly": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130466-02-1094476-lilly-wolf-strictly.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
 },
 "ia-jamendo-130466-03-1094474-lilly-wolf-stitches": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130466-03-1094474-lilly-wolf-stitches.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 211
 },
 "ia-jamendo-133948-01-1121103-marc-robberttson-si": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133948-01-1121103-marc-robberttson-si.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
 },
 "ia-jamendo-408975-01-1450502-giocol-your-eyes-hi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-408975-01-1450502-giocol-your-eyes-hi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 170
 },
 "ia-jamendo-133948-02-1121101-marc-robberttson-ol": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133948-02-1121101-marc-robberttson-ol.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
 },
 "ia-jamendo-412965-01-1477197-giocol-love-me-as-i": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-412965-01-1477197-giocol-love-me-as-i.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-215852-01-1358399-simon-sillz-simon-s": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-215852-01-1358399-simon-sillz-simon-s.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
 },
 "ia-jamendo-153764-09-1290928-big-big-fuori-di-me": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-153764-09-1290928-big-big-fuori-di-me.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 175
 },
 "ia-jamendo-135140-01-1128297-adragante-a-sun-and": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135140-01-1128297-adragante-a-sun-and.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 139
 },
 "ia-jamendo-153764-01-1290920-big-big-fuori-di-me": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-153764-01-1290920-big-big-fuori-di-me.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 198
 },
 "ia-jamendo-135140-03-1128252-adragante-c-son-per": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135140-03-1128252-adragante-c-son-per.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 137
 },
 "ia-jamendo-135140-02-1128253-adragante-b-toutoui": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-135140-02-1128253-adragante-b-toutoui.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 135
 },
 "ia-jamendo-133948-03-1121100-marc-robberttson-mi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-133948-03-1121100-marc-robberttson-mi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
 },
 "ia-jamendo-136703-01-1138079-stefano-giardiniere": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-136703-01-1138079-stefano-giardiniere.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 192
 },
 "ia-jamendo-153764-08-1290926-big-big-fuori-di-me": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-153764-08-1290926-big-big-fuori-di-me.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 195
 },
 "ia-jamendo-136703-02-1138080-stefano-giardiniere": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-136703-02-1138080-stefano-giardiniere.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
 },
 "ia-jamendo-117947-02-1001231-sowa-the-king-party": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117947-02-1001231-sowa-the-king-party.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
 },
 "ia-jamendo-117947-05-1002090-sowa-the-king-omo-9": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117947-05-1002090-sowa-the-king-omo-9.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 149
 },
 "ia-jamendo-117947-04-1002093-sowa-the-king-the-b": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-117947-04-1002093-sowa-the-king-the-b.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-136703-03-1138081-stefano-giardiniere": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-136703-03-1138081-stefano-giardiniere.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 204
 },
 "ia-jamendo-119353-01-1013598-cents-issues-rosie-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-119353-01-1013598-cents-issues-rosie-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 217
 },
 "ia-jamendo-119353-02-1013599-cents-issues-melodi": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-119353-02-1013599-cents-issues-melodi.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
 },
 "ia-jamendo-119353-03-1013600-cents-issues-des-pe": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-119353-03-1013600-cents-issues-des-pe.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "enc",
+"srcKbps": 218
 },
 "ia-jamendo-130161-01-1092004-edward-schaffer-mul": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130161-01-1092004-edward-schaffer-mul.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
 },
 "ia-jamendo-632758-01-2317046-kontraa-inside-the-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-632758-01-2317046-kontraa-inside-the-.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
 },
 "ia-jamendo-121104-01-1029927-mrs-thibedaux-betwe": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-121104-01-1029927-mrs-thibedaux-betwe.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
 },
 "ia-jamendo-130161-04-1092007-edward-schaffer-mul": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130161-04-1092007-edward-schaffer-mul.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
 },
 "ia-jamendo-130161-02-1092005-edward-schaffer-mul": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-130161-02-1092005-edward-schaffer-mul.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
 },
 "ia-jamendo-462914-01-1901974-the-sound-of-lex-it": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-462914-01-1901974-the-sound-of-lex-it.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 179
 },
 "ia-jamendo-462914-03-1901976-the-sound-of-lex-ni": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-462914-03-1901976-the-sound-of-lex-ni.mp3",
@@ -18315,7 +19510,10 @@
 "ia-jamendo-462914-02-1901975-the-sound-of-lex-di": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-462914-02-1901975-the-sound-of-lex-di.mp3",
 "cover": null,
-"release": "audio-3"
+"release": "audio-3",
+"q": 128,
+"how": "nd",
+"srcKbps": 184
 },
 "ia-jamendo-289282-01-1701093-amadeus-washington-": {
 "audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-3/ia-jamendo-289282-01-1701093-amadeus-washington-.mp3",
@@ -53738,5 +54936,1173 @@
 "q": 128,
 "how": "copy",
 "srcKbps": 159
+},
+"ia-sky-in-birds-sky-in-birds-01-and-snow-again-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sky-in-birds-sky-in-birds-01-and-snow-again-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-sky-in-birds-sky-in-birds-02-riversides-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sky-in-birds-sky-in-birds-02-riversides-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-sky-in-birds-sky-in-birds-03-sunday-s-morning-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sky-in-birds-sky-in-birds-03-sunday-s-morning-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-sbws170-03-sleepyhead-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sbws170-03-sleepyhead-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-aar00083-02-_\u0438\u0437\u0432\u0438\u043d\u0438-\u043d\u0435-\u043c\u043e\u0433\u0443-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-aar00083-02-_______-__-____-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-aar00083-03-_\u043a\u0440\u0438\u0441\u0442\u0438\u043d\u0430-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-aar00083-03-_________-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-aar00083-05-_\u043f\u0440\u043e\u0441\u0442\u043e\u0439-\u043f\u0430\u0440\u043d\u0438\u0448\u0430-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-aar00083-05-________-_______-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 128
+},
+"ia-dlr021-03-occhi-di-gatto-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-dlr021-03-occhi-di-gatto-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-dlr021-04-she-said-27mao-mao-27-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-dlr021-04-she-said-27mao-mao-27-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-dlr021-02-decay3-nihils-miauw-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-dlr021-02-decay3-nihils-miauw-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-sbws170-02-next-to-me-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sbws170-02-next-to-me-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-sbws170-01-if-i-didn-t-care-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-sbws170-01-if-i-didn-t-care-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-stroboskop022-4stroboskop022_-_we_call_it_sk": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-stroboskop022-4stroboskop022_-_we_call_it_sk.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-stroboskop022-2stroboskop022_-_we_call_it_sk": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-stroboskop022-2stroboskop022_-_we_call_it_sk.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-stroboskop022-3stroboskop022_-_we_call_it_sk": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-stroboskop022-3stroboskop022_-_we_call_it_sk.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 320
+},
+"ia-pcr072juliavanderpiller-dontbeliveme-pcr072_02_julia_van_der_piller": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-pcr072juliavanderpiller-dontbeliveme-pcr072_02_julia_van_der_piller.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-pcr072juliavanderpiller-dontbeliveme-pcr072_03_julia_van_der_piller": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-pcr072juliavanderpiller-dontbeliveme-pcr072_03_julia_van_der_piller.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-outrrealm-forksintheroadep-1-beginingtotheend-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-outrrealm-forksintheroadep-1-beginingtotheend-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-outrrealm-forksintheroadep-2-decisions-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-outrrealm-forksintheroadep-2-decisions-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-valediction_thebleedingtower_demo2008-01_inner_demons-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-valediction_thebleedingtower_demo2008-01_inner_demons-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
+},
+"ia-kamenozoe-hidefromoutsideview-kamenozoe_-_hide_from_outside_": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-kamenozoe-hidefromoutsideview-kamenozoe_-_hide_from_outside_.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 283
+},
+"ia-civsemceezvol-2-02-judgement_day-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-civsemceezvol-2-02-judgement_day-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-civsemceezvol-2-04-odio-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-civsemceezvol-2-04-odio-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-valediction_thebleedingtower_demo2008-02_the_bleeding_tower-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-valediction_thebleedingtower_demo2008-02_the_bleeding_tower-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
+},
+"ia-outrrealm-forksintheroadep-3-dreams-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-outrrealm-forksintheroadep-3-dreams-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-civsemceezvol-2-09-coltelli-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-civsemceezvol-2-09-coltelli-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-valediction_thebleedingtower_demo2008-03_damned-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-valediction_thebleedingtower_demo2008-03_damned-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 192
+},
+"ia-jamendo-174199-01-1514385-______-_______-01_v": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-174199-01-1514385-______-_______-01_v.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
+},
+"ia-jamendo-174199-03-1514395-______-_______-03_s": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-174199-03-1514395-______-_______-03_s.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 204
+},
+"ia-jamendo-176160-01-1539494-mike-rain-introduct": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-176160-01-1539494-mike-rain-introduct.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
+},
+"ia-xenophister-02xenophister_vbr-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-xenophister-02xenophister_vbr-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
+},
+"ia-jamendo-166020-03-1423427-jadiel-el-verdadero": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166020-03-1423427-jadiel-el-verdadero.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
+},
+"ia-jamendo-176160-03-1539415-mike-rain-u-h-t-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-176160-03-1539415-mike-rain-u-h-t-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
+},
+"ia-jamendo-176160-02-1539413-mike-rain-sober-dow": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-176160-02-1539413-mike-rain-sober-dow.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
+},
+"ia-jamendo-166020-06-1423421-jadiel-el-verdadero": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166020-06-1423421-jadiel-el-verdadero.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
+},
+"ia-jamendo-166355-03-1427132-nettezza-tequila-bo": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166355-03-1427132-nettezza-tequila-bo.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
+},
+"ia-jamendo-166020-05-1423420-jadiel-el-verdadero": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166020-05-1423420-jadiel-el-verdadero.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 170
+},
+"ia-jamendo-166355-04-1427133-nettezza-scorra-nuc": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166355-04-1427133-nettezza-scorra-nuc.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
+},
+"ia-jamendo-167867-02-1442649-finn-anderson-holdi": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167867-02-1442649-finn-anderson-holdi.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
+},
+"ia-jamendo-167867-03-1442650-finn-anderson-some-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167867-03-1442650-finn-anderson-some-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
+},
+"ia-jamendo-174199-02-1514388-______-_______-02_k": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-174199-02-1514388-______-_______-02_k.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
+},
+"ia-jamendo-167968-02-1443858-_____-_______-_____": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167968-02-1443858-_____-_______-_____.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 206
+},
+"ia-jamendo-167968-03-1443849-_____-_______-____-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167968-03-1443849-_____-_______-____-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 206
+},
+"ia-jamendo-168941-02-1454383-livingbits-2-guardi": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-168941-02-1454383-livingbits-2-guardi.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
+},
+"ia-jamendo-168941-03-1454388-livingbits-3-anothe": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-168941-03-1454388-livingbits-3-anothe.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
+},
+"ia-jamendo-168941-01-1454378-livingbits-1-summer": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-168941-01-1454378-livingbits-1-summer.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
+},
+"ia-jamendo-166355-02-1427126-nettezza-l-omelette": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-166355-02-1427126-nettezza-l-omelette.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
+},
+"ia-pcr072juliavanderpiller-dontbeliveme-pcr072_01_julia_van_der_piller": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-pcr072juliavanderpiller-dontbeliveme-pcr072_01_julia_van_der_piller.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 320
+},
+"ia-jamendo-171357-01-1481875-dreamworld-________": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-171357-01-1481875-dreamworld-________.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 191
+},
+"ia-jamendo-167867-01-1442646-finn-anderson-your-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167867-01-1442646-finn-anderson-your-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 158
+},
+"ia-jamendo-167968-01-1443852-_____-_______-____-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-167968-01-1443852-_____-_______-____-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
+},
+"ia-jamendo-171357-03-1481882-dreamworld-_____-__": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-171357-03-1481882-dreamworld-_____-__.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
+},
+"ia-jamendo-171357-05-1481884-dreamworld-________": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-171357-05-1481884-dreamworld-________.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
+},
+"ia-jamendo-172939-04-1501769-campbells-a-differe": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-172939-04-1501769-campbells-a-differe.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 205
+},
+"ia-jamendo-172939-03-1501754-campbells-always-on": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-172939-03-1501754-campbells-always-on.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 201
+},
+"ia-jamendo-156698-01-1322077-ilargia2-01-mas-all": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-156698-01-1322077-ilargia2-01-mas-all.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 199
+},
+"ia-jamendo-156698-02-1322081-ilargia2-02-siempre": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-156698-02-1322081-ilargia2-02-siempre.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 198
+},
+"ia-jamendo-171702-03-1485937-tioben-neenot-singu": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-171702-03-1485937-tioben-neenot-singu.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 198
+},
+"ia-jamendo-159155-04-1348852-joel-rdy-l_ange-noi": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-159155-04-1348852-joel-rdy-l_ange-noi.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 132
+},
+"ia-jamendo-159155-07-1348853-joel-rdy-conte-de-f": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-159155-07-1348853-joel-rdy-conte-de-f.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 132
+},
+"ia-jamendo-156698-03-1322083-ilargia2-03-sonreir": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-156698-03-1322083-ilargia2-03-sonreir.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 195
+},
+"ia-jamendo-160185-01-1359668-ferlinka-ferlinka-b": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160185-01-1359668-ferlinka-ferlinka-b.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 187
+},
+"ia-jamendo-171702-02-1485933-tioben-neenot-singu": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-171702-02-1485933-tioben-neenot-singu.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
+},
+"ia-jamendo-160185-03-1359393-ferlinka-ferlinka-t": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160185-03-1359393-ferlinka-ferlinka-t.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 175
+},
+"ia-jamendo-172939-02-1501747-campbells-thunder-l": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-172939-02-1501747-campbells-thunder-l.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
+},
+"ia-jamendo-160185-02-1359394-ferlinka-ferlinka-d": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160185-02-1359394-ferlinka-ferlinka-d.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 214
+},
+"ia-jamendo-159155-08-1348854-joel-rdy-l_eternel-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-159155-08-1348854-joel-rdy-l_eternel-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 155
+},
+"ia-jamendo-160284-02-1360570-krystyna-k-mexicana": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160284-02-1360570-krystyna-k-mexicana.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 150
+},
+"ia-jamendo-160284-03-1360594-krystyna-k-zachodni": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160284-03-1360594-krystyna-k-zachodni.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 167
+},
+"ia-jamendo-163416-02-1395051-demen-go-___-______": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-163416-02-1395051-demen-go-___-______.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 171
+},
+"ia-jamendo-160284-01-1360567-krystyna-k-jestem-c": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-160284-01-1360567-krystyna-k-jestem-c.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 160
+},
+"ia-jamendo-143990-01-1196590-neptune-chorus-ho-r": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-143990-01-1196590-neptune-chorus-ho-r.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 157
+},
+"ia-jamendo-143990-02-1196593-neptune-chorus-vien": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-143990-02-1196593-neptune-chorus-vien.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 165
+},
+"ia-jamendo-162216-02-1381175-vitne-say-goodbye-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-162216-02-1381175-vitne-say-goodbye-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
+},
+"ia-jamendo-163416-03-1395050-demen-go-____-____-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-163416-03-1395050-demen-go-____-____-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 165
+},
+"ia-jamendo-149702-01-1251118-bryan-art-knowledge": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-149702-01-1251118-bryan-art-knowledge.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 181
+},
+"ia-jamendo-149702-04-1251120-bryan-art-knowledge": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-149702-04-1251120-bryan-art-knowledge.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 172
+},
+"ia-jamendo-151317-01-1266158-lare-il-posto-super": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-151317-01-1266158-lare-il-posto-super.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 221
+},
+"ia-jamendo-163416-01-1395049-demen-go-love-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-163416-01-1395049-demen-go-love-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 173
+},
+"ia-jamendo-151317-03-1266159-lare-gli-inverni-de": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-151317-03-1266159-lare-gli-inverni-de.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 216
+},
+"ia-jamendo-153442-03-1287129-kristoffer-robin-cu": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-153442-03-1287129-kristoffer-robin-cu.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 222
+},
+"ia-jamendo-153442-04-1287128-kristoffer-robin-ge": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-153442-04-1287128-kristoffer-robin-ge.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 211
+},
+"ia-jamendo-142191-02-1181629-misstrabant-sole-ai": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142191-02-1181629-misstrabant-sole-ai.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 166
+},
+"ia-jamendo-130232-08-1092696-sounds-hilarious-my": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-130232-08-1092696-sounds-hilarious-my.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 221
+},
+"ia-jamendo-142191-05-1181632-misstrabant-tropici": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142191-05-1181632-misstrabant-tropici.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 224
+},
+"ia-jamendo-142191-04-1181631-misstrabant-gospa-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142191-04-1181631-misstrabant-gospa-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 163
+},
+"ia-jamendo-143990-03-1196595-neptune-chorus-de-l": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-143990-03-1196595-neptune-chorus-de-l.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 184
+},
+"ia-jamendo-131951-05-1105095-blujugganaut-den-of": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-131951-05-1105095-blujugganaut-den-of.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 127
+},
+"ia-jamendo-131951-07-1105100-blujugganaut-little": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-131951-07-1105100-blujugganaut-little.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 129
+},
+"ia-jamendo-131951-01-1105101-blujugganaut-monkey": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-131951-01-1105101-blujugganaut-monkey.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 128
+},
+"ia-jamendo-130232-14-1092697-sounds-hilarious-u-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-130232-14-1092697-sounds-hilarious-u-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 240
+},
+"ia-jamendo-137117-01-1143749-d_tom-let_s-dance-a": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-137117-01-1143749-d_tom-let_s-dance-a.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
+},
+"ia-jamendo-137117-02-1143750-d_tom-dream-on-new-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-137117-02-1143750-d_tom-dream-on-new-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
+},
+"ia-jamendo-137117-03-1143751-d_tom-fly-by-your-w": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-137117-03-1143751-d_tom-fly-by-your-w.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
+},
+"ia-jamendo-138032-02-1150810-cleaver-domani-si-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138032-02-1150810-cleaver-domani-si-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 173
+},
+"ia-jamendo-138032-03-1150811-cleaver-happy-littl": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138032-03-1150811-cleaver-happy-littl.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 174
+},
+"ia-jamendo-140578-02-1168604-leeaav-far-away-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-140578-02-1168604-leeaav-far-away-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 157
+},
+"ia-jamendo-140578-03-1168597-leeaav-signals-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-140578-03-1168597-leeaav-signals-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 165
+},
+"ia-jamendo-140578-05-1168599-leeaav-my-escape-mp": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-140578-05-1168599-leeaav-my-escape-mp.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 174
+},
+"ia-jamendo-141498-01-1174817-madelyn-munsell-lea": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-141498-01-1174817-madelyn-munsell-lea.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
+},
+"ia-jamendo-151317-02-1266164-lare-suonare-punk-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-151317-02-1266164-lare-suonare-punk-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 221
+},
+"ia-jamendo-141498-02-1174818-madelyn-munsell-gho": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-141498-02-1174818-madelyn-munsell-gho.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
+},
+"ia-jamendo-142065-01-1180633-cartel-trap-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142065-01-1180633-cartel-trap-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 212
+},
+"ia-jamendo-141498-03-1174820-madelyn-munsell-str": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-141498-03-1174820-madelyn-munsell-str.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 195
+},
+"ia-jamendo-142065-02-1180613-cartel-don_t-keep-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142065-02-1180613-cartel-don_t-keep-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 170
+},
+"ia-jamendo-142065-03-1180634-cartel-my-luv-4-u-m": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-142065-03-1180634-cartel-my-luv-4-u-m.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 200
+},
+"ia-jamendo-153442-02-1287130-kristoffer-robin-ra": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-153442-02-1287130-kristoffer-robin-ra.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "nd",
+"srcKbps": 218
+},
+"ia-jamendo-133665-02-1118437-akropole-zebu-l_hom": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-133665-02-1118437-akropole-zebu-l_hom.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
+},
+"ia-jamendo-133665-01-1118436-akropole-air-h-one-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-133665-01-1118436-akropole-air-h-one-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 203
+},
+"ia-jamendo-133665-03-1118438-akropole-first-roun": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-133665-03-1118438-akropole-first-roun.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
+},
+"ia-jamendo-134792-03-1126351-adam-gordon-isivivu": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-134792-03-1126351-adam-gordon-isivivu.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 168
+},
+"ia-jamendo-134792-02-1126350-adam-gordon-don_t-l": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-134792-02-1126350-adam-gordon-don_t-l.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
+},
+"ia-jamendo-136209-01-1134857-razvan-veina-echoes": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-136209-01-1134857-razvan-veina-echoes.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 182
+},
+"ia-jamendo-138032-01-1150809-cleaver-searching-f": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138032-01-1150809-cleaver-searching-f.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 171
+},
+"ia-jamendo-138431-01-1154052-ozzbeats-see-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138431-01-1154052-ozzbeats-see-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
+},
+"ia-jamendo-138431-02-1154053-ozzbeats-benefit-mp": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138431-02-1154053-ozzbeats-benefit-mp.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
+},
+"ia-jamendo-138431-05-1154056-ozzbeats-the-bridge": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138431-05-1154056-ozzbeats-the-bridge.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
+},
+"ia-jamendo-126121-02-1066968-trevor-burt-sunset-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126121-02-1066968-trevor-burt-sunset-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 179
+},
+"ia-jamendo-138503-01-1154578-dani-lucas-7-2014-r": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138503-01-1154578-dani-lucas-7-2014-r.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 243
+},
+"ia-jamendo-126121-04-1066970-trevor-burt-radar-s": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126121-04-1066970-trevor-burt-radar-s.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
+},
+"ia-jamendo-126121-03-1066969-trevor-burt-little-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126121-03-1066969-trevor-burt-little-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 235
+},
+"ia-jamendo-126366-01-1068817-evan-freyer-unten-o": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126366-01-1068817-evan-freyer-unten-o.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 207
+},
+"ia-jamendo-126366-02-1068811-evan-freyer-e_-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126366-02-1068811-evan-freyer-e_-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 208
+},
+"ia-jamendo-126366-03-1068815-evan-freyer-sedativ": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126366-03-1068815-evan-freyer-sedativ.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 210
+},
+"ia-jamendo-128403-02-1078180-dead-or-reset-entre": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128403-02-1078180-dead-or-reset-entre.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 193
+},
+"ia-jamendo-128403-03-1078186-dead-or-reset-mort-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128403-03-1078186-dead-or-reset-mort-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 180
+},
+"ia-jamendo-138103-01-1151325-magic-sound-magic-s": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-138103-01-1151325-magic-sound-magic-s.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 176
+},
+"ia-jamendo-128403-04-1078187-dead-or-reset-le-co": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128403-04-1078187-dead-or-reset-le-co.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 177
+},
+"ia-jamendo-125589-01-1063368-rataxes-soul-poetry": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-125589-01-1063368-rataxes-soul-poetry.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 185
+},
+"ia-jamendo-129185-01-1084494-ani-ani-teryaiu-teb": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129185-01-1084494-ani-ani-teryaiu-teb.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 200
+},
+"ia-jamendo-132624-01-1110106-razvan-veina-echoes": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-132624-01-1110106-razvan-veina-echoes.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 194
+},
+"ia-jamendo-125589-02-1063369-rataxes-soul-poetry": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-125589-02-1063369-rataxes-soul-poetry.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 183
+},
+"ia-jamendo-124371-01-1055021-onnirica-just-can_t": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-124371-01-1055021-onnirica-just-can_t.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
+},
+"ia-jamendo-134792-01-1126349-adam-gordon-fear-mp": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-134792-01-1126349-adam-gordon-fear-mp.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 210
+},
+"ia-jamendo-126035-01-1066420-waynerobson-wardanc": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126035-01-1066420-waynerobson-wardanc.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 202
+},
+"ia-jamendo-126035-02-1066412-waynerobson-king-of": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126035-02-1066412-waynerobson-king-of.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 199
+},
+"ia-jamendo-128264-05-1076863-antanas-domanaitis-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128264-05-1076863-antanas-domanaitis-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 189
+},
+"ia-jamendo-126035-03-1066422-waynerobson-dont-li": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-126035-03-1066422-waynerobson-dont-li.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 197
+},
+"ia-jamendo-129020-01-1083204-decline-elvira-mp3": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129020-01-1083204-decline-elvira-mp3.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 186
+},
+"ia-jamendo-129749-04-1088273-jupiter-skydive-boo": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129749-04-1088273-jupiter-skydive-boo.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 164
+},
+"ia-jamendo-129749-02-1088276-jupiter-skydive-the": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129749-02-1088276-jupiter-skydive-the.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 218
+},
+"ia-jamendo-128264-03-1076861-antanas-domanaitis-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128264-03-1076861-antanas-domanaitis-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 188
+},
+"ia-jamendo-129020-03-1083206-decline-animal-salv": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129020-03-1083206-decline-animal-salv.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 212
+},
+"ia-jamendo-129020-02-1083205-decline-eterna-cria": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129020-02-1083205-decline-eterna-cria.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 204
+},
+"ia-jamendo-128264-04-1076862-antanas-domanaitis-": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-128264-04-1076862-antanas-domanaitis-.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "copy",
+"srcKbps": 190
+},
+"ia-jamendo-129749-01-1088275-jupiter-skydive-ser": {
+"audio": "https://github.com/alimotaharyn1386-pixel/nava-music/releases/download/audio-10/ia-jamendo-129749-01-1088275-jupiter-skydive-ser.mp3",
+"cover": null,
+"release": "audio-10",
+"q": 128,
+"how": "enc",
+"srcKbps": 223
 }
 }

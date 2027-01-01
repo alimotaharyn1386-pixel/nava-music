@@ -1,51 +1,50 @@
 {
  "v": "q2",
- "tracks": 8943,
+ "tracks": 8162,
  "genres": {
   "electronic": {
-   "n": 3253,
-   "median": 76,
-   "p20": 67,
-   "vocal": 90,
-   "instrumental": 2646,
-   "unknown": 517,
-   "below50": 54,
+   "n": 2930,
+   "median": 77,
+   "p20": 68,
+   "vocal": 87,
+   "instrumental": 2372,
+   "unknown": 471,
+   "below50": 11,
    "weakest": [
     {
-     "id": "ia-singularity-observatory-songs-from-the-l-01-singularity-observatory-coy",
-     "s": 33,
+     "id": "ia-tan218-03-chornosnig-lsd-mp3",
+     "s": 41,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-amr177-02_september_volume2_part4-mp3",
+     "s": 42,
      "why": [
       "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-singularity-observatory-songs-from-the-l-03-singularity-observatory-bad",
-     "s": 39,
+     "id": "ia-sirius-radiance-vacuum-03-vacuum-iii-complexity-mp3",
+     "s": 45,
      "why": [
-      "clipped",
+      "muffled",
       "no cover"
      ]
     },
     {
-     "id": "ia-pricklysteeldevice-04_prickly_steel_device_04-mp3",
-     "s": 40,
+     "id": "ia-dlr012-01-i_get_hiv_on_television-dvg",
+     "s": 46,
      "why": [
-      "clipped",
-      "no cover"
+      "noise-class"
      ]
     },
     {
-     "id": "ia-pricklysteeldevice-05_prickly_steel_device_05-mp3",
-     "s": 40,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-132016-03-1105639-master-of-the-subwa",
-     "s": 40,
+     "id": "ia-fu003-fu003_01_narvalclass-mp3",
+     "s": 46,
      "why": [
       "muffled",
       "no cover"
@@ -54,17 +53,17 @@
    ]
   },
   "rock": {
-   "n": 1172,
-   "median": 76,
-   "p20": 66,
-   "vocal": 172,
-   "instrumental": 478,
-   "unknown": 522,
-   "below50": 23,
+   "n": 1046,
+   "median": 77,
+   "p20": 67,
+   "vocal": 177,
+   "instrumental": 400,
+   "unknown": 469,
+   "below50": 13,
    "weakest": [
     {
      "id": "ia-discreate-rawisbrutality-thoughtformsperverted-mp3",
-     "s": 32,
+     "s": 31,
      "why": [
       "clipped",
       "noise-class",
@@ -72,8 +71,8 @@
      ]
     },
     {
-     "id": "ia-angst-dennispre-release-angst-01-dollar-mp3",
-     "s": 35,
+     "id": "ia-discreate-rawisbrutality-transorbital-mp3",
+     "s": 38,
      "why": [
       "clipped",
       "no cover"
@@ -88,31 +87,130 @@
      ]
     },
     {
-     "id": "ia-discreate-rawisbrutality-transorbital-mp3",
-     "s": 39,
+     "id": "ia-jamendo-119757-03-1016785-the-stemp-warfare-m",
+     "s": 40,
      "why": [
       "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-vomitous_-_rehearsal_demo_2003-vomitous_rehearsaldemo_2003_01",
-     "s": 39,
+     "id": "ia-jamendo-156031-01-1314411-send-help-resume-wi",
+     "s": 45,
      "why": [
-      "noise-class",
+      "clipped",
+      "narrowish"
+     ]
+    }
+   ]
+  },
+  "hiphop": {
+   "n": 790,
+   "median": 79,
+   "p20": 73,
+   "vocal": 429,
+   "instrumental": 207,
+   "unknown": 154,
+   "below50": 2,
+   "weakest": [
+    {
+     "id": "ia-civsemceezvol-2-04-odio-mp3",
+     "s": 47,
+     "why": [
+      "not listened",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-gt329_921-02-mp3",
+     "s": 49,
+     "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-gt327_846-08-mp3",
+     "s": 54,
+     "why": [
+      "narrowish"
+     ]
+    },
+    {
+     "id": "ia-jamendo-142065-01-1180633-cartel-trap-mp3",
+     "s": 54,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-168605-04-1450710-soularis-solar-1-mp",
+     "s": 56,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    }
+   ]
+  },
+  "pop": {
+   "n": 770,
+   "median": 82,
+   "p20": 75,
+   "vocal": 179,
+   "instrumental": 273,
+   "unknown": 318,
+   "below50": 0,
+   "weakest": [
+    {
+     "id": "ia-llr046-03farawa-mp3",
+     "s": 52,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-113801-08-967448-the-system-paraded-b",
+     "s": 55,
+     "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-160284-02-1360570-krystyna-k-mexicana",
+     "s": 55,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-160284-03-1360594-krystyna-k-zachodni",
+     "s": 55,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-142065-02-1180613-cartel-don_t-keep-m",
+     "s": 55,
+     "why": [
+      "clipped",
       "no cover"
      ]
     }
    ]
   },
   "other": {
-   "n": 855,
-   "median": 74,
-   "p20": 63,
-   "vocal": 133,
-   "instrumental": 436,
-   "unknown": 286,
-   "below50": 28,
+   "n": 759,
+   "median": 75,
+   "p20": 64,
+   "vocal": 128,
+   "instrumental": 368,
+   "unknown": 263,
+   "below50": 15,
    "weakest": [
     {
      "id": "ia-TM1988-09-23--TM-1988-09-23-D1-t02",
@@ -123,16 +221,16 @@
      ]
     },
     {
-     "id": "ia-ablfunhouse-10_a_beautiful_lotus_and_when_",
-     "s": 37,
+     "id": "ia-deadsmiles-03_numb-mp3",
+     "s": 38,
      "why": [
-      "sharp",
+      "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-deadsmiles-03_numb-mp3",
-     "s": 39,
+     "id": "ia-amr183-my_free_tibet2-mp3",
+     "s": 42,
      "why": [
       "clipped",
       "no cover"
@@ -147,120 +245,22 @@
      ]
     },
     {
-     "id": "ia-amr183-my_free_tibet2-mp3",
-     "s": 43,
+     "id": "ia-sprag02-sprag02-various-artists-06-red",
+     "s": 44,
      "why": [
-      "clipped",
-      "no cover"
-     ]
-    }
-   ]
-  },
-  "hiphop": {
-   "n": 831,
-   "median": 79,
-   "p20": 72,
-   "vocal": 439,
-   "instrumental": 232,
-   "unknown": 160,
-   "below50": 3,
-   "weakest": [
-    {
-     "id": "ia-jamendo-169850-01-1464027-dj-davidson-trompet",
-     "s": 41,
-     "why": [
-      "clipped",
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-169850-02-1464026-dj-davidson-saxo-mp",
-     "s": 41,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-gt329_921-02-mp3",
-     "s": 49,
-     "why": [
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-thebigprintgramcrakers-getbutthurt-10-horrorsterer-mp3",
-     "s": 53,
-     "why": [
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-gt327_846-08-mp3",
-     "s": 54,
-     "why": [
-      "narrowish"
-     ]
-    }
-   ]
-  },
-  "pop": {
-   "n": 822,
-   "median": 82,
-   "p20": 75,
-   "vocal": 177,
-   "instrumental": 310,
-   "unknown": 335,
-   "below50": 0,
-   "weakest": [
-    {
-     "id": "ia-jamendo-166327-03-1426845-______-_________-mp",
-     "s": 50,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-153722-04-1290641-ozzed-shell-shock-s",
-     "s": 51,
-     "why": [
-      "noise-class",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-llr046-03farawa-mp3",
-     "s": 52,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-164925-02-1411255-otishia-jones-sound",
-     "s": 56,
-     "why": [
-      "clipped"
-     ]
-    },
-    {
-     "id": "ia-jamendo-113801-08-967448-the-system-paraded-b",
-     "s": 56,
-     "why": [
+      "sharp",
       "no cover"
      ]
     }
    ]
   },
   "classical": {
-   "n": 556,
+   "n": 518,
    "median": 81,
-   "p20": 73,
-   "vocal": 17,
-   "instrumental": 470,
-   "unknown": 69,
+   "p20": 74,
+   "vocal": 16,
+   "instrumental": 438,
+   "unknown": 64,
    "below50": 0,
    "weakest": [
     {
@@ -272,22 +272,7 @@
      ]
     },
     {
-     "id": "ia-jamendo-457115-05-1889146-creco-workworking20",
-     "s": 51,
-     "why": [
-      "noise-class"
-     ]
-    },
-    {
-     "id": "ia-sediment026-ezra_2-mp3",
-     "s": 52,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-456861-03-1889148-creco-workworking20",
+     "id": "ia-jamendo-128264-03-1076861-antanas-domanaitis-",
      "s": 53,
      "why": [
       "muffled",
@@ -295,55 +280,40 @@
      ]
     },
     {
-     "id": "ia-jamendo-456747-01-1889001-creco-workworkingv0",
-     "s": 54,
+     "id": "ia-jamendo-128264-05-1076863-antanas-domanaitis-",
+     "s": 53,
      "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-136209-01-1134857-razvan-veina-echoes",
+     "s": 55,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-128264-04-1076862-antanas-domanaitis-",
+     "s": 55,
+     "why": [
+      "muffled",
       "no cover"
      ]
     }
    ]
   },
   "folk-regional": {
-   "n": 442,
+   "n": 424,
    "median": 82,
-   "p20": 73,
+   "p20": 74,
    "vocal": 109,
-   "instrumental": 130,
-   "unknown": 203,
-   "below50": 4,
+   "instrumental": 123,
+   "unknown": 192,
+   "below50": 0,
    "weakest": [
-    {
-     "id": "ia-gt171-09-mp3",
-     "s": 37,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-gt171-04-mp3",
-     "s": 41,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-gt171-02-mp3",
-     "s": 44,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-joat037-02gordonbrittaslikesitspecial-",
-     "s": 44,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
     {
      "id": "ia-glsl1-2017-наступила-осень-10-осень-",
      "s": 50,
@@ -351,31 +321,61 @@
       "muffled",
       "no cover"
      ]
-    }
-   ]
-  },
-  "funk-soul": {
-   "n": 267,
-   "median": 82,
-   "p20": 76,
-   "vocal": 37,
-   "instrumental": 134,
-   "unknown": 96,
-   "below50": 1,
-   "weakest": [
+    },
     {
-     "id": "ia-amr109-3-hauntedlabyrinthofthesoul-mp",
-     "s": 43,
+     "id": "ia-llr015-04_the_super_song-mp3",
+     "s": 51,
+     "why": [
+      "no cover",
+      "file-like title"
+     ]
+    },
+    {
+     "id": "ia-joat025-01travel-mp3",
+     "s": 52,
      "why": [
       "muffled",
       "no cover"
      ]
     },
     {
+     "id": "ia-jamendo-122339-08-1038685-___-brasil-in-my-he",
+     "s": 53,
+     "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-glsl1-2017-наступила-осень-04-велоси",
+     "s": 54,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    }
+   ]
+  },
+  "funk-soul": {
+   "n": 244,
+   "median": 83,
+   "p20": 77,
+   "vocal": 36,
+   "instrumental": 121,
+   "unknown": 87,
+   "below50": 0,
+   "weakest": [
+    {
      "id": "ia-cum40_estado_vegetal-03_penelope_glamour_surfista_a",
-     "s": 61,
+     "s": 60,
      "why": [
       "clipped"
+     ]
+    },
+    {
+     "id": "ia-msia049-02_robodrum_-_new_world_order-",
+     "s": 63,
+     "why": [
+      "no cover"
      ]
     },
     {
@@ -387,58 +387,33 @@
      ]
     },
     {
-     "id": "ia-msia049-02_robodrum_-_new_world_order-",
+     "id": "ia-jamendo-176160-01-1539494-mike-rain-introduct",
      "s": 64,
      "why": [
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-142411-02-1183283-dj-dwarfpitcher-dee",
-     "s": 64,
+     "id": "ia-jamendo-135616-02-1131207-ni-puta-idea-manos-",
+     "s": 65,
      "why": [
-      "clipped",
       "no cover"
      ]
     }
    ]
   },
   "jazz-blues": {
-   "n": 256,
-   "median": 81,
-   "p20": 73,
-   "vocal": 23,
-   "instrumental": 143,
-   "unknown": 90,
-   "below50": 6,
+   "n": 234,
+   "median": 82,
+   "p20": 74,
+   "vocal": 24,
+   "instrumental": 122,
+   "unknown": 88,
+   "below50": 3,
    "weakest": [
     {
      "id": "ia-jamendo-105392-04-895893-dj-davidson-s4-mp3",
      "s": 38,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-the_innit_project_2006_noia-01-extraction-1-mp3",
-     "s": 41,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-the_innit_project_2006_noia-02-punkt-mp3",
-     "s": 42,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-nqa054-03_chop_chop_-_yer_maw-mp3",
-     "s": 44,
      "why": [
       "clipped",
       "no cover"
@@ -451,148 +426,145 @@
       "muffled",
       "no cover"
      ]
+    },
+    {
+     "id": "ia-taediumvitae008-taediumvitae008_02-mp3",
+     "s": 49,
+     "why": [
+      "clipped",
+      "narrowish"
+     ]
+    },
+    {
+     "id": "ia-jamendo-105392-03-895892-dj-davidson-s2-mp3",
+     "s": 50,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-140549-02-1168447-hertziana-sf-electr",
+     "s": 52,
+     "why": [
+      "shrill",
+      "no cover"
+     ]
     }
    ]
   },
   "world": {
-   "n": 233,
+   "n": 223,
    "median": 76,
    "p20": 68,
    "vocal": 97,
-   "instrumental": 65,
-   "unknown": 71,
+   "instrumental": 60,
+   "unknown": 66,
    "below50": 0,
    "weakest": [
     {
      "id": "ia-jamendo-125001-02-1059806-fiffdimension-mool-",
-     "s": 52,
+     "s": 51,
      "why": [
       "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-149702-01-1251118-bryan-art-knowledge",
+     "s": 52,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-149702-04-1251120-bryan-art-knowledge",
+     "s": 55,
+     "why": [
+      "clipped",
       "no cover"
      ]
     },
     {
      "id": "ia-jamendo-125001-03-1059794-fiffdimension-busan",
+     "s": 57,
+     "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-sr226-ghobi-stele-wollstonecraft-wollstonecraft-1-eleven-days-m",
      "s": 58,
-     "why": [
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-loc-jukebox-34119-al-rosana-jukebox-34119_al-rosana-mp3",
-     "s": 59,
-     "why": [
-      "not listened",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-loc-jukebox-41638-wana-mali-jukebox-41638_wana-mali-mp3",
-     "s": 59,
-     "why": [
-      "not listened",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-loc-jukebox-42338-ya-lailo-elsabo-jukebox-42338_ya-lailo-elsabo-",
-     "s": 59,
-     "why": [
-      "not listened",
-      "no cover"
-     ]
+     "why": []
     }
    ]
   },
   "experimental": {
-   "n": 127,
-   "median": 65,
-   "p20": 53,
+   "n": 113,
+   "median": 66,
+   "p20": 54,
    "vocal": 19,
-   "instrumental": 72,
-   "unknown": 36,
-   "below50": 14,
+   "instrumental": 65,
+   "unknown": 29,
+   "below50": 10,
    "weakest": [
     {
-     "id": "ia-arokin-il_sangue_cattivo-2-眠れないよ-mp3",
-     "s": 37,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-amr106-2-nyctalllz-ll-mp3",
-     "s": 40,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-arokin-il_sangue_cattivo-1-enoshima-mp3",
-     "s": 41,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
      "id": "ia-sheepnetlabelandfriends-02_-_esa_mina_tenia_queso_-_th",
-     "s": 42,
+     "s": 41,
      "why": [
       "noise-class",
       "no cover"
      ]
     },
     {
-     "id": "ia-amr106-3-nyctalllz-lllll-mp3",
-     "s": 42,
+     "id": "ia-amr181-day_1-mp3",
+     "s": 44,
      "why": [
       "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-123047-03-1044915-fiffdimension-melbo",
+     "s": 44,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-dlr026-01-my-one-by-eight-jack-is-kap",
+     "s": 45,
+     "why": [
+      "noise-class",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-spnet097-spnet097-klaus-pitfall-klaus-p",
+     "s": 45,
+     "why": [
+      "quiet",
       "no cover"
      ]
     }
    ]
   },
   "cinematic": {
-   "n": 110,
-   "median": 75,
+   "n": 92,
+   "median": 79,
    "p20": 71,
    "vocal": 4,
-   "instrumental": 86,
-   "unknown": 20,
+   "instrumental": 70,
+   "unknown": 18,
    "below50": 0,
    "weakest": [
     {
      "id": "ia-bedroombeats-ubc-02highupsurferdude-mp3",
-     "s": 52,
+     "s": 50,
      "why": [
       "not listened",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-133548-02-1117647-oktav-isabel-of-ten",
-     "s": 52,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-133548-03-1117648-oktav-tample-3-33-m",
-     "s": 52,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-133548-04-1117649-oktav-axayacat__s-t",
-     "s": 53,
-     "why": [
-      "muffled",
       "no cover"
      ]
     },
@@ -600,6 +572,28 @@
      "id": "ia-jamendo-117830-01-1001265-ankh-angel-_-frank-",
      "s": 54,
      "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-amr045-02_addiction-mp3",
+     "s": 63,
+     "why": [
+      "muffled"
+     ]
+    },
+    {
+     "id": "ia-amr045-03_sturm_und_drang-mp3",
+     "s": 64,
+     "why": [
+      "muffled"
+     ]
+    },
+    {
+     "id": "ia-jamendo-138469-03-1154318-mikel-hormaza-giltz",
+     "s": 64,
+     "why": [
+      "muffled",
       "no cover"
      ]
     }
@@ -679,14 +673,14 @@
   }
  },
  "median": 78,
- "below50": 133,
+ "below50": 54,
  "histogram": {
-  "30": 13,
-  "40": 120,
-  "50": 479,
-  "60": 1418,
-  "70": 3098,
-  "80": 2895,
-  "90": 920
+  "30": 6,
+  "40": 48,
+  "50": 281,
+  "60": 1261,
+  "70": 2944,
+  "80": 2763,
+  "90": 859
  }
 }
