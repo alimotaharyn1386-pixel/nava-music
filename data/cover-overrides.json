@@ -31,6 +31,13 @@
    "reason": "auto: model score f=0.0062 P=0.8635 H=0.0232 S=0.0552",
    "auto": true,
    "flagged": "2026-12-25"
+  },
+  "au-zKay0mj": {
+   "title": "Please Hold Me",
+   "artist": "Purrple Cat",
+   "reason": "auto: model score f=0.0003 P=0.027 H=0.9372 S=0.0001",
+   "auto": true,
+   "flagged": "2027-01-01"
   }
  },
  "albums": {
