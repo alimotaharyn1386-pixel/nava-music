@@ -87,8 +87,8 @@ def craft(t, r):
     return s
 
 
-def main():
-    d = catio.read(); T = d["tracks"]
+def compute(T):
+    """score every track in T (no ranking); used by main() and by tools/gate.py."""
     scan = load("audio-scan.json", {}).get("tracks", {})
     mq = load("mirror.json", {})
     aes = load("aes-scan.json", {}).get("tracks", {})
@@ -115,7 +115,14 @@ def main():
             parts = {"music": round(40 * (0.6 * n(a["CE"]) + 0.4 * n(a["PQ"]))), "sound": round(s1 * 30 / 45),
                      "pop": round(parts["pop"] * 15 / 25), "craft": round(parts["craft"] * 8 / 15), "look": round(s3 * 7 / 15)}
         out[t["id"]] = {"s": sum(parts.values()), "p": parts, "why": w1 + w3, "g": t.get("g"), "cat": t.get("cat"),
-                        "voice": {"v": "vocal", "i": "instrumental"}.get(t.get("heard")) or (t.get("vocal") or "?")}
+                        "voice": {"v": "vocal", "i": "instrumental"}.get(t.get("heard")) or (t.get("vocal") or "?"),
+                        "ce": (a or {}).get("CE") if a and "err" not in a else None}
+    return out
+
+
+def main():
+    d = catio.read(); T = d["tracks"]
+    out = compute(T)
     by = collections.defaultdict(list)
     for i, x in out.items(): by[x["g"]].append(i)
     rep = {"v": VERSION, "tracks": len(out), "genres": {}}

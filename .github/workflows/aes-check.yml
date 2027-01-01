@@ -3,6 +3,8 @@
 # On a pull request that touches it, it scores 2 tracks as a check and commits nothing.
 name: Musical quality check (Audiobox Aesthetics, report only)
 on:
+  schedule:
+    - cron: "40 1 * * *"      # daily catch-up for tracks the catalogue run could not score in time
   workflow_dispatch:
     inputs:
       commit:
@@ -70,7 +72,7 @@ jobs:
           name: quality-report
           path: data/quality-report.json
       - name: Commit the results only
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.commit == 'true'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.commit == 'true')
         run: |
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"

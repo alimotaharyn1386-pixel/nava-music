@@ -11,7 +11,7 @@ concurrency: catalog
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,6 +70,34 @@ jobs:
           pip install -q transformers==5.27.1 pillow==13.0.0
           npm i --no-save --no-package-lock nsfwjs@4.3.0 @tensorflow/tfjs@4.22.0 @tensorflow/tfjs-backend-wasm@4.22.0 jpeg-js@0.4.4
           python3 tools/cover_guard.py scan
+      # Musical quality of new tracks (Meta Audiobox Aesthetics, CC BY 4.0; tools/aes_check.py), newest first, then the
+      # admission gate (tools/gate.py, Ali 2027-01-01): new tracks wait off the site until heard and scored; weak ones are
+      # rejected; instrumentals only come in as 1-for-1 swaps for weaker instrumentals of their genre, so their number
+      # cannot grow. Both never block the catalogue update.
+      - name: Cache the quality model
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hf-aes
+          key: audiobox-aes-0.0.4
+      - name: Musical quality (new tracks)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          HF_HOME: /home/runner/.cache/hf-aes
+        run: |
+          python3 -c "import torch" 2>/dev/null || pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+          pip install -q audiobox_aesthetics==0.0.4 requests "scipy>=1.11"
+          python3 tools/aes_check.py scan --budget-min 15 --out /tmp/aes-new.json
+          python3 tools/aes_check.py merge /tmp/aes-new.json
+      - name: Admission gate and quality swaps
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python3 tools/gate.py
+          python3 tools/quality.py
       - name: Apply cover overrides
         if: always()
         run: python3 tools/cover_guard.py embed
@@ -77,7 +105,7 @@ jobs:
         if: always()
         run: |
           git add -A data/catalog.js data/catalog-report.json data/mirror.json data/cover-overrides.json data/cover-scan.json data/pages covers || true
-          git add -A data/audio-*.json 2>/dev/null || true
+          git add -A data/audio-*.json data/aes-scan.json data/quality.json data/quality-report.json data/quality-gate.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "NAVA catalogue bot"
           git config user.email "alimotaharyn1386@gmail.com"

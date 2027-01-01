@@ -585,6 +585,11 @@ def main():
     tracks = []
     data_extra = {}
     block = json.load(open(BLOCK)) if os.path.exists(BLOCK) else {"tracks": [], "artists": []}
+    # 2027-01-01 (Ali): tracks the admission gate rejected, or retired for a better track of their genre, stay out
+    gate = os.path.join(os.path.dirname(BLOCK), "quality-gate.json")
+    gated = set()
+    if os.path.exists(gate):
+        g = json.load(open(gate, encoding="utf-8")); gated = set(g.get("rejected") or {}) | set(g.get("retired") or {})
     tracks += audius_persian()
     # No new Jamendo tracks (owner rule): the Openverse/Jamendo search is off; the 211 Jamendo tracks already in stay.
     # Owner-approved open sources (2026-12-20): Audius tracks whose own licence allows commercial use, and Internet Archive
@@ -627,7 +632,7 @@ def main():
     heal_all(tracks)
     seen, uniq = set(), []
     for t in tracks:
-        if t["id"] in seen or t["id"] in block["tracks"] or t["artist"]["id"] in block["artists"]: continue
+        if t["id"] in seen or t["id"] in block["tracks"] or t["id"] in gated or t["artist"]["id"] in block["artists"]: continue
         if CONTENT_BAD.search(t.get("title") or ""): continue
         if t.get("source") == "Internet Archive":
             item = (re.search(r"/details/([^/?#]+)", t.get("page") or "") or [None, ""])[1]
@@ -662,7 +667,7 @@ def main():
     apply_shard_src(data)
     counts = {s[0]: sum(1 for t in data["tracks"] if t["cat"] == s[0]) for s in SHELVES}
     # owner rule (step 6): a run that would take out more than 5% of the catalogue stops and keeps the previous one
-    gone = {p["id"] for p in prev} - {t["id"] for t in data["tracks"]} - {m["id"] for m in (data.get("merged") or [])}
+    gone = {p["id"] for p in prev} - {t["id"] for t in data["tracks"]} - {m["id"] for m in (data.get("merged") or [])} - gated
     if prev and len(gone) > 0.05 * len(prev) and not os.environ.get("NAVA_ALLOW_BIG_REMOVAL"):
         for p in prev:
             if p["id"] in gone: print("  would remove:", p["id"], p.get("source"), p.get("title"), "| fails:", p.get("fails"), file=sys.stderr)
