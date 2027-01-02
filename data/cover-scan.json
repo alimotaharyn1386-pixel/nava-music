@@ -17966,6 +17966,16 @@
 "at": "2026-12-26",
 "models": "FN"
 },
+"https://audius-content-4.figment.io/content/baeaaaiqsed3cvr6nw2e6tarfbqsm5op6p7cawt3vdmdxdea6qtlygenv44f4a/480x480.jpg": {
+"sha": "54d8280e559b99be",
+"f": 0.0003,
+"P": 0.0006,
+"H": 0.0004,
+"S": 0.0,
+"v": "pass",
+"at": "2027-01-02",
+"models": "FN"
+},
 "https://audius-content-4.figment.io/content/baeaaaiqsedlcvr5gbvmbvpnshntspjkluvykdl3kesmpwzdbhvlkbmqbut7fw/480x480.jpg": {
 "sha": "95ef721959af0dff",
 "f": 0.0166,
@@ -18164,6 +18174,16 @@
 "S": 0.0004,
 "v": "pass",
 "at": "2026-12-25",
+"models": "FN"
+},
+"https://audius-content-5.figment.io/content/baeaaaiqsed2f6ie47rukhhxvx75i63g2try27wqww67quwmyglqtzsag2i236/480x480.jpg": {
+"sha": "54d22d137b763abd",
+"f": 0.0002,
+"P": 0.0301,
+"H": 0.3262,
+"S": 0.0026,
+"v": "pass",
+"at": "2027-01-02",
 "models": "FN"
 },
 "https://audius-content-6.figment.io/content/01HHJ90GCX34GY61S9DSP3G8XP/480x480.jpg": {
@@ -20586,6 +20606,16 @@
 "S": 0.0,
 "v": "pass",
 "at": "2026-12-21",
+"models": "FN"
+},
+"https://audius-creator-3.theblueprint.xyz/content/QmXQrfj99G93x4SAmhM4vZh66Ep5Bc57swaN5578XszzWV/480x480.jpg": {
+"sha": "120e7bad3c2e127f",
+"f": 0.0008,
+"P": 0.0001,
+"H": 0.0006,
+"S": 0.0,
+"v": "pass",
+"at": "2027-01-02",
 "models": "FN"
 },
 "https://audius-creator-3.theblueprint.xyz/content/QmYQ4vkVh6fL2Rfx75c7gKrvLd3QgRcUZ2jKjdenf7BGWc/480x480.jpg": {
@@ -27565,6 +27595,16 @@
 "at": "2026-12-31",
 "models": "FN"
 },
+"https://v.monophonic.digital/content/QmbDx5tvD64dFUJcChbBsZV865EtFPn5yRdvMHBWY5WBZw/480x480.jpg": {
+"sha": "525445896cb3f9cc",
+"f": 0.0067,
+"P": 0.0001,
+"H": 0.0003,
+"S": 0.0001,
+"v": "pass",
+"at": "2027-01-02",
+"models": "FN"
+},
 "https://v.monophonic.digital/content/QmbEDC847naa1hRXW4LSSq3RMwN76Kt6JwDFvd6thcazpx/480x480.jpg": {
 "sha": "983a55fb8f317393",
 "f": 0.0002,
@@ -28188,6 +28228,16 @@
 "S": 0.0004,
 "v": "pass",
 "at": "2027-01-01",
+"models": "FN"
+},
+"https://v.monophonic.digital/content/baeaaaiqsea4sxifl6alrictv4kxf6mebhhjtcbnobitwqlfxahgq7xnfj55le/480x480.jpg": {
+"sha": "9b53c3b33e9e0c9e",
+"f": 0.0002,
+"P": 0.0018,
+"H": 0.0002,
+"S": 0.0008,
+"v": "pass",
+"at": "2027-01-02",
 "models": "FN"
 },
 "https://v.monophonic.digital/content/baeaaaiqsea5ehzued6ikmgcxj2th6z2qkcwgbk6jnlqvqbhatgauifjvsv6xi/480x480.jpg": {

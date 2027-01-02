@@ -1,14 +1,14 @@
 {
  "v": "q2",
- "tracks": 8162,
+ "tracks": 8308,
  "genres": {
   "electronic": {
-   "n": 2930,
+   "n": 2968,
    "median": 77,
    "p20": 68,
-   "vocal": 87,
-   "instrumental": 2372,
-   "unknown": 471,
+   "vocal": 88,
+   "instrumental": 2403,
+   "unknown": 477,
    "below50": 11,
    "weakest": [
     {
@@ -21,7 +21,7 @@
     },
     {
      "id": "ia-amr177-02_september_volume2_part4-mp3",
-     "s": 42,
+     "s": 43,
      "why": [
       "clipped",
       "no cover"
@@ -43,8 +43,8 @@
      ]
     },
     {
-     "id": "ia-fu003-fu003_01_narvalclass-mp3",
-     "s": 46,
+     "id": "ia-astrovia-solar-nursery-vol-2-02-astrovia-jupiter-s-youth-to",
+     "s": 47,
      "why": [
       "muffled",
       "no cover"
@@ -53,28 +53,20 @@
    ]
   },
   "rock": {
-   "n": 1046,
-   "median": 77,
+   "n": 1080,
+   "median": 76,
    "p20": 67,
    "vocal": 177,
-   "instrumental": 400,
-   "unknown": 469,
+   "instrumental": 413,
+   "unknown": 490,
    "below50": 13,
    "weakest": [
     {
      "id": "ia-discreate-rawisbrutality-thoughtformsperverted-mp3",
-     "s": 31,
+     "s": 32,
      "why": [
       "clipped",
       "noise-class",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-discreate-rawisbrutality-transorbital-mp3",
-     "s": 38,
-     "why": [
-      "clipped",
       "no cover"
      ]
     },
@@ -87,8 +79,16 @@
      ]
     },
     {
+     "id": "ia-discreate-rawisbrutality-transorbital-mp3",
+     "s": 39,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
      "id": "ia-jamendo-119757-03-1016785-the-stemp-warfare-m",
-     "s": 40,
+     "s": 41,
      "why": [
       "clipped",
       "no cover"
@@ -105,12 +105,12 @@
    ]
   },
   "hiphop": {
-   "n": 790,
+   "n": 806,
    "median": 79,
    "p20": 73,
-   "vocal": 429,
-   "instrumental": 207,
-   "unknown": 154,
+   "vocal": 438,
+   "instrumental": 212,
+   "unknown": 156,
    "below50": 2,
    "weakest": [
     {
@@ -129,6 +129,14 @@
      ]
     },
     {
+     "id": "ia-jamendo-110530-01-940908-yards-of-silk-marshe",
+     "s": 52,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
      "id": "ia-gt327_846-08-mp3",
      "s": 54,
      "why": [
@@ -142,24 +150,16 @@
       "clipped",
       "no cover"
      ]
-    },
-    {
-     "id": "ia-jamendo-168605-04-1450710-soularis-solar-1-mp",
-     "s": 56,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
     }
    ]
   },
   "pop": {
-   "n": 770,
+   "n": 778,
    "median": 82,
    "p20": 75,
-   "vocal": 179,
-   "instrumental": 273,
-   "unknown": 318,
+   "vocal": 184,
+   "instrumental": 269,
+   "unknown": 325,
    "below50": 0,
    "weakest": [
     {
@@ -171,9 +171,10 @@
      ]
     },
     {
-     "id": "ia-jamendo-113801-08-967448-the-system-paraded-b",
-     "s": 55,
+     "id": "ia-onmp034-02waj-howtodissapear-mp3",
+     "s": 52,
      "why": [
+      "clipped",
       "no cover"
      ]
     },
@@ -204,13 +205,13 @@
    ]
   },
   "other": {
-   "n": 759,
+   "n": 777,
    "median": 75,
    "p20": 64,
-   "vocal": 128,
-   "instrumental": 368,
-   "unknown": 263,
-   "below50": 15,
+   "vocal": 131,
+   "instrumental": 372,
+   "unknown": 274,
+   "below50": 16,
    "weakest": [
     {
      "id": "ia-TM1988-09-23--TM-1988-09-23-D1-t02",
@@ -255,11 +256,11 @@
    ]
   },
   "classical": {
-   "n": 518,
+   "n": 525,
    "median": 81,
    "p20": 74,
    "vocal": 16,
-   "instrumental": 438,
+   "instrumental": 445,
    "unknown": 64,
    "below50": 0,
    "weakest": [
@@ -306,12 +307,12 @@
    ]
   },
   "folk-regional": {
-   "n": 424,
+   "n": 433,
    "median": 82,
    "p20": 74,
-   "vocal": 109,
-   "instrumental": 123,
-   "unknown": 192,
+   "vocal": 112,
+   "instrumental": 122,
+   "unknown": 199,
    "below50": 0,
    "weakest": [
     {
@@ -324,7 +325,7 @@
     },
     {
      "id": "ia-llr015-04_the_super_song-mp3",
-     "s": 51,
+     "s": 52,
      "why": [
       "no cover",
       "file-like title"
@@ -332,16 +333,9 @@
     },
     {
      "id": "ia-joat025-01travel-mp3",
-     "s": 52,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-122339-08-1038685-___-brasil-in-my-he",
      "s": 53,
      "why": [
+      "muffled",
       "no cover"
      ]
     },
@@ -352,18 +346,49 @@
       "clipped",
       "no cover"
      ]
+    },
+    {
+     "id": "ia-jamendo-122339-08-1038685-___-brasil-in-my-he",
+     "s": 54,
+     "why": [
+      "no cover"
+     ]
     }
    ]
   },
   "funk-soul": {
-   "n": 244,
+   "n": 250,
    "median": 83,
-   "p20": 77,
-   "vocal": 36,
-   "instrumental": 121,
-   "unknown": 87,
+   "p20": 76,
+   "vocal": 38,
+   "instrumental": 122,
+   "unknown": 90,
    "below50": 0,
    "weakest": [
+    {
+     "id": "ia-jamendo-127024-03-1071497-david-love-soul-lov",
+     "s": 54,
+     "why": [
+      "narrowish",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-127024-01-1071495-david-love-romantic",
+     "s": 55,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-127024-02-1071496-david-love-shalom-p",
+     "s": 55,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
     {
      "id": "ia-cum40_estado_vegetal-03_penelope_glamour_surfista_a",
      "s": 60,
@@ -377,39 +402,17 @@
      "why": [
       "no cover"
      ]
-    },
-    {
-     "id": "ia-jamendo-135616-03-1131191-ni-puta-idea-de-rod",
-     "s": 63,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-176160-01-1539494-mike-rain-introduct",
-     "s": 64,
-     "why": [
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-135616-02-1131207-ni-puta-idea-manos-",
-     "s": 65,
-     "why": [
-      "no cover"
-     ]
     }
    ]
   },
   "jazz-blues": {
-   "n": 234,
+   "n": 238,
    "median": 82,
    "p20": 74,
-   "vocal": 24,
-   "instrumental": 122,
-   "unknown": 88,
-   "below50": 3,
+   "vocal": 25,
+   "instrumental": 123,
+   "unknown": 90,
+   "below50": 2,
    "weakest": [
     {
      "id": "ia-jamendo-105392-04-895893-dj-davidson-s4-mp3",
@@ -429,7 +432,7 @@
     },
     {
      "id": "ia-taediumvitae008-taediumvitae008_02-mp3",
-     "s": 49,
+     "s": 50,
      "why": [
       "clipped",
       "narrowish"
@@ -454,10 +457,10 @@
    ]
   },
   "world": {
-   "n": 223,
+   "n": 226,
    "median": 76,
    "p20": 68,
-   "vocal": 97,
+   "vocal": 100,
    "instrumental": 60,
    "unknown": 66,
    "below50": 0,
@@ -487,27 +490,31 @@
      ]
     },
     {
-     "id": "ia-jamendo-125001-03-1059794-fiffdimension-busan",
-     "s": 57,
+     "id": "ia-jamendo-183948-01-1639629-la-marina-brisa-sur",
+     "s": 55,
      "why": [
+      "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-sr226-ghobi-stele-wollstonecraft-wollstonecraft-1-eleven-days-m",
-     "s": 58,
-     "why": []
+     "id": "ia-jamendo-183948-02-1639630-la-marina-brisa-voy",
+     "s": 55,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
     }
    ]
   },
   "experimental": {
-   "n": 113,
-   "median": 66,
+   "n": 114,
+   "median": 67,
    "p20": 54,
    "vocal": 19,
    "instrumental": 65,
-   "unknown": 29,
-   "below50": 10,
+   "unknown": 30,
+   "below50": 9,
    "weakest": [
     {
      "id": "ia-sheepnetlabelandfriends-02_-_esa_mina_tenia_queso_-_th",
@@ -543,7 +550,7 @@
     },
     {
      "id": "ia-spnet097-spnet097-klaus-pitfall-klaus-p",
-     "s": 45,
+     "s": 46,
      "why": [
       "quiet",
       "no cover"
@@ -552,17 +559,17 @@
    ]
   },
   "cinematic": {
-   "n": 92,
-   "median": 79,
+   "n": 94,
+   "median": 78,
    "p20": 71,
    "vocal": 4,
-   "instrumental": 70,
-   "unknown": 18,
+   "instrumental": 71,
+   "unknown": 19,
    "below50": 0,
    "weakest": [
     {
      "id": "ia-bedroombeats-ubc-02highupsurferdude-mp3",
-     "s": 50,
+     "s": 51,
      "why": [
       "not listened",
       "no cover"
@@ -673,14 +680,14 @@
   }
  },
  "median": 78,
- "below50": 54,
+ "below50": 53,
  "histogram": {
   "30": 6,
-  "40": 48,
-  "50": 281,
-  "60": 1261,
-  "70": 2944,
-  "80": 2763,
-  "90": 859
+  "40": 47,
+  "50": 332,
+  "60": 1312,
+  "70": 2934,
+  "80": 2817,
+  "90": 860
  }
 }

@@ -292,20 +292,16 @@
 "ia-vitaliy-baldych-planetarium-2-03-moonstone-mp3": "2027-01-01"
 },
 "last": {
-"admitted instrumental (swap)": 199,
-"admitted voice": 91,
-"after": 8162,
-"date": "2027-01-01",
-"instrumental ceiling": 259,
+"after": 8308,
+"date": "2027-01-02",
 "instrumentalShareOfHeard": 0.5,
-"instrumentalVisible": 1284,
-"rejected": 655,
-"resting (ceiling)": 3276,
-"swaps": 272,
-"tracks": 9089,
-"visible": 4734,
-"vocalVisible": 1284,
-"waiting": 151
+"instrumentalVisible": 1288,
+"resting (ceiling)": 3265,
+"swaps": 0,
+"tracks": 8308,
+"visible": 4745,
+"vocalVisible": 1288,
+"waiting": 297
 },
 "rejected": {
 "au-n0O5M": {
@@ -2929,7 +2925,7 @@
 "why": "score 76 below genre floor 77"
 }
 },
-"resting": 3276,
+"resting": 3265,
 "retired": {
 "ia-1-tardigradesaremybreakfast-2-llaayyeerrss-mp3": {
 "by": "Питер",
