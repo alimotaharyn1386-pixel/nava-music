@@ -9,7 +9,7 @@
    "vocal": 88,
    "instrumental": 2403,
    "unknown": 477,
-   "below50": 11,
+   "below50": 13,
    "weakest": [
     {
      "id": "ia-tan218-03-chornosnig-lsd-mp3",
@@ -55,11 +55,11 @@
   "rock": {
    "n": 1080,
    "median": 76,
-   "p20": 67,
+   "p20": 68,
    "vocal": 177,
    "instrumental": 413,
    "unknown": 490,
-   "below50": 13,
+   "below50": 19,
    "weakest": [
     {
      "id": "ia-discreate-rawisbrutality-thoughtformsperverted-mp3",
@@ -67,6 +67,14 @@
      "why": [
       "clipped",
       "noise-class",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-gt220-love-09-aperfectemotion-mp3",
+     "s": 35,
+     "why": [
+      "muffled",
       "no cover"
      ]
     },
@@ -79,27 +87,20 @@
      ]
     },
     {
+     "id": "ia-sbws144-03-да-был-тут-человек-mp3",
+     "s": 38,
+     "why": [
+      "clipped",
+      "muffled",
+      "no cover"
+     ]
+    },
+    {
      "id": "ia-discreate-rawisbrutality-transorbital-mp3",
      "s": 39,
      "why": [
       "clipped",
       "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-119757-03-1016785-the-stemp-warfare-m",
-     "s": 41,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-156031-01-1314411-send-help-resume-wi",
-     "s": 45,
-     "why": [
-      "clipped",
-      "narrowish"
      ]
     }
    ]
@@ -111,13 +112,29 @@
    "vocal": 438,
    "instrumental": 212,
    "unknown": 156,
-   "below50": 2,
+   "below50": 4,
    "weakest": [
+    {
+     "id": "ia-scl201-granatovoe_derevo_and_pavkasha",
+     "s": 45,
+     "why": [
+      "muffled",
+      "no cover"
+     ]
+    },
     {
      "id": "ia-civsemceezvol-2-04-odio-mp3",
      "s": 47,
      "why": [
       "not listened",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-gt035pubisfairhair-notfound-02-mp3",
+     "s": 48,
+     "why": [
+      "clipped",
       "no cover"
      ]
     },
@@ -129,23 +146,8 @@
      ]
     },
     {
-     "id": "ia-jamendo-110530-01-940908-yards-of-silk-marshe",
-     "s": 52,
-     "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-gt327_846-08-mp3",
-     "s": 54,
-     "why": [
-      "narrowish"
-     ]
-    },
-    {
-     "id": "ia-jamendo-142065-01-1180633-cartel-trap-mp3",
-     "s": 54,
+     "id": "ia-jamendo-173755-02-1509804-orangeicebear-delab",
+     "s": 51,
      "why": [
       "clipped",
       "no cover"
@@ -156,12 +158,19 @@
   "pop": {
    "n": 778,
    "median": 82,
-   "p20": 75,
+   "p20": 76,
    "vocal": 184,
    "instrumental": 269,
    "unknown": 325,
-   "below50": 0,
+   "below50": 1,
    "weakest": [
+    {
+     "id": "ia-kamenozoe-hidefromoutsideview-kamenozoe_-_hide_from_outside_",
+     "s": 44,
+     "why": [
+      "no cover"
+     ]
+    },
     {
      "id": "ia-llr046-03farawa-mp3",
      "s": 52,
@@ -171,34 +180,25 @@
      ]
     },
     {
-     "id": "ia-onmp034-02waj-howtodissapear-mp3",
-     "s": 52,
+     "id": "ia-jamendo-181555-01-1605147-snowman-in-depressi",
+     "s": 56,
      "why": [
       "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-160284-02-1360570-krystyna-k-mexicana",
-     "s": 55,
+     "id": "ia-jamendo-113801-08-967448-the-system-paraded-b",
+     "s": 56,
      "why": [
-      "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-160284-03-1360594-krystyna-k-zachodni",
-     "s": 55,
+     "id": "ia-jamendo-167001-03-1433692-webmadman-georgie_s",
+     "s": 59,
      "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-142065-02-1180613-cartel-don_t-keep-m",
-     "s": 55,
-     "why": [
-      "clipped",
+      "noise-class",
       "no cover"
      ]
     }
@@ -207,11 +207,11 @@
   "other": {
    "n": 777,
    "median": 75,
-   "p20": 64,
+   "p20": 65,
    "vocal": 131,
    "instrumental": 372,
    "unknown": 274,
-   "below50": 16,
+   "below50": 19,
    "weakest": [
     {
      "id": "ia-TM1988-09-23--TM-1988-09-23-D1-t02",
@@ -238,18 +238,18 @@
      ]
     },
     {
-     "id": "ia-sprag02-sprag02-various-artists-04-jas",
-     "s": 43,
+     "id": "ia-aar00083-02-_извини-не-могу-mp3",
+     "s": 42,
      "why": [
       "muffled",
       "no cover"
      ]
     },
     {
-     "id": "ia-sprag02-sprag02-various-artists-06-red",
-     "s": 44,
+     "id": "ia-sprag02-sprag02-various-artists-04-jas",
+     "s": 43,
      "why": [
-      "sharp",
+      "muffled",
       "no cover"
      ]
     }
@@ -273,35 +273,35 @@
      ]
     },
     {
-     "id": "ia-jamendo-128264-03-1076861-antanas-domanaitis-",
-     "s": 53,
+     "id": "ia-wizardmasterfingerofvampiricgloom-finger_of_vampiric_gloom-mp3",
+     "s": 56,
+     "why": [
+      "narrowish",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-162641-01-1386510-lifeless-i-mp3",
+     "s": 56,
+     "why": [
+      "muffled",
+      "no cover",
+      "weak title"
+     ]
+    },
+    {
+     "id": "ia-eugene-naumenko-2000-years-01-extravehicular-activity-mp3",
+     "s": 58,
      "why": [
       "muffled",
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-128264-05-1076863-antanas-domanaitis-",
-     "s": 53,
+     "id": "ia-sr120-alexkubotha-tubalcain-01-kubotha-iron-juice-mp3",
+     "s": 60,
      "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-136209-01-1134857-razvan-veina-echoes",
-     "s": 55,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-128264-04-1076862-antanas-domanaitis-",
-     "s": 55,
-     "why": [
-      "muffled",
-      "no cover"
+      "narrowish"
      ]
     }
    ]
@@ -359,33 +359,16 @@
   "funk-soul": {
    "n": 250,
    "median": 83,
-   "p20": 76,
+   "p20": 77,
    "vocal": 38,
    "instrumental": 122,
    "unknown": 90,
-   "below50": 0,
+   "below50": 1,
    "weakest": [
     {
-     "id": "ia-jamendo-127024-03-1071497-david-love-soul-lov",
-     "s": 54,
+     "id": "ia-jamendo-176160-01-1539494-mike-rain-introduct",
+     "s": 42,
      "why": [
-      "narrowish",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-127024-01-1071495-david-love-romantic",
-     "s": 55,
-     "why": [
-      "muffled",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-127024-02-1071496-david-love-shalom-p",
-     "s": 55,
-     "why": [
-      "muffled",
       "no cover"
      ]
     },
@@ -399,6 +382,21 @@
     {
      "id": "ia-msia049-02_robodrum_-_new_world_order-",
      "s": 63,
+     "why": [
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-135616-03-1131191-ni-puta-idea-de-rod",
+     "s": 63,
+     "why": [
+      "clipped",
+      "no cover"
+     ]
+    },
+    {
+     "id": "ia-jamendo-135616-02-1131207-ni-puta-idea-manos-",
+     "s": 65,
      "why": [
       "no cover"
      ]
@@ -474,34 +472,30 @@
      ]
     },
     {
-     "id": "ia-jamendo-149702-01-1251118-bryan-art-knowledge",
-     "s": 52,
+     "id": "ia-jamendo-125001-03-1059794-fiffdimension-busan",
+     "s": 57,
      "why": [
-      "clipped",
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-149702-04-1251120-bryan-art-knowledge",
-     "s": 55,
+     "id": "ia-sr226-ghobi-stele-wollstonecraft-wollstonecraft-1-eleven-days-m",
+     "s": 58,
+     "why": []
+    },
+    {
+     "id": "ia-loc-jukebox-34119-al-rosana-jukebox-34119_al-rosana-mp3",
+     "s": 59,
      "why": [
-      "clipped",
+      "not listened",
       "no cover"
      ]
     },
     {
-     "id": "ia-jamendo-183948-01-1639629-la-marina-brisa-sur",
-     "s": 55,
+     "id": "ia-loc-jukebox-41638-wana-mali-jukebox-41638_wana-mali-mp3",
+     "s": 59,
      "why": [
-      "clipped",
-      "no cover"
-     ]
-    },
-    {
-     "id": "ia-jamendo-183948-02-1639630-la-marina-brisa-voy",
-     "s": 55,
-     "why": [
-      "clipped",
+      "not listened",
       "no cover"
      ]
     }
@@ -680,14 +674,14 @@
   }
  },
  "median": 78,
- "below50": 53,
+ "below50": 68,
  "histogram": {
-  "30": 6,
-  "40": 47,
-  "50": 332,
-  "60": 1312,
-  "70": 2934,
-  "80": 2817,
-  "90": 860
+  "30": 8,
+  "40": 60,
+  "50": 264,
+  "60": 1219,
+  "70": 3068,
+  "80": 2819,
+  "90": 870
  }
 }
